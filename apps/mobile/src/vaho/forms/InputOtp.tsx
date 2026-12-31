@@ -6,6 +6,7 @@ import { haptic } from "~/vaho/haptics/haptics";
 import { useVahoTheme } from "~/vaho/theme";
 import { Text } from "~/vaho/typography";
 import { cn } from "~/vaho/utils";
+import { useField } from "./Field";
 
 /**
  * InputOtp: el código del SMS (ola C). Por dentro es un solo TextInput invisible que recibe todo y
@@ -17,7 +18,7 @@ type TextInputRef = React.ComponentRef<typeof TextInput>;
 export interface InputOtpProps {
   length?: number;
   value?: string;
-  onChange?: (value: string) => void;
+  onValueChange?: (value: string) => void;
   onComplete?: (value: string) => void;
   mask?: boolean;
   groups?: number[];
@@ -32,10 +33,10 @@ export interface InputOtpProps {
 export function InputOtp({
   length = 6,
   value: valueProp,
-  onChange,
+  onValueChange,
   onComplete,
   mask = false,
-  groups = length === 6 ? [3, 3] : [length],
+  groups: groupsProp,
   type = "numeric",
   disabled = false,
   autoFocus = true,
@@ -43,27 +44,40 @@ export function InputOtp({
   "aria-label": ariaLabel = "Código de verificación",
 }: InputOtpProps) {
   const { theme } = useVahoTheme();
+  const groups = groupsProp ?? (length === 6 ? [3, 3] : [length]);
   const reduceMotion = useReducedMotion();
   const inputRef = React.useRef<TextInputRef>(null);
+  const field = useField();
+  React.useEffect(() => {
+    field?.setFocus(() => inputRef.current?.focus());
+    return () => field?.setFocus(null);
+  }, [field]);
   const [own, setOwn] = React.useState("");
   const value = valueProp ?? own;
   const [focused, setFocused] = React.useState(false);
   const shake = useSharedValue(0);
-  const shakeStyle = useAnimatedStyle(() => ({ transform: [{ translateX: shake.value }] }));
+  const shakeStyle = useAnimatedStyle(() => ({ transform: [{ translateX: shake.get() }] }));
 
   const set = (next: string) => {
     if (valueProp === undefined) setOwn(next);
-    onChange?.(next);
+    onValueChange?.(next);
   };
 
-  React.useEffect(() => {
-    if (errorKey === undefined || errorKey === 0) return;
+  // Se vacía al llegar el error, no un render después.
+  const [seenError, setSeenError] = React.useState(errorKey);
+  if (seenError !== errorKey) {
+    setSeenError(errorKey);
+    setOwn("");
+  }
+  const onWrongCode = React.useEffectEvent(() => {
     haptic("error");
     AccessibilityInfo.announceForAccessibility("Código incorrecto");
-    if (!reduceMotion) shake.value = withSequence(withTiming(-8, { duration: 50 }), withTiming(8, { duration: 50 }), withTiming(-5, { duration: 50 }), withTiming(0, { duration: 50 }));
-    set("");
+    if (!reduceMotion) shake.set(withSequence(withTiming(-8, { duration: 50 }), withTiming(8, { duration: 50 }), withTiming(-5, { duration: 50 }), withTiming(0, { duration: 50 })));
+    onValueChange?.("");
     inputRef.current?.focus();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  });
+  React.useEffect(() => {
+    if (errorKey) onWrongCode();
   }, [errorKey]);
 
   const cells = Array.from({ length }, (_, i) => value[i] ?? "");

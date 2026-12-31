@@ -104,7 +104,7 @@ function ServiceActions() {
     { id: "2", name: "Arreglo de barba", detail: "20 min · $ 20.000", booked: false },
   ]);
   const run = async (action: string, service: (typeof services)[number]) => {
-    if (action === "duplicate") setServices([...services, { ...service, id: String(Date.now()), name: `${service.name} (copia)`, booked: false }]);
+    if (action === "duplicate") setServices([...services, { ...service, id: `${service.id}-copia-${services.length}`, name: `${service.name} (copia)`, booked: false }]);
     if (action === "share") await share({ message: `${service.name}, ${service.detail}` });
     if (action === "archive") setServices(services.filter((other) => other.id !== service.id));
     if (action === "delete" && (await confirm({ title: `¿Eliminar ${service.name}?`, message: "Sale del catálogo y no se puede recuperar.", confirmLabel: "Eliminar", destructive: true }))) {
@@ -121,7 +121,7 @@ function ServiceActions() {
           actions={
             <Menu
               title={service.name}
-              accessibilityLabel={`Más acciones de ${service.name}`}
+              aria-label={`Más acciones de ${service.name}`}
               items={[
                 { id: "duplicate", label: "Duplicar" },
                 { id: "share", label: "Compartir" },
@@ -156,7 +156,7 @@ function ShareBookingPage() {
         actions={
           <Menu
             title="Página de reservas"
-            accessibilityLabel="Más acciones de la página de reservas"
+            aria-label="Más acciones de la página de reservas"
             items={[
               { id: "open", label: "Ver sus fotos" },
               {
@@ -227,7 +227,7 @@ function BookForSon() {
   const [name, setName] = React.useState("");
   return (
     <View className="gap-stack">
-      <PanelBox onPress={() => setIsOn(!isOn)} checked={isOn} accessibilityLabel="Agendar también a su hijo">
+      <PanelBox onPress={() => setIsOn(!isOn)} checked={isOn} aria-label="Agendar también a su hijo">
         <PanelBoxHead title="Agendar también a su hijo" description="La misma hora, con otro barbero" action={<Switch checked={isOn} onCheckedChange={setIsOn} />} />
       </PanelBox>
       {isOn ? (

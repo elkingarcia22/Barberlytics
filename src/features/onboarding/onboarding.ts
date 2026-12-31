@@ -1,3 +1,4 @@
+import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { api } from "@/lib/api";
@@ -27,8 +28,14 @@ export function useOnboarding(branchId: string, enabled: boolean) {
 
 const HIDDEN_KEY = "thema.onboarding.hidden.v1";
 
+const listeners = new Set<() => void>();
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => void listeners.delete(listener);
+}
+
 /** «Ocultar por ahora» es una preferencia del navegador; si falla el almacenamiento, se vuelve a ver. */
-export function readHidden(): boolean {
+function readHidden(): boolean {
   try {
     return window.localStorage.getItem(HIDDEN_KEY) === "1";
   } catch {
@@ -36,10 +43,15 @@ export function readHidden(): boolean {
   }
 }
 
-export function writeHidden(): void {
+export function setOnboardingHidden(hidden: boolean): void {
   try {
-    window.localStorage.setItem(HIDDEN_KEY, "1");
+    if (hidden) window.localStorage.setItem(HIDDEN_KEY, "1");
+    else window.localStorage.removeItem(HIDDEN_KEY);
   } catch {
-    // Sin almacenamiento: se oculta hasta recargar.
+    // Sin almacenamiento no se puede ocultar.
   }
+  listeners.forEach((listener) => listener());
 }
+
+/** Si los primeros pasos están ocultos; la cabecera y la lista se enteran a la vez. */
+export const useOnboardingHidden = (): boolean => React.useSyncExternalStore(subscribe, readHidden, readHidden);

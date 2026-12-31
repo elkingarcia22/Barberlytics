@@ -1,10 +1,12 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import userEvent from "@testing-library/user-event";
-import { ActionFab } from "@/components/action-rail";
+import { Bell } from "@/icons/glyphs/Bell";
+import { DataListActionRail } from "@/components/action-rail";
 import { Breadcrumbs } from "@/components/navigation";
 import { PageHeader } from "@/components/utility";
-import { renderWithProviders, screen, waitFor, within } from "@/test/render";
+import { fireEvent, renderWithProviders, screen, waitFor, within } from "@/test/render";
 import { AdminShell } from "./AdminShell";
+import { ShellMenuRow } from "./ShellMenuRows";
 import type { ShellConfig } from "./shellConfig";
 import { ShellHeaderSlot } from "./shellHeaderSlot";
 import { ShellRailSlot } from "./shellRailSlot";
@@ -14,9 +16,22 @@ const TABS: ShellConfig["mobileTabs"] = [
   { id: "clipper", label: "Clipper", icon: "sparkles", onSelect: vi.fn(), dot: true },
   { id: "mas", label: "Más", icon: "more" },
 ];
+const CONTEXT: Partial<ShellConfig> = {
+  companies: [
+    { id: "ma", name: "Massachusetts", initial: "M" },
+    { id: "ut", name: "Utah", initial: "U" },
+  ] as ShellConfig["companies"],
+  activeCompanyId: "ma",
+  workspaceLabels: { entity: "Sucursal", change: "Cambiar de sucursal", list: "Tus sucursales" },
+  roles: [
+    { id: "owner", label: "Owner", description: "Todo" },
+    { id: "front", label: "Recepción", description: "La agenda" },
+  ] as ShellConfig["roles"],
+  activeRoleId: "owner",
+};
 const originalMatchMedia = window.matchMedia;
 
-/** El marco por debajo de 1024 px: cabecera con el título, el avatar y un solo «⋯». */
+/** El marco por debajo de 1024 px: cabecera con el título y el avatar. */
 describe("AdminShell en pantalla chica", () => {
   beforeEach(() => {
     window.matchMedia = ((query: string) => ({ matches: true, media: query, addEventListener: () => undefined, removeEventListener: () => undefined, addListener: () => undefined, removeListener: () => undefined, onchange: null, dispatchEvent: () => false })) as unknown as typeof window.matchMedia;
@@ -36,10 +51,10 @@ describe("AdminShell en pantalla chica", () => {
     expect(screen.getByText("Lo cobrado hoy.")).toBeInTheDocument();
   });
 
-  test("con pestañas no hay botón de menú, ni campana, ni búsqueda sueltos", () => {
+  test("con pestañas no hay botón de menú: van la campana y el chip de la cuenta", () => {
     show("contenido");
     expect(screen.queryByRole("button", { name: "Menú" })).toBeNull();
-    expect(screen.queryByLabelText("Notificaciones")).toBeNull();
+    expect(screen.getByRole("button", { name: "Notificaciones" })).toBeInTheDocument();
     expect(screen.getByTestId("shell-avatar")).toBeInTheDocument();
   });
 
@@ -61,9 +76,9 @@ describe("AdminShell en pantalla chica", () => {
     expect(header.queryByText("Clientes")).toBeNull();
   });
 
-  test("la pantalla publica sus acciones: una redonda abajo y el resto en el «⋯»", async () => {
+  test("la pantalla publica sus acciones: van en una fila dentro de ella, no en la cabecera", async () => {
     show(
-      <ShellRailSlot><ActionFab
+      <ShellRailSlot><DataListActionRail
         selectedCount={0}
         onClearSelection={() => undefined}
         actions={[
@@ -72,26 +87,106 @@ describe("AdminShell en pantalla chica", () => {
         ]}
       /></ShellRailSlot>
     );
-    expect(screen.getByRole("button", { name: "Nueva cita" })).toBeInTheDocument();
-    await userEvent.click(await screen.findByTestId("screen-menu"));
-    expect(within(await screen.findByRole("dialog")).getByText("Imprimir")).toBeInTheDocument();
+    const primary = await screen.findByRole("button", { name: "Nueva cita" });
+    expect(primary.closest("header")).toBeNull();
+    expect(primary.closest("[data-shell-scroll]")).not.toBeNull();
+    expect(screen.getByRole("button", { name: "Imprimir" })).toBeInTheDocument();
+    expect(screen.queryByTestId("screen-menu")).toBeNull();
   });
 
-  test("la cuenta abre una sola hoja: el segundo paso reemplaza al primero y vuelve con «Atrás»", async () => {
+  test("la campana abre los avisos en su hoja", async () => {
+    show("contenido", { notifications: [{ id: "n1", title: "Cita cancelada", description: "Mateo, 5 p. m.", date: "Hoy", unread: true }] });
+    const bell = screen.getByRole("button", { name: "Notificaciones" });
+    expect(bell).toHaveAccessibleDescription(/1/);
+    await userEvent.click(bell);
+    expect(within(await screen.findByRole("dialog", { name: "Notificaciones" })).getByText("Cita cancelada")).toBeInTheDocument();
+  });
+
+  test("la campana separa lo que falta por leer de lo ya leído", async () => {
     const user = userEvent.setup();
+    const notice = (id: string, title: string, unread: boolean) => ({ id, title, description: "Mateo, 5 p. m.", date: "Hoy", unread });
+    show("contenido", { notifications: [notice("n1", "Cita cancelada", true), notice("n2", "Reserva nueva", false)], onMarkAllNotificationsRead: vi.fn() });
+    await user.click(screen.getByRole("button", { name: "Notificaciones" }));
+    const sheet = within(await screen.findByRole("dialog", { name: "Notificaciones" }));
+    expect(sheet.getByText("Cita cancelada")).toBeInTheDocument();
+    expect(sheet.queryByText("Reserva nueva")).toBeNull();
+    await user.click(sheet.getByRole("tab", { name: /^Leídas/ }));
+    expect(sheet.getByText("Reserva nueva")).toBeInTheDocument();
+    expect(sheet.queryByText("Cita cancelada")).toBeNull();
+    expect(sheet.queryByTestId("notifications-read-all")).toBeNull();
+  });
+
+  test("el menú se cierra al empujarlo hacia la izquierda, no al bajar por él", async () => {
     show("contenido");
-    await user.click(screen.getByTestId("shell-avatar"));
+    const panel = document.querySelector("aside")!;
+    const drag = (to: { clientX: number; clientY: number }) => {
+      fireEvent.touchStart(panel, { touches: [{ clientX: 200, clientY: 300 }] });
+      fireEvent.touchMove(panel, { touches: [to] });
+      fireEvent.touchEnd(panel, { touches: [] });
+    };
+    await userEvent.click(screen.getAllByRole("button", { name: "Más" }).at(-1)!);
+    expect(panel).not.toHaveAttribute("inert");
+    drag({ clientX: 190, clientY: 100 });
+    expect(panel).not.toHaveAttribute("inert");
+    drag({ clientX: 60, clientY: 310 });
+    await waitFor(() => expect(panel).toHaveAttribute("inert"));
+    expect(panel.style.transform).toBe("");
+  });
+
+  test("lo demás de la cabecera ancha va en el menú: ayuda, procesos, lo propio y «Enviar comentarios»", async () => {
+    const user = userEvent.setup();
+    const onNews = vi.fn();
+    show("contenido", { menuRows: <ShellMenuRow icon={null} label="Marcar entrada" onSelect={onNews} />, helpActions: [{ id: "guides", label: "Guías", icon: Bell, onSelect: vi.fn() }] });
+    await user.click(screen.getAllByRole("button", { name: "Más" }).at(-1)!);
+    const names = screen.getAllByRole("button").map((button) => button.textContent ?? "");
+    const at = (label: string) => names.findIndex((name) => name.startsWith(label));
+    const order = ["Ayuda", "Centro de procesos", "Marcar entrada", "Enviar comentarios"].map(at);
+    expect(order[0]).toBeGreaterThan(-1);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    await user.click(screen.getByRole("button", { name: "Ayuda" }));
+    expect(within(await screen.findByRole("dialog", { name: "Ayuda" })).getByRole("button", { name: "Guías" })).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await user.click(screen.getByRole("button", { name: "Marcar entrada" }));
+    await waitFor(() => expect(onNews).toHaveBeenCalled());
+  });
+
+  test("el avatar dice la sucursal y el rol, y desde ahí se cambian", async () => {
+    const user = userEvent.setup();
+    const onSelectCompany = vi.fn();
+    const onSelectRole = vi.fn();
+    show("contenido", { ...CONTEXT, onSelectCompany, onSelectRole });
+    const openPage = async (row: RegExp) => {
+      await user.click(screen.getByRole("button", { name: /Sucursal: Massachusetts\. Rol: Owner$/ }));
+      const sheet = within(await screen.findByRole("dialog"));
+      await user.click(sheet.getByRole("button", { name: row }));
+      expect(sheet.getByRole("button", { name: "Volver" })).toBeInTheDocument();
+      return sheet;
+    };
+    expect(screen.getByTestId("shell-avatar")).toHaveTextContent("MassachusettsOwner");
+    const branches = await openPage(/^Massachusetts/);
+    // La sucursal y el rol van por separado: cada lista trae solo lo suyo.
+    expect(branches.queryByRole("button", { name: /^Recepción/ })).toBeNull();
+    await user.click(branches.getByRole("button", { name: /^Utah/ }));
+    await waitFor(() => expect(onSelectCompany).toHaveBeenCalledWith("ut"));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await user.click((await openPage(/^Owner/)).getByRole("button", { name: /^Recepción/ }));
+    await waitFor(() => expect(onSelectRole).toHaveBeenCalledWith("front"));
+  });
+
+  test("con una sola sucursal y un solo rol se leen, pero no hay nada que cambiar", async () => {
+    show("contenido", { ...CONTEXT, companies: CONTEXT.companies?.slice(0, 1), roles: CONTEXT.roles?.slice(0, 1) });
+    expect(screen.getByTestId("shell-avatar")).toHaveTextContent("MassachusettsOwner");
+    await userEvent.click(screen.getByTestId("shell-avatar"));
     const sheet = within(await screen.findByRole("dialog"));
-    await user.click(sheet.getByRole("button", { name: /^Notificaciones/ }));
-    expect(screen.getAllByRole("dialog")).toHaveLength(1);
-    expect(sheet.getByRole("heading", { name: "Notificaciones" })).toBeInTheDocument();
-    await user.click(sheet.getByRole("button", { name: "Volver" }));
-    await waitFor(() => expect(sheet.getByRole("heading", { name: "Tu cuenta" })).toBeInTheDocument());
+    for (const name of [/^Massachusetts/, /^Owner/]) expect(sheet.getByRole("button", { name })).toBeDisabled();
   });
 
   test("la pestaña de Clipper hace lo suyo en vez de navegar", async () => {
     show("contenido");
-    await userEvent.click(screen.getByRole("button", { name: /^Clipper/ }));
+    // El conmutador del menú también se llama Clipper: es el que lleva `aria-pressed`.
+    const tab = screen.getAllByRole("button", { name: /^Clipper/ }).find((button) => !button.hasAttribute("aria-pressed"));
+    await userEvent.click(tab!);
     expect(TABS?.[1].onSelect).toHaveBeenCalled();
   });
 });

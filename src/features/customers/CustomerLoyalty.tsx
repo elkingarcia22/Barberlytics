@@ -38,7 +38,7 @@ export function LastCutCard({ customer, onOpenCuts }: { customer: CustomerDetail
             <Scissors className="mt-0.5 size-4 shrink-0 text-text-muted" aria-hidden />
             <span className="flex flex-col">
               <Text weight="medium">{formulaLine(cut.formula) || cut.formula.notes || t("customers.cuts.photosOnly")}</Text>
-              <Text size="xs" tone="muted">
+              <Text size="ui" tone="muted">
                 {[formatDate(new Date(`${cut.date}T12:00:00`), DATE), cut.barber].filter(Boolean).join(" · ")}
               </Text>
             </span>

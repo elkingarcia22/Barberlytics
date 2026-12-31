@@ -9,6 +9,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useT } from "@/i18n";
 import { useCompactViewport } from "@/lib/viewport";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import { useReportFilterCount } from "./filterHost";
@@ -30,6 +31,8 @@ export interface FilterPanelProps {
   contentTestId?: string;
   triggerClassName?: string;
   align?: "start" | "center" | "end";
+  /** El botón sin su texto, que pasa al tooltip; cuántos hay puestos sale en la esquina. Para una fila sin sitio. */
+  iconOnly?: boolean;
   children: React.ReactNode;
 }
 
@@ -42,11 +45,18 @@ export interface FilterPanelProps {
 /** Dónde está abierto el panel: `FilterPanelAction` cierra el que toque. */
 const FilterPanelSurface = React.createContext<"popover" | "sheet">("popover");
 
-export function FilterPanel({ count, onClear, label = "Filtros", ariaLabel, clearLabel = "Limpiar", testId, triggerTestId, contentTestId, triggerClassName, align = "end", children }: FilterPanelProps) {
+export function FilterPanel({ count, onClear, label: labelProp, ariaLabel, clearLabel: clearLabelProp, testId, triggerTestId, contentTestId, triggerClassName, align = "end", iconOnly = false, children }: FilterPanelProps) {
   const compact = useCompactViewport();
   const t = useT();
+  const label = labelProp ?? t("common.filters");
+  const clearLabel = clearLabelProp ?? t("common.clear");
   const host = useReportFilterCount(count);
-  const trigger = (
+  const trigger = iconOnly ? (
+    <Button variant="outline" size="icon" className={cn("relative", triggerClassName)} aria-label={count > 0 ? `${ariaLabel ?? label}: ${count}` : (ariaLabel ?? label)} data-testid={triggerTestId ?? (testId && `${testId}-button`)}>
+      <ListFilter className="text-text-muted" />
+      <FilterCountDot count={count} testId={testId && `${testId}-count`} />
+    </Button>
+  ) : (
     <Button variant="outline" className={triggerClassName} aria-label={ariaLabel} data-testid={triggerTestId ?? (testId && `${testId}-button`)}>
       <ListFilter className="text-text-muted" />
       {label}
@@ -102,12 +112,33 @@ export function FilterPanel({ count, onClear, label = "Filtros", ariaLabel, clea
 
   return (
     <Popover>
-      <PopoverTrigger asChild>{trigger}</PopoverTrigger>
+      {iconOnly ? (
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <PopoverTrigger asChild>{trigger}</PopoverTrigger>
+            </TooltipTrigger>
+            <TooltipContent>{label}</TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+      ) : (
+        <PopoverTrigger asChild>{trigger}</PopoverTrigger>
+      )}
       <PopoverContent align={align} className="max-h-[min(36rem,var(--radix-popover-content-available-height))] w-80 space-y-4 overflow-y-auto p-3" data-testid={contentTestId ?? testId}>
         {children}
         {clear}
       </PopoverContent>
     </Popover>
+  );
+}
+
+/** Cuántos filtros hay puestos, en la esquina de un botón de solo icono (que lleva `relative`). */
+export function FilterCountDot({ count, testId }: { count: number; testId?: string }) {
+  if (count === 0) return null;
+  return (
+    <span aria-hidden="true" className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-xs font-semibold tabular-nums text-primary-foreground" data-testid={testId}>
+      {count}
+    </span>
   );
 }
 
@@ -144,7 +175,9 @@ export interface FilterPanelSelectProps {
 }
 
 /** Un criterio de una opción: la etiqueta y el select con «Cualquiera» primero, que quita el filtro. */
-export function FilterPanelSelect({ id, label, value, anyLabel, options, onChange, searchPlaceholder = "Buscar" }: FilterPanelSelectProps) {
+export function FilterPanelSelect({ id, label, value, anyLabel, options, onChange, searchPlaceholder: searchPlaceholderProp }: FilterPanelSelectProps) {
+  const t = useT();
+  const searchPlaceholder = searchPlaceholderProp ?? t("common.search");
   const selectOptions: SingleSelectOption[] = [{ value: FILTER_ANY, label: anyLabel }, ...options.map((option) => ({ value: option.value, label: option.label, meta: option.meta }))];
   return (
     <div className="space-y-1.5">
@@ -188,7 +221,7 @@ export function FilterPanelSwitch({ label, hint, count, checked, onCheckedChange
           {count !== undefined && <span className="ml-1.5 tabular-nums text-text-muted">{count}</span>}
         </Text>
         {hint && (
-          <Text as="span" variant="caption" className="block">
+          <Text as="span" variant="caption" className="block lg:line-clamp-1">
             {hint}
           </Text>
         )}
@@ -208,12 +241,13 @@ export interface AppliedFilterProps {
 
 /** Un filtro que llegó de fuera del panel (una franja, un grupo guardado): dice cuál es y se quita con la cruz. */
 export function AppliedFilter({ label, value, onRemove, removeLabel }: AppliedFilterProps) {
+  const t = useT();
   return (
     <div className="flex items-center justify-between gap-3 rounded-md border border-border px-2.5 py-1.5">
       <Text as="span" variant="caption">
         {label}: <span className="font-medium text-text-primary">{value}</span>
       </Text>
-      <Button variant="ghost" size="icon-xs" aria-label={removeLabel ?? `Quitar ${value}`} onClick={onRemove}>
+      <Button variant="ghost" size="icon-xs" aria-label={removeLabel ?? t("filters.removeNamed", { name: value })} onClick={onRemove}>
         <X />
       </Button>
     </div>

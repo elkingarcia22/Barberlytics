@@ -56,6 +56,13 @@ export const panelQuestionEntry = defineEntry({
     { name: "aside", type: "ReactNode", description: "Una acción o dato a la derecha del título." },
     { name: "className", type: "string", description: "Para el layout de afuera." },
   ],
+  choose: {
+    when: ["Un panel hace una pregunta y debajo va la forma de contestarla."],
+    instead: [
+      { need: "Es un solo dato dentro de la tarjeta", use: "panel-field" },
+      { need: "Es una sección de un formulario largo", use: "form-section" },
+    ],
+  },
   guidelines: { do: ["Escribe el título como pregunta cuando lo de abajo se elige."], dont: ["No le pongas tarjeta: la tarjeta es de los campos."] },
   visual: panelQuestionVisual,
   related: ["panel-card", "panel-field"],

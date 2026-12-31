@@ -1,5 +1,5 @@
 import { api } from "@/lib/api";
-import { catalogProductSchema, productCategorySchema, productsCatalogSchema, type CatalogProduct, type ProductCategory, type ProductCategoryInput, type ProductInput, type ProductsCatalog } from "./types";
+import { catalogProductSchema, productCategorySchema, productsCatalogSchema, type CatalogProduct, type ProductCategory, type ProductCategoryChange, type ProductCategoryInput, type ProductInput, type ProductsCatalog } from "./types";
 
 /** Contrato de productos; ver docs/API_CONTRACT.md. */
 export const productsApi = {
@@ -11,5 +11,6 @@ export const productsApi = {
   setActive: (branchId: string, productIds: string[], active: boolean) => api.put<ProductsCatalog>("/products/activation", { branchId, productIds, active }, { schema: productsCatalogSchema }),
   createCategory: (input: ProductCategoryInput) => api.post<ProductCategory>("/product-categories", input, { schema: productCategorySchema }),
   updateCategory: (id: string, input: ProductCategoryInput) => api.patch<ProductCategory>(`/product-categories/${id}`, input, { schema: productCategorySchema }),
+  assignCategory: (id: string, change: ProductCategoryChange) => api.put<void>(`/product-categories/${id}/products`, change),
   removeCategory: (id: string) => api.delete<void>(`/product-categories/${id}`),
 };

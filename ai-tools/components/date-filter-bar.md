@@ -23,6 +23,16 @@ import { DateFilterBar } from "@/components/date"
 | `disabled` | `boolean` | `false` | Desactiva toda la barra. |
 | `className` | `string` |  | Clases extra para el contenedor flex. |
 
+## Cuándo usarlo
+
+- Una pantalla o un tablero se filtra por fecha desde arriba.
+
+Es otra pieza si:
+
+- La fecha es un campo de un formulario → `date-picker`
+- Se recorre el tiempo hacia atrás y hacia adelante → `period-navigator`
+- También se filtra por otras cosas → `filter-bar`
+
 ## Guías
 
 - Sí: Úsala como cabecera de filtros en dashboards e informes.

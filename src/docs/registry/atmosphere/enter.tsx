@@ -44,6 +44,12 @@ export const enterEntry = defineEntry({
     { name: "delay", type: "number", default: "0", description: "Retardo de la animación en ms; la portada escalona de 60 a 80 ms por bloque." },
     { name: "...props", type: 'React.ComponentProps<"div">', description: "Atributos del div." },
   ],
+  choose: {
+    when: ["Lo primero que se ve de una portada entra con una animación."],
+    instead: [
+      { need: "Está más abajo y aparece al llegar", use: "reveal" },
+    ],
+  },
   guidelines: {
     do: ["Úsalo solo en lo que se ve al cargar: eyebrow, titular, párrafo, botones y el sello.", "Escalona en pasos cortos; la portada entera debe estar en su sitio antes de 600 ms."],
     dont: ["No lo uses bajo el pliegue: ahí la animación ya habría terminado cuando el usuario llega (usa Reveal).", "No lo combines con Reveal en el mismo bloque."],

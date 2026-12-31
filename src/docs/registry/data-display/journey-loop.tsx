@@ -13,6 +13,7 @@ const LOOP: JourneyLoopStep[] = [
   { id: "lost", label: "Perdidos", value: "9", tone: "negative" },
   { id: "wonBack", label: "Recuperados", value: "5", tone: "brand" },
 ];
+const EXITS = [6, 9, 5, 3];
 const TRANSITIONS = ["pasa el 53 %", "pasa el 64 %", "pasa el 44 %"];
 
 export const journeyLoopEntry = defineEntry({
@@ -60,6 +61,29 @@ export const journeyLoopEntry = defineEntry({
   }),
   examples: [
     {
+      id: "exits",
+      title: "Cuántos se salen en cada etapa",
+      description: "Con `exit`, de cada parada bajan los que se salieron ahí. La bajada es más gruesa donde se van más y todas se juntan camino al ciclo.",
+      code: `<JourneyLoop
+  path={path.map((step) => ({
+    ...step,
+    exit: { amount: step.left, value: String(step.left), label: "se salieron", onSelect: () => openPeople(step) },
+  }))}
+  …
+/>`,
+      render: () => (
+        <JourneyLoop
+          path={PATH.map((step, index) => ({ ...step, exit: { amount: EXITS[index], value: String(EXITS[index]), label: "se salieron" } }))}
+          transitions={TRANSITIONS}
+          weakTransition={1}
+          loop={LOOP}
+          outLabel="Se alejan desde cualquier etapa"
+          backLabel="Vuelven al camino"
+          ariaLabel="El camino del cliente"
+        />
+      ),
+    },
+    {
       id: "two-steps",
       title: "Un camino corto",
       description: "Dos paradas arriba y dos abajo: el dibujo reparte el espacio según cuántas haya.",
@@ -90,7 +114,7 @@ export const journeyLoopEntry = defineEntry({
     },
   ],
   props: [
-    { name: "path", type: "JourneyLoopStep[]", description: "El camino bueno, de izquierda a derecha (2 a 4 paradas). Cada una: `id`, `label`, `value` (ya formateado), `caption?`, `tone?`, `highlight?`, `onSelect?`." },
+    { name: "path", type: "JourneyLoopStep[]", description: "El camino bueno, de izquierda a derecha (2 a 4 paradas). Cada una: `id`, `label`, `value` (ya formateado), `caption?`, `tone?`, `highlight?`, `onSelect?` y `exit?` (los que se salen ahí: `amount`, `value`, `label`, `ariaLabel?`, `onSelect?`)." },
     { name: "transitions", type: "(string | null)[]", description: "Lo que se lee sobre cada flecha del camino («pasa el 53 %»)." },
     { name: "weakTransition", type: "number | null", default: "null", description: "La flecha que se marca en tono de aviso: donde más se pierde." },
     { name: "loop", type: "JourneyLoopStep[]", description: "El ciclo de vuelta en orden: la salida, el fondo y la vuelta (1 a 3 paradas)." },

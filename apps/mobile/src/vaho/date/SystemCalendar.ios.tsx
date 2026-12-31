@@ -4,6 +4,7 @@ import * as React from "react";
 
 import { useVahoTheme } from "~/vaho/theme";
 
+import { systemRange } from "./dateLimits";
 import { DATE_LOCALE } from "./dateText";
 import type { SystemCalendarProps } from "./pickerTypes";
 
@@ -15,7 +16,7 @@ export function SystemCalendar({ value, min, max, onPick, onClose }: SystemCalen
       <DatePicker
         selection={value}
         displayedComponents={["date"]}
-        range={min || max ? { start: min, end: max } : undefined}
+        range={systemRange(min, max)}
         onDateChange={(date) => {
           onPick(date);
           onClose();

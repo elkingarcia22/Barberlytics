@@ -1,13 +1,14 @@
 import * as React from "react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
+import { formatClock } from "@/components/scheduling";
 import { Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";
 import { LoadingRegion, SkeletonList } from "@/components/feedback";
 import { cn } from "@/lib/utils";
 import type { CustomerAppointment } from "@/features/customers/types";
 import type { ModelContext } from "../calendarModel";
-import { barberLoyalty, visitGaps } from "./clientVisits";
+import { barberLoyalty, upcomingVisits, visitGaps } from "./clientVisits";
 import type { AppointmentModel } from "./useAppointmentModel";
 import { PanelBox } from "@/components/panel";
 
@@ -21,6 +22,7 @@ import { PanelBox } from "@/components/panel";
 /** Cuántas visitas se ven antes de «Ver las N visitas». */
 const VISITS_SHOWN = 8;
 const DAY: Intl.DateTimeFormatOptions = { day: "2-digit" };
+const UPCOMING_DAY: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short" };
 const MONTH: Intl.DateTimeFormatOptions = { month: "short" };
 
 /** Los saltos entre visitas como en producción: puntos unidos y los días encima; el último, el de hoy. */
@@ -30,7 +32,7 @@ export function VisitGaps({ appointments }: { appointments: readonly CustomerApp
   if (gaps.length === 0) return null;
   return (
     <div className="flex flex-col gap-2 border-t border-border pt-3" data-testid="client-visit-gaps">
-      <Text size="xs" tone="muted">
+      <Text size="ui" tone="muted">
         {t("calendar.panel.client.gaps")}
       </Text>
       <ol className="flex items-end" aria-label={t("calendar.panel.client.gaps")}>
@@ -38,7 +40,7 @@ export function VisitGaps({ appointments }: { appointments: readonly CustomerApp
           <li key={index} className="flex flex-1 items-end">
             <span className="size-2 shrink-0 rounded-full bg-border-strong" aria-hidden />
             <span className="flex flex-1 flex-col items-center gap-1">
-              <Text as="span" size="xs" tone="secondary" tabular>
+              <Text as="span" size="ui" tone="secondary" tabular>
                 {t("calendar.panel.client.gapDays", { days })}
               </Text>
               <span className="mb-[3px] h-px w-full bg-border" aria-hidden />
@@ -90,6 +92,40 @@ export function LoyaltyFacts({ model, ctx, appointments }: { model: AppointmentM
   );
 }
 
+/** Sus citas por venir, de la más cercana a la más lejana; la que está abierta va marcada. Sin citas por venir, nada. */
+export function UpcomingVisits({ appointments, currentId, intl }: { appointments: readonly CustomerAppointment[]; currentId: string; intl: string }) {
+  const t = useAppT();
+  const { formatDate } = useLocale();
+  const upcoming = upcomingVisits(appointments);
+  if (upcoming.length === 0) return null;
+  return (
+    <section aria-label={t("calendar.panel.client.upcoming")} className="flex flex-col gap-2">
+      <Text size="sm" weight="medium">
+        {t("calendar.panel.client.upcoming")}
+      </Text>
+      <PanelBox as="ul" divided data-testid="client-upcoming">
+        {upcoming.map((visit) => (
+          <li key={visit.id} className="flex items-start gap-3">
+            <span className="flex min-w-0 flex-1 flex-col">
+              <Text as="span" size="sm" weight="medium" className="first-letter:uppercase">
+                {`${formatDate(new Date(visit.start), UPCOMING_DAY)} · ${formatClock(new Date(visit.start), intl)}`}
+              </Text>
+              <Text as="span" size="ui" tone="muted" truncate>
+                {[visit.service, visit.barber].filter(Boolean).join(" · ")}
+              </Text>
+            </span>
+            {visit.id === currentId && (
+              <Text as="span" size="xs" weight="semibold" tone="primary" className="shrink-0 pt-0.5">
+                {t("calendar.panel.client.thisOne")}
+              </Text>
+            )}
+          </li>
+        ))}
+      </PanelBox>
+    </section>
+  );
+}
+
 /** Todas sus visitas pasadas: fecha, servicio, quién lo atendió y lo pagado; las primeras y «Ver todas». */
 export function VisitList({ ctx, appointments, isLoading, isError }: { ctx: ModelContext; appointments: readonly CustomerAppointment[]; isLoading: boolean; isError: boolean }) {
   const t = useAppT();
@@ -127,14 +163,14 @@ export function VisitList({ ctx, appointments, isLoading, isError }: { ctx: Mode
           const missed = visit.status === "cancelled" || visit.status === "no_show";
           return (
             <li key={visit.id} className="flex items-start gap-3">
-              <Text as="span" size="xs" weight="semibold" tone="secondary" tabular className="w-14 shrink-0 whitespace-nowrap pt-0.5 uppercase">
+              <Text as="span" size="ui" weight="semibold" tone="secondary" tabular className="w-14 shrink-0 whitespace-nowrap pt-0.5 uppercase">
                 {dayMonth(visit.start)}
               </Text>
               <span className="flex min-w-0 flex-1 flex-col">
                 <Text as="span" size="sm" weight="medium" truncate className={cn(missed && "text-text-muted line-through")}>
                   {visit.service}
                 </Text>
-                <Text as="span" size="xs" tone="muted" truncate>
+                <Text as="span" size="ui" tone="muted" truncate>
                   {[visit.barber ?? t("calendar.panel.client.counterSale"), visit.status === "cancelled" ? t("calendar.panel.client.visitCancelled") : visit.status === "no_show" ? t("calendar.panel.client.visitNoShow") : null].filter(Boolean).join(" · ")}
                 </Text>
               </span>

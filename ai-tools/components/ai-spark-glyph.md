@@ -15,6 +15,15 @@ import { AiSparkGlyph } from "@/components/ai-interaction"
 | `size` | `number` | `42` | Lado del glifo en píxeles. |
 | `className` | `string` |  | Clases extra. Es `aria-hidden`: acompáñalo de texto. |
 
+## Cuándo usarlo
+
+- Se señala que la IA está trabajando, junto a su texto.
+
+Es otra pieza si:
+
+- La espera necesita texto o avance → `ai-analyzing-state`
+- Es el símbolo de la IA, quieto o con otros gestos → `clipper-orb`
+
 ## Guías
 
 - Sí: Úsala como marca de «la IA está trabajando» junto a un texto que lo diga.

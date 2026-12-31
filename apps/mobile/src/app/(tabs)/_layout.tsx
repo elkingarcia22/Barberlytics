@@ -2,8 +2,8 @@ import { NativeTabs } from "expo-router/native-tabs";
 
 import { MOBILE_TABS, type MobileTabId } from "@/features/access/mobileTabs";
 import { tr } from "~/i18n";
-import { AccountButton } from "~/session/AccountButton";
 import { useSession } from "~/session/SessionProvider";
+import { TabHeader } from "~/session/TabHeader";
 import { useChatUnread } from "~/vaho/chat";
 import { HeaderAccountProvider, useTabBarHidden } from "~/vaho/navigation";
 import { FONT_FAMILY, useVahoTheme } from "~/vaho/theme";
@@ -11,7 +11,8 @@ import { FONT_FAMILY, useVahoTheme } from "~/vaho/theme";
 /** El orbe de Clipper, con sus colores. El resto de la barra son símbolos del sistema. */
 const ORB = require("../../../assets/images/tabIcons/clipper.png");
 
-const ACCOUNT = <AccountButton />;
+/** Arriba en la primera pantalla de cada pestaña. «Más» pone lo suyo en su `_layout`. */
+const HEADER = <TabHeader />;
 const ALL_TABS = Object.values(MOBILE_TABS);
 
 /**
@@ -30,13 +31,13 @@ export default function TabsLayout() {
   const ordered = [...tabs, ...ALL_TABS.filter((tab) => !visible.has(tab.id))];
 
   return (
-    <HeaderAccountProvider value={ACCOUNT}>
+    <HeaderAccountProvider value={HEADER}>
       <NativeTabs
         hidden={hidden}
         backgroundColor={theme.colors.surface}
         indicatorColor={theme.colors.accent}
-        iconColor={{ default: theme.colors.textMuted, selected: theme.colors.primary }}
-        labelStyle={{ default: { fontFamily: FONT_FAMILY.medium, color: theme.colors.textMuted }, selected: { fontFamily: FONT_FAMILY.medium, color: theme.colors.primary } }}
+        iconColor={{ default: theme.colors.textMuted, selected: theme.colors.primaryText }}
+        labelStyle={{ default: { fontFamily: FONT_FAMILY.medium, color: theme.colors.textMuted }, selected: { fontFamily: FONT_FAMILY.medium, color: theme.colors.primaryText } }}
       >
         {ordered.map((tab) => (
           <NativeTabs.Trigger key={tab.id} name={tab.id} hidden={!visible.has(tab.id)}>

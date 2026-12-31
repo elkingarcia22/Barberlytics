@@ -7,7 +7,7 @@ import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
 import { notify } from "~/vaho/overlays/confirm";
 import { Spinner } from "~/vaho/primitives/Spinner";
 
-import { Badge, type BadgeVariant } from "./Badge";
+import { Badge, type BadgeProps, type BadgeVariant } from "./Badge";
 
 /**
  * StatusBadge: el mismo vocabulario de estados que la web. Lo único que cambia es el `hint`: en
@@ -61,10 +61,27 @@ export interface StatusBadgeProps<V extends string = StatusType> {
   className?: string;
 }
 
-export function StatusBadge<V extends string = StatusType>({ status, vocabulary, label, hint, live = false, busy = false, className }: StatusBadgeProps<V>) {
+function styleOf<V extends string>(status: V, vocabulary: StatusVocabulary<V> | undefined): StatusStyle {
   const source = (vocabulary ?? DEFAULT_VOCABULARY) as Readonly<Partial<Record<string, StatusStyle | BadgeVariant>>>;
   const entry = source[status] ?? DEFAULT_VOCABULARY.neutral;
-  const style: StatusStyle = typeof entry === "string" ? { variant: entry } : entry;
+  return typeof entry === "string" ? { variant: entry } : entry;
+}
+
+/** Lo que dice una insignia (`StatusBadge` o `Badge`), para la fila que se lee como un solo elemento. */
+export function badgeText(badge: React.ReactNode): string | undefined {
+  if (typeof badge === "string") return badge;
+  if (!React.isValidElement(badge)) return undefined;
+  if (badge.type === StatusBadge) {
+    const { status, vocabulary, label } = badge.props as StatusBadgeProps;
+    return label || styleOf(status, vocabulary).label || status;
+  }
+  if (badge.type !== Badge) return undefined;
+  const parts = React.Children.toArray((badge.props as BadgeProps).children).filter((part) => typeof part === "string" || typeof part === "number");
+  return parts.join("") || undefined;
+}
+
+export function StatusBadge<V extends string = StatusType>({ status, vocabulary, label, hint, live = false, busy = false, className }: StatusBadgeProps<V>) {
+  const style = styleOf(status, vocabulary);
   const text = label || style.label || status;
   const help = hint ?? style.hint;
   const reduced = useReducedMotion();

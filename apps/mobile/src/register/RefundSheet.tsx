@@ -88,7 +88,7 @@ function RefundForm({ account }: { account: Account }) {
             <NumberField value={amount} onValueChange={setAmount} min={0} {...moneyField} stepper="none" />
           </Field>
           <Field label={t("transactions.refund.to")}>
-            <SegmentedControl options={DESTINATIONS} value={to} onChange={(value) => setTo(value as Destination)} accessibilityLabel={t("transactions.refund.to")} />
+            <SegmentedControl options={DESTINATIONS} value={to} onValueChange={(value) => setTo(value as Destination)} aria-label={t("transactions.refund.to")} />
           </Field>
         </>
       ) : null}

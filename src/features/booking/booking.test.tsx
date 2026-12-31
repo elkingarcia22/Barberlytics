@@ -797,14 +797,13 @@ describe("backend de la reserva", () => {
     const joined = await bookingApi.joinWaitlist(token, { branchId: "ma", date: "2026-10-09", serviceIds: ["svc_corte"], barberId: "team-06", window: "afternoon" });
     const entry = db.calendar.waitlist.find((item) => item.id === joined.id);
     expect(entry).toMatchObject({ clientId: "cli_001", serviceId: "svc_corte", barberId: "team-06" });
-    expect(entry?.slots.every((slot) => slot.date === "2026-10-09" && slot.time >= "12:00")).toBe(true);
+    expect(entry?.slots).toEqual([{ date: "2026-10-09", window: "afternoon" }]);
     const other = await signIn("+573005550102");
     await expect(bookingApi.leaveWaitlist(other.token, joined.id)).rejects.toMatchObject({ status: 404 });
     await bookingApi.leaveWaitlist(token, joined.id);
     expect(db.calendar.waitlist.some((item) => item.id === joined.id)).toBe(false);
-    // La noche va desde las 18 hasta que cierra la sede; la tarde se queda en 12–18.
     const night = await bookingApi.joinWaitlist(token, { branchId: "ma", date: "2026-10-09", serviceIds: ["svc_corte"], barberId: null, window: "evening" });
-    expect(db.calendar.waitlist.find((item) => item.id === night.id)?.slots.every((slot) => slot.time >= "18:00")).toBe(true);
+    expect(db.calendar.waitlist.find((item) => item.id === night.id)?.slots).toEqual([{ date: "2026-10-09", window: "evening" }]);
     await expect(bookingApi.joinWaitlist(token, { branchId: "ma", date: "2026-10-09", serviceIds: [], barberId: null, window: "any" })).rejects.toMatchObject({ status: 422 });
   });
 

@@ -1,6 +1,6 @@
 # DataListActionRail
 
-La barra flotante de una pantalla con lista, ya cableada: concentra todo lo que se puede hacer y cambia de contenido según lo marcado. Por debajo de 1024px la principal pasa al botón redondo de abajo (`ActionFab`) y el resto, al «⋯» de la cabecera; el reparto lo decide el mismo código, así que girar el teléfono no cambia lo que se puede hacer. Sin selección muestra las acciones de la pantalla y su primaria; con un registro esas desaparecen —no se apilan— y entran el recuento y lo que se puede hacer con él; con varios se caen las individuales y el recuento pasa a la etiqueta. Quien la usa declara las acciones y su ámbito; los modos, el escalonado de entrada y el plegado los resuelve la barra.
+La barra flotante de una pantalla con lista, ya cableada: concentra todo lo que se puede hacer y cambia de contenido según lo marcado. Por debajo de 1024px las acciones salen en una fila dentro de la pantalla (`CompactActionsRow`) y, con filas marcadas, en una barra abajo. El reparto lo decide el mismo código: girar el teléfono no cambia lo que se puede hacer. Sin selección muestra las acciones de la pantalla y su primaria; con un registro esas desaparecen —no se apilan— y entran el recuento y lo que se puede hacer con él; con varios se caen las individuales y el recuento pasa a la etiqueta. Quien la usa declara las acciones y su ámbito; los modos, el escalonado de entrada y el plegado los resuelve la barra.
 
 Familia: Action rail · Doc: `/docs#/components/data-list-action-rail` · Fuente: `src/components/action-rail/DataListActionRail.tsx`
 
@@ -14,7 +14,8 @@ import { DataListActionRail } from "@/components/action-rail"
 
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
-| `—` | `responsive` |  | No hay nada que configurar. Por debajo de 1024px, el mismo corte que vuelve el sidebar un cajón, la barra deja su sitio al botón redondo (`ActionFab`) con la `primary`, y las demás van a la hoja del «⋯» de la cabecera. |
+| `—` | `responsive` |  | No hay nada que configurar. Por debajo de 1024px, la barra deja su sitio a la fila de la pantalla: la `primary` en su icono, a la derecha, y las demás en «⋮». Es el mismo corte en que el sidebar pasa a ser un cajón. |
+| `roundPrimary` | `boolean` | `false` | En pantalla chica, la principal como botón redondo (`ActionFab`) y sin fila. Solo para una pantalla que lo llena todo y ya enseña sus demás acciones: la agenda. |
 | `actions` | `RailActionSpec[]` |  | Lo que se puede hacer, declarado una vez. Cada una dice su `scope`, y la barra elige cuáles enseña. |
 | `selectedCount` | `number` |  | Cuántos registros hay marcados. Es lo único que decide el modo. |
 | `onClearSelection` | `() => void` |  | La ✕ del recuento: suelta las marcas sin tocar las filas. |
@@ -32,11 +33,21 @@ import { DataListActionRail } from "@/components/action-rail"
 | `primary` | `boolean` |  | La acción rellena que cierra la fila. Solo una, y solo con `scope: ["screen"]`. |
 | `overflow` | `boolean` |  | La pliega en el menú «más acciones» en vez de darle sitio en la barra. Es para lo que se configura una vez, como un alta de catálogo o una regla. Sigue estando, pero no compite con lo que se hace a diario. El plegado por `inlineLimit` es otra cosa: aquel es por sitio, este es por peso. |
 | `filter / active` | `boolean / boolean` |  | Un filtro rápido de la pantalla («Sin confirmar»), no una acción: no sale en la barra hasta que alguien lo elige en «Editar acciones» (ajustes de la barra), y entonces se enciende y se apaga desde ahí. `active` lo pinta pulsado. Sigue también en el panel de Filtros de la pantalla. Se declara con `railFilterAction({ id, label, icon, active, onToggle })`. |
-| `group / value` | `"view" \| "do" \| "settings" / string` |  | En pantalla chica, en qué grupo de la hoja del «⋯» sale y qué valor enseña a la derecha («Día»). Sin `group`, un filtro va a «Ver» y lo demás a «Hacer»; lo peligroso siempre va al final. |
+| `group / value` | `"view" \| "do" \| "settings" / string` |  | En pantalla chica, en qué grupo de la hoja de «⋮» sale y qué valor enseña a la derecha («Día»). Sin `group`, un filtro va a «Ver» y lo demás a «Hacer»; lo peligroso siempre va al final. |
 | `tone` | `"default" \| "danger"` | `"default"` | `danger` tiñe la acción destructiva. |
 | `countInLabel` | `boolean` |  | Añade el recuento a la etiqueta con varios marcados: «Duplicar (3)». |
 | `confirm` | `{ title: string; description?: string; confirmLabel?: string; cancelLabel?: string }` |  | Pide el sí antes de correr, para lo que no tiene vuelta (cancelar envíos, borrar). Pasa las acciones por `useRailConfirm(actions)` y monta el `dialog` que devuelve: la barra, el botón flotante y la cabecera preguntan con la misma ventana; `tone: "danger"` la vuelve destructiva. |
 | `blockedReason` | `string \| null` |  | Por qué no se puede ahora. La deja a la vista y apagada, con el motivo: explicar vale más que esconder. |
+
+## Cuándo usarlo
+
+- Una pantalla con lista concentra sus acciones, que cambian con lo marcado.
+
+Es otra pieza si:
+
+- No hay lista y la barra es a medida → `action-rail-shell`
+- Está dentro de un panel por pasos → `drawer-action-rail`
+- Es la acción de una sola fila → `row-actions-menu`
 
 ## Guías
 

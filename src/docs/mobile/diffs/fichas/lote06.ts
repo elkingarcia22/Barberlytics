@@ -302,7 +302,7 @@ export const SPECS_LOTE06: PieceSpecs = {
       },
       soloWeb: {
         web: "`title` a la vista, `hint`, `actions`, el icono de cada ficha y la rejilla.",
-        app: "No existen en la app: las acciones van al «⋯» y la pista al resumen de la lista.",
+        app: "No existen en la app: las acciones van a su fila y la pista al resumen de la lista.",
       },
     },
     references: [
@@ -474,7 +474,7 @@ export const SPECS_LOTE06: PieceSpecs = {
       },
       tocar: {
         web: "Clic en las migas, las acciones y las pestañas, o Tab y flechas con el teclado.",
-        app: "Atrás y el gesto del borde. La acción principal es el botón redondo de abajo y el «⋯» abre la hoja; cambiar de pestaña vibra.",
+        app: "Atrás y el gesto del borde. La acción principal está a la vista y «⋮» abre la hoja; cambiar de pestaña vibra.",
       },
       estados: {
         web: "Con pestañas, una sola (sin tira), cargando (solo las migas) y sin permiso con candado.",

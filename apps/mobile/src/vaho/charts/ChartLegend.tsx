@@ -29,7 +29,7 @@ export interface ChartLegendProps {
   onSelect?: (id: string) => void;
   /** La parte por la que se filtra. Pasarlo, aunque sea `null`, hace que cada toque filtre sin destacar antes. */
   selectedId?: string | null;
-  accessibilityLabel?: string;
+  "aria-label"?: string;
 }
 
 /**
@@ -37,7 +37,7 @@ export interface ChartLegendProps {
  * primer toque destaca la parte en la gráfica y el segundo abre su detalle. La gráfica va oculta al
  * lector: esto es lo que se lee.
  */
-export function ChartLegend({ items, focusId = null, onFocusChange, onSelect, selectedId, accessibilityLabel }: ChartLegendProps) {
+export function ChartLegend({ items, focusId = null, onFocusChange, onSelect, selectedId, "aria-label": accessibilityLabel }: ChartLegendProps) {
   const filters = selectedId !== undefined;
   const press = (id: string) => {
     if (onFocusChange && !filters) {

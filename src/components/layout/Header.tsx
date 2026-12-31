@@ -1,6 +1,7 @@
 import * as React from "react"
 import { Bell } from "@/icons/glyphs/Bell";
 import { Search } from "@/icons/glyphs/Search";
+import { useT } from "@/i18n"
 import { cn } from "@/lib/utils"
 import { Breadcrumbs } from "@/components/navigation"
 
@@ -12,6 +13,7 @@ interface HeaderProps extends React.HTMLAttributes<HTMLElement> {
 
 const Header = React.forwardRef<HTMLElement, HeaderProps>(
   ({ className, title, description, breadcrumbs = [], ...props }, ref) => {
+    const t = useT()
     return (
       <header
         ref={ref}
@@ -33,7 +35,7 @@ const Header = React.forwardRef<HTMLElement, HeaderProps>(
               {title}
             </h1>
             {description && (
-              <p className="text-xs text-text-muted">
+              <p className="text-xs text-text-muted lg:line-clamp-1">
                 {description}
               </p>
             )}
@@ -45,11 +47,11 @@ const Header = React.forwardRef<HTMLElement, HeaderProps>(
           {/* En el teléfono la búsqueda no cabe junto al título: vive en la lupa de la cabecera de la app. */}
           <div className="group relative max-lg:hidden">
             <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted transition-colors group-focus-within:text-primary" />
-            <div className="h-10 w-64 rounded-xl border border-input bg-surface-muted pl-10 pr-4 text-sm text-text-muted flex items-center transition-all focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/30">
-              Buscar en Barberlytics...
+            <div className="h-10 w-64 rounded-xl border border-input bg-surface-muted pl-10 pr-4 text-sm text-text-muted flex items-center transition focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/30">
+              {t("shell.searchBar")}
             </div>
           </div>
-          <button type="button" className="relative h-10 w-10 pointer-coarse:size-11 flex items-center justify-center rounded-lg hover:bg-surface-muted transition-all duration-200">
+          <button type="button" aria-label={t("shell.notifications")} className="relative h-10 w-10 pointer-coarse:size-11 flex items-center justify-center rounded-lg hover:bg-surface-muted transition duration-moderate">
             <Bell size={20} className="text-text-secondary" />
             <span className="absolute top-2.5 right-2.5 h-2 w-2 rounded-full bg-status-negative border-2 border-card" />
           </button>

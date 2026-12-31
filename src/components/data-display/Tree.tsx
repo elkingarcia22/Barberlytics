@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useT } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -93,10 +94,12 @@ export function Tree({
   onSelectedChange,
   selectable = "none",
   size = "default",
-  emptyLabel = "Sin elementos",
+  emptyLabel: emptyLabelProp,
   className,
   ...props
 }: TreeProps) {
+  const t = useT();
+  const emptyLabel = emptyLabelProp ?? t("table.noItems");
   const [expanded, commitExpanded] = useControllableSet(expandedIds, defaultExpandedIds, onExpandedChange);
   const [selected, commitSelected] = useControllableSet(selectedIds, defaultSelectedIds, onSelectedChange);
 
@@ -205,6 +208,7 @@ export function Tree({
           // Sin `aria-labelledby` el nombre del nodo incluiría el de toda su
           // descendencia: el <li> también envuelve al grupo de hijos.
           aria-labelledby={`${labelBaseId}-${node.id}`}
+          aria-describedby={typeof node.count === "number" ? `${labelBaseId}-${node.id}-count` : undefined}
           aria-level={level}
           aria-expanded={hasChildren ? isExpanded : undefined}
           aria-selected={selectable === "none" ? undefined : isSelected}
@@ -283,7 +287,7 @@ export function Tree({
             </span>
 
             {typeof node.count === "number" && (
-              <Badge variant="neutral" className="shrink-0 tabular-nums">
+              <Badge id={`${labelBaseId}-${node.id}-count`} variant="neutral" className="shrink-0 tabular-nums">
                 {node.count}
               </Badge>
             )}

@@ -180,7 +180,7 @@ function TodayAppointments({ appointments, ctx, now, date }: DayProps) {
         </View>
       </InfoCard>
       {next.length > 0 ? (
-        <ListSection title="Lo que sigue">
+        <ListSection records title="Lo que sigue">
           {[
             ...next.slice(0, NEXT_SHOWN).map((appointment) => (
               <ListItem key={appointment.id} title={nameOf(appointment, ctx)} description={lineOf(appointment, ctx)} meta={clock(appointmentStart(appointment))} onPress={() => openAppointment(appointment.id, date)} />

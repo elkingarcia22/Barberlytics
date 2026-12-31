@@ -73,7 +73,7 @@ export function RoleMenu({ roles, activeRole, onSelectRole, onDone, trigger = "r
             <UserCog className="h-4 w-4 shrink-0 text-text-muted" strokeWidth={2} />
             <span className="flex-1 text-left">{t("shell.changeRole")}</span>
             <ChevronRight
-              className={cn("h-4 w-4 shrink-0 text-text-muted transition-transform duration-200", open && "translate-x-0.5")}
+              className={cn("h-4 w-4 shrink-0 text-text-muted transition-transform duration-moderate", open && "translate-x-0.5")}
               strokeWidth={2}
             />
           </button>
@@ -87,7 +87,7 @@ export function RoleMenu({ roles, activeRole, onSelectRole, onDone, trigger = "r
         collisionPadding={12}
         className={cn("w-[252px] gap-0", SHELL_MENU_PANEL)}
       >
-        <p className="px-3 pb-1 pt-0.5 text-[11px] font-bold uppercase tracking-wide text-text-muted">
+        <p className="px-3 pb-1 pt-0.5 text-caption font-bold uppercase tracking-wide text-text-muted">
           {t("shell.viewAs")}
         </p>
         <div role="radiogroup" aria-label={t("shell.activeRole")} className="flex flex-col">
@@ -113,13 +113,13 @@ export function RoleMenu({ roles, activeRole, onSelectRole, onDone, trigger = "r
                 <span className="min-w-0 flex-1">
                   <span
                     className={cn(
-                      "block truncate text-[13px]",
+                      "block truncate text-ui",
                       isActive ? "font-bold text-text-primary" : "font-semibold text-text-secondary"
                     )}
                   >
                     {role.label}
                   </span>
-                  <span className="mt-0.5 block text-[11px] leading-snug text-text-muted">{role.description}</span>
+                  <span className="mt-0.5 block text-caption leading-snug text-text-muted lg:line-clamp-1">{role.description}</span>
                 </span>
                 {isActive && <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" strokeWidth={2.5} />}
               </button>

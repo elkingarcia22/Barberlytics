@@ -34,7 +34,8 @@ export function PersonalizationMenu({ onOpen, className, style }: Personalizatio
         onOpen();
       }}
       className={cn(
-        "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-text-secondary transition-colors hover:bg-background hover:text-text-primary",
+        // Las medidas de las filas de `DropdownMenu`, para que iconos, textos y flechas caigan en la misma columna.
+        "flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm transition-colors hover:bg-accent hover:text-accent-foreground",
         className
       )}
       style={style}
@@ -42,7 +43,7 @@ export function PersonalizationMenu({ onOpen, className, style }: Personalizatio
       <Palette className="h-4 w-4 shrink-0 text-text-muted" strokeWidth={2} />
       <span className="flex-1 text-left">{t("shell.personalization")}</span>
       <ThemeSwatch preset={preset} className="size-3.5" />
-      <ChevronRight className="h-4 w-4 shrink-0 text-text-muted" strokeWidth={2} />
+      <ChevronRight className="size-4 shrink-0" />
     </button>
   );
 }

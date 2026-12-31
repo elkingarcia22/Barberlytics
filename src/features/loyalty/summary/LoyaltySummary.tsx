@@ -15,10 +15,9 @@ import { useMoney } from "@/features/calendar/calendarFormat";
 import { STAGES, STAGE_KEYS } from "@/features/customers2/bookModel";
 import { useMomentImpactQuery, useTouchSummaryQuery } from "@/features/customers2/queries";
 import { useAccess } from "@/features/access";
-import { clientRowsOf, type ClientSatisfaction } from "@/features/customers2/satisfaction/clientSatisfaction";
-import { DEFAULT_PERIOD, deltaOf, inPeriod, summaryOf, type SatisfactionSummary } from "@/features/customers2/satisfaction/satisfactionModel";
+import { deltaOf, summaryOf } from "@/features/customers2/satisfaction/satisfactionModel";
 import { useSatisfactionQuery, useSurveySettingsQuery } from "@/features/customers2/satisfaction/satisfactionQueries";
-import { DEFAULT_SURVEY_SETTINGS, type SatisfactionReport, type SatisfactionResponse } from "@/features/customers2/satisfaction/satisfactionTypes";
+import { DEFAULT_SURVEY_SETTINGS, type SatisfactionReport } from "@/features/customers2/satisfaction/satisfactionTypes";
 import type { MomentImpact, PromoAnswer, TouchKind, TouchSummary, TouchedClient } from "@/features/customers2/touches";
 import { FieldAction } from "@/features/customers2/v2/profileActions";
 import { pct } from "@/features/marketing/campaignsModel";
@@ -34,16 +33,14 @@ import { RecoveryGauge } from "./RecoveryGauge";
 import { ClientHealthCard, SentimentCard } from "./SatisfactionHealth";
 import { StarsByMonth } from "./StarsByMonth";
 import { SummaryFilterBar } from "./SummaryFilterBar";
-import { hasRange, inWindow, monthsOfWindow, parseSummaryFilters, previousWindowOf, scopeResponses, touchFiltersOf, windowOf, writeSummaryFilters, type SummaryFilters } from "./summaryFilters";
-import { OPINION_MONTHS, TOUCH_KINDS, broughtIn, broughtTotalsOf, monthDate, opinionMonthsIn, opinionMonthsOf, type OpinionMonth } from "./summaryModel";
+import { hasRange, parseSummaryFilters, touchFiltersOf, writeSummaryFilters, type SummaryFilters } from "./summaryFilters";
+import { OPINION_MONTHS, TOUCH_KINDS, broughtIn, broughtTotalsOf, monthDate, type OpinionMonth } from "./summaryModel";
+import { barbersOf, opinionViewOf, servicesOf, type OpinionView } from "./opinionView";
 import { ThemesRadar } from "./ThemesRadar";
 
 const MONTH: Intl.DateTimeFormatOptions = { month: "short" };
 /** Alto de las dos gráficas grandes: lo que mide el anillo que va a su lado. */
 const MAIN_CHART_HEIGHT = 260;
-/** Lo que guarda la encuesta: un periodo sin inicio empieza ahí. */
-const SURVEY_KEPT_DAYS = 180;
-const DAY_MS = 86_400_000;
 
 /**
  * Fidelización › Métricas: el tablero de si los clientes quieren volver, con el lenguaje de Métricas y de la ficha.
@@ -67,7 +64,7 @@ export function LoyaltySummary() {
   const branchItems = React.useMemo(() => (satisfaction.data?.items ?? []).filter((item) => item.branchId === branchId), [satisfaction.data, branchId]);
   const opinion = React.useMemo(() => opinionViewOf(branchItems, filters, now), [branchItems, filters, now]);
   const barbers = React.useMemo(() => barbersOf(branchItems), [branchItems]);
-  const services = React.useMemo(() => [...new Set(branchItems.map((item) => item.service).filter(Boolean))].sort((a, b) => a.localeCompare(b)), [branchItems]);
+  const services = React.useMemo(() => servicesOf(branchItems), [branchItems]);
   // Sin respuestas o sin toques no hay tablero: si alguna falló, se dice y se puede reintentar; si no, se espera.
   const failed = [satisfaction, touches].find((query) => query.isError);
   if (failed) {
@@ -114,39 +111,6 @@ function satisfactionLink(filters: SummaryFilters, extra: Record<string, string>
   const params = writeSummaryFilters(new URLSearchParams(), filters);
   for (const [key, value] of Object.entries(extra)) params.set(key, value);
   return `${LOYALTY_PATH.satisfaction}?${params}`;
-}
-
-interface OpinionView {
-  months: OpinionMonth[];
-  /** El plazo del pulso y el de antes, para su comparación. */
-  current: SatisfactionSummary;
-  previous: SatisfactionSummary;
-  /** Las respuestas de los meses que se ven: lo de debajo del pulso cuadra con la gráfica. */
-  shown: SatisfactionResponse[];
-  /** Los clientes que calificaron: sin periodo, con todo lo guardado, como en Satisfacción. */
-  clients: ClientSatisfaction[];
-}
-
-/**
- * La encuesta según los filtros. Sin periodo, los seis meses de la gráfica y el pulso de 90 días frente a los 90 de
- * antes; con periodo, sus meses y el pulso del periodo frente al de igual largo justo antes.
- */
-function opinionViewOf(items: readonly SatisfactionResponse[], filters: SummaryFilters, now: Date): OpinionView {
-  const scoped = scopeResponses(items, filters);
-  const window = windowOf(filters, now, new Date(now.getTime() - SURVEY_KEPT_DAYS * DAY_MS));
-  if (!window) {
-    const months = opinionMonthsOf(scoped, now);
-    return { months, current: summaryOf(inPeriod(scoped, DEFAULT_PERIOD, now), 0), previous: summaryOf(inPeriod(scoped, DEFAULT_PERIOD, now, 1), 0), shown: months.flatMap((row) => row.items), clients: clientRowsOf(scoped, now) };
-  }
-  const shown = inWindow(scoped, window);
-  return { months: opinionMonthsIn(shown, monthsOfWindow(window)), current: summaryOf(shown, 0), previous: summaryOf(inWindow(scoped, previousWindowOf(window)), 0), shown, clients: clientRowsOf(shown, now) };
-}
-
-/** Los barberos que tienen respuestas en la sede, por nombre. */
-function barbersOf(items: readonly SatisfactionResponse[]): { id: string; name: string }[] {
-  const byId = new Map<string, string>();
-  for (const item of items) if (item.barberId) byId.set(item.barberId, item.barberName);
-  return [...byId].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name));
 }
 
 interface DashboardProps {

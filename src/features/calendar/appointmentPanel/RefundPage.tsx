@@ -1,17 +1,15 @@
 import * as React from "react";
 import { Minus } from "@/icons/glyphs/Minus";
 import { Plus } from "@/icons/glyphs/Plus";
-import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { Field, NumberField } from "@/components/forms";
 import { SegmentedControl, SelectableRow } from "@/components/selection";
 import { Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import type { ModelContext } from "../calendarModel";
 import { ProductThumb, ServiceThumb } from "../calendarShared";
 import { useRefundAppointment } from "../queries";
-import type { RefundItem } from "../types";
+import type { Refund, RefundItem } from "../types";
 import { PanelQuestion } from "./bookingStyle";
 import type { AppointmentModel } from "./useAppointmentModel";
 import { useCurrencyInput } from "@/features/branches";
@@ -20,18 +18,39 @@ import { WalletReturnRow } from "./WalletReturnRow";
 import { walletAmountOf } from "./walletAmount";
 import { WRAP_BUTTON } from "../compact/wrapButton";
 import { PanelBox } from "@/components/panel";
+import { PanelSubpage } from "./bookingStyle";
+import { RefundWhyFields } from "@/features/transactions/refund/RefundWhyFields";
+import { useRefundWhy } from "@/features/transactions/refund/useRefundWhy";
 import { toastError } from "@/lib/query";
+import { RefundResult } from "./RefundResult";
 
 /**
  * Devolver, dentro del panel (no en un modal ni en otra pantalla): se marca
  * qué se devuelve —cada servicio, los productos con cuántos (vuelven al
  * inventario) y la propina— y sale el monto con su parte de impuesto; o se
- * escribe otro. A dónde vuelve el dinero y por qué. Lo ya devuelto se descuenta.
+ * escribe otro. A dónde vuelve el dinero, por qué y quién devuelve. Lo ya
+ * devuelto se descuenta. Al terminar queda el resultado, con su referencia.
  */
 
 const cents = (value: number): number => Math.round(value * 100) / 100;
 
-export function RefundPage({ model, ctx, onDone }: { model: AppointmentModel; ctx: ModelContext; onDone: () => void }) {
+interface RefundPageProps {
+  model: AppointmentModel;
+  ctx: ModelContext;
+  onDone: () => void;
+}
+
+export function RefundPage(props: RefundPageProps) {
+  const t = useAppT();
+  const [result, setResult] = React.useState<{ refund: Refund; items: readonly string[] } | null>(null);
+  return (
+    <PanelSubpage title={t(result ? "calendar.refund.result.title" : "calendar.refund.title")} onBack={props.onDone}>
+      {result ? <RefundResult {...result} ctx={props.ctx} onDone={props.onDone} /> : <RefundForm {...props} onRefunded={(refund, items) => setResult({ refund, items })} />}
+    </PanelSubpage>
+  );
+}
+
+function RefundForm({ model, ctx, onDone, onRefunded }: RefundPageProps & { onRefunded: (refund: Refund, items: readonly string[]) => void }) {
   const { symbol: currencySymbol } = useCurrencyInput();
   const t = useAppT();
   const refund = useRefundAppointment();
@@ -53,7 +72,7 @@ export function RefundPage({ model, ctx, onDone }: { model: AppointmentModel; ct
   const [withTip, setWithTip] = React.useState(false);
   const [custom, setCustom] = React.useState<number | null>(null);
   const [to, setTo] = React.useState<"cash" | "card">(payment?.method === "cash" ? "cash" : "card");
-  const [reason, setReason] = React.useState("");
+  const why = useRefundWhy(appointment.id);
   // Lo que pagó con lo suyo vuelve a lo suyo (no en dinero), una sola vez: marcado de entrada si aún no se devolvió.
   const walletReturned = refunds.some((item) => item.wallet);
   const [giveWallet, setGiveWallet] = React.useState(Boolean(payment?.wallet) && !walletReturned);
@@ -72,25 +91,30 @@ export function RefundPage({ model, ctx, onDone }: { model: AppointmentModel; ct
   const refundable = Math.max(0, cents(payment.total - alreadyRefunded - covered));
   const withWallet = giveWallet && Boolean(payment.wallet) && !walletReturned;
   const amount = Math.min(refundable, custom ?? fromLines);
-  const valid = (amount > 0 || withWallet) && reason.trim().length >= 3;
+  const valid = (amount > 0 || withWallet) && why.input !== null;
 
   const toggleService = (key: string) => setServices((current) => (current.includes(key) ? current.filter((item) => item !== key) : [...current, key]));
   const setQty = (productId: string, qty: number, max: number) => setProducts((current) => ({ ...current, [productId]: Math.max(0, Math.min(max, qty)) }));
 
   const submit = () => {
+    if (!why.input) return;
     const items: RefundItem[] = [
       ...serviceLines.filter((line) => services.includes(line.key)).map((line) => ({ kind: "service" as const, id: line.id, qty: 1, amount: line.amount })),
       ...productLines.filter((line) => (products[line.product.id] ?? 0) > 0).map((line) => ({ kind: "product" as const, id: line.product.id, qty: products[line.product.id], amount: cents(line.unit * products[line.product.id]) })),
       ...(withTip && tipLeft > 0 ? [{ kind: "tip" as const, id: "tip", qty: 1, amount: tipLeft }] : []),
     ];
     refund.mutate(
-      { id: appointment.id, input: { amount: Math.max(0, amount), reason: reason.trim(), to, ...(items.length > 0 ? { items } : {}), ...(withWallet ? { returnWallet: true } : {}) } },
+      { id: appointment.id, input: { amount: Math.max(0, amount), ...why.input, to, ...(items.length > 0 ? { items } : {}), ...(withWallet ? { returnWallet: true } : {}) } },
       {
-        onSuccess: () => {
-          const walletLine = withWallet ? [t("calendar.refund.wallet.toast", { amount: ctx.formatMoney(covered) })] : [];
-          if (amount > 0) toast.success(t("calendar.refund.done", { amount: ctx.formatMoney(amount) }), { description: [t(to === "cash" ? "calendar.refund.toCash" : "calendar.refund.toCard"), ...walletLine].join(" · ") });
-          else toast.success(walletLine[0]);
-          onDone();
+        onSuccess: (updated) => {
+          // Lo que pasó se lee en el resultado: sin aviso encima.
+          const last = updated.refunds?.at(-1);
+          if (!last) return onDone();
+          onRefunded(last, [
+            ...serviceLines.filter((line) => services.includes(line.key)).map((line) => line.name),
+            ...productLines.filter((line) => (products[line.product.id] ?? 0) > 0).map((line) => `${line.product.name} × ${products[line.product.id]}`),
+            ...(withTip && tipLeft > 0 ? [t("calendar.checkout.tip")] : []),
+          ]);
         },
         onError: toastError,
       }
@@ -126,7 +150,7 @@ export function RefundPage({ model, ctx, onDone }: { model: AppointmentModel; ct
                   <Text weight="medium" truncate>
                     {line.product.name}
                   </Text>
-                  <Text size="xs" tone="muted">
+                  <Text size="ui" tone="muted">
                     {t("calendar.refund.productHint", { left: line.left, price: ctx.formatMoney(lineValue(line.unit)) })}
                   </Text>
                 </span>
@@ -180,9 +204,7 @@ export function RefundPage({ model, ctx, onDone }: { model: AppointmentModel; ct
         />
       </PanelQuestion>
 
-      <PanelQuestion title={t("calendar.refund.why")}>
-        <Input value={reason} onChange={(event) => setReason(event.target.value)} placeholder={t("calendar.refund.whyPlaceholder")} aria-label={t("calendar.refund.why")} data-testid="panel-refund-reason" />
-      </PanelQuestion>
+      <RefundWhyFields why={why} />
 
       <PanelFooter>
         <Button size="lg" variant="destructive" className={WRAP_BUTTON} disabled={!valid || refund.isPending} onClick={submit} data-testid="panel-refund-submit">

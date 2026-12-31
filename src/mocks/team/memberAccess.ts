@@ -3,7 +3,7 @@ import type { MockTeamMember, MockTeamRole } from "./seed";
 
 /**
  * Quién puede tocar a quién en el equipo, visto por el servidor (docs/API_CONTRACT.md, «Equipo»), y cómo
- * sale la cuenta bancaria: siempre enmascarada; el número completo solo con `GET …/bank` y la identidad
+ * salen la cuenta bancaria y el documento: siempre enmascarados; el número completo solo con `GET …/bank` y la identidad
  * confirmada.
  */
 
@@ -31,7 +31,7 @@ export const isMaskedAccount = (value: unknown): boolean => typeof value === "st
 
 /** La ficha con la cuenta bancaria enmascarada: así sale siempre del servidor. */
 export const withMaskedBank = (member: MockTeamMember): MockTeamMember =>
-  member.payments ? { ...member, payments: { ...member.payments, accountNumber: maskAccount(member.payments.accountNumber) } } : member;
+  member.payments ? { ...member, payments: { ...member.payments, accountNumber: maskAccount(member.payments.accountNumber), documentNumber: maskAccount(member.payments.documentNumber ?? "") } } : member;
 
 /** Lo que ve de un colega quien no gestiona al equipo: sin contacto ni dinero. */
 export const redactFor = (session: MockSession | null, member: MockTeamMember): MockTeamMember =>

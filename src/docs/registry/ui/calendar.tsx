@@ -178,6 +178,13 @@ const [range, setRange] = React.useState<DateRange | undefined>({ from: today, t
     { name: "buttonVariant", type: "ButtonProps[\"variant\"]", default: '"ghost"', description: "Variante de los botones de navegación de mes." },
     { name: "...props", type: "DayPickerProps", description: "Cualquier otra prop de react-day-picker (defaultMonth, fromDate, toDate, etc.)." },
   ],
+  choose: {
+    when: ["La cuadrícula del mes está a la vista o se arma un selector propio."],
+    instead: [
+      { need: "Es un campo de fecha en un formulario", use: "date-picker" },
+      { need: "Se muestran citas en los días", use: "event-calendar" },
+    ],
+  },
   guidelines: {
     do: ["Pasa siempre `locale={es}` en interfaces en español.", "Deshabilita explícitamente las fechas no válidas en lugar de validar después.", "Usa dos meses cuando se eligen rangos de más de una semana."],
     dont: ["No lo muestres en línea en formularios densos; envuélvelo en un Popover.", "No cambies `--cell-size` por componente; ajústalo con `className` solo si es imprescindible.", "No uses `dropdown` sin acotar el rango de años con `fromYear`/`toYear`."],

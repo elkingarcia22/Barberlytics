@@ -139,10 +139,10 @@ describe("BarList", () => {
     expect(screen.queryByRole("button", { selected: true })).toBeNull();
   });
   test("con detalle, el toque lo abre", async () => {
-    const onItemClick = jest.fn();
-    await renderVaho(<BarList items={items} onItemClick={onItemClick} />);
+    const onItemPress = jest.fn();
+    await renderVaho(<BarList items={items} onItemPress={onItemPress} />);
     await fireEvent.press(screen.getByLabelText("Mateo, 9, 1.º de 2"));
-    expect(onItemClick).toHaveBeenCalledWith("b");
+    expect(onItemPress).toHaveBeenCalledWith("b");
   });
 });
 

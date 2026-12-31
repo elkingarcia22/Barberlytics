@@ -188,9 +188,9 @@ export function HeatmapExplorer({
     <section className={cn("flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border/60 bg-surface shadow-card", className)} aria-label={title} data-testid={testId}>
       <header className="flex flex-col gap-3 p-card pb-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex min-w-0 flex-col gap-1">
+          <div className="flex min-w-0 flex-col gap-1 lg:flex-1 lg:basis-48">
             <h3 className="text-sm font-semibold text-text-primary">{title}</h3>
-            {description ? <p className="text-xs text-text-muted">{description}</p> : null}
+            {description ? <p className="text-xs text-text-muted lg:line-clamp-1">{description}</p> : null}
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {controls}

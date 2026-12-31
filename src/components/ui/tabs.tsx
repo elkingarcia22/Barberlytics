@@ -5,6 +5,7 @@ import { Tabs as TabsPrimitive } from "radix-ui"
 import { motion } from "framer-motion"
 
 import { cn } from "@/lib/utils"
+import { SELECTED_SEGMENT } from "@/components/ui/selectedSegment"
 
 export type TabsVariant = "view" | "page"
 
@@ -88,7 +89,7 @@ const TabsTrigger = React.forwardRef<
       ref={ref}
       value={value}
       className={cn(
-        "relative inline-flex h-full items-center justify-center gap-2 whitespace-nowrap px-3 py-0 text-[13px] font-medium ring-offset-background transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:font-semibold",
+        "relative inline-flex h-full items-center justify-center gap-2 whitespace-nowrap px-3 py-0 text-ui font-medium ring-offset-background transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:font-semibold",
         variant === "page"
           ? "rounded-sm data-[state=active]:text-primary-foreground"
           : "rounded-md data-[state=active]:text-primary",
@@ -100,8 +101,8 @@ const TabsTrigger = React.forwardRef<
         <motion.div
           layoutId={`tabs-bg-${id}`}
           className={cn(
-            "absolute inset-0 z-0",
-            variant === "page" ? "rounded-sm bg-primary" : "rounded-md bg-surface shadow-card ring-1 ring-border"
+            "absolute inset-0 z-base",
+            variant === "page" ? "rounded-sm bg-primary" : cn("rounded-md", SELECTED_SEGMENT)
           )}
           initial={false}
           transition={{
@@ -112,7 +113,7 @@ const TabsTrigger = React.forwardRef<
           }}
         />
       )}
-      <span className="relative z-10 flex items-center justify-center gap-2">{children}</span>
+      <span className="relative z-raised flex items-center justify-center gap-2">{children}</span>
     </TabsPrimitive.Trigger>
   )
 })

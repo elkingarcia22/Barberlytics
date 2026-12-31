@@ -1,5 +1,5 @@
 import type { SearchableSelectOption } from "@/components/forms";
-import { appointmentRange, findClient, priceFor, servicesOf, type ModelContext } from "../calendarModel";
+import { appointmentRange, findBarber, findClient, priceFor, servicesOf, type ModelContext } from "../calendarModel";
 import { personSearchText } from "@/lib/search/personSearch";
 import { ClientAvatar, ProductThumb, ServiceThumb } from "../calendarShared";
 import type { Appointment } from "../types";
@@ -15,12 +15,12 @@ export function productOptions(ctx: ModelContext): SearchableSelectOption[] {
   return ctx.catalog.products.map((item) => ({ value: item.id, label: item.name, description: `${item.category} · ${ctx.formatMoney(item.price)}`, leading: <ProductThumb product={item} /> }));
 }
 
-/** Las citas del día sin cobrar que todavía no están en el cobro. */
+/** Las citas del día sin cobrar que todavía no están en el cobro, con su barbero: escribir su nombre deja solo las suyas. */
 export function visitOptions(checkout: CheckoutController, ctx: ModelContext): SearchableSelectOption[] {
   return checkout.candidates
     .filter((item) => !checkout.extras.some((extra) => extra.id === item.id))
     .map((item) => {
       const client = findClient(ctx.catalog, item.clientId);
-      return { value: item.id, label: client?.name ?? checkout.t("calendar.clientType.walkin"), description: `${appointmentRange(item, ctx.intl)} · ${servicesOf(ctx.catalog, item).map((service) => service.name).join(" + ")}`, keywords: client ? personSearchText(client) : undefined, leading: <ClientAvatar client={client} size="sm" /> };
+      return { value: item.id, label: client?.name ?? checkout.t("calendar.clientType.walkin"), description: `${findBarber(ctx.catalog, item.barberId)?.name ?? ""} · ${appointmentRange(item, ctx.intl)} · ${servicesOf(ctx.catalog, item).map((service) => service.name).join(" + ")}`, keywords: client ? personSearchText(client) : undefined, leading: <ClientAvatar client={client} size="sm" /> };
     });
 }

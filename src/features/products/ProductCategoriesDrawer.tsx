@@ -1,7 +1,10 @@
 import * as React from "react";
+import { useNavigate } from "react-router";
+import { Package } from "@/icons/glyphs/Package";
 import { useAppT } from "@/app/i18n";
 import { CategoriesDrawer, type CategoriesDrawerMessages } from "@/features/catalog/CategoriesDrawer";
-import { useRemoveProductCategory, useSaveProductCategory } from "./queries";
+import { ProductGlyph } from "./productsShared";
+import { useAssignProductCategory, useRemoveProductCategory, useSaveProductCategory } from "./queries";
 import { UNCATEGORIZED_PRODUCT_ID, type CatalogProduct, type ProductCategory } from "./types";
 
 export interface ProductCategoriesDrawerProps {
@@ -18,6 +21,8 @@ export interface ProductCategoriesDrawerProps {
 /** Las categorías de productos: el panel compartido del catálogo, con sus textos y sus mutaciones. */
 export function ProductCategoriesDrawer({ open, onOpenChange, categories, items, canCreate, canEdit, canDelete }: ProductCategoriesDrawerProps) {
   const t = useAppT();
+  const navigate = useNavigate();
+  const assign = useAssignProductCategory();
   const save = useSaveProductCategory();
   const remove = useRemoveProductCategory();
 
@@ -40,6 +45,11 @@ export function ProductCategoriesDrawer({ open, onOpenChange, categories, items,
       saved: t("products.category.saved"),
       removed: t("products.category.removed"),
       remove: t("action.delete"),
+      empty: t("products.category.empty"),
+      pickTitle: t("products.category.pick"),
+      pickHint: t("products.category.pickHint"),
+      pickSearch: t("products.category.pickSearch"),
+      assigned: t("products.category.assigned"),
       count: (count) => t("products.category.count", { count }),
       editAria: (name) => t("products.category.editAria", { name }),
       removeAria: (name) => t("products.category.removeAria", { name }),
@@ -54,12 +64,16 @@ export function ProductCategoriesDrawer({ open, onOpenChange, categories, items,
       open={open}
       onOpenChange={onOpenChange}
       categories={categories}
-      countOf={(id) => items.filter((item) => item.categoryId === id).length}
+      items={items.map((item) => ({ id: item.id, name: item.name, categoryId: item.categoryId, detail: item.brand ?? undefined, leading: <ProductGlyph imageUrl={item.imageUrl} />, active: item.active }))}
+      onOpenItem={(id) => navigate(`/productos/${id}`)}
+      photoIcon={<Package />}
+      onAssign={(id, change) => assign.mutateAsync({ id, change })}
+      assigning={assign.isPending}
       fixedId={UNCATEGORIZED_PRODUCT_ID}
       messages={messages}
       saving={save.isPending}
       removing={remove.isPending}
-      onSave={(id, input) => save.mutateAsync({ id, input: { name: input.name, description: input.description } })}
+      onSave={(id, input) => save.mutateAsync({ id, input: { name: input.name, description: input.description, imageUrl: input.imageUrl } })}
       onRemove={(id) => remove.mutateAsync(id)}
       canCreate={canCreate}
       canEdit={canEdit}

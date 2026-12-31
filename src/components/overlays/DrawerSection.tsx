@@ -95,7 +95,7 @@ export function DrawerSection({
         className={cn(
           isOpen && "border-b border-border/50 pb-3",
           stickyHeader &&
-            "sticky top-0 z-10 -mx-3.5 -mt-3.5 rounded-t-2xl bg-surface px-3.5 pt-3.5"
+            "sticky top-0 z-raised -mx-3.5 -mt-3.5 rounded-t-2xl bg-surface px-3.5 pt-3.5"
         )}
       >
         <header
@@ -126,16 +126,16 @@ export function DrawerSection({
           </span>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <h3 className="text-[13.5px] font-semibold leading-tight text-text-primary">
+              <h3 className="text-sm font-semibold leading-tight text-text-primary">
                 {title}
               </h3>
               {badge && (
-                <span className="rounded-full bg-surface-muted px-2 py-0.5 text-[11px] font-semibold tabular-nums text-text-secondary">
+                <span className="rounded-full bg-surface-muted px-2 py-0.5 text-caption font-semibold tabular-nums text-text-secondary">
                   {badge}
                 </span>
               )}
             </div>
-            <p className="mt-0.5 text-[12px] leading-relaxed text-text-muted">{hint}</p>
+            <p className="mt-0.5 text-label leading-relaxed text-text-muted lg:line-clamp-1">{hint}</p>
           </div>
           {action && (
             <div className="shrink-0" onClick={(event) => event.stopPropagation()}>
@@ -145,7 +145,7 @@ export function DrawerSection({
           {collapsible && (
             <ChevronDown
               className={cn(
-                "mt-1 size-4 shrink-0 text-text-muted transition-transform duration-200",
+                "mt-1 size-4 shrink-0 text-text-muted transition-transform duration-moderate",
                 open && "rotate-180"
               )}
               strokeWidth={2.3}

@@ -7,8 +7,10 @@ import { taxInclusive } from "../settings/branchRules";
 import { memberName, type MockCompensation, type MockTeamMember } from "../team/seed";
 import type { MockLoan, MockPayrollAdjustment } from "./state";
 import type { MockSale } from "../calendar/seed";
-import { itemTaxPercent } from "../settings/branchRules";
+import { catalogTaxRate, itemTaxPercent } from "../settings/branchRules";
+import { sectionOf } from "../settings/sections";
 import { payCycleWindow, shiftPayCycle } from "@/features/payroll/payCycle";
+import { progressiveCommission, tierPercent, type ScaleMode } from "@/features/payroll/scale";
 import { isNewToBarber, type EngineVisit } from "@/features/customers/engine";
 
 /**
@@ -19,6 +21,8 @@ import { isNewToBarber, type EngineVisit } from "@/features/customers/engine";
  *   el descuento que se le hizo al cliente, el impuesto si va incluido en el precio y el costo.
  * - En escala, el tramo sale de lo vendido en el **ciclo de pago** (Configuración › Nómina), no del
  *   rango que se esté mirando: el mismo barbero cae en el mismo tramo en el día, la semana o el mes.
+ *   Desde cero, ese tramo vale para toda la venta; por tramos, cada parte paga el suyo.
+ * - La comisión extra de un servicio es dinero y se suma a la comisión de esa cita (no con salario ni renta).
  * - Las deducciones de la renta son un porcentaje de la venta, como las pide su ficha.
  * - Con renta, importa quién tiene el dinero: lo que entró por la caja de la barbería (tarjeta,
  *   enlace, pago en línea) es del barbero y la barbería se lo guarda; lo que cobró él en efectivo ya
@@ -49,16 +53,16 @@ interface CycleSettings {
   tipPool?: { enabled: boolean; percent: number; split: "hours" | "equal" };
 }
 
-const commissionSettings = (): CommissionSettings => db.settings.sections.commissions as unknown as CommissionSettings;
-const cycleSettings = (): CycleSettings => db.settings.sections.payrollCycle as unknown as CycleSettings;
+export const commissionSettings = (branchId?: string): CommissionSettings => sectionOf("commissions", branchId) as unknown as CommissionSettings;
+export const cycleSettings = (branchId?: string): CycleSettings => sectionOf("payrollCycle", branchId) as unknown as CycleSettings;
 
-const payoutOf = (member: MockTeamMember): Payout => (member.role === "barbero-renta" ? "rent" : member.compensation?.type === "salary" ? "salary" : "commission");
+export const payoutOf = (member: MockTeamMember): Payout => (member.role === "barbero-renta" ? "rent" : member.compensation?.type === "salary" ? "salary" : "commission");
 
 /**
  * Quién trajo al cliente decide la regla; la más específica gana. Un cliente es nuevo una sola vez:
  * con la etiqueta «nuevo», solo su primera cita cobrada del periodo (`firstVisits`) paga como nueva.
  */
-function ruleOf(appointment: MockAppointment, firstVisits: ReadonlySet<string>, newToBarber?: (appointment: MockAppointment) => boolean): Rule {
+export function ruleOf(appointment: MockAppointment, firstVisits: ReadonlySet<string>, newToBarber?: (appointment: MockAppointment) => boolean): Rule {
   if (appointment.walkIn) return "walkIn";
   if (appointment.requestedBarberId === null) return "noPreference";
   const client = db.calendar.clients.find((item) => item.id === appointment.clientId);
@@ -101,21 +105,41 @@ function newToBarberCheck(appointments: readonly MockAppointment[]): (appointmen
   };
 }
 
-/** El porcentaje de la regla; si no tiene uno propio, el básico. En escala, el del tramo alcanzado en el ciclo. */
-function rateOf(compensation: MockCompensation, rule: Rule, cycleSales: number): number {
-  if (compensation.type === "scale" && compensation.scale.length > 0) {
-    const tier = [...compensation.scale].sort((a, b) => b.from - a.from).find((item) => cycleSales >= item.from);
-    return tier?.percent ?? compensation.basic;
-  }
+/** El porcentaje de la regla; si no tiene uno propio, el básico. */
+export function rateOf(compensation: MockCompensation, rule: Rule): number {
   const own = rule === "basic" ? null : compensation[rule];
   return own ?? compensation.basic;
+}
+
+const percentCommission = (rate: number, sale: number): { rate: number; commission: number } => ({ rate, commission: round((sale * rate) / 100) });
+
+export const paysByScale = (compensation: MockCompensation): boolean => compensation.type === "scale" && compensation.scale.length > 0;
+
+/** Una venta del ciclo, en orden: con ella se sabe cuánto llevaba vendido antes. */
+interface LedgerEntry {
+  key: string;
+  at: number;
+  amount: number;
+}
+
+/** Lo que deja una venta con escala: desde cero, el tramo alcanzado en el ciclo; por tramos, el de cada parte. */
+function scaleCommission(entries: readonly LedgerEntry[], key: string, amount: number, tiers: MockCompensation["scale"], base: number, mode: ScaleMode): { rate: number; commission: number } {
+  if (mode === "zero") {
+    const rate = tierPercent(tiers, base, round(entries.reduce((sum, entry) => sum + entry.amount, 0)));
+    return { rate, commission: round((amount * rate) / 100) };
+  }
+  const index = entries.findIndex((entry) => entry.key === key);
+  const before = round(entries.slice(0, Math.max(0, index)).reduce((sum, entry) => sum + entry.amount, 0));
+  const commission = progressiveCommission(tiers, base, before, amount);
+  // El porcentaje que se lee es el que de verdad salió: una venta puede quedar entre dos tramos.
+  return { rate: amount > 0 ? round((commission / amount) * 100) : tierPercent(tiers, base, before), commission };
 }
 
 const localDay = (iso: string): Date => new Date(`${iso.slice(0, 10)}T00:00:00`);
 
 /** La bolsa de propinas de la configuración, o `null` si está apagada. */
-export const tipPoolSettings = (): NonNullable<CycleSettings["tipPool"]> | null => {
-  const pool = cycleSettings()?.tipPool;
+export const tipPoolSettings = (branchId?: string): NonNullable<CycleSettings["tipPool"]> | null => {
+  const pool = cycleSettings(branchId)?.tipPool;
   return pool?.enabled && pool.percent > 0 ? pool : null;
 };
 
@@ -151,11 +175,19 @@ export function cycleWindow(day: Date, settings: CycleSettings = cycleSettings()
 
 const isPaid = (item: MockAppointment) => item.status === "paid" && item.payment !== null;
 
+interface Bases {
+  service: number;
+  product: number;
+  kept: number;
+  /** Del precio de los servicios a su base: lo que se quitó, para poder explicarlo. */
+  parts: { gross: number; discount: number; tax: number; cost: number; refunded: number };
+}
+
 /**
  * La parte de una cita que es de servicios y la de productos, como base de comisión: lo cobrado al
  * precio del barbero menos lo que Configuración › Comisiones manda descontar.
  */
-function basesOf(item: MockAppointment, settings: CommissionSettings): { service: number; product: number } {
+function basesOf(item: MockAppointment, settings: CommissionSettings): Bases {
   const serviceGross = item.serviceIds.reduce((sum, id) => sum + barberServicePrice(item.barberId, id, item.branchId), 0);
   const productGross = item.products.reduce((sum, row) => sum + productPriceIn(row.productId, item.branchId) * row.qty, 0);
   const gross = serviceGross + productGross;
@@ -163,36 +195,75 @@ function basesOf(item: MockAppointment, settings: CommissionSettings): { service
   const share = (part: number) => (gross > 0 ? part / gross : 0);
   const discount = settings.deductDiscounts ? account.discount : 0;
   // Con el impuesto encima del precio, la base ya no lo lleva; incluido, se le quita si así se pide.
-  const tax = settings.deductTaxes && taxInclusive() ? (item.payment?.tax ?? account.tax) : 0;
+  const tax = settings.deductTaxes && taxInclusive(item.branchId) ? (item.payment?.tax ?? account.tax) : 0;
   const serviceCost = settings.deductServiceCost ? item.serviceIds.reduce((sum, id) => sum + (db.services.items.find((service) => service.id === id)?.cost ?? 0), 0) : 0;
   // Lo devuelto no comisiona: la base baja en la misma proporción.
   const refunded = (item.refunds ?? []).reduce((sum, refund) => sum + refund.amount, 0);
   const charged = account.total + (item.payment?.tip ?? 0);
   const kept = charged > 0 ? Math.max(0, 1 - refunded / charged) : 1;
   const productCost = settings.deductProductCost ? item.products.reduce((sum, row) => sum + (db.products.items.find((product) => product.id === row.productId)?.cost ?? 0) * row.qty, 0) : 0;
+  const cut = { discount: round(discount * share(serviceGross)), tax: round(tax * share(serviceGross)), cost: round(serviceCost) };
+  const beforeRefund = Math.max(0, serviceGross - cut.discount - cut.tax - cut.cost);
   return {
+    parts: { gross: round(serviceGross), ...cut, refunded: round(beforeRefund * (1 - kept)) },
     service: round(Math.max(0, (serviceGross - (discount + tax) * share(serviceGross) - serviceCost) * kept)),
     product: round(Math.max(0, (productGross - (discount + tax) * share(productGross) - productCost) * kept)),
+    kept,
   };
 }
 
-/** Lo vendido en servicios por cada barbero en el ciclo de cada fecha: la cifra que elige el tramo de la escala. */
-function cycleSalesFor(branchId: string, settings: CommissionSettings) {
-  const cache = new Map<string, number>();
-  return (memberId: string, date: string): number => {
-    const window = cycleWindow(localDay(date));
-    const key = `${memberId}:${dateKey(window.from)}`;
-    const cached = cache.get(key);
-    if (cached !== undefined) return cached;
+/** Lo vendido por cada barbero en el ciclo de pago de cada fecha, venta por venta: de ahí sale el tramo de las escalas. */
+export function cycleLedgerFor(branchId: string, settings: CommissionSettings) {
+  const cache = new Map<string, { service: LedgerEntry[]; product: LedgerEntry[] }>();
+  return (memberId: string, day: string): { service: LedgerEntry[]; product: LedgerEntry[] } => {
+    const window = cycleWindow(localDay(day), cycleSettings(branchId));
+    const from = dateKey(window.from);
+    const to = dateKey(window.to);
+    const cached = cache.get(`${memberId}:${from}`);
+    if (cached) return cached;
     const days = Math.round((window.to.getTime() - window.from.getTime()) / DAY_MS) + 1;
-    const total = Array.from({ length: days }, (_, index) => appointmentsOn(branchId, dateKey(new Date(window.from.getTime() + index * DAY_MS))))
+    const visits = Array.from({ length: days }, (_, index) => appointmentsOn(branchId, dateKey(new Date(window.from.getTime() + index * DAY_MS))))
       .flat()
       .filter((item) => item.barberId === memberId && isPaid(item))
-      .reduce((sum, item) => sum + basesOf(item, settings).service, 0);
-    cache.set(key, total);
-    return total;
+      .map((item) => ({ key: item.id, at: new Date(item.start).getTime(), bases: basesOf(item, settings) }));
+    const counter = db.calendar.sales
+      .filter((sale) => sale.branchId === branchId && sale.sellerId === memberId && saleDay(sale) >= from && saleDay(sale) <= to)
+      .map((sale) => ({ key: sale.id, at: new Date(sale.paidAt).getTime(), amount: saleBase(sale, settings) }));
+    const inOrder = (entries: readonly LedgerEntry[]) => [...entries].sort((a, b) => a.at - b.at || a.key.localeCompare(b.key));
+    const ledger = {
+      service: inOrder(visits.map(({ key, at, bases }) => ({ key, at, amount: bases.service }))),
+      product: inOrder([...visits.map(({ key, at, bases }) => ({ key, at, amount: bases.product })), ...counter]),
+    };
+    cache.set(`${memberId}:${from}`, ledger);
+    return ledger;
   };
 }
+
+/** El día de una venta de mostrador. */
+const saleDay = (sale: MockSale): string => dateKey(new Date(sale.paidAt));
+
+/** Una venta de producto del periodo, en una cita o en el mostrador. */
+interface ProductSale {
+  key: string;
+  day: string;
+  amount: number;
+  /** Unidades vendidas; lo devuelto no cuenta. */
+  units: number;
+}
+
+/** La comisión de productos según su ficha: un porcentaje, un valor por unidad o su propia escala. */
+function productCommissionOf(compensation: MockCompensation, sales: readonly ProductSale[], ledger: (day: string) => readonly LedgerEntry[]): number {
+  if (compensation.productType === "fixed") return round(sales.reduce((sum, sale) => sum + sale.units, 0) * (compensation.productAmount ?? 0));
+  if (compensation.productType === "scale") {
+    const tiers = compensation.productScale ?? [];
+    return round(sales.reduce((sum, sale) => sum + scaleCommission(ledger(sale.day), sale.key, sale.amount, tiers, 0, compensation.productScaleMode ?? "zero").commission, 0));
+  }
+  return round((sales.reduce((sum, sale) => sum + sale.amount, 0) * (compensation.productPercent ?? 0)) / 100);
+}
+
+/** La comisión extra de los servicios de una cita: dinero por cada uno, en la proporción que no se devolvió. */
+const extraCommissionOf = (member: MockTeamMember, item: MockAppointment, kept: number): number =>
+  round(item.serviceIds.reduce((sum, id) => sum + (member.services.find((row) => row.serviceId === id)?.extraCommission ?? 0), 0) * kept);
 
 /**
  * Qué parte de lo cobrado de una cita entró por la caja de la barbería (0 a 1): todo con tarjeta o
@@ -228,8 +299,8 @@ function saleBase(sale: MockSale, settings: CommissionSettings): number {
     sale.items.reduce((sum, row) => {
       const product = db.products.items.find((item) => item.id === row.productId);
       const gross = productPriceIn(row.productId, sale.branchId) * row.qty;
-      const percent = itemTaxPercent(product?.taxRate, sale.branchId);
-      const tax = settings.deductTaxes && taxInclusive() ? gross - gross / (1 + percent / 100) : 0;
+      const percent = itemTaxPercent(catalogTaxRate(product?.taxGroupId), sale.branchId);
+      const tax = settings.deductTaxes && taxInclusive(sale.branchId) ? gross - gross / (1 + percent / 100) : 0;
       const cost = settings.deductProductCost ? (product?.cost ?? 0) * row.qty : 0;
       return sum + Math.max(0, gross - tax - cost);
     }, 0)
@@ -242,8 +313,8 @@ const iso = (date: Date) => dateKey(date);
  * Las cuotas de préstamo que caen en el rango: la k-ésima cuota sale en el k-ésimo ciclo de pago desde el
  * de `startDate`. Cuotas iguales; la última se lleva lo que sobra del redondeo.
  */
-export function loanInstallmentsIn(loans: readonly MockLoan[], from: string, to: string): { loan: MockLoan; index: number; amount: number; cycleFrom: string }[] {
-  const settings = cycleSettings();
+export function loanInstallmentsIn(loans: readonly MockLoan[], from: string, to: string, branchId?: string): { loan: MockLoan; index: number; amount: number; cycleFrom: string }[] {
+  const settings = cycleSettings(branchId);
   const result: { loan: MockLoan; index: number; amount: number; cycleFrom: string }[] = [];
   for (const loan of loans) {
     const each = Math.floor((loan.amount / loan.installments) * 100) / 100;
@@ -270,8 +341,8 @@ export interface PayrollExtras {
 }
 
 export function payrollOf(member: MockTeamMember, appointments: readonly MockAppointment[], weeks: number, branchId: string, adjustments: readonly MockPayrollAdjustment[], extras: PayrollExtras = {}) {
-  const settings = commissionSettings();
-  const cycleSales = cycleSalesFor(branchId, settings);
+  const settings = commissionSettings(branchId);
+  const cycleLedger = cycleLedgerFor(branchId, settings);
   const payout = payoutOf(member);
   const mine = appointments.filter((item) => item.barberId === member.id && isPaid(item));
   const firstVisits = firstVisitsOf(appointments);
@@ -285,7 +356,8 @@ export function payrollOf(member: MockTeamMember, appointments: readonly MockApp
       const rule = ruleOf(item, firstVisits, newToBarber);
       const bases = basesOf(item, settings);
       const sale = bases.service;
-      const rate = payout === "commission" && compensation ? rateOf(compensation, rule, cycleSales(member.id, item.start)) : null;
+      const paid = payout !== "commission" || !compensation ? null : paysByScale(compensation) ? scaleCommission(cycleLedger(member.id, item.start).service, item.id, sale, compensation.scale, compensation.basic, compensation.scaleMode ?? "zero") : percentCommission(rateOf(compensation, rule), sale);
+      const extra = paid ? extraCommissionOf(member, item, bases.kept) : 0;
       const percent = payout === "rent" && payments ? (rule === "walkIn" ? payments.walkInDeduction : rule === "noPreference" ? payments.noPreferenceDeduction : rule === "newClient" ? payments.newClientDeduction : 0) : 0;
       const client = db.calendar.clients.find((entry) => entry.id === item.clientId);
       const service = item.serviceIds.map((id) => db.services.items.find((entry) => entry.id === id)?.name ?? id).join(" + ");
@@ -298,9 +370,11 @@ export function payrollOf(member: MockTeamMember, appointments: readonly MockApp
         client: client?.name ?? "—",
         service,
         rule,
-        rate,
+        rate: paid?.rate ?? null,
         sale,
-        commission: rate === null ? 0 : round((sale * rate) / 100),
+        ...bases.parts,
+        commission: paid ? round(paid.commission + extra) : 0,
+        extra,
         tip: item.payment?.tip ?? 0,
         // La parte de la propina que se dejó en efectivo (lo que no entró por la caja de la barbería).
         tipCash: round((item.payment?.tip ?? 0) * (1 - shopShareOf(item, charged))),
@@ -308,7 +382,9 @@ export function payrollOf(member: MockTeamMember, appointments: readonly MockApp
         collectedBy: payout === "rent" ? (held > 0 ? ("shop" as const) : ("barber" as const)) : null,
         held,
       };
-      return { line, productSale: bases.product };
+      const units = item.products.reduce((sum, row) => sum + row.qty, 0) * bases.kept;
+      const tax = round((item.payment?.tax ?? 0) * bases.kept);
+      return { line, tax, product: { key: item.id, day: item.start, amount: bases.product, units } };
     })
     .sort((a, b) => b.line.date.localeCompare(a.line.date));
   const lines = entries.map((entry) => entry.line);
@@ -316,22 +392,24 @@ export function payrollOf(member: MockTeamMember, appointments: readonly MockApp
   const serviceSales = round(lines.reduce((sum, line) => sum + line.sale, 0));
   // Lo que vendió en el mostrador (sin cita) también comisiona como producto.
   const counterSales = (extras.sales ?? []).filter((sale) => sale.sellerId === member.id);
-  const counterBase = round(counterSales.reduce((sum, sale) => sum + saleBase(sale, settings), 0));
-  const productSales = round(entries.reduce((sum, entry) => sum + entry.productSale, 0) + counterBase);
-  const productPercent = compensation?.productPercent ?? 0;
+  const products: ProductSale[] = [
+    ...entries.map((entry) => entry.product),
+    ...counterSales.map((sale) => ({ key: sale.id, day: saleDay(sale), amount: saleBase(sale, settings), units: sale.items.reduce((sum, row) => sum + row.qty, 0) })),
+  ];
+  const productSales = round(products.reduce((sum, sale) => sum + sale.amount, 0));
   const serviceCommission = round(lines.reduce((sum, line) => sum + line.commission, 0));
-  const productCommission = payout === "rent" ? 0 : round((productSales * productPercent) / 100);
+  const productCommission = payout === "rent" || !compensation ? 0 : productCommissionOf(compensation, products, (day) => cycleLedger(member.id, day).product);
   const tips = round(lines.reduce((sum, line) => sum + line.tip, 0));
   const tipsCash = round(lines.reduce((sum, line) => sum + line.tipCash, 0));
   const tipsCard = round(tips - tipsCash);
   // Si la barbería entrega las propinas en efectivo al momento, ya las tiene: no se le vuelven a pagar (renta aparte).
-  const tipsPaidOut = payout !== "rent" && cycleSettings()?.cashTipsPaidOut === true ? tipsCash : 0;
+  const tipsPaidOut = payout !== "rent" && cycleSettings(branchId)?.cashTipsPaidOut === true ? tipsCash : 0;
   const salary = payout === "salary" ? round((compensation?.salary ?? 0) * weeks) : 0;
   const rent = payout === "rent" ? round((payments?.rentBase ?? 0) * weeks) : 0;
   const deductions = round(lines.reduce((sum, line) => sum + line.deduction, 0));
   const mineAdjustments = adjustments.filter((item) => item.memberId === member.id);
   // Las cuotas de sus préstamos que caen en el periodo: salen solas, como un ajuste que no se borra a mano.
-  const installments = extras.from && extras.to ? loanInstallmentsIn((extras.loans ?? []).filter((loan) => loan.memberId === member.id), extras.from, extras.to) : [];
+  const installments = extras.from && extras.to ? loanInstallmentsIn((extras.loans ?? []).filter((loan) => loan.memberId === member.id), extras.from, extras.to, branchId) : [];
   const loanAdjustments = installments.map(({ loan, index, amount, cycleFrom }) => ({ id: `loan:${loan.id}:${index}`, kind: "loan" as const, amount, note: `${index + 1}/${loan.installments} · ${loan.note}`, createdAt: cycleFrom, createdBy: loan.createdBy, loanId: loan.id }));
   const allAdjustments = [...mineAdjustments.map(({ id, kind, amount, note, createdAt, createdBy, closureId }) => ({ id, kind, amount, note, createdAt, createdBy, closureId: closureId ?? null, loanId: null })), ...loanAdjustments.map((item) => ({ ...item, closureId: null }))];
   const adjustmentsTotal = round(allAdjustments.reduce((sum, item) => sum + ADJUSTMENT_SIGN[item.kind] * item.amount, 0));
@@ -350,13 +428,16 @@ export function payrollOf(member: MockTeamMember, appointments: readonly MockApp
     payout,
     rules:
       payout === "commission" && compensation
-        ? { type: compensation.type, basic: compensation.basic, recurring: compensation.recurring, walkIn: compensation.walkIn, noPreference: compensation.noPreference, newClient: compensation.newClient, newToBarber: compensation.newToBarber ?? null, productPercent: compensation.productPercent, scale: compensation.scale }
+        ? { type: compensation.type, basic: compensation.basic, recurring: compensation.recurring, walkIn: compensation.walkIn, noPreference: compensation.noPreference, newClient: compensation.newClient, newToBarber: compensation.newToBarber ?? null, productPercent: compensation.productPercent, scale: compensation.scale, scaleMode: compensation.scaleMode ?? "zero", productType: compensation.productType ?? "percent", productAmount: compensation.productAmount ?? null, productScale: compensation.productScale ?? [], productScaleMode: compensation.productScaleMode ?? "zero" }
         : null,
     rentBase: payout === "rent" ? (payments?.rentBase ?? 0) : null,
     // Con renta: qué porcentaje de la venta se le descuenta por cada tipo de cliente que le trae la barbería.
     deductionRates: payout === "rent" && payments ? { walkIn: payments.walkInDeduction, noPreference: payments.noPreferenceDeduction, newClient: payments.newClientDeduction } : null,
     salaryBase: payout === "salary" ? (compensation?.salary ?? 0) : null,
     services: lines.length,
+    deducts: { discounts: settings.deductDiscounts, taxes: !taxInclusive(branchId) ? ("apart" as const) : settings.deductTaxes ? ("yes" as const) : ("no" as const), serviceCost: settings.deductServiceCost },
+    // El impuesto cobrado en lo que vendió, en citas y en el mostrador.
+    taxes: round(entries.reduce((sum, entry) => sum + entry.tax, 0) + counterSales.reduce((sum, sale) => sum + (sale.tax ?? 0), 0)),
     serviceSales,
     productSales,
     serviceCommission,

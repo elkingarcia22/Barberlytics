@@ -70,11 +70,11 @@ describe("ayudas de servicios", () => {
   });
 
   test("un combo necesita dos servicios y un servicio necesita precio", () => {
-    const combo = serviceInputSchema.safeParse({ ...emptyServiceInput("combo", "c1"), name: "Combo", price: 50, includes: ["s1"] });
+    const combo = serviceInputSchema.safeParse({ ...emptyServiceInput("combo", "c1", "ma"), name: "Combo", price: 50, includes: ["s1"] });
     expect(combo.success).toBe(false);
-    const noPrice = serviceInputSchema.safeParse({ ...emptyServiceInput("service", "c1"), name: "Corte" });
+    const noPrice = serviceInputSchema.safeParse({ ...emptyServiceInput("service", "c1", "ma"), name: "Corte" });
     expect(noPrice.success ? [] : noPrice.error.issues.map((issue) => issue.path[0])).toContain("price");
-    const fine = serviceInputSchema.safeParse({ ...emptyServiceInput("service", "c1"), name: "Corte", price: 35 });
+    const fine = serviceInputSchema.safeParse({ ...emptyServiceInput("service", "c1", "ma"), name: "Corte", price: 35 });
     expect(fine.success).toBe(true);
   });
 });

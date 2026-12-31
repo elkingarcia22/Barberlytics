@@ -20,6 +20,15 @@ import { FeedbackDialog } from "@/components/feedback-loop"
 | `minLength / maxLength` | `number` | `5 / 1000` | Límites del comentario, con contador. |
 | `labels` | `Partial<FeedbackDialogLabels>` |  | Todos los textos, para traducir o ajustar el tono. |
 
+## Cuándo usarlo
+
+- La persona envía un error, una idea o una mejora.
+
+Es otra pieza si:
+
+- También hay que invitar a opinar → `feedback-campaign`
+- Se comenta un punto de la pantalla con otras personas → `comment-layer`
+
 ## Guías
 
 - Sí: Usa este mismo diálogo desde cualquier puerta: menú lateral, campaña o un enlace de ayuda.

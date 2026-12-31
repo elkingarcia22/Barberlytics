@@ -14,9 +14,24 @@ const SORT: Readonly<Record<CustomerOrder, BookSort>> = {
   ltv: { key: "ltv", dir: "desc" },
 };
 
+/** Con qué condición pidieron abrir la lista desde otra pantalla (`openCustomersIn`), y cuándo. */
+export interface ConditionRequest {
+  condition: BookConditionKind | null;
+  id: string;
+}
+
+export function conditionRequest(condition: string | undefined, id: string | undefined): ConditionRequest | null {
+  return id ? { condition: CONDITIONS.find((kind) => kind === condition) ?? null, id } : null;
+}
+
 /** Los filtros y el orden de la lista. La regla de quién entra es la de la web (`matches`). */
-export function useCustomerList(rows: readonly BookRow[]) {
+export function useCustomerList(rows: readonly BookRow[], request: ConditionRequest | null = null) {
   const [filters, setFilters] = React.useState<BookFilters>(NO_FILTERS);
+  const [attended, setAttended] = React.useState<string | null>(null);
+  if (request && request.id !== attended) {
+    setAttended(request.id);
+    setFilters({ ...NO_FILTERS, condition: request.condition });
+  }
   const [order, setOrder] = React.useState<CustomerOrder>("name");
   const setFilter = <K extends keyof BookFilters>(key: K, value: BookFilters[K]) => setFilters((current) => ({ ...current, [key]: value }));
 

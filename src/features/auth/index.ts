@@ -1,6 +1,7 @@
 export { AuthProvider, type AuthProviderProps } from "./AuthProvider";
 export { AuthContext, type AuthContextValue } from "./authContext";
 export { useAuth, useCurrentUser } from "./useAuth";
+export { SignupPanel, type SignupPanelProps } from "./SignupPanel";
 export { RequireAuth } from "./RequireAuth";
 export { StepUpHost } from "./StepUpHost";
 export { clearStepUp } from "./stepUp";

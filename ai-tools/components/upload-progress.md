@@ -20,6 +20,16 @@ import { UploadProgress } from "@/components/upload"
 | `showValue` | `boolean` | `true` | Muestra el porcentaje a la derecha (nunca en `idle`). |
 | `className` | `string` |  | Clases extra para el contenedor. |
 
+## Cuándo usarlo
+
+- Un archivo sube o se procesa y se sabe cuánto falta.
+
+Es otra pieza si:
+
+- No es un archivo → `progress`
+- No se sabe cuánto falta → `spinner`
+- Sigue al cambiar de pantalla → `process-center`
+
 ## Guías
 
 - Sí: Mantén el valor y el estado en el padre; el componente no adivina nada.

@@ -3,7 +3,7 @@ import * as React from "react";
 import { View } from "react-native";
 
 import { toast } from "~/vaho/feedback";
-import { Carousel, Gallery, ImageGrid, openMedia, PreviewCard } from "~/vaho/media";
+import { Carousel, Gallery, ImageGrid, ImageGridList, openMedia, PreviewCard } from "~/vaho/media";
 import { Button } from "~/vaho/primitives";
 import { Text } from "~/vaho/typography";
 import { AttachmentList, FilePreview, type FileItem } from "~/vaho/upload";
@@ -38,6 +38,25 @@ function GridDemo() {
       <ImageGrid items={PHOTOS} selecting selectedIds={selected} onSelectionChange={setSelected} />
       <ImageGrid items={[]} loading />
     </View>
+  );
+}
+
+/** Los trabajos de un año: 300 fotos, y solo se montan las que se ven. */
+const YEAR_OF_WORK = Array.from({ length: 300 }, (_, index) => ({ ...PHOTOS[index % PHOTOS.length], id: String(index) }));
+
+function GridListDemo() {
+  const [selected, setSelected] = React.useState<string[]>([]);
+  return (
+    <ImageGridList
+      items={YEAR_OF_WORK}
+      selectedIds={selected}
+      onSelectionChange={setSelected}
+      header={
+        <Text size="sm" tone="muted" className="px-page pt-3">
+          {selected.length > 0 ? `${selected.length} de ${YEAR_OF_WORK.length} marcadas` : "Mantén pulsada una para marcarla."}
+        </Text>
+      }
+    />
   );
 }
 
@@ -98,6 +117,7 @@ function FileDemo() {
 export const MEDIA_DEMOS: Readonly<Record<string, DemoEntry>> = {
   gallery: { title: "Galería", Demo: GalleryDemo },
   "image-grid": { title: "Rejilla de fotos", Demo: GridDemo },
+  "image-grid-list": { title: "Pantalla de fotos", Demo: GridListDemo, fullScreen: true },
   "media-preview": { title: "Visor", Demo: () => <Button onPress={() => openMedia(PHOTOS, 1)}>Ver las fotos</Button> },
   "preview-card": { title: "PreviewCard", Demo: PreviewDemo },
   carousel: { title: "Carousel", Demo: CarouselDemo },

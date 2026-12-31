@@ -64,7 +64,8 @@ export function useBookingFormat(currency = "USD"): BookingFormatters {
       clock: (clock: string) => {
         const minutes = clockMinutes(clock);
         const date = new Date(2026, 0, 1, Math.floor(minutes / 60), minutes % 60);
-        return time(date);
+        // Una hora no se parte entre dos renglones («10:00 p. / m.»).
+        return time(date).replace(/\s/g, "\u00a0");
       },
     };
   }, [currency, formatDate, formatNumber]);

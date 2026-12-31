@@ -70,7 +70,7 @@ export function VariantsGallery({ items, label, layout = "compact", stage }: { i
             <div
               key={item.id}
               className={cn(
-                "dos-rise group/type relative flex flex-col overflow-hidden rounded-3xl border text-left transition-all duration-300 focus-within:ring-2 focus-within:ring-ring motion-reduce:transition-none",
+                "dos-rise group/type relative flex flex-col overflow-hidden rounded-3xl border text-left transition duration-300 focus-within:ring-2 focus-within:ring-ring motion-reduce:transition-none",
                 isLead && "col-span-2 sm:col-span-1",
                 isSelected ? "border-primary/70 bg-surface shadow-glow-brand" : "border-border/60 bg-card/60 hover:-translate-y-1 hover:border-border-strong motion-reduce:hover:translate-y-0"
               )}
@@ -194,7 +194,7 @@ export function StatesCycler({ items, stage }: { items: DocVisualItem[]; stage?:
               setIndex(i);
             }}
             className={cn(
-              "flex items-center justify-between rounded-xl border px-4 py-2.5 text-left text-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "flex items-center justify-between rounded-xl border px-4 py-2.5 text-left text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               i === index ? "border-primary/60 bg-primary/10 font-semibold text-text-primary" : "border-transparent text-text-secondary hover:bg-muted"
             )}
           >

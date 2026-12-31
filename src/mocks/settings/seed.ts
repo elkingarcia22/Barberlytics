@@ -15,10 +15,10 @@ import { defaultWeekHours } from "@/features/branches/branchHours";
 export type MockSettingsSection = "business" | "booking" | "pricing" | "tips" | "cardFee" | "commissions" | "payrollCycle" | "notifications" | "company" | "billing" | "marketing";
 /** Los datáfonos de la demo: la caja, recepción y dos puestos. */
 export const SEED_DEVICES = [
-  { id: "dev_caja", name: "Caja principal", serial: "SN-48201", tpn: "TPN-7731", hasAuthKey: true },
-  { id: "dev_recepcion", name: "Recepción", serial: "SN-48209", tpn: "TPN-7738", hasAuthKey: true },
-  { id: "dev_puesto1", name: "Puesto 1", serial: "SN-48217", tpn: "TPN-7745", hasAuthKey: true },
-  { id: "dev_puesto2", name: "Puesto 2", serial: "SN-48224", tpn: "TPN-7752", hasAuthKey: true },
+  { id: "dev_caja", name: "Caja principal", serial: "SN-48201", tpn: "TPN-7731", hasAuthKey: true, branchId: null },
+  { id: "dev_recepcion", name: "Recepción", serial: "SN-48209", tpn: "TPN-7738", hasAuthKey: true, branchId: null },
+  { id: "dev_puesto1", name: "Puesto 1", serial: "SN-48217", tpn: "TPN-7745", hasAuthKey: true, branchId: "ma" },
+  { id: "dev_puesto2", name: "Puesto 2", serial: "SN-48224", tpn: "TPN-7752", hasAuthKey: true, branchId: "ma" },
 ] as const;
 
 /**
@@ -41,9 +41,17 @@ export interface MockListItem {
 export interface MockSettingsState {
   sections: Record<MockSettingsSection, Record<string, unknown>>;
   lists: Record<MockSettingsList, MockListItem[]>;
+  /** Lo que cada sede tiene distinto de lo general (por id de sede). */
+  branchSections?: Record<string, Partial<Record<MockSettingsSection, Record<string, unknown>>>>;
   /** La clave secreta de cada pasarela, por su id: se guarda pero nunca se devuelve. */
   gatewaySecrets: Record<string, string>;
+  /** Los pagos del plan que pasan por la pasarela (simulada), por su id. */
+  planPayments?: Record<string, PlanPayment>;
+  /** Los SMS comprados aparte de los del plan y los gastados en pruebas. */
+  messaging?: { purchased: number; tests?: number };
 }
+
+type PlanPayment = import("@/features/plans/plansTypes").PlanPayment;
 
 const DEMO_ACCOUNT = "demo-barberia";
 const WIDGET_ID = "00000000-demo-0000-0000-000000000000";
@@ -94,6 +102,7 @@ export function seedSettings(): MockSettingsState {
         minNotice: 30,
         minNoticeUnit: "minutes",
         slotInterval: 30,
+        windowDays: 42,
         surge: { enabled: false, occupancy: 80, increase: 10, increaseType: "percent" },
         waitlist: { acceptMinutes: 15, arriveMinutes: 15 },
         paymentMethods: { card: true, payAtShop: true },
@@ -153,6 +162,8 @@ export function seedSettings(): MockSettingsState {
         { id: "tax_ri", name: "Rhode Island", taxes: [{ name: "Estatal", percent: 7 }] },
         { id: "tax_ut", name: "Utah", taxes: [{ name: "Estatal", percent: 4.85 }, { name: "Local", percent: 2.4 }] },
         { id: "tax_co_iva", name: "IVA Colombia", taxes: [{ name: "IVA", percent: 19 }] },
+        // La que llevan el tinte y la loción: no es de ninguna sucursal.
+        { id: "tax_special", name: "Tasa especial", taxes: [{ name: "Especial", percent: 8 }] },
       ],
       // Cuatro datáfonos: el cobro con tarjeta elige en una lista con cuál se pasa.
       devices: SEED_DEVICES.map((device) => ({ ...device })),

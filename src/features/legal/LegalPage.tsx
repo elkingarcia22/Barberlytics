@@ -86,7 +86,7 @@ function Document({ doc, locale }: { doc: LegalDoc; locale: LegalLocale }) {
           <ol className="grid gap-1 text-sm sm:grid-cols-2">
             {doc.sections.map((section) => (
               <li key={section.id}>
-                <a href={`#${section.id}`} className="text-primary underline-offset-2 hover:underline">
+                <a href={`#${section.id}`} className="text-primary underline-offset-2 hover:underline pointer-coarse:flex pointer-coarse:min-h-11 pointer-coarse:items-center">
                   {section.title[shown]}
                 </a>
               </li>
@@ -116,7 +116,7 @@ export function LegalPage() {
   return (
     <div className="min-h-dvh bg-background text-text-primary">
       <header className="border-b border-border px-4 py-4 sm:px-6">
-        <Link to="/legal" aria-label={t("legal.title")} className="inline-flex items-center gap-3">
+        <Link to="/legal" aria-label={t("legal.title")} className="tap-target inline-flex items-center gap-3">
           <BarberlyticsLogo height={24} />
           <Text as="span" tone="muted">
             {t("legal.title")}
@@ -133,7 +133,7 @@ export function LegalPage() {
                   to={`/legal/${item.slug}`}
                   aria-current={item.slug === slug ? "page" : undefined}
                   className={cn(
-                    "flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors hover:bg-surface-subtle",
+                    "flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors pointer-coarse:min-h-11 hover:bg-surface-subtle",
                     item.slug === slug ? "bg-surface-subtle font-medium text-text-primary" : "text-text-secondary"
                   )}
                 >

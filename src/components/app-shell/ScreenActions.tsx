@@ -1,4 +1,5 @@
 import { createPortal } from "react-dom";
+import { useT } from "@/i18n";
 import { DataListActionRail, ScreenHeaderActions, useActionsPlacement, type DataListActionRailProps } from "@/components/action-rail";
 import { usePageActionsHost } from "@/components/utility/pageActionsSlot";
 import { ShellRailSlot } from "./shellRailSlot";
@@ -16,7 +17,9 @@ export interface ScreenActionsProps extends DataListActionRailProps {
  * pantalla; las de lo marcado las pone la propia tabla en su marco. Si la pantalla no tiene `PageHeader`, se quedan en
  * la barra: nunca desaparecen.
  */
-export function ScreenActions({ moreLabel = "Más acciones", ...rail }: ScreenActionsProps) {
+export function ScreenActions({ moreLabel: moreLabelProp, ...rail }: ScreenActionsProps) {
+  const t = useT();
+  const moreLabel = moreLabelProp ?? t("common.moreActions");
   const [placement] = useActionsPlacement();
   const host = usePageActionsHost();
   if (placement === "inline" && host) {

@@ -84,10 +84,10 @@ export function RailCreateOption({
         {icon}
       </span>
       <span className="flex flex-col gap-0.5">
-        <span className="text-[14px] font-bold tracking-tight text-nav-foreground">
+        <span className="text-sm font-bold tracking-tight text-nav-foreground">
           {title}
         </span>
-        <span className="text-[11px] font-medium text-nav-foreground/45">
+        <span className="text-caption font-medium text-nav-foreground/45 lg:line-clamp-1">
           {description}
         </span>
       </span>
@@ -173,7 +173,7 @@ export const RailPrimaryAction = React.forwardRef<
       type="button"
       aria-label={label}
       className={cn(
-        "relative flex h-10 items-center justify-center gap-2 rounded-xl bg-primary text-[13px] font-semibold text-primary-foreground transition-all hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground/30 active:scale-95",
+        "relative flex h-10 items-center justify-center gap-2 rounded-xl bg-primary text-ui font-semibold text-primary-foreground transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground/30 active:scale-95",
         isVertical ? "w-10 px-0" : "px-4",
         className,
       )}

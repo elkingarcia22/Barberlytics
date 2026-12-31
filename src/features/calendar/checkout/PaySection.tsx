@@ -21,12 +21,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { IconTile } from "@/components/utility/IconTile";
 import { ThemaIcon } from "@/icons";
 import type { ModelContext } from "../calendarModel";
-import { SendToClient } from "../appointmentPanel/SendToClient";
 import type { SendTarget } from "../appointmentPanel/sendTarget";
 import type { LineMethod, PayLine, PayMode } from "./payLines";
 import type { CheckoutController } from "./useCheckout";
 import { useCurrencyInput } from "@/features/branches";
 import { transferBrand } from "@/features/payments/transferApps";
+import { LinkWaiting, ShareLink } from "./PayLink";
 import { WalletSection } from "./WalletSection";
 import { PanelBox } from "@/components/panel";
 
@@ -70,7 +70,7 @@ export function PayMethods({ checkout, ctx, target }: { checkout: CheckoutContro
               <Text as="span" weight="medium" truncate>
                 <SelectValue>{t(`calendar.checkout.pay.${checkout.payChoice}`)}</SelectValue>
               </Text>
-              <Text as="span" size="xs" tone="muted" truncate>
+              <Text as="span" size="ui" tone="muted" truncate>
                 {t(`calendar.checkout.pay.${checkout.payChoice}Hint`)}
               </Text>
             </span>
@@ -99,8 +99,14 @@ export function PayMethods({ checkout, ctx, target }: { checkout: CheckoutContro
       {checkout.payChoice === "parts" && <PartsDetail checkout={checkout} ctx={ctx} target={target} />}
       {(checkout.payChoice === "transfer" || ((checkout.payChoice === "mixed" || checkout.payChoice === "parts") && checkout.lines.some((line) => line.method === "transfer"))) && <TransferDetail checkout={checkout} />}
 
+      {checkout.cardProblem && (
+        <Alert variant="destructive" data-testid="checkout-card-problem">
+          <CreditCard />
+          <AlertDescription>{t(`calendar.checkout.cardProblem.${checkout.cardProblem}`)}</AlertDescription>
+        </Alert>
+      )}
       {checkout.surcharge > 0 && (
-        <Text size="xs" tone="muted" data-testid="checkout-surcharge">
+        <Text size="ui" tone="muted" data-testid="checkout-surcharge">
           {t("calendar.checkout.surchargeHint", {
             amount: ctx.formatMoney(checkout.surcharge),
           })}
@@ -150,9 +156,9 @@ function CashDetail({ checkout, ctx }: { checkout: CheckoutController; ctx: Mode
   );
 }
 
-/** Con qué datáfono se pasa la tarjeta (los de Configuración), en lista. */
+/** Con qué datáfono se pasa la tarjeta (los de Configuración), en lista. Los apagados se ven pero no se eligen. */
 function DeviceList({ checkout, value, onChange }: { checkout: CheckoutController; value: string | null | undefined; onChange: (id: string) => void }) {
-  const { t, devices } = checkout;
+  const { t, devices, checkingDevices } = checkout;
   if (devices.length === 0) {
     return (
       <Alert>
@@ -166,68 +172,56 @@ function DeviceList({ checkout, value, onChange }: { checkout: CheckoutControlle
       <Text size="sm" weight="medium">
         {t("calendar.checkout.device.title")}
       </Text>
-      <div role="radiogroup" aria-label={t("calendar.checkout.device.title")} className="flex flex-col gap-1.5">
+      <div role="radiogroup" aria-label={t("calendar.checkout.device.title")} aria-busy={checkingDevices} className="flex flex-col gap-1.5">
         {devices.map((device) => {
-          const selected = value === device.id;
+          const selected = device.online && value === device.id;
+          const state = t(checkingDevices ? "calendar.checkout.device.checking" : device.online ? "calendar.checkout.device.online" : "calendar.checkout.device.offline");
           return (
-            <SelectableRow key={device.id} role="radio" checked={selected} label={`${device.name} ${device.tpn}`} leading={<IconTile size="sm" shape="circle" tone={selected ? "primary" : "neutral"} icon={<CreditCard />} />} onClick={() => onChange(device.id)}>
+            <SelectableRow
+              key={device.id}
+              role="radio"
+              checked={selected}
+              disabled={!device.online}
+              label={`${device.name} ${device.tpn}, ${state}`}
+              leading={<IconTile size="sm" shape="circle" tone={selected ? "primary" : "neutral"} icon={<CreditCard />} />}
+              onClick={() => onChange(device.id)}
+            >
               <Text as="span" size="sm" weight="medium" truncate>
                 {device.name}
               </Text>
-              <Text as="span" size="xs" tone="muted">
-                {device.tpn}
+              <Text as="span" size="xs" tone={device.online ? "positive" : "muted"}>
+                {state}
               </Text>
             </SelectableRow>
           );
         })}
       </div>
+      <DevicesOffline checkout={checkout} />
     </div>
   );
 }
 
-/** El link de pago, como el recibo: Correo y SMS para marcar y «Enviar». Cuando pague, se registra con el botón de abajo. */
-function LinkDetail({ checkout, ctx, target, amount, onSent }: { checkout: CheckoutController; ctx: ModelContext; target: SendTarget | null; amount?: number; onSent?: () => void }) {
-  const { t, client } = checkout;
-  const value = amount ?? checkout.total;
-  const sent = amount === undefined && checkout.linkSent;
-  const url = `https://pagar.barberlytics.com/${(client?.id ?? "c").slice(-6)}-${Math.round(value * 100)}`;
-  const text = t("calendar.checkout.link.message", {
-    name: client?.name.split(" ")[0] ?? "",
-    amount: ctx.formatMoney(value),
-    url,
-  });
-  if (!target || (!target.email && !target.phone)) {
-    return (
-      <Text size="sm" tone="muted">
-        {t("calendar.checkout.link.noContact")}
-      </Text>
-    );
-  }
-  if (sent) {
-    return (
-      <Alert variant="info" data-testid="checkout-link-waiting">
-        <ThemaIcon name="clock" />
-        <AlertDescription>
-          {t("calendar.checkout.link.waiting", {
-            amount: ctx.formatMoney(value),
-          })}
-        </AlertDescription>
-      </Alert>
-    );
-  }
+/** Con alguno apagado: por qué no se deja elegir, y volver a preguntar cuando lo enciendan. */
+function DevicesOffline({ checkout }: { checkout: CheckoutController }) {
+  const { t, devices, checkingDevices } = checkout;
+  if (checkingDevices || devices.every((device) => device.online)) return null;
   return (
-    <PanelBox data-testid="checkout-link">
-      <SendToClient
-        target={target}
-        kind="payLink"
-        lead={t("calendar.checkout.link.lead", {
-          amount: ctx.formatMoney(value),
-        })}
-        body={text}
-        onSent={onSent ?? checkout.markLinkSent}
-      />
-    </PanelBox>
+    <div className="flex flex-wrap items-center justify-between gap-2" data-testid="checkout-devices-offline">
+      <Text size="ui" tone="muted">
+        {t("calendar.checkout.device.offlineHint")}
+      </Text>
+      <Button type="button" variant="ghost" size="xs" onClick={checkout.recheckDevices} data-testid="checkout-devices-recheck">
+        <ThemaIcon name="refresh" size="xs" /> {t("calendar.checkout.device.recheck")}
+      </Button>
+    </div>
   );
+}
+
+/** El enlace de pago: se comparte, se comprueba si pagó y, si pagó, la cita queda cobrada. */
+function LinkDetail({ checkout, ctx, target }: { checkout: CheckoutController; ctx: ModelContext; target: SendTarget | null }) {
+  const { t, link, linkTotal } = checkout;
+  if (link) return <LinkWaiting link={link} text={t("calendar.checkout.link.waiting", { amount: ctx.formatMoney(link.amount) })} onPaid={() => void checkout.pay("none", null)} />;
+  return <ShareLink appointmentId={checkout.appointmentId} amount={linkTotal} name={checkout.client?.name.split(" ")[0] ?? ""} target={target} ctx={ctx} onShared={checkout.markLinkSent} />;
 }
 
 /** El código de la tarjeta de regalo del cliente y, si no cubre todo, con qué se paga el resto. */
@@ -271,7 +265,7 @@ function GiftRedeem({ checkout, ctx }: { checkout: CheckoutController; ctx: Mode
         <IconTile size="md" shape="circle" tone="positive" icon={<Gift />} />
         <span className="flex min-w-0 flex-1 flex-col">
           <Text weight="medium">{checkout.gift.code}</Text>
-          <Text size="xs" tone="muted" tabular>
+          <Text size="ui" tone="muted" tabular>
             {t("calendar.checkout.giftCard.balance", {
               amount: ctx.formatMoney(checkout.gift.balance),
             })}
@@ -410,7 +404,7 @@ function LineCard({
         </Text>
         {line.method === "link" && line.sent && (
           <Text as="span" size="xs" tone="positive" className="flex items-center gap-1">
-            <Check className="size-3.5" aria-hidden="true" /> {t("calendar.checkout.link.sentShort")}
+            <Check className="size-3.5" aria-hidden="true" /> {t(line.paid ? "calendar.checkout.link.paidShort" : "calendar.checkout.link.sentShort")}
           </Text>
         )}
         {onRemove && (
@@ -452,24 +446,25 @@ function LineCard({
         )}
       </div>
       {amountHint && (
-        <Text size="xs" tone="muted">
+        <Text size="ui" tone="muted">
           {amountHint}
         </Text>
       )}
-      {line.method === "card" && checkout.devices.length > 1 && (
+      {line.method === "card" && (checkout.devices.length > 1 || checkout.devices.some((device) => !device.online)) && (
         <Select value={line.deviceId} onValueChange={(deviceId) => checkout.updateLine(index, { deviceId })}>
           <SelectTrigger aria-label={t("calendar.checkout.device.title")}>
             <SelectValue placeholder={t("calendar.checkout.device.title")} />
           </SelectTrigger>
           <SelectContent>
             {checkout.devices.map((device) => (
-              <SelectItem key={device.id} value={device.id}>
-                {device.name}
+              <SelectItem key={device.id} value={device.id} disabled={!device.online}>
+                {device.online ? device.name : `${device.name} · ${t(checkout.checkingDevices ? "calendar.checkout.device.checking" : "calendar.checkout.device.offline")}`}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
       )}
+      {line.method === "card" && <DevicesOffline checkout={checkout} />}
       {line.method === "gift" && (
         <>
           <GiftRedeem checkout={checkout} ctx={ctx} />
@@ -482,16 +477,18 @@ function LineCard({
           )}
         </>
       )}
+      {line.method === "link" && line.sent && line.link && !line.paid && <LinkWaiting link={line.link} text={t("calendar.checkout.link.waitingPart", { amount: ctx.formatMoney(line.amount) })} onPaid={() => checkout.updateLine(index, { paid: true })} />}
       {line.method === "link" &&
         !line.sent &&
         (sending ? (
-          <LinkDetail
-            checkout={checkout}
-            ctx={ctx}
-            target={target}
+          <ShareLink
+            appointmentId={checkout.appointmentId}
             amount={line.amount}
-            onSent={() => {
-              checkout.updateLine(index, { sent: true });
+            name={checkout.client?.name.split(" ")[0] ?? ""}
+            target={target}
+            ctx={ctx}
+            onShared={(link) => {
+              checkout.updateLine(index, { sent: true, link });
               setSending(false);
             }}
           />

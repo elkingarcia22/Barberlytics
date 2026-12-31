@@ -14,6 +14,16 @@ import { BarberPole } from "@/components/atmosphere"
 |---|---|---|---|
 | `className` | `string` |  | Alto y posición. El ancho es fijo (44px); el alto lo pone el contenedor, desde unos 96px. |
 
+## Cuándo usarlo
+
+- Una portada necesita el símbolo del oficio en grande.
+
+Es otra pieza si:
+
+- Va detrás de un titular, como fondo → `pole-ring`
+- Es otro objeto de la barbería → `barber-piece`
+- Indica que algo carga → `spinner`
+
 ## Guías
 
 - Sí: Uno por pantalla, de pie junto a un titular o a un panel.

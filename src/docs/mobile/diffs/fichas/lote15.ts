@@ -344,7 +344,7 @@ export const SPECS_LOTE15: PieceSpecs = {
         app: "Volver a tocar la pestaña para subir al inicio, que es costumbre del sistema.",
       },
       soloWeb: {
-        web: "Los tooltips, los submenús por sección y el cambio entre «Workspace» y «Agente IA».",
+        web: "Los tooltips, los submenús por sección y el cambio entre «Workspace» y «Clipper».",
         app: "No existen en la app: las secciones hijas van en la pila de cada pestaña.",
       },
     },

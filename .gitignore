@@ -27,6 +27,7 @@ dist-ssr
 # Reference repos (cloned locally, not tracked)
 references/
 dist-lib
+dist-embedded
 test-results
 playwright-report
 coverage

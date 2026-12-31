@@ -17,6 +17,16 @@ import { ThemaMobileTabBar } from "@/components/navigation"
 | `onItemSelect` | `(id: string) => void` |  | Se llama al tocar un destino habilitado. |
 | `className` | `string` |  | Clases para el <nav>; trae `h-16 bg-surface border-t`. |
 
+## Cuándo usarlo
+
+- La app del celular tiene de dos a cinco destinos principales.
+
+Es otra pieza si:
+
+- Es escritorio → `app-sidebar`
+- Se cambia de vista dentro de una pantalla → `tabs-nav`
+- Es la acción principal, no un destino → `action-fab`
+
 ## Guías
 
 - Sí: Entre tres y cinco destinos, siempre con etiqueta.

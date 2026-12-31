@@ -136,7 +136,7 @@ export function FormulaDrawer({ customerId, initial, editing, onClose }: { custo
               </div>
             ))}
             {photos.length < MAX_PHOTOS && (
-              <button type="button" onClick={() => fileRef.current?.click()} className="flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-border text-xs text-text-muted transition-colors hover:border-primary hover:text-primary">
+              <button type="button" onClick={() => fileRef.current?.click()} className="flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-border text-ui text-text-muted transition-colors hover:border-primary hover:text-primary">
                 <ImagePlus className="size-5" aria-hidden />
                 {t("customers.cuts.addPhoto")}
               </button>

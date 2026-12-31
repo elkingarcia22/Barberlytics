@@ -65,3 +65,8 @@ export function cyclesBetween(from: Date, day: Date, settings: PayCycleSettings)
   }
   return count;
 }
+
+/** Los últimos `count` ciclos, del que contiene ese día hacia atrás. */
+export function recentPayCycles(day: Date, settings: PayCycleSettings, count: number): { from: Date; to: Date }[] {
+  return Array.from({ length: Math.max(0, count - 1) }).reduce<{ from: Date; to: Date }[]>((cycles) => [...cycles, shiftPayCycle(cycles[cycles.length - 1].from, settings, -1)], [payCycleWindow(day, settings)]);
+}

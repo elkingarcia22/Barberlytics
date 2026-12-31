@@ -20,6 +20,7 @@ import { activePackages } from "../booking/packages";
 import { personalCouponsOf } from "../marketing/coupons";
 import { recipientsOf, storedCampaigns } from "../marketing/campaignResults";
 import { MIN_PROMOS_TO_IGNORE, NO_TOUCH_FILTERS, TOUCH_WINDOW_DAYS, broughtByOf, isMomentGoal, momentImpactOf, momentOutcomeOf, type AttributableVisit, type MomentGoalId, type PromoResponse, type Touch, type LoyaltyTouchKind, type TouchSummaryFilters, type TouchedClient } from "@/features/customers2/touches";
+import { idempotent } from "../idempotency";
 import { mockLatency } from "../latency";
 
 /**
@@ -192,6 +193,8 @@ export interface MockFollowUpState {
   screenedCount?: number;
   /** Ya trae la historia de momentos de la demo (las sesiones de antes no la tenían). */
   demoMoments?: boolean;
+  /** Ya trae las llamadas de la demo (las sesiones de antes solo tenían mensajes). */
+  demoCalls?: boolean;
 }
 
 /** La historia de la demo va de hace un año a hace 50 días: nada que cuente para la espera entre mensajes de hoy. */
@@ -342,21 +345,45 @@ function demoOpenFollowUps(now: Date): MockFollowUpContact[] {
   });
 }
 
+/** De los que escribió el equipo, uno de cada cuántos fue en realidad una llamada. */
+const CALL_DEMO_EVERY = 4;
+const CALL_DEMO_MISSED: readonly CallOutcome[] = ["noAnswer", "noAnswer", "later", "declined"];
+
+/**
+ * Parte de la historia de la demo se hizo por teléfono, para que «por canal» tenga con qué comparar. Lo que se anotó
+ * de la llamada va con lo que pasó después: agendó si volvió; si no, no contestó, lo dejó para luego o dijo que no.
+ */
+function withDemoCalls(contacts: readonly MockFollowUpContact[], now: Date): MockFollowUpContact[] {
+  const clients = new Map(bookClients().map((client) => [client.id, client]));
+  return contacts.map((contact) => {
+    const client = clients.get(contact.clientId);
+    const fromHistory = contact.id.startsWith("fuc_demo_") && !contact.id.startsWith("fuc_demo_mom_");
+    const hash = hashOf(`call:${contact.id}`);
+    if (!client || !fromHistory || contact.auto || contact.outcome !== "sent" || hash % CALL_DEMO_EVERY !== 0) return contact;
+    const returned = followUpCasesOf([contact], ledgerFor(client, now), now, RESULTS_WINDOW_DAYS)[0].status === "returned";
+    const outcome = returned ? "booked" : CALL_DEMO_MISSED[(hash >> 3) % CALL_DEMO_MISSED.length];
+    // Una llamada no lleva oferta: así «Qué funciona» sigue comparando solo mensajes.
+    return { ...contact, channel: "call", outcome, action: undefined };
+  });
+}
+
 const byNewest = (a: MockFollowUpContact, b: MockFollowUpContact) => new Date(b.at).getTime() - new Date(a.at).getTime();
 
 const stateOf = (): MockFollowUpState => {
   const current = db.customers.followUps;
   const now = new Date();
-  if (current && !current.demoMoments) {
-    // Las sesiones de antes no tenían los momentos de la demo: se suman una vez, sin tocar lo demás.
-    const next: MockFollowUpState = { ...current, contacts: [...current.contacts, ...demoMoments(now, current.contacts)].sort(byNewest), demoMoments: true };
+  if (current && !(current.demoMoments && current.demoCalls)) {
+    // Las sesiones de antes no tenían los momentos o las llamadas de la demo: se suman una vez, sin tocar lo demás.
+    const moments = current.demoMoments ? [] : demoMoments(now, current.contacts);
+    const history = current.demoCalls ? current.contacts : withDemoCalls(current.contacts, now);
+    const next: MockFollowUpState = { ...current, contacts: [...history, ...moments].sort(byNewest), demoMoments: true, demoCalls: true };
     db.customers = { ...db.customers, followUps: next };
     return next;
   }
   if (current) return current;
-  const base = [...demoOpenFollowUps(now), ...demoHistory(now)];
+  const base = [...demoOpenFollowUps(now), ...withDemoCalls(demoHistory(now), now)];
   const contacts = [...base, ...demoMoments(now, base)].sort(byNewest);
-  const fresh: MockFollowUpState = { cases: {}, contacts, batches: [], demoMoments: true };
+  const fresh: MockFollowUpState = { cases: {}, contacts, batches: [], demoMoments: true, demoCalls: true };
   db.customers = { ...db.customers, followUps: fresh };
   return fresh;
 };
@@ -906,7 +933,7 @@ export const followUpHandlers = [
    * canal de mensaje, se le escribe en nombre de su barbero. A los que hay que llamar no se les escribe: se
    * devuelven en `skipped`. El grupo para medir ya se apartó al abrir el caso.
    */
-  http.post(`${BASE}/customers-v2/follow-ups/batch`, async ({ request }) => {
+  http.post(`${BASE}/customers-v2/follow-ups/batch`, idempotent(async ({ request }) => {
     await delay(LATENCY_MS);
     const session = sessionOf(request);
     if (!session) return unauthorized();
@@ -944,7 +971,7 @@ export const followUpHandlers = [
     db.booking.outbox = outbox;
     save({ ...state, contacts: [...contacts, ...state.contacts], batches: sent > 0 ? [batch, ...state.batches] : state.batches });
     return HttpResponse.json({ ...batch, skipped });
-  }),
+  })),
 
   /**
    * Pausar (o reanudar) hasta una fecha, o descartar (o reabrir): quien gestiona, recepción o su barbero. Lo que
@@ -977,7 +1004,7 @@ export const followUpHandlers = [
    * Anotar un contacto: cómo fue una llamada (`channel: "call"`, la de siempre) o lo que respondió al mensaje
    * (`channel: "whatsapp"`). Se suma a su caso; una llamada también cuenta para la espera entre mensajes.
    */
-  http.post(`${BASE}/customers-v2/follow-ups/:clientId/contact`, async ({ request, params }) => {
+  http.post(`${BASE}/customers-v2/follow-ups/:clientId/contact`, idempotent(async ({ request, params }) => {
     await delay(LATENCY_MS);
     const session = sessionOf(request);
     if (!session) return unauthorized();
@@ -1003,7 +1030,7 @@ export const followUpHandlers = [
     }
     save({ ...state, cases, contacts: [contact, ...state.contacts] });
     return HttpResponse.json({ contact });
-  }),
+  })),
 
   /** Lo que se habló con un cliente y su caso abierto, para la ficha. */
   http.get(`${BASE}/customers-v2/:clientId/follow-up`, async ({ request, params }) => {

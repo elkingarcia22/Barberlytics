@@ -155,7 +155,7 @@ export function SettingsIndex({ title, hint, badge, items, onOpen, testId }: Set
           <span className="flex min-w-0 flex-col">
             {title && <h3 className="truncate text-sm font-semibold text-text-primary">{title}</h3>}
             {hint && (
-              <Text as="span" size="sm" tone="muted">
+              <Text as="span" size="sm" tone="muted" className="lg:line-clamp-1">
                 {hint}
               </Text>
             )}
@@ -171,8 +171,8 @@ export function SettingsIndex({ title, hint, badge, items, onOpen, testId }: Set
         {items.map((item) => (
           <ListItem
             key={item.id}
-            className={cn(item.off && "opacity-60")}
-            leading={<IconTile icon={item.icon} tone={item.tone ?? "neutral"} size="sm" />}
+            // Lo apagado atenúa el icono, no el texto: el resumen es lo que dice que está apagado.
+            leading={<IconTile icon={item.icon} tone={item.tone ?? "neutral"} size="sm" className={cn(item.off && "opacity-60")} />}
             title={item.title}
             description={item.summary}
             actions={<ChevronRight className="size-4 text-text-muted" aria-hidden />}

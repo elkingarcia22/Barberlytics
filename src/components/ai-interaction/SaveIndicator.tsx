@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { ThemaIcon } from "@/icons/ThemaIcon";
 import type { IconName } from "@/icons/iconTypes";
@@ -10,31 +11,32 @@ export function SaveIndicator({
   compact = false,
   className,
 }: SaveIndicatorProps) {
+  const t = useT();
   const config: Record<string, { icon: IconName; color: string; label: string }> = {
     idle: {
       icon: "layers",
       color: "text-muted-foreground",
-      label: "En la nube",
+      label: t("save.idle"),
     },
     saving: {
       icon: "bolt",
       color: "text-primary",
-      label: "Guardando...",
+      label: t("save.saving"),
     },
     saved: {
       icon: "success",
       color: "text-status-positive",
-      label: "Guardado",
+      label: t("save.saved"),
     },
     error: {
       icon: "error",
       color: "text-status-negative",
-      label: "Error al guardar",
+      label: t("save.error"),
     },
     offline: {
       icon: "warning",
       color: "text-muted-foreground",
-      label: "Sin conexión",
+      label: t("save.offline"),
     },
   };
 
@@ -44,7 +46,7 @@ export function SaveIndicator({
   return (
     <div 
       className={cn(
-        "inline-flex items-center gap-1.5 transition-all duration-300", 
+        "inline-flex items-center gap-1.5 transition duration-normal", 
         color,
         className
       )}
@@ -56,11 +58,13 @@ export function SaveIndicator({
         size="xs" 
         className={cn(status === "saving" && "animate-spin")} 
       />
-      {!compact && (
+      {compact ? (
+        <span className="sr-only">{displayLabel}</span>
+      ) : (
         <div className="flex items-baseline gap-1.5">
-          <span className="text-[11px] font-medium leading-none">{displayLabel}</span>
+          <span className="text-caption font-medium leading-none">{displayLabel}</span>
           {timestamp && status === "saved" && (
-            <span className="text-[10px] opacity-60 leading-none">
+            <span className="text-micro text-text-secondary leading-none">
               {timestamp}
             </span>
           )}

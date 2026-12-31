@@ -1,4 +1,5 @@
 import { AnimatePresence, motion, type Variants } from "framer-motion";
+import { useT, type MessageKey } from "@/i18n";
 import { CheckCircle } from "@/icons/glyphs/CheckCircle";
 import { Clock } from "@/icons/glyphs/Clock";
 import { Info } from "@/icons/glyphs/Info";
@@ -22,12 +23,12 @@ export interface StatusBadgeProps {
   className?: string;
 }
 
-const DEFAULT_LABELS: Record<StatusState, string> = {
-  pending: "Pendiente",
-  failed: "Con error",
-  success: "Completado",
-  neutral: "Por iniciar",
-  info: "Información",
+const DEFAULT_LABELS: Record<StatusState, MessageKey> = {
+  pending: "statusBadge.pending",
+  failed: "statusBadge.failed",
+  success: "statusBadge.completed",
+  neutral: "statusBadge.notStarted",
+  info: "statusBadge.info",
 };
 
 /** Los mismos tonos semánticos que usa el chip sin animación, para que un
@@ -99,7 +100,8 @@ export function StatusBadge({
   labels,
   className,
 }: StatusBadgeProps) {
-  const label = { ...DEFAULT_LABELS, ...labels }[state];
+  const t = useT();
+  const label = labels?.[state] ?? t(DEFAULT_LABELS[state]);
   const cls = STATE_CLASSES[state];
 
   return (
@@ -109,8 +111,8 @@ export function StatusBadge({
       className={cn(
         "relative h-5 cursor-default overflow-hidden rounded-full",
         "gap-1.5 px-2 py-0.5",
-        "text-[11px] font-semibold tracking-wide leading-none",
-        "transition-colors duration-300",
+        "text-caption font-semibold tracking-wide leading-none",
+        "transition-colors duration-normal",
         cls.bg,
         cls.text,
         className,

@@ -3,7 +3,7 @@ import { delay, http, HttpResponse, type DefaultBodyType } from "msw";
 import { accountById, db } from "../db";
 import { forbidden, isBarber, isManager, sessionOf } from "../session";
 import { countTotal } from "@/features/transactions/denominations";
-import { cycleWindow } from "../payroll/compute";
+import { cycleSettings, cycleWindow } from "../payroll/compute";
 import { appointmentsOn } from "../calendar/handlers";
 import { dateKey } from "../calendar/seed";
 import type { MockCashMovement, MockRegisterClosure } from "./state";
@@ -158,7 +158,7 @@ export const registerHandlers = [
     if (closure.shortage) return error(409, "conflict", "Ese faltante ya se cargó.");
     const memberId = text(asRecord(await request.json().catch(() => ({}))).memberId);
     if (!db.team.members.some((member) => member.id === memberId)) return error(422, "validation", "Elige a quién se le descuenta.", { fields: { memberId: ["Elige a quién se le descuenta."] } });
-    const window = cycleWindow(new Date(`${closure.date}T00:00:00`));
+    const window = cycleWindow(new Date(`${closure.date}T00:00:00`), cycleSettings(closure.branchId));
     const from = dateKey(window.from);
     const to = dateKey(window.to);
     if (db.payroll.runs.some((run) => run.branchId === closure.branchId && run.from === from && run.to === to)) return error(409, "conflict", "La nómina de ese ciclo ya está aprobada: reábrela para cargar el faltante.");

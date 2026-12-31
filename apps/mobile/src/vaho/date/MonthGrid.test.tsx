@@ -34,3 +34,10 @@ test("pasa de mes y no deja ir a uno sin días para elegir", async () => {
   expect(screen.getByText("Enero de 2027")).toBeTruthy();
   expect(screen.getByLabelText("Mes siguiente")).toBeDisabled();
 });
+
+test("si el día cambia desde fuera, enseña su mes", async () => {
+  const view = await renderVaho(<MonthGrid stretch value={day(12, 22)} initial={day(12, 22)} onPick={jest.fn()} />);
+  expect(screen.getByText("Diciembre de 2026")).toBeOnTheScreen();
+  await view.rerender(<MonthGrid stretch value={day(1, 4, 2027)} initial={day(12, 22)} onPick={jest.fn()} />);
+  expect(screen.getByText("Enero de 2027")).toBeOnTheScreen();
+});

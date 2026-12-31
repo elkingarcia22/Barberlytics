@@ -16,6 +16,15 @@ import { ChatQuestionCard } from "@/components/chat"
 | `active` | `boolean` |  | Se puede responder: es la última pregunta de la conversación. |
 | `onAnswer` | `(option: string) => void` |  | La opción elegida; con multiple, las elegidas unidas por « · » (CHAT_MULTIPLE_SEPARATOR). |
 
+## Cuándo usarlo
+
+- El agente necesita un dato y hay respuestas probables.
+
+Es otra pieza si:
+
+- Propone un cambio para aplicar → `chat-action-card`
+- Es un formulario normal → `radio-card-group`
+
 ## Guías
 
 - Sí: Úsala para cada elección dentro de una conversación: es más chat que meter un formulario en el hilo.

@@ -24,6 +24,8 @@ export interface MonthOccupancyDay {
   count: number;
   /** Algo que saber de ese día: «Día pesado». Un punto en la celda y su texto en la franja. */
   marker?: string;
+  /** Otra cifra en lugar del porcentaje: cuántas citas cumplen un filtro. `spoken` la dice entera y `empty` la atenúa. */
+  figure?: { value: string; share: number | null; spoken: string; empty?: boolean };
 }
 
 export interface MonthOccupancyGridProps {
@@ -37,6 +39,8 @@ export interface MonthOccupancyGridProps {
   onStep?: (direction: 1 | -1) => void;
   today?: Date;
   loading?: boolean;
+  /** Llena el alto que sobra y va de borde a borde: las semanas se lo reparten. */
+  fill?: boolean;
 }
 
 const MONDAY = 1 as const;
@@ -60,12 +64,13 @@ const fullness = (percent: number) => (percent >= FULL_FROM ? "lleno" : percent 
 
 function spokenDay(date: Date, day: MonthOccupancyDay | undefined): string {
   if (!day) return longDate(date);
+  if (day.figure) return [longDate(date), day.figure.spoken, day.marker].filter(Boolean).join(", ");
   const percent = percentOf(day);
   if (percent === null) return [longDate(date), "no trabaja", day.marker].filter(Boolean).join(", ");
   return [longDate(date), `${percent} % ocupado`, fullness(percent), appointments(day.count), day.marker].filter(Boolean).join(", ");
 }
 
-export function MonthOccupancyGrid({ month, days, selected, onSelectDay, onOpenDay, onStep, today, loading = false }: MonthOccupancyGridProps) {
+export function MonthOccupancyGrid({ month, days, selected, onSelectDay, onOpenDay, onStep, today, loading = false, fill = false }: MonthOccupancyGridProps) {
   const weeks = monthWeeks(month);
   const byDay = new Map(days.map((day) => [toIsoDate(day.date), day]));
   const largeText = useFontScale() >= LARGE_TEXT_SCALE;
@@ -82,20 +87,20 @@ export function MonthOccupancyGrid({ month, days, selected, onSelectDay, onOpenD
     </View>
   );
   const cells = weeks.map((week) => (
-    <View key={week[0].toISOString()} className="flex-row">
+    <View key={week[0].toISOString()} className={cn("flex-row", fill && "grow border-b border-border/60")}>
       {week.map((date) =>
         !isSameMonth(date, month) ? (
-          <View key={date.toISOString()} className={cn("flex-1", ROW)} />
+          <View key={date.toISOString()} className={cn("flex-1", ROW, fill && "m-0.5")} />
         ) : (
-          <DayCell key={date.toISOString()} date={date} day={byDay.get(toIsoDate(date))} selected={Boolean(shown && isSameDay(date, shown))} isToday={isSameDay(date, now)} showPercent={!largeText} onPress={() => onSelectDay(date)} />
+          <DayCell key={date.toISOString()} date={date} day={byDay.get(toIsoDate(date))} selected={Boolean(shown && isSameDay(date, shown))} isToday={isSameDay(date, now)} showPercent={!largeText} withBar={fill} onPress={() => onSelectDay(date)} />
         ),
       )}
     </View>
   ));
   const grid = (
-    <View className="overflow-hidden rounded-2xl border border-border/60 bg-card">
+    <View className={cn("overflow-hidden border-border/60 bg-card", fill ? "grow border-t" : "rounded-2xl border")}>
       {header}
-      <View className="p-1">{cells}</View>
+      <View className={fill ? "grow" : "p-1"}>{cells}</View>
     </View>
   );
 
@@ -118,9 +123,9 @@ export function MonthOccupancyGrid({ month, days, selected, onSelectDay, onOpenD
     );
   }
   return (
-    <View className="gap-3">
-      {onStep ? <PeriodSwipe onStep={onStep}>{grid}</PeriodSwipe> : grid}
-      {shown ? <DayBand date={shown} day={byDay.get(toIsoDate(shown))} onOpen={onOpenDay ? () => onOpenDay(shown) : undefined} /> : null}
+    <View className={cn("gap-3", fill && "grow")}>
+      {onStep ? <PeriodSwipe fill={fill} onStep={onStep}>{grid}</PeriodSwipe> : grid}
+      {shown ? <DayBand inset={fill} date={shown} day={byDay.get(toIsoDate(shown))} onOpen={onOpenDay ? () => onOpenDay(shown) : undefined} /> : null}
     </View>
   );
 }
@@ -132,12 +137,19 @@ interface DayCellProps {
   isToday: boolean;
   /** Con letra grande no cabe: el porcentaje queda en la franja. */
   showPercent: boolean;
+  /** Con alto de sobra, la barra de cuánto lleva. */
+  withBar: boolean;
   onPress: () => void;
 }
 
-function DayCell({ date, day, selected, isToday, showPercent, onPress }: DayCellProps) {
+/** Cuanto más lleno, más intensa la ficha, como en la web. Contar un filtro no avisa en naranja. */
+const tileTone = (percent: number, warns: boolean): string => (warns && percent >= BUSY_FROM ? "bg-warning/20" : percent >= 60 ? "bg-primary/25" : percent >= 40 ? "bg-primary/15" : "bg-primary/5");
+
+function DayCell({ date, day, selected, isToday, showPercent, withBar, onPress }: DayCellProps) {
   const percent = percentOf(day);
-  const off = !day || percent === null;
+  const figure = day?.figure;
+  const off = !day || (percent === null && !figure);
+  const share = figure ? figure.share : (day?.occupancy ?? null);
   return (
     <VahoPressable
       onPress={() => {
@@ -150,7 +162,7 @@ function DayCell({ date, day, selected, isToday, showPercent, onPress }: DayCell
       accessibilityState={{ selected }}
       accessibilityLabel={[isToday ? "Hoy" : null, spokenDay(date, day)].filter(Boolean).join(", ")}
       pressedClassName="active:bg-muted"
-      className={cn("flex-1 items-center gap-0.5 rounded-xl py-1.5", ROW, selected && "bg-primary/10")}
+      className={cn("flex-1 items-center rounded-xl", withBar ? "m-0.5 gap-0.5 px-0.5 py-1" : "gap-0.5 py-1.5", ROW, selected && "bg-primary/10")}
     >
       <View className={cn("h-7 min-w-7 items-center justify-center rounded-full px-1", isToday && "bg-primary")}>
         {/* NativeWind en web no repinta el color al cambiar la clase: la key lo remonta. */}
@@ -158,23 +170,35 @@ function DayCell({ date, day, selected, isToday, showPercent, onPress }: DayCell
           {format(date, "d")}
         </Text>
       </View>
-      {showPercent && percent !== null ? (
-        <Text size="xs" tabular weight={percent >= BUSY_FROM ? "semibold" : "normal"} maxScale={MAX_SCALE.chrome} numberOfLines={1} className={percent >= BUSY_FROM ? "text-warning-text" : "text-text-muted"}>
-          {percent}%
-        </Text>
-      ) : null}
+      <View className={cn("items-center justify-center", withBar && "w-full grow gap-1 rounded-lg px-1.5 py-1", withBar && share !== null && !figure?.empty && tileTone(Math.round(share * 100), !figure))}>
+        {showPercent && figure ? (
+          <Text key={figure.empty ? "vacio" : "con"} weight={figure.empty ? "normal" : "semibold"} tabular maxScale={MAX_SCALE.chrome} numberOfLines={1} className={figure.empty ? "text-text-muted" : "text-text-primary"}>
+            {figure.value}
+          </Text>
+        ) : showPercent && percent !== null ? (
+          <Text size="xs" tabular weight={percent >= BUSY_FROM || withBar ? "semibold" : "normal"} maxScale={MAX_SCALE.chrome} numberOfLines={1} className={percent >= BUSY_FROM ? "text-warning-text" : withBar ? "text-text-primary" : "text-text-muted"}>
+            {percent}%
+          </Text>
+        ) : null}
+        {withBar && share !== null && !figure?.empty ? (
+          <View className="w-full">
+            <Progress value={Math.round(share * 100)} className="h-1" />
+          </View>
+        ) : null}
+      </View>
       {day?.marker ? <View className="absolute right-1 top-1.5 h-1.5 w-1.5 rounded-full bg-warning" /> : null}
     </VahoPressable>
   );
 }
 
-function DayBand({ date, day, onOpen }: { date: Date; day: MonthOccupancyDay | undefined; onOpen?: () => void }) {
+function DayBand({ date, day, onOpen, inset = false }: { date: Date; day: MonthOccupancyDay | undefined; onOpen?: () => void; inset?: boolean }) {
   const percent = percentOf(day);
   const state = percent === null ? null : fullness(percent);
-  const detail = percent === null ? (day ? "No trabaja" : "Sin datos de este día") : `${percent} % ocupado${state ? `, ${state}` : ""} · ${appointments(day?.count ?? 0)}`;
+  const figure = day?.figure;
+  const detail = figure ? figure.spoken.charAt(0).toLocaleUpperCase("es") + figure.spoken.slice(1) : percent === null ? (day ? "No trabaja" : "Sin datos de este día") : `${percent} % ocupado${state ? `, ${state}` : ""} · ${appointments(day?.count ?? 0)}`;
   const title = longDate(date);
   return (
-    <View className="gap-3 rounded-2xl border border-border/60 bg-card p-4">
+    <View className={cn("gap-3 rounded-2xl border border-border/60 bg-card p-4", inset && "mx-page")}>
       <View className="gap-1" accessible accessibilityLiveRegion="polite" accessibilityLabel={[title, detail, day?.marker].filter(Boolean).join(". ")}>
         <View className="flex-row flex-wrap items-center gap-2">
           <Text weight="semibold" className="shrink">
@@ -186,7 +210,7 @@ function DayBand({ date, day, onOpen }: { date: Date; day: MonthOccupancyDay | u
           {detail}
         </Text>
       </View>
-      {percent === null ? null : <Progress value={percent} label={`${percent} % ocupado`} />}
+      {percent === null || figure ? null : <Progress value={percent} label={`${percent} % ocupado`} />}
       {onOpen ? (
         <Button variant="outline" onPress={onOpen}>
           Ver el día

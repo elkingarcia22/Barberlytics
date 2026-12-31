@@ -128,7 +128,7 @@ export function processCells(t: Translate, intlLocale: string, formatCount: (val
       headClassName: "text-right",
       cell: (row) => (
         <span className="flex items-center justify-end gap-inline">
-          <Progress value={Math.min(100, row.progress)} className="h-1.5 w-24" />
+          <Progress value={Math.min(100, row.progress)} aria-hidden="true" className="h-1.5 w-24" />
           <span className="w-12 text-right tabular-nums">{row.progress}%</span>
         </span>
       ),

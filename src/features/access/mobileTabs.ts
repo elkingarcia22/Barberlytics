@@ -50,6 +50,9 @@ const DAILY: Readonly<Record<TeamRole, readonly MobileTabId[]>> = {
   "barbero-renta": ["agenda", "cartera", "pago"],
 };
 
+/** Con qué se rellena el sitio de un destino diario que sus permisos le quitan, en este orden. */
+const FALLBACK: readonly MobileTabId[] = ["inicio", "agenda", "clientes", "caja"];
+
 /** Si el rol tiene ese destino de pestaña propia. Lo que no, se abre desde «Más». */
 export function hasOwnTab(role: TeamRole, id: MobileTabId): boolean {
   return DAILY[role].includes(id);
@@ -58,18 +61,16 @@ export function hasOwnTab(role: TeamRole, id: MobileTabId): boolean {
 /** Lo máximo que admite Android y lo que pide Material (de tres a cinco). */
 export const MAX_MOBILE_TABS = 5;
 
-/** Clipper y «Más» están siempre. */
-const FIXED_TABS = 2;
-
 /**
  * Las pestañas de una persona: sus destinos diarios que sus permisos dejan abrir, Clipper en el centro
- * y «Más» al final. Un permiso quitado quita la pestaña; nunca quedan más de cinco.
+ * y «Más» al final. Un permiso quitado cede su sitio al siguiente destino que sí puede abrir; nunca quedan más de cinco.
  */
 export function mobileTabsFor(access: Access): readonly MobileTab[] {
-  const daily = DAILY[access.role]
+  const own = DAILY[access.role];
+  const daily = [...own, ...FALLBACK.filter((id) => !own.includes(id))]
     .map((id) => MOBILE_TABS[id])
     .filter((tab) => !tab.area || canOpen(access, tab.area))
-    .slice(0, MAX_MOBILE_TABS - FIXED_TABS);
+    .slice(0, own.length);
   const middle = Math.ceil(daily.length / 2);
   return [...daily.slice(0, middle), MOBILE_TABS.clipper, ...daily.slice(middle), MOBILE_TABS.mas];
 }

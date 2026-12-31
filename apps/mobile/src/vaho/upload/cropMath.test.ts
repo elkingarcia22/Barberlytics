@@ -1,4 +1,4 @@
-import { clampView, coverScale, cropArea, guideIn, MAX_ZOOM, turned } from "./cropMath";
+import { clampView, coverScale, cropArea, guideIn, MAX_ZOOM, scaleArea, turned } from "./cropMath";
 
 const PHOTO = { width: 900, height: 600 };
 const GUIDE = { width: 300, height: 300 };
@@ -25,4 +25,22 @@ test("el trozo recortado sale en píxeles de la foto y dentro de ella", () => {
 test("la guía respeta la proporción y cabe en el lienzo", () => {
   expect(guideIn(340, 16 / 9, 10).height).toBeCloseTo(180);
   expect(guideIn(340, 1, 10)).toEqual({ width: 320, height: 320 });
+});
+
+test("pegado a un borde, el trozo nunca se sale de la foto", () => {
+  for (let width = 601; width < 701; width += 1) {
+    const photo = { width, height: 457 };
+    for (const zoom of [1, 1.3, 2.7, MAX_ZOOM]) {
+      for (const side of [-9999, 9999]) {
+        const area = cropArea(clampView({ x: side, y: side, zoom }, photo, GUIDE), photo, GUIDE);
+        expect(Math.min(area.x, area.y)).toBeGreaterThanOrEqual(0);
+        expect(area.x + area.width).toBeLessThanOrEqual(photo.width);
+        expect(area.y + area.height).toBeLessThanOrEqual(photo.height);
+      }
+    }
+  }
+});
+
+test("lo elegido sobre la foto reducida es el mismo trozo en la original", () => {
+  expect(scaleArea({ x: 100, y: 50, width: 200, height: 200 }, { width: 400, height: 300 }, { width: 4000, height: 3000 })).toEqual({ x: 1000, y: 500, width: 2000, height: 2000 });
 });

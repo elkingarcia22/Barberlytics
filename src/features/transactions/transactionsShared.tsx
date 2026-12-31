@@ -1,5 +1,6 @@
 import { useAppT } from "@/app/i18n";
 import { Badge } from "@/components/ui/badge";
+import { describeLine } from "./accountSummary";
 import { STATUS_STYLE } from "./transactionsStyle";
 import { ACCOUNT_STATUS_KEYS, type Account, type AccountStatus } from "./types";
 
@@ -23,7 +24,7 @@ export function AccountLines({ account, formatMoney }: { account: Account; forma
         <li key={`${line.name}-${index}`} className="flex items-baseline justify-between gap-4 py-2">
           <span className="min-w-0">
             <span className="font-medium text-text-primary">{line.name}</span>
-            <span className="ml-2 text-xs text-text-muted">{line.kind === "service" ? t("transactions.detail.service") : t("transactions.detail.product", { count: line.qty })}</span>
+            <span className="ml-2 text-ui text-text-muted">{describeLine(line, t)}</span>
           </span>
           <span className="shrink-0 tabular-nums text-text-primary">{formatMoney(line.amount)}</span>
         </li>

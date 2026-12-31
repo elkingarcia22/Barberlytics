@@ -6,6 +6,7 @@ import { VahoPressable } from "~/vaho/primitives";
 import { MAX_SCALE, Text } from "~/vaho/typography";
 import { cn } from "~/vaho/utils";
 
+import { FilterIconButton } from "./FilterIconButton";
 import { useFilterSheet } from "./filterSheetStore";
 
 /**
@@ -22,14 +23,18 @@ export interface FilterSheetProps {
   nounPlural?: string;
   onClear: () => void;
   label?: string;
+  /** Solo el icono, para cerrar la fila de acciones de una lista. */
+  iconOnly?: boolean;
   /** Las filas: `Select`, `MultiSelect` (con `inSheet`), `Switch`, `ToggleGroup`… dentro de `Field`. */
   children: React.ReactNode;
 }
 
-export function FilterSheet({ count, resultCount, noun, nounPlural = `${noun}s`, onClear, label = "Filtros", children }: FilterSheetProps) {
+export function FilterSheet({ count, resultCount, noun, nounPlural: plural, onClear, label = "Filtros", iconOnly = false, children }: FilterSheetProps) {
+  const nounPlural = plural ?? `${noun}s`;
   const open = useFilterSheet({ title: label, count, resultCount, noun, nounPlural, onClear, render: () => children });
 
   const spoken = count === 0 ? label : `${label}, ${count} ${count === 1 ? "puesto" : "puestos"}`;
+  if (iconOnly) return <FilterIconButton label={spoken} isOn={count > 0} onPress={open} />;
   return (
     <VahoPressable
       role="button"

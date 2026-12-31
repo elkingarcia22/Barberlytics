@@ -60,9 +60,9 @@ export function MultiSelect({
   options,
   value = [],
   onValueChange,
-  placeholder = "Seleccionar opciones",
-  searchPlaceholder = "Buscar...",
-  emptyMessage = "No se encontraron resultados.",
+  placeholder: placeholderProp,
+  searchPlaceholder: searchPlaceholderProp,
+  emptyMessage: emptyMessageProp,
   disabled = false,
   className,
   ariaLabel,
@@ -72,6 +72,9 @@ export function MultiSelect({
   "data-testid": testId,
 }: MultiSelectProps) {
   const t = useT()
+  const placeholder = placeholderProp ?? t("forms.selectOptions");
+  const searchPlaceholder = searchPlaceholderProp ?? t("common.searchPlaceholder");
+  const emptyMessage = emptyMessageProp ?? t("forms.noResults");
   const [open, setOpen] = React.useState(false)
   const [search, setSearch] = React.useState("")
 
@@ -109,11 +112,11 @@ export function MultiSelect({
           id={id}
           role="combobox"
           aria-expanded={open}
-          aria-label={ariaLabel}
+          aria-label={ariaLabel ?? (id ? undefined : placeholder)}
           data-testid={testId}
           disabled={disabled}
           className={cn(
-            "flex h-auto min-h-10 w-full items-center justify-between rounded-md border border-border/70 bg-muted px-5 py-3 text-sm text-foreground font-medium transition-all hover:bg-muted/60 focus:ring-2 focus:ring-primary/20",
+            "flex h-auto min-h-10 w-full items-center justify-between rounded-md border border-border/70 bg-muted px-5 py-3 text-sm text-foreground font-medium transition hover:bg-muted/60 focus:ring-2 focus:ring-primary/20",
             className
           )}
         >
@@ -125,14 +128,14 @@ export function MultiSelect({
                   <Badge
                     key={val}
                     variant="secondary"
-                    className="flex items-center gap-1.5 pr-1 pl-2.5 h-7 border-none bg-surface text-primary text-[11px] font-bold rounded-lg shadow-card"
+                    className="flex items-center gap-1.5 pr-1 pl-2.5 h-7 border-none bg-surface text-primary text-caption font-bold rounded-lg shadow-card"
                   >
                     {option?.label ?? val}
                     <div
                       role="button"
                       tabIndex={0}
                       aria-label={t("common.removeNamed", { name: String(option?.label ?? val) })}
-                      className="tap-target ml-0.5 rounded-full outline-none hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-ring p-0.5 transition-colors"
+                      className="tap-target ml-0.5 rounded-full outline-none hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-ring p-1.5 -my-1 transition-colors"
                       onKeyDown={(e) => {
                         if (e.key === "Enter" || e.key === " ") {
                           e.preventDefault()
@@ -154,7 +157,7 @@ export function MultiSelect({
                 )
               })
             ) : (
-              <span className="text-foreground/60 font-medium">{placeholder}</span>
+              <span className="text-muted-foreground font-medium">{placeholder}</span>
             )}
           </div>
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-40 text-foreground" />
@@ -186,7 +189,7 @@ export function MultiSelect({
                 <CommandItem
                   value={`__create__${typed}`}
                   onSelect={handleCreate}
-                  className="flex items-center gap-3 px-3 py-2 rounded-xl cursor-pointer [&>svg:last-child]:hidden data-[selected=true]:bg-primary/10 data-[selected=true]:text-primary transition-all mb-0.5 hover:bg-surface-subtle"
+                  className="flex items-center gap-3 px-3 py-2 rounded-xl cursor-pointer [&>svg:last-child]:hidden data-[selected=true]:bg-primary/10 data-[selected=true]:text-primary transition mb-0.5 hover:bg-surface-subtle"
                   data-testid="multi-select-create"
                 >
                   <Plus className="size-4 shrink-0 text-primary" />
@@ -199,14 +202,14 @@ export function MultiSelect({
                   value={option.value}
                   disabled={option.disabled}
                   onSelect={() => handleSelect(option.value)}
-                  className="flex items-center gap-3 px-3 py-2 rounded-xl cursor-pointer [&>svg:last-child]:hidden data-[selected=true]:bg-primary/10 data-[selected=true]:text-primary transition-all mb-0.5 hover:bg-surface-subtle"
+                  className="flex items-center gap-3 px-3 py-2 rounded-xl cursor-pointer [&>svg:last-child]:hidden data-[selected=true]:bg-primary/10 data-[selected=true]:text-primary transition mb-0.5 hover:bg-surface-subtle"
                 >
                   {/* El check propio de CommandItem se oculta (último svg): aquí la marca va en su círculo. */}
                   {option.leading}
                   {/* El nombre y, debajo, su descripción: en columna para que la fila no se parta. */}
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="text-[13px] font-bold tracking-tight leading-tight">{option.label}</span>
-                    {option.description && <span className="text-[11px] text-muted-foreground leading-tight font-medium">{option.description}</span>}
+                    <span className="text-ui font-bold tracking-tight leading-tight">{option.label}</span>
+                    {option.description && <span className="text-caption text-muted-foreground leading-tight font-medium lg:line-clamp-1">{option.description}</span>}
                   </span>
                   {option.meta !== undefined && <span className="text-xs tabular-nums text-muted-foreground">{option.meta}</span>}
                   {/* El hueco de la marca está siempre: así todas las filas miden lo mismo. */}

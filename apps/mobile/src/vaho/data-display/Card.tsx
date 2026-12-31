@@ -12,20 +12,21 @@ import { cn } from "~/vaho/utils";
 export interface CardProps extends ViewProps {
   className?: string;
   onPress?: () => void;
-  accessibilityLabel?: string;
+  /** Lo que lee el lector: con `onPress`, resume la tarjeta. */
+  "aria-label"?: string;
 }
 
-export function Card({ className, onPress, children, accessibilityLabel, ...props }: CardProps) {
+export function Card({ className, onPress, children, "aria-label": label, ...props }: CardProps) {
   const base = cn("gap-stack rounded-2xl border border-border/60 bg-card p-card", className);
   if (onPress) {
     return (
-      <VahoPressable testID={props.testID} role="button" accessibilityLabel={accessibilityLabel} onPress={onPress} className={base} pressedClassName="active:bg-muted">
+      <VahoPressable testID={props.testID} role="button" accessibilityLabel={label} onPress={onPress} className={base} pressedClassName="active:bg-muted">
         {children}
       </VahoPressable>
     );
   }
   return (
-    <View className={base} {...props}>
+    <View className={base} accessibilityLabel={label} {...props}>
       {children}
     </View>
   );

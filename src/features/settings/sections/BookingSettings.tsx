@@ -1,18 +1,19 @@
+import { useCurrencyInput } from "@/features/branches";
 import * as React from "react";
 import { useSearchParams } from "react-router";
 import { Check } from "@/icons/glyphs/Check";
 import { Copy } from "@/icons/glyphs/Copy";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
-import { Field, NumberField } from "@/components/forms";
+import { Field, NumberField, RichText, RichTextEditor } from "@/components/forms";
 import { ThemaTabs } from "@/components/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
 import { Text } from "@/components/typography";
 import { SettingsCard, SettingsDocument, SwitchRow, type FieldErrors } from "../SettingsFormParts";
 import { bookingSchema, type BookingSettings as Booking } from "../settingsTypes";
+import { WINDOW_DAY_OPTIONS } from "@/lib/booking/window";
 import { buildBookingUrl, renderPolicy, widgetSnippet } from "./bookingUtils";
 import { BookingFunnelCard } from "./BookingFunnelCard";
 import { BookingAppearanceCard } from "./BookingAppearanceCard";
@@ -54,6 +55,7 @@ export function BookingSettings() {
     if (!(draft.lateFeePercent >= 0 && draft.lateFeePercent <= 100)) errors.lateFeePercent = t("cfg.booking.error.lateFee");
     if (!(draft.maxCancellations >= 0)) errors.maxCancellations = t("cfg.booking.error.maxCancellations");
     if (draft.surge.enabled && !(draft.surge.occupancy >= 1 && draft.surge.occupancy <= 100)) errors.surge = t("cfg.booking.error.surge");
+    if (draft.surge.enabled && !(draft.surge.increase > 0 && (draft.surge.increaseType === "amount" || draft.surge.increase <= 100))) errors.surgeIncrease = t("cfg.booking.error.surgeIncrease");
     if (!draft.paymentMethods.card && !draft.paymentMethods.payAtShop) errors.paymentMethods = t("cfg.booking.error.paymentMethods");
     if (draft.deposit.enabled && !(draft.deposit.percent >= 1 && draft.deposit.percent <= 100)) errors.deposit = t("cfg.booking.error.deposit");
     if (draft.loyalty.enabled && !(draft.loyalty.every >= 2 && draft.loyalty.every <= 50)) errors.loyalty = t("cfg.booking.error.loyalty");
@@ -61,8 +63,8 @@ export function BookingSettings() {
   };
 
   return (
-    <SettingsDocument section="booking" schema={bookingSchema} validate={validate}>
-      {({ draft, set, errors }) => (
+    <SettingsDocument perBranch={view === "reglas"} section="booking" schema={bookingSchema} validate={validate}>
+      {({ draft, set, errors, branchId }) => (
         <>
           <ThemaTabs
             className="mb-0"
@@ -76,7 +78,7 @@ export function BookingSettings() {
             activeTabId={view}
             onTabChange={pickView}
           />
-          {view === "reglas" && <Rules draft={draft} set={set} errors={errors} />}
+          {view === "reglas" && <Rules draft={draft} set={set} errors={errors} isBranch={branchId !== null} />}
           {view === "apariencia" && <BookingAppearanceCard value={draft.appearance} onChange={(appearance) => set("appearance", appearance)} />}
           {view === "enlaces" && <Links links={draft.links} />}
         </>
@@ -89,15 +91,18 @@ interface RulesProps {
   draft: Booking;
   set: <K extends keyof Booking>(key: K, value: Booking[K]) => void;
   errors: FieldErrors;
+  /** Las reglas de una sucursal: sin el anticipo ni la fidelidad, que son de todo el negocio. */
+  isBranch: boolean;
 }
 
-function Rules({ draft, set, errors }: RulesProps) {
+function Rules({ draft, set, errors, isBranch }: RulesProps) {
+  const { symbol: currency } = useCurrencyInput();
   const t = useAppT();
   const number = (value: number) => (Number.isFinite(value) ? value : null);
   return (
     <>
       <SettingsCard title={t("cfg.booking.availability")} description={t("cfg.booking.availabilityHint")}>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <Field label={t("cfg.booking.minNotice")} required error={errors.minNotice}>
             <NumberField value={number(draft.minNotice)} onValueChange={(value) => set("minNotice", value ?? Number.NaN)} min={0} aria-invalid={!!errors.minNotice} data-testid="booking-min-notice" />
           </Field>
@@ -122,6 +127,20 @@ function Rules({ draft, set, errors }: RulesProps) {
                 {SLOT_INTERVALS.map((minutes) => (
                   <SelectItem key={minutes} value={String(minutes)}>
                     {t("cfg.minutes", { count: minutes })}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field>
+          <Field label={t("cfg.booking.windowDays")} description={t("cfg.booking.windowDaysHint")}>
+            <Select value={String(draft.windowDays)} onValueChange={(value) => set("windowDays", Number(value))}>
+              <SelectTrigger data-testid="booking-window">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {WINDOW_DAY_OPTIONS.map((days) => (
+                  <SelectItem key={days} value={String(days)}>
+                    {t("cfg.booking.windowOption", { count: days })}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -154,13 +173,15 @@ function Rules({ draft, set, errors }: RulesProps) {
           </Field>
         </div>
         <Field label={t("cfg.booking.policy")} description={t("cfg.booking.policyHint")}>
-          <Textarea value={draft.policy} onChange={(event) => set("policy", event.target.value)} rows={6} data-testid="booking-policy" />
+          <RichTextEditor value={draft.policy} onValueChange={(html) => set("policy", html)} data-testid="booking-policy" />
         </Field>
         <div className="rounded-lg border border-border/60 p-3">
           <Text variant="label">{t("cfg.booking.policyPreview")}</Text>
-          <p className="mt-1 whitespace-pre-line text-sm text-text-secondary" data-testid="booking-policy-preview">
-            {renderPolicy(draft.policy, { cancel: t("cfg.hours", { count: draft.cancelHours }), fee: String(draft.lateFeePercent), max: String(draft.maxCancellations) })}
-          </p>
+          <RichText
+            className="mt-2"
+            data-testid="booking-policy-preview"
+            html={renderPolicy(draft.policy, { cancel: t("cfg.hours", { count: draft.cancelHours }), fee: String(draft.lateFeePercent), max: String(draft.maxCancellations) })}
+          />
         </div>
       </SettingsCard>
 
@@ -168,7 +189,7 @@ function Rules({ draft, set, errors }: RulesProps) {
         <SwitchRow label={t("cfg.booking.payCard")} hint={t("cfg.booking.payCardHint")} checked={draft.paymentMethods.card} onCheckedChange={(checked) => set("paymentMethods", { ...draft.paymentMethods, card: checked })} />
         <SwitchRow label={t("cfg.booking.payAtShop")} hint={t("cfg.booking.payAtShopHint")} checked={draft.paymentMethods.payAtShop} onCheckedChange={(checked) => set("paymentMethods", { ...draft.paymentMethods, payAtShop: checked })} testId="booking-pay-at-shop" />
         {/* El anticipo solo tiene sentido si se puede pagar en la barbería y cobrar con tarjeta. */}
-        {draft.paymentMethods.payAtShop && draft.paymentMethods.card && (
+        {!isBranch && draft.paymentMethods.payAtShop && draft.paymentMethods.card && (
           <SwitchRow label={t("cfg.booking.deposit")} hint={t("cfg.booking.depositHint")} checked={draft.deposit.enabled} onCheckedChange={(checked) => set("deposit", { ...draft.deposit, enabled: checked })} testId="booking-deposit">
             {draft.deposit.enabled && (
               <div className="mt-3 flex flex-col gap-3">
@@ -192,6 +213,7 @@ function Rules({ draft, set, errors }: RulesProps) {
         )}
       </SettingsCard>
 
+      {!isBranch && (
       <SettingsCard title={t("cfg.booking.loyalty")} description={t("cfg.booking.loyaltyHint")}>
         <SwitchRow label={t("cfg.booking.loyaltyEnable")} hint={t("cfg.booking.loyaltyEnableHint")} checked={draft.loyalty.enabled} onCheckedChange={(checked) => set("loyalty", { ...draft.loyalty, enabled: checked })} testId="booking-loyalty">
           {draft.loyalty.enabled && (
@@ -203,6 +225,7 @@ function Rules({ draft, set, errors }: RulesProps) {
           )}
         </SwitchRow>
       </SettingsCard>
+      )}
 
       <SettingsCard title={t("cfg.booking.surge")} description={t("cfg.booking.surgeHint")}>
         <SwitchRow label={t("cfg.booking.surgeEnable")} hint={t("cfg.booking.surgeEnableHint")} checked={draft.surge.enabled} onCheckedChange={(checked) => set("surge", { ...draft.surge, enabled: checked })} testId="booking-surge">
@@ -223,8 +246,8 @@ function Rules({ draft, set, errors }: RulesProps) {
                   onTabChange={(id) => set("surge", { ...draft.surge, increaseType: id as Booking["surge"]["increaseType"] })}
                 />
               </Field>
-              <Field label={t("cfg.booking.surgeIncrease")}>
-                <NumberField size="sm" value={number(draft.surge.increase)} onValueChange={(value) => set("surge", { ...draft.surge, increase: value ?? Number.NaN })} min={0} prefix={draft.surge.increaseType === "amount" ? "$" : undefined} suffix={draft.surge.increaseType === "percent" ? "%" : undefined} />
+              <Field label={t("cfg.booking.surgeIncrease")} error={errors.surgeIncrease}>
+                <NumberField size="sm" value={number(draft.surge.increase)} onValueChange={(value) => set("surge", { ...draft.surge, increase: value ?? Number.NaN })} min={0} max={draft.surge.increaseType === "percent" ? 100 : undefined} prefix={draft.surge.increaseType === "amount" ? currency : undefined} suffix={draft.surge.increaseType === "percent" ? "%" : undefined} />
               </Field>
             </div>
           )}
@@ -296,6 +319,7 @@ function Links({ links }: { links: Booking["links"] }) {
       </SettingsCard>
 
       <SettingsCard title={t("cfg.booking.frontDesk")} description={t("frontDesk.devices.hint")}>
+        <CopyLine label={t("cfg.booking.frontDeskLink")} value={links.frontDeskUrl} testId="front-desk-link" />
         <KioskDevicesPanel />
       </SettingsCard>
     </>
@@ -325,7 +349,7 @@ function CopyLine({ label, value, testId }: { label: string; value: string; test
     <div>
       <Text variant="label">{label}</Text>
       <div className="mt-1.5 flex items-center gap-2">
-        <code className="min-w-0 flex-1 truncate rounded-md border border-border/60 bg-surface-subtle px-3 py-2 font-mono text-xs text-text-secondary" data-testid={testId}>
+        <code className="min-w-0 flex-1 truncate rounded-md border border-border/60 bg-surface-subtle px-3 py-2 font-mono text-ui text-text-secondary" data-testid={testId}>
           {value}
         </code>
         <Button type="button" variant="outline" size="sm" onClick={() => void copy(value)}>
@@ -344,7 +368,7 @@ function CopyBlock({ title, hint, code }: { title: string; hint: string; code: s
       <div className="flex items-start justify-between gap-3">
         <div>
           <Text variant="label">{title}</Text>
-          <Text variant="muted" className="text-xs">
+          <Text variant="muted" className="text-xs lg:line-clamp-1">
             {hint}
           </Text>
         </div>
@@ -352,7 +376,7 @@ function CopyBlock({ title, hint, code }: { title: string; hint: string; code: s
           {copied ? <Check /> : <Copy />} {t("cfg.copy")}
         </Button>
       </div>
-      <pre className="mt-2 overflow-x-auto rounded-md bg-surface-subtle p-3 font-mono text-xs leading-relaxed text-text-secondary">{code}</pre>
+      <pre className="mt-2 overflow-x-auto rounded-md bg-surface-subtle p-3 font-mono text-ui leading-relaxed text-text-secondary">{code}</pre>
     </div>
   );
 }

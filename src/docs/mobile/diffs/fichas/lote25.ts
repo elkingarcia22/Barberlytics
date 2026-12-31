@@ -45,11 +45,11 @@ export const SPECS_LOTE25: PieceSpecs = {
     aspects: {
       medidas: {
         web: "Título `h1` de 24 en negrita y descripción de 16 en una línea. Separación de 16 y 24 px abajo.",
-        app: "El título lo pinta la cabecera del sistema, grande en iOS. Descripción de 15 y «⋯» de 44/48.",
+        app: "El título lo pinta la cabecera del sistema, grande en iOS. Descripción de 15 y fila de acciones de 44/48.",
       },
       tocar: {
         web: "Clic en las migas y en los botones de acción. Con teclado, Tab entre ellos.",
-        app: "Un toque en el «⋯» abre la hoja; la acción principal está abajo. Volver es el gesto del sistema.",
+        app: "La acción principal está a la derecha; un toque en «⋮» abre la hoja con las demás. Volver es el gesto del sistema.",
       },
       estados: {
         web: "Con o sin migas, acciones, `extras` y `meta`. En pantalla chica la descripción salta de línea en vez de cortarse.",
@@ -57,7 +57,7 @@ export const SPECS_LOTE25: PieceSpecs = {
       },
       disposicion: {
         web: "Título y acciones en fila, migas arriba y `meta` abajo. Por debajo de 1024 px el título sube a la cabecera del marco.",
-        app: "El título en la barra, con el «⋯» a la derecha. La acción principal, en el botón redondo de abajo.",
+        app: "El título, solo en la barra. Debajo, a la derecha, «⋮» y la acción principal.",
       },
       lector: {
         web: "El título es `h1`. La descripción se lee entera aunque se corte, porque el corte es CSS.",
@@ -96,7 +96,7 @@ export const SPECS_LOTE25: PieceSpecs = {
       },
       disposicion: {
         web: "Fila con el texto a la izquierda y varias acciones a la derecha, alineadas abajo.",
-        app: "Una sola acción corta a la derecha. Si hay más, van al «⋯» de la pantalla.",
+        app: "Una sola acción corta a la derecha. Si hay más, van a la fila de acciones de la pantalla.",
       },
       lector: {
         web: "El título es un `h3` fijo, aunque la sección esté dentro de un cajón.",

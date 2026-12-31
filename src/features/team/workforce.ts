@@ -3,6 +3,7 @@ import { z } from "zod";
 import { api } from "@/lib/api";
 import type { AppMessageKey } from "@/app/i18n";
 import { calendarKeys } from "@/features/calendar/queries";
+import { absenceKindSchema, absenceSchema, type Absence, type AbsenceInput, type AbsenceKind } from "./absenceTypes";
 
 /**
  * El equipo en operación: a quién le toca, ausencias, rendimiento y portada. Contrato en
@@ -16,26 +17,7 @@ const turnSchema = z.object({
 });
 export type LineupTurn = z.infer<typeof turnSchema>;
 
-export const absenceKindSchema = z.enum(["vacation", "sick", "personal"]);
-export type AbsenceKind = z.infer<typeof absenceKindSchema>;
-const absenceSchema = z.object({
-  id: z.string(),
-  memberId: z.string(),
-  memberName: z.string(),
-  branchId: z.string(),
-  kind: absenceKindSchema,
-  startDate: z.string(),
-  endDate: z.string(),
-  note: z.string(),
-  status: z.enum(["pending", "approved", "rejected"]),
-  requestedBy: z.string(),
-  requestedAt: z.string(),
-  decidedBy: z.string().nullable(),
-  decidedAt: z.string().nullable(),
-  reason: z.string().nullable(),
-  affected: z.array(z.object({ id: z.string(), start: z.string(), client: z.string() })),
-});
-export type Absence = z.infer<typeof absenceSchema>;
+export { absenceKindSchema, type Absence, type AbsenceInput, type AbsenceKind } from "./absenceTypes";
 
 const performanceSchema = z.object({
   memberId: z.string(),
@@ -114,15 +96,6 @@ function useRefresh() {
     void queryClient.invalidateQueries({ queryKey: ["team"] });
     void queryClient.invalidateQueries({ queryKey: calendarKeys.all });
   };
-}
-
-export interface AbsenceInput {
-  memberId?: string;
-  branchId: string;
-  kind: AbsenceKind;
-  startDate: string;
-  endDate: string;
-  note: string;
 }
 
 export function useRequestAbsence() {

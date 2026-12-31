@@ -26,7 +26,7 @@ export function MyLevelCard({ branchId }: { branchId: string }) {
     <InfoCard title={t("teamLevels.mine.title", { level: mine.level?.name ?? "—" })} description={t(mine.ready ? "teamLevels.mine.ready" : "teamLevels.mine.toNext", { level: mine.next.name })}>
       <div className="space-y-2" data-testid="my-level">
         <LevelChecks progress={mine} />
-        <Text size="xs" tone="muted">
+        <Text size="ui" tone="muted">
           {t("teamLevels.mine.hint")}
         </Text>
       </div>

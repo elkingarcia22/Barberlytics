@@ -1,7 +1,6 @@
 import { format, type Locale } from "date-fns";
-import type { useAppT } from "@/app/i18n";
-import { formatClock } from "@/components/scheduling";
-import { appointmentStage, appointmentStart, findBarber, findClient, servicesOf, type ModelContext } from "./calendarModel";
+import { formatClock } from "@/components/scheduling/scheduleUtils";
+import { appointmentStage, appointmentStart, findBarber, findClient, servicesOf, type ModelContext, type Translate } from "./calendarModel";
 import { normalizeSearch } from "@/lib/search/personSearch";
 import { CLIENT_TYPE_KEYS, STATUS_KEYS, type Appointment, type AppointmentStatus } from "./types";
 
@@ -19,7 +18,6 @@ export { normalizeSearch };
  * espacios ni signos, así «300 123» encuentra «+57 300 123 4567».
  */
 
-type Translate = ReturnType<typeof useAppT>;
 
 /** Otras maneras de decir cada estado, además de su nombre en pantalla. */
 const STATUS_WORDS: Record<AppointmentStatus, readonly string[]> = {
@@ -28,6 +26,7 @@ const STATUS_WORDS: Record<AppointmentStatus, readonly string[]> = {
   seated: ["en silla", "silla", "atendiendo", "seated", "in the chair"],
   paid: ["cobrada", "cobrado", "pagada", "pago", "paid"],
   no_show: ["no asistio", "no vino", "inasistencia", "planton", "no show", "no-show"],
+  missed: ["perdida", "perdido", "missed"],
   cancelled: ["cancelada", "cancelado", "anulada", "cancelled", "canceled"],
 };
 
@@ -72,6 +71,7 @@ export function buildSearchIndex({ appointments, ctx, t, dateLocale }: SearchInd
     const products = appointment.products.map((line) => ctx.catalog.products.find((product) => product.id === line.productId)?.name ?? "");
     const parts = [
       client?.name ?? t("calendar.clientType.walkin"),
+      appointment.guestName ?? "",
       client?.phone ?? "",
       client?.email ?? "",
       client ? t(CLIENT_TYPE_KEYS[client.type]) : "",
@@ -99,7 +99,7 @@ export function buildSearchIndex({ appointments, ctx, t, dateLocale }: SearchInd
       appointment.id,
     ];
     const text = normalizeSearch(parts.join(" "));
-    return { appointment, text, digits: digitsOf(client?.phone ?? ""), name: normalizeSearch(client?.name ?? "") };
+    return { appointment, text, digits: digitsOf(client?.phone ?? ""), name: normalizeSearch([appointment.guestName, client?.name].filter(Boolean).join(" ")) };
   });
 }
 

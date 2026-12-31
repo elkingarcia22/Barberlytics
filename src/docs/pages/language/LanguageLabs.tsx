@@ -57,7 +57,7 @@ export function FallbackLab() {
             <React.Fragment key={step.id}>
               <li
                 className={cn(
-                  "flex flex-1 items-center justify-between gap-3 rounded-2xl border p-4 transition-all duration-300",
+                  "flex flex-1 items-center justify-between gap-3 rounded-2xl border p-4 transition duration-300",
                   isWinner ? "border-primary/60 bg-surface shadow-card" : "border-border/60",
                   !has[step.id] && "opacity-60",
                 )}

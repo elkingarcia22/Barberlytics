@@ -5,7 +5,7 @@ import * as React from "react";
 import { buildAccess, canViewAs, TEAM_ROLES, teamRoleFromSession, type Access } from "@/features/access/access";
 import { mobileTabsFor, type MobileTab } from "@/features/access/mobileTabs";
 import type { AuthUser, OtpVerify } from "@/features/auth/types";
-import { isApiError } from "@/lib/api/errors";
+import { isClipperReady } from "~/agent/clipperAccess";
 import { apiAuth } from "~/data/api";
 import { isEmbedded } from "~/embed/embed";
 import { clearProcesses } from "~/vaho/app-shell/processStore";
@@ -18,7 +18,7 @@ import { clearAgendaWidget } from "~/vaho/widgets/homeWidget";
 import { authApi } from "./authApi";
 import { DEMO_BRANCHES, DEMO_USER } from "./demoSession";
 import { clearSession, readSession, saveSession } from "./tokenVault";
-import { useBranchList, type Branch } from "./useBranchList";
+import { NO_ACTIVE_BRANCH, useBranchList, type Branch } from "./useBranchList";
 
 export type { Branch };
 export type TeamRole = Access["role"];
@@ -45,9 +45,9 @@ interface Session {
   /** `null` mientras no han llegado. */
   branch: Branch | null;
   branches: readonly Branch[];
-  /** No se pudieron traer las sucursales. */
-  branchesFailed: boolean;
-  retryBranches: () => void;
+  /** Por qué no hay sucursal: no se pudieron traer, o ninguna está activa. `null` si la hay o viene en camino. */
+  branchError: unknown;
+  retryBranches: () => Promise<unknown>;
   /** Los roles que puede mirar («Ver como»), con el suyo primero. Uno solo: no hay nada que elegir. */
   viewableRoles: readonly TeamRole[];
   /** De quién son los datos: va en la clave de toda consulta, para que un rol no lea la caché de otro. */
@@ -157,15 +157,16 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     const access = buildAccess({ role, previewing: previewing && !isDemo, ...(!previewing && user.memberId ? { member: { id: user.memberId, name: user.name } } : {}) });
     const branches = isDemo ? DEMO_BRANCHES : (branchQuery.data ?? []);
     const scopeKey = `${user.id}:${role}`;
+    const status: SessionStatus = account ? "authenticated" : isEmbedded ? "demo" : restored ? "anonymous" : "loading";
     return {
-      status: account ? "authenticated" : isEmbedded ? "demo" : restored ? "anonymous" : "loading",
+      status,
       user,
       access,
-      tabs: mobileTabsFor(access),
+      tabs: mobileTabsFor(access).filter((tab) => tab.id !== "clipper" || isClipperReady(status)),
       branches,
       branch: branches.find((item) => item.id === branchId) ?? branches[0] ?? null,
-      branchesFailed: !isDemo && branchQuery.isError && !branchQuery.data,
-      retryBranches: () => void branchQuery.refetch(),
+      branchError: isDemo || branches.length > 0 ? null : branchQuery.data ? NO_ACTIVE_BRANCH : branchQuery.error,
+      retryBranches: () => branchQuery.refetch(),
       viewableRoles: [ownRole, ...TEAM_ROLES.filter((item) => item !== ownRole && canViewAs(ownRole, item))],
       scopeKey,
       sessionKey: `${account ? "in" : "out"}:${scopeKey}:${branchId ?? ""}`,

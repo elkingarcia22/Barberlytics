@@ -2,7 +2,7 @@ import * as React from "react";
 import { ThemaIcon } from "@/icons";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/selection";
-import { Grain, Tilt, Vapor, type VaporShape } from "@/components/atmosphere";
+import { Grain, Halo, Tilt, Vapor, type VaporShape } from "@/components/atmosphere";
 import { cn } from "@/lib/utils";
 import { VahoLogo } from "../../components/VahoLogo";
 import { VAHO_PATH, VAHO_STROKE, vahoSvg } from "../../components/vahoLogoSvg";
@@ -49,7 +49,7 @@ export function VahoAtmosphere() {
 const SURFACES = [
   { title: "Vidrio", note: "Tarjeta translúcida sobre el vaho: se ve el humo detrás, desenfocado.", node: <div className="rounded-2xl border border-border/60 bg-card/60 p-5 shadow-card backdrop-blur-md"><VahoLogo variant="wordmark" height={30} /></div> },
   { title: "Grano", note: "Una textura de ruido: el fondo deja de ser plano.", node: <div className="relative isolate overflow-hidden rounded-2xl bg-card p-5"><Grain scope="container" /><VahoLogo variant="wordmark" height={30} /></div> },
-  { title: "Halo", note: "Un resplandor del primario detrás de la marca, sin borde.", node: <div className="rounded-2xl bg-[radial-gradient(closest-side,hsl(var(--primary)/0.35),transparent)] px-10 py-8"><VahoLogo variant="wordmark" height={30} /></div> },
+  { title: "Halo", note: "Un resplandor del primario detrás de la marca, sin borde.", node: <div className="relative isolate px-10 py-8"><Halo x="50%" y="50%" size="71% 71%" strength={0.35} className="-z-10" /><VahoLogo variant="wordmark" height={30} /></div> },
 ];
 
 export function VahoSurfaces() {

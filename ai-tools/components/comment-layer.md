@@ -16,6 +16,15 @@ import { CommentLayer } from "@/components/comments"
 | `locate` | `(point: { x: number; y: number }) => CommentLocation \| undefined` |  | Describe dónde cayó el clic (ruta, módulo, sección y elemento) a partir de sus coordenadas en la ventana; queda en el hilo (`thread.location`) y el panel lo muestra. En la app se usa `locateCommentPoint` de `@/lib/comments/locate`, que salta la capa de clics (`data-comment-overlay`) para leer lo que hay debajo. |
 | `className` | `string` |  | Clases para el contenedor relativo envolvente. |
 
+## Cuándo usarlo
+
+- El equipo comenta puntos concretos de una pantalla con marcadores encima.
+
+Es otra pieza si:
+
+- Se leen y se contestan los comentarios en una lista → `comments-panel`
+- Es una opinión para quienes hacen el producto → `feedback-dialog`
+
 ## Guías
 
 - Sí: Envuelve el contenedor principal de la vista o marco de trabajo que se desea revisar.

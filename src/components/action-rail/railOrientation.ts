@@ -25,7 +25,13 @@ function read(): RailOrientation {
 }
 
 let orientation: RailOrientation = read();
-const listeners = new Set<(value: RailOrientation) => void>();
+const listeners = new Set<() => void>();
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+};
 
 export function setRailOrientation(value: RailOrientation): void {
   if (value === orientation) return;
@@ -35,22 +41,12 @@ export function setRailOrientation(value: RailOrientation): void {
   } catch {
     // Storage blocked — the session still works, just without persistence.
   }
-  listeners.forEach((listener) => listener(value));
+  listeners.forEach((listener) => listener());
 }
 
 /** The shared orientation, and the setter the rail's settings menu calls. */
 export function useRailOrientation(): readonly [RailOrientation, (value: RailOrientation) => void] {
-  const [value, setValue] = React.useState(orientation);
-
-  React.useEffect(() => {
-    listeners.add(setValue);
-    // A rail mounting after another one turned it must not show a stale axis.
-    setValue(orientation);
-    return () => {
-      listeners.delete(setValue);
-    };
-  }, []);
-
+  const value = React.useSyncExternalStore(subscribe, () => orientation, () => orientation);
   return [value, setRailOrientation];
 }
 

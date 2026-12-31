@@ -22,6 +22,15 @@ import { CompanyMenu, CompanyMark } from "@/components/app-shell/CompanyMenu"
 | `showUsage` | `boolean` | `true` | Los anillos de licencias y créditos. Apagado (o sin esos datos en la empresa), el menú es identidad y cambio. |
 | `CompanyMark` | `{ company: Company; size?: "sm" \| "md" }` |  | Export secundario: la marca cuadrada de un espacio, reutilizada por el rail plegado. |
 
+## Cuándo usarlo
+
+- La persona trabaja en varias empresas o sucursales y cambia entre ellas.
+
+Es otra pieza si:
+
+- También se muestran la cuenta y el rol → `account-menu`
+- Son los ajustes del producto → `workspace-menu`
+
 ## Guías
 
 - Sí: Deja que AppHeader lo monte con `companies` y `companyMenuLinks` de ShellConfig; los enlaces y los rótulos se personalizan ahí.

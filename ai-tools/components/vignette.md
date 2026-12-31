@@ -15,6 +15,15 @@ import { Vignette } from "@/components/atmosphere"
 | `scope` | `"page" \| "container"` | `"container"` | `page` lo fija al viewport; `container`, al padre relative. |
 | `className` | `string` |  | Clases extra. |
 
+## Cuándo usarlo
+
+- El centro de una portada tiene que ganar atención sobre los bordes.
+
+Es otra pieza si:
+
+- Hace falta luz en un punto → `halo`
+- Falta textura → `grain`
+
 ## Guías
 
 - Sí: Combínala con Grain y con la atmósfera del tema: las tres juntas son el fondo de una landing.

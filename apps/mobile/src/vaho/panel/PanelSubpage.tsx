@@ -1,26 +1,38 @@
 import { Stack, useNavigation, usePreventRemove } from "expo-router";
 import * as React from "react";
-import { ScrollView, View } from "react-native";
+import { View } from "react-native";
 
-import { confirm, KeyboardFooter } from "~/vaho/overlays";
-
-/** Lo que se pregunta al salir con algo a medias. Lo comparten la subpágina y los modales de ajustes y de tarea. */
-export function askDiscard(): Promise<boolean> {
-  return confirm({ title: "¿Descartar los cambios?", message: "Lo que cambiaste no se guarda.", confirmLabel: "Descartar", cancelLabel: "Seguir aquí", destructive: true });
-}
+import { KeyboardFooter, ScreenScroll, useActionSheet } from "~/vaho/overlays";
 
 /**
  * Con cambios sin guardar, salir pregunta antes: el gesto, «Atrás» y el botón de Android. `busy` cierra
- * la salida del todo, a mitad de un cobro.
+ * la salida del todo, a mitad de un cobro. Pregunta con la hoja de acciones del sistema, igual que `FormSheet`: una
+ * alerta es para lo que nadie esperaba, y aquí la persona acaba de tocar «Atrás».
  */
 export function useLeaveGuard({ dirty, busy = false, onDiscard }: { dirty: boolean; busy?: boolean; onDiscard?: () => void }): void {
   const navigation = useNavigation();
-  usePreventRemove(dirty || busy, ({ data }) => {
+  const { show } = useActionSheet();
+  // Descartar: primero se quita el bloqueo (otro render) y luego se repite la salida que se paró.
+  const [discardAction, setDiscardAction] = React.useState<{ action: Parameters<typeof navigation.dispatch>[0] } | null>(null);
+  React.useEffect(() => {
+    if (discardAction) navigation.dispatch(discardAction.action);
+  }, [discardAction, navigation]);
+  usePreventRemove((dirty || busy) && !discardAction, ({ data }) => {
     if (busy) return;
-    void askDiscard().then((discard) => {
-      if (!discard) return;
-      onDiscard?.();
-      navigation.dispatch(data.action);
+    show({
+      title: "¿Descartar los cambios?",
+      message: "Lo que cambiaste no se guarda.",
+      options: [
+        {
+          label: "Descartar",
+          destructive: true,
+          onPress: () => {
+            onDiscard?.();
+            setDiscardAction({ action: data.action });
+          },
+        },
+      ],
+      cancelLabel: "Seguir aquí",
     });
   });
 }
@@ -45,10 +57,7 @@ export function PanelSubpage({ title, aside, dirty = false, footer, children }: 
   return (
     <View className="flex-1 bg-background">
       <Stack.Screen options={{ title, headerRight: aside ? () => aside : undefined }} />
-      <ScrollView keyboardShouldPersistTaps="handled" contentInsetAdjustmentBehavior="automatic" contentContainerClassName="gap-6 p-page">
-        {children}
-      </ScrollView>
-      {footer ? <KeyboardFooter>{footer}</KeyboardFooter> : null}
+      <ScreenScroll footer={footer ? <KeyboardFooter>{footer}</KeyboardFooter> : null}>{children}</ScreenScroll>
     </View>
   );
 }

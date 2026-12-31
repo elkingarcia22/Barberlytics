@@ -3,7 +3,11 @@ import type { MockAppointment } from "../calendar/seed";
 import { profileOf } from "../customers/handlers";
 import { serverFetch } from "@/lib/api/serverSession";
 import type { SendPlace } from "@/features/legal/sendWindow";
+import { smsBalance } from "../messages/messaging";
 import { branchSendPlace } from "../settings/branchRules";
+import { parseClock } from "../calendar/seed";
+import { barberFree } from "./logic";
+import { passExpiredOffers } from "./reminders";
 import { applyReply, type InboxEvent } from "./replies";
 import type { MockOutboxMessage } from "./state";
 
@@ -39,6 +43,8 @@ export interface QueueView {
   providerId: string | null;
   error: string | null;
   sentAt: string | null;
+  /** Lo que WhatsApp dice después de aceptarlo: entregado o leído. */
+  delivery?: "delivered" | "read" | null;
 }
 
 /** Lo que responde la cola al encolar: lo aceptado y, con su motivo, lo que no. */
@@ -154,6 +160,14 @@ function placeOf(message: MockOutboxMessage): SendPlace | null {
 
 const MIRRORED: Partial<Record<QueueView["status"], MockOutboxMessage["status"]>> = { sent: "sent", simulated: "sent", failed: "failed" };
 
+/** Si la hora que se liberó sigue sin tomarse. */
+const slotIsFree = (freed: MockAppointment): boolean => barberFree(freed.branchId, freed.barberId, freed.start.slice(0, 10), parseClock(freed.start.slice(11, 16)), freed.durationMin, freed.id);
+
+/** Cuánto se espera la confirmación de entrega: pasado ese tiempo ya no llega. */
+const RECEIPT_WINDOW_MS = 3 * 86_400_000;
+const awaitsReceipt = (message: MockOutboxMessage, now: Date): boolean =>
+  message.status === "sent" && !message.simulated && Boolean(message.providerId) && !message.delivery && now.getTime() - Date.parse(message.sentAt ?? message.sendAt) < RECEIPT_WINDOW_MS;
+
 export interface SyncCounts {
   sent: number;
   simulated: number;
@@ -169,13 +183,23 @@ export interface SyncCounts {
 export async function syncOutbox(now: Date = new Date(), queue: Queue = httpQueue): Promise<SyncCounts> {
   const counts: SyncCounts = { sent: 0, simulated: 0, failed: 0, replies: 0 };
   const changes = new Map<string, Partial<MockOutboxMessage>>();
-  const outbox = (db.booking.outbox ?? []).filter((message) => message.kind !== "manual");
+  passExpiredOffers(slotIsFree, now);
+  const all = (db.booking.outbox ?? []).filter((message) => message.kind !== "manual");
+  // La cola del servidor es la de WhatsApp: los SMS y los correos se dan por enviados aquí.
+  const outbox = all.filter((message) => message.channel === "whatsapp");
   const at = now.toISOString();
+  let smsLeft = smsBalance(now).available;
+  for (const message of all.filter((item) => item.channel !== "whatsapp" && item.status === "scheduled" && Date.parse(item.sendAt) <= now.getTime())) {
+    const isBlocked = message.channel === "sms" && smsLeft <= 0;
+    if (message.channel === "sms") smsLeft -= 1;
+    counts[isBlocked ? "failed" : "simulated"] += 1;
+    changes.set(message.id, isBlocked ? { status: "failed", error: "No quedaban SMS este mes.", sentAt: at } : { status: "sent", simulated: true, sentAt: at });
+  }
   const mirror = (view: QueueView) => {
     const status = MIRRORED[view.status];
     if (!status) return;
     counts[view.status === "failed" ? "failed" : view.status === "simulated" ? "simulated" : "sent"] += 1;
-    changes.set(view.id, { status, simulated: view.status === "simulated", providerId: view.providerId, error: view.error ?? undefined, sentAt: view.sentAt ?? at, queued: false });
+    changes.set(view.id, { status, simulated: view.status === "simulated", providerId: view.providerId, error: view.error ?? undefined, sentAt: view.sentAt ?? at, queued: false, ...(view.delivery ? { delivery: "delivered" as const } : {}) });
   };
 
   // 1. Lo programado que la cola aún no tiene.
@@ -222,6 +246,14 @@ export async function syncOutbox(now: Date = new Date(), queue: Queue = httpQueu
     for (const batch of chunks(cancelled)) if (await queue.cancel(batch)) batch.forEach((id) => changes.set(id, { queued: false }));
     const waiting = outbox.filter((message) => message.status === "scheduled" && message.queued && Date.parse(message.sendAt) <= now.getTime()).map((message) => message.id);
     for (const batch of chunks(waiting)) (await queue.status(batch))?.forEach(mirror);
+    // Lo que ya salió y aún no se sabe si llegó: la operadora lo confirma o lo rechaza después.
+    const unconfirmed = outbox.filter((message) => awaitsReceipt(message, now)).map((message) => message.id);
+    for (const batch of chunks(unconfirmed)) {
+      for (const view of (await queue.status(batch)) ?? []) {
+        if (view.status === "failed") changes.set(view.id, { status: "failed", delivery: "undelivered", error: view.error ?? undefined });
+        else if (view.delivery) changes.set(view.id, { delivery: "delivered" });
+      }
+    }
   }
 
   if (changes.size > 0) {

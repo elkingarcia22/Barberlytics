@@ -149,7 +149,7 @@ function StatusRow({ time, who, what, status }: { time: string; who: string; wha
   return (
     <div
       className={cn(
-        "flex items-center gap-3 rounded-2xl border border-border/60 bg-surface p-3.5 shadow-card transition-all duration-500 ease-out-expo",
+        "flex items-center gap-3 rounded-2xl border border-border/60 bg-surface p-3.5 shadow-card transition duration-500 ease-out-expo",
         status ? cn("scale-[1.02] ring-2", status.ring) : "opacity-60"
       )}
     >
@@ -199,7 +199,7 @@ export function StatusLab() {
               aria-pressed={on}
               onClick={() => setActive(index)}
               className={cn(
-                "relative flex flex-col justify-between gap-6 overflow-hidden rounded-3xl border p-4 text-left transition-all duration-500 ease-out-expo focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "relative flex flex-col justify-between gap-6 overflow-hidden rounded-3xl border p-4 text-left transition duration-500 ease-out-expo focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 on ? cn("border-transparent shadow-card", item.tint) : "border-border/60 bg-card/60 hover:-translate-y-0.5"
               )}
             >

@@ -94,7 +94,7 @@ export const statusBadgeVisual: DocVisual = {
       good: { note: "Si es una clasificación, no un estado, va en un Tag; si es un estado, sale del mapa.", render: () => <StatusBadge status="info" label="Primera visita" /> },
     },
   ],
-  history: [{ date: "23 dic 2026", title: "El globo se abre con un toque", body: "Con hint, tocar la insignia lo enseña. Dentro de una fila manda la fila." }, BASE_HISTORY, { date: "20 sep 2026", title: "Nace StatusBadge", body: "El chip de estado sobre Badge, tipado a sus variantes reales." }],
+  history: [{ date: "24 dic 2026", title: "Se traduce con la app", body: "Los textos que trae de fábrica salen de `useT`: en inglés ya no aparecen en español. Si pasas los tuyos, ganan igual que antes." }, { date: "23 dic 2026", title: "El globo se abre con un toque", body: "Con hint, tocar la insignia lo enseña. Dentro de una fila manda la fila." }, BASE_HISTORY, { date: "20 sep 2026", title: "Nace StatusBadge", body: "El chip de estado sobre Badge, tipado a sus variantes reales." }],
 };
 
 /* ── StatusBadge animado ───────────────────────────────────────────────────────────────── */
@@ -180,7 +180,7 @@ export const statusBadgeAnimatedVisual: DocVisual = {
       good: { note: "labels con el verbo de la tarea: «Importando», «Importados».", render: () => <ImportRow labels={IMPORT_LABELS} /> },
     },
   ],
-  history: [BASE_HISTORY, { date: "20 sep 2026", title: "Nace el StatusBadge animado", body: "El chip con icono y texto que se animan al cambiar de estado." }],
+  history: [{ date: "24 dic 2026", title: "Se traduce con la app", body: "Los textos que trae de fábrica salen de `useT`: en inglés ya no aparecen en español. Si pasas los tuyos, ganan igual que antes." }, BASE_HISTORY, { date: "20 sep 2026", title: "Nace el StatusBadge animado", body: "El chip con icono y texto que se animan al cambiar de estado." }],
 };
 
 /* ── ProgressRing ──────────────────────────────────────────────────────────────────────── */
@@ -433,7 +433,7 @@ export const journeyLoopVisual: DocVisual = {
       good: { note: "Cuatro etapas: cada una con su cifra a la vista.", render: () => <JourneyLoop className="w-[560px]" path={PATH} transitions={TRANSITIONS} weakTransition={0} loop={LOOP} {...LOOP_TEXT} /> },
     },
   ],
-  history: [BASE_HISTORY, { date: "2 dic 2026", title: "Nace JourneyLoop", body: "El camino del cliente en Retención como un ciclo con vuelta." }],
+  history: [BASE_HISTORY, { date: "28 dic 2026", title: "Las salidas de cada etapa", body: "Con exit, cuántos se salen en cada parada va dentro del dibujo y no en una lista aparte." }, { date: "2 dic 2026", title: "Nace JourneyLoop", body: "El camino del cliente en Retención como un ciclo con vuelta." }],
 };
 
 /* ── Haz y evita ───────────────────────────────────────────────────────────────────────── */

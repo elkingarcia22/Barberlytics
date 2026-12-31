@@ -3,6 +3,9 @@ import { Slider as SliderPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 
+/** Cada tirador necesita nombre: el de la raíz, o uno por tirador en un rango. */
+type SliderName = { "aria-label": string } | { "aria-labelledby": string } | { thumbLabels: readonly string[] }
+
 function Slider({
   className,
   defaultValue,
@@ -16,7 +19,7 @@ function Slider({
 }: React.ComponentProps<typeof SliderPrimitive.Root> & {
   /** Un nombre por tirador (p. ej. «Mínimo» y «Máximo»): sin él, todos comparten el de la raíz. */
   thumbLabels?: readonly string[]
-}) {
+} & SliderName) {
   const _values = React.useMemo(
     () =>
       Array.isArray(value)

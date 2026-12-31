@@ -1,9 +1,8 @@
 import * as React from "react";
-import { ScrollView } from "react-native";
 
 import { haptic } from "~/vaho/haptics/haptics";
 import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
-import { Button, VahoPressable } from "~/vaho/primitives";
+import { Button, ChipRow, VahoPressable } from "~/vaho/primitives";
 import { MAX_SCALE, Text } from "~/vaho/typography";
 
 /**
@@ -49,21 +48,17 @@ export function FilterChip({ filter }: { filter: ActiveFilter }) {
 
 export function FilterChips({ filters, onClear, clearLabel = "Quitar todos" }: FilterChipsProps) {
   if (filters.length === 0) return null;
+  const clearable = Boolean(onClear) && filters.length > 1;
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      contentContainerClassName="items-center gap-2 px-page"
-      accessibilityLabel="Filtros puestos"
-    >
+    <ChipRow height={clearable ? 36 : 32} aria-label="Filtros puestos">
       {filters.map((filter) => (
         <FilterChip key={filter.id} filter={filter} />
       ))}
-      {onClear && filters.length > 1 ? (
+      {clearable ? (
         <Button variant="ghost" size="sm" onPress={onClear}>
           {clearLabel}
         </Button>
       ) : null}
-    </ScrollView>
+    </ChipRow>
   );
 }

@@ -132,6 +132,6 @@ export const memberActionHandlers = [
     if (!member) return HttpResponse.json({ code: "not_found", message: "Esa persona no existe." }, { status: 404 });
     if (member.id !== session.memberId && !managesMember(session, member.role)) return forbidden("La cuenta bancaria la ve quien gestiona al equipo o la propia persona.");
     if (!hasStepUp(request)) return stepUpRequired();
-    return HttpResponse.json({ bankName: member.payments?.bankName ?? "", accountNumber: member.payments?.accountNumber ?? "" });
+    return HttpResponse.json({ bankName: member.payments?.bankName ?? "", accountNumber: member.payments?.accountNumber ?? "", documentNumber: member.payments?.documentNumber ?? "" });
   }),
 ];

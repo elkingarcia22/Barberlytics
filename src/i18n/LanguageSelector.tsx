@@ -97,7 +97,7 @@ export function LanguageSelector({ className, compact = false, only }: LanguageS
           variant="ghost"
           size={compact ? "icon" : "default"}
           className={cn("gap-inline", className)}
-          aria-label={t("language.change")}
+          aria-label={`${t("language.change")}: ${current.id.toUpperCase()}`}
           title={t("language.change")}
         >
           <Languages className="size-4" />

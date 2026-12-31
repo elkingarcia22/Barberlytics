@@ -38,7 +38,7 @@ test("la marca de elegir se ve sin puntero en una foto sin elegir", () => {
 
 test("la descripción de la página solo se corta en escritorio", () => {
   render(<PageHeader title="Clientes" description="Quién viene y quién dejó de venir" />);
-  expect(screen.getByText("Quién viene y quién dejó de venir")).toHaveClass("lg:truncate");
+  expect(screen.getByText("Quién viene y quién dejó de venir")).toHaveClass("lg:line-clamp-1");
 });
 
 test("MetricRow va de dos en dos: con tres cifras, la primera a lo ancho y el anillo solo en ella", () => {

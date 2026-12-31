@@ -78,9 +78,9 @@ export function ImportCsvPanel({
             <FileSpreadsheet className="h-6 w-6" />
           </div>
           <div className="flex flex-col">
-            <h3 className="text-lg font-bold">Importar datos</h3>
+            <h3 className="text-lg font-bold">{t("upload.csv.title")}</h3>
             <p className="text-sm text-muted-foreground">
-              Carga tu archivo CSV para previsualizar y validar los datos antes de importar.
+              {t("upload.csv.description")}
             </p>
           </div>
         </div>
@@ -92,7 +92,7 @@ export function ImportCsvPanel({
             maxSizeMB={maxSizeMB}
             onChange={onFileChange}
             disabled={disabled}
-            description={`Solo archivos .csv (Máx. ${maxSizeMB}MB)`}
+            description={t("upload.csv.limit", { size: maxSizeMB })}
             className="border-dashed"
           />
         ) : (
@@ -109,7 +109,7 @@ export function ImportCsvPanel({
               <UploadProgress
                 value={progress}
                 status={status}
-                label={status === 'uploading' ? 'Cargando archivo...' : status === 'validating' ? 'Validando datos...' : 'Procesado'}
+                label={status === 'uploading' ? t("upload.csv.uploading") : status === 'validating' ? t("upload.csv.validating") : t("upload.csv.done")}
                 error={error}
                 className="bg-muted/30 p-4 rounded-xl border border-border/60"
               />
@@ -122,9 +122,9 @@ export function ImportCsvPanel({
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <h4 className="text-sm font-bold flex items-center gap-2">
-                Previsualización
-                <span className="text-[10px] font-normal px-1.5 py-0.5 rounded bg-muted text-muted-foreground uppercase">
-                  Primeras {previewRows?.length} filas
+                {t("upload.csv.preview")}
+                <span className="text-micro font-normal px-1.5 py-0.5 rounded bg-muted text-muted-foreground uppercase">
+                  {t("upload.csv.firstRows", { n: previewRows?.length ?? 0 })}
                 </span>
               </h4>
             </div>
@@ -135,7 +135,7 @@ export function ImportCsvPanel({
                   <TableHeader>
                     <TableRow className="bg-muted/30 hover:bg-muted/30">
                       {previewColumns.map((col) => (
-                        <TableHead key={col.key} className="h-10 text-[10px] font-bold uppercase tracking-wider">
+                        <TableHead key={col.key} className="h-10 text-micro font-bold uppercase tracking-wider">
                           {col.label}
                         </TableHead>
                       ))}
@@ -158,14 +158,14 @@ export function ImportCsvPanel({
               <div className="p-12 border-2 border-dashed rounded-xl flex flex-col items-center text-center gap-3">
                 <Info className="h-8 w-8 text-muted-foreground" />
                 <div className="space-y-1">
-                  <p className="text-sm font-medium">No hay vista previa disponible</p>
-                  <p className="text-xs text-muted-foreground">Los datos ya están listos.</p>
+                  <p className="text-sm font-medium">{t("media.noPreview")}</p>
+                  <p className="text-ui text-muted-foreground">{t("upload.csv.ready")}</p>
                 </div>
               </div>
             ) : (
               <EmptyState
                 title={t("upload.noPreview")}
-                description="Selecciona un archivo válido para ver una muestra de los datos."
+                description={t("upload.csv.pick")}
                 icon="upload"
                 className="py-12 border-2"
               />

@@ -55,7 +55,7 @@ export const shiftWeekCompactEntry = defineEntry({
           rows={ROWS}
           today={at(25)}
           cellValue={(day) => (day.range ? (show === "horas" ? String(weekHours({ days: [day] })) : day.range.start.slice(0, 2)) : null)}
-          cellLabel={(row, day) => `${row.name}, día ${day.date.getDate()}: ${day.range ? `de ${day.range.start} a ${day.range.end}` : "no trabaja"}`}
+          cellLabel={(row, day) => `${row.name}, día ${day.date.getDate()}: ${day.range ? `${weekHours({ days: [day] })} horas, de ${day.range.start} a ${day.range.end}` : "no trabaja"}`}
           onSelect={() => undefined}
           isDisabled={locked ? () => true : undefined}
           dayNote={closed ? (date) => (date.getDate() === DAYS[3].getDate() ? { name: "Cierre", closed: true } : undefined) : undefined}

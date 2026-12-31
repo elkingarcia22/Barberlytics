@@ -97,7 +97,7 @@ export const panelCardVisual: DocVisual = {
     { id: "aside", title: "Aside corto", detail: "Una insignia de dos o tres palabras; nada que empuje el título.", code: '<Badge variant="positive">Pagada</Badge>' },
     { id: "contrast", title: "Contraste sobre el tinte", detail: "El texto muted sigue pasando 4,5:1 sobre el degradado de marca.", code: "AA · texto normal" },
   ],
-  history: [{ date: "22 dic 2026", title: "Sin salirse del margen", body: "Lleva 16 de relleno en todos los anchos y ya no sobresale 4 px en el teléfono." }, MOLD_HISTORY, { date: "25 nov 2026", title: "Pasa al sistema", body: "La tarjeta del panel de la cita se vuelve la familia panel, con PanelCardHead." }],
+  history: [{ date: "24 dic 2026", title: "Un solo degradado, en el contenedor", body: "Dentro de un panel lateral o de un cajón ya no pinta caja ni tinte: el color lo lleva el contenedor entero, según `tone`." }, { date: "22 dic 2026", title: "Sin salirse del margen", body: "Lleva 16 de relleno en todos los anchos y ya no sobresale 4 px en el teléfono." }, MOLD_HISTORY, { date: "25 nov 2026", title: "Pasa al sistema", body: "La tarjeta del panel de la cita se vuelve la familia panel, con PanelCardHead." }],
 };
 
 const BARBERS = ["Mateo", "Daniela", "Camilo"] as const;
@@ -343,7 +343,7 @@ export const panelSubpageVisual: DocVisual = {
     { id: "depth", title: "Un nivel", detail: "No abras una subpágina desde otra.", code: "<PanelSubpage>…</PanelSubpage>" },
     { id: "motion", title: "Entrada suave", detail: "Desliza con motion-safe; con movimiento reducido solo aparece.", code: "motion-safe:slide-in-from-right-4" },
   ],
-  history: [MOLD_HISTORY, { date: "25 nov 2026", title: "Pasa al sistema", body: "Los formularios del panel de la cita (reagendar, enviar recibo) dejan de ser popovers y son páginas del panel." }],
+  history: [{ date: "30 dic 2026", title: "En el teléfono, entra de lado", body: "En una ventana de pantalla chica recorre todo el ancho desde la derecha. Al volver, regresa por la izquierda y a la misma altura." }, MOLD_HISTORY, { date: "25 nov 2026", title: "Pasa al sistema", body: "Los formularios del panel de la cita (reagendar, enviar recibo) dejan de ser popovers y son páginas del panel." }],
 };
 
 function SubpageFlow() {

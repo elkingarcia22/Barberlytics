@@ -1,7 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
+import { waitlistWindowSchema } from "@/features/calendar/types";
 import { api } from "@/lib/api";
-import { messageKindSchema } from "@/features/calendar/messages";
+import { messageChannelSchema, messageDeliverySchema, messageKindSchema } from "@/features/calendar/messages";
+import { holdingsSchema } from "./relationshipHoldings";
 
 /**
  * Lo que la reserva sabe del cliente y recepción pregunta a diario: membresía, paquetes, saldo,
@@ -14,17 +16,18 @@ const consentSchema = z.object({ accepted: z.boolean(), at: z.string(), source: 
 /** El permiso aparte para anotar alergias y medicamentos (dato sensible): quién lo anotó y con qué texto. */
 const healthConsentSchema = z.object({ accepted: z.boolean(), at: z.string(), source: z.enum(["booking", "app"]), version: z.string(), by: z.string().optional() });
 
-export const relationshipSchema = z.object({
-  membership: z.object({ every: z.number(), progress: z.number(), available: z.number(), reward: z.string(), rewardValue: z.number(), rewardServiceId: z.string().optional() }).nullable(),
-  packages: z.array(z.object({ id: z.string(), name: z.string(), service: z.string(), serviceId: z.string().optional(), remaining: z.number(), total: z.number(), expiresAt: z.string() })),
-  credit: z.number(),
-  /** Cupones suyos, de un solo uso (el descuento del seguimiento): la caja los ofrece. */
-  coupons: z.array(z.object({ code: z.string(), pct: z.number(), validTo: z.string() })).default([]),
-  giftCards: z.array(z.object({ code: z.string(), recipientName: z.string(), initial: z.number(), balance: z.number(), createdAt: z.string(), sent: z.object({ status: z.enum(["scheduled", "sent", "failed"]), at: z.string() }).nullable().optional() })),
+const sentMessageSchema = z.object({ id: z.string(), appointmentId: z.string(), kind: messageKindSchema, channel: messageChannelSchema, status: z.enum(["sent", "failed"]), delivery: messageDeliverySchema, at: z.string(), simulated: z.boolean(), error: z.string().nullable(), body: z.string().nullable().optional(), by: z.string().nullable().optional() });
+
+/** El historial completo de avisos: además, a dónde se mandó (`null` sin permiso de contacto) y de qué sucursal. */
+export const customerMessageSchema = sentMessageSchema.extend({ to: z.string().nullable(), branchId: z.string().nullable() });
+export type CustomerMessage = z.infer<typeof customerMessageSchema>;
+const customerMessagesSchema = z.object({ items: z.array(customerMessageSchema) });
+
+export const relationshipSchema = holdingsSchema.extend({
   cards: z.array(z.object({ id: z.string(), brand: z.string(), last4: z.string(), expMonth: z.number(), expYear: z.number() })),
   reviews: z.array(z.object({ id: z.string(), rating: z.number(), comment: z.string(), barber: z.string(), createdAt: z.string() })),
-  waitlist: z.array(z.object({ id: z.string(), branchId: z.string(), service: z.string(), barber: z.string().nullable(), slots: z.array(z.object({ date: z.string(), time: z.string() })), createdAt: z.string() })),
-  messages: z.array(z.object({ id: z.string(), appointmentId: z.string(), kind: messageKindSchema, channel: z.enum(["whatsapp", "sms"]), status: z.enum(["sent", "failed"]), at: z.string(), simulated: z.boolean(), error: z.string().nullable(), body: z.string().nullable().optional(), by: z.string().nullable().optional() })),
+  waitlist: z.array(z.object({ id: z.string(), branchId: z.string(), service: z.string(), barber: z.string().nullable(), slots: z.array(z.object({ date: z.string(), window: waitlistWindowSchema })), createdAt: z.string() })),
+  messages: z.array(sentMessageSchema),
   consent: z.object({ marketing: consentSchema.nullable(), health: healthConsentSchema.nullable().optional(), smsStop: z.object({ at: z.string() }).nullable().optional() }),
   /** La franja legal de promociones en su sede ahora: si no, desde cuándo se puede. */
   promoWindow: z.object({ allowed: z.boolean(), nextAt: z.string(), timeZone: z.string().optional() }).optional(),
@@ -51,6 +54,8 @@ export const whatsappLink = (phone: string, body: string): string => `https://wa
 
 export const relationshipApi = {
   get: (id: string, signal?: AbortSignal) => api.get<CustomerRelationship>(`/customers/${id}/relationship`, { schema: relationshipSchema, signal }),
+  /** Todo lo que se le mandó o se intentó, del más nuevo al más viejo. */
+  messages: (id: string, signal?: AbortSignal) => api.get<z.infer<typeof customerMessagesSchema>>(`/customers/${id}/messages`, { schema: customerMessagesSchema, signal }),
   /** Anota un mensaje escrito desde la ficha (se abre en WhatsApp aparte). `409 no_consent` si es promoción sin permiso. */
   logMessage: (id: string, input: { purpose: MessagePurpose; body: string }) => api.post<CustomerRelationship>(`/customers/${id}/messages`, input, { schema: relationshipSchema }),
   setMarketing: (id: string, marketing: boolean) => api.patch<CustomerRelationship>(`/customers/${id}/consent`, { marketing }, { schema: relationshipSchema }),
@@ -68,11 +73,20 @@ export function useCustomerRelationship(id: string) {
   return useQuery({ queryKey: relationshipKey(id), queryFn: ({ signal }) => relationshipApi.get(id, signal), enabled: id !== "" });
 }
 
+const messagesKey = (id: string) => ["customers", "messages", id] as const;
+
+export function useCustomerMessages(id: string) {
+  return useQuery({ queryKey: messagesKey(id), queryFn: ({ signal }) => relationshipApi.messages(id, signal), enabled: id !== "" });
+}
+
 export function useLogMessage() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ id, purpose, body }: { id: string; purpose: MessagePurpose; body: string }) => relationshipApi.logMessage(id, { purpose, body }),
-    onSuccess: (data, { id }) => queryClient.setQueryData(relationshipKey(id), data),
+    onSuccess: (data, { id }) => {
+      queryClient.setQueryData(relationshipKey(id), data);
+      void queryClient.invalidateQueries({ queryKey: messagesKey(id) });
+    },
   });
 }
 
@@ -106,6 +120,9 @@ export function useResendGiftCard() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ id, code }: { id: string; code: string }) => relationshipApi.resendGiftCard(id, code),
-    onSuccess: (data, { id }) => queryClient.setQueryData(relationshipKey(id), data),
+    onSuccess: (data, { id }) => {
+      queryClient.setQueryData(relationshipKey(id), data);
+      void queryClient.invalidateQueries({ queryKey: messagesKey(id) });
+    },
   });
 }

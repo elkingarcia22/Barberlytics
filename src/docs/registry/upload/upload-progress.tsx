@@ -167,6 +167,14 @@ React.useEffect(() => {
     { name: "showValue", type: "boolean", default: "true", description: "Muestra el porcentaje a la derecha (nunca en `idle`)." },
     { name: "className", type: "string", description: "Clases extra para el contenedor." },
   ],
+  choose: {
+    when: ["Un archivo sube o se procesa y se sabe cuánto falta."],
+    instead: [
+      { need: "No es un archivo", use: "progress" },
+      { need: "No se sabe cuánto falta", use: "spinner" },
+      { need: "Sigue al cambiar de pantalla", use: "process-center" },
+    ],
+  },
   guidelines: {
     do: ["Mantén el valor y el estado en el padre; el componente no adivina nada.", "Pasa el `error` real: quien sube el archivo necesita saber si intentarlo de nuevo o corregirlo.", "Usa `validating` para el tramo posterior a la subida (parseo, chequeos)."],
     dont: ["No lo uses como spinner indeterminado: si no conoces el progreso, usa Skeleton o un loader.", "No cambies a `success` antes de que el servidor confirme."],

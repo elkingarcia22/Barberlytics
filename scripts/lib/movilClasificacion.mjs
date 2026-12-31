@@ -28,6 +28,7 @@
 /** @type {readonly Fila[]} */
 export const CLASIFICACION = [
   // ── action-rail ─────────────────────────────────────────────────────────────
+  ["compact-actions-row", "transforma", "G", "S", "p", "La misma fila de iconos; el campo de buscar lo pone la lista", ["action-sheet"]],
   ["action-fab", "transforma", "G", "S", "p", "Botón redondo abajo a la derecha con la acción principal, igual en iOS, Android y web chica", ["action-rail-shell"]],
   ["action-rail-shell", "transforma", "G", "M", "p", "Sin barra flotante: las acciones de pantalla van en la cabecera; al seleccionar filas, una barra de selección abajo", ["bottom-sheet", "rail-button"]],
   ["confirm-action-popover", "transforma", "A", "S", "p", "Sin uso en el producto: se absorbe en la alerta nativa o la hoja de acciones, no se construye", ["alert-dialog", "action-sheet"]],
@@ -181,6 +182,7 @@ export const CLASIFICACION = [
   ["number-field", "transforma", "C", "S", "p", "Teclado numérico; − y + grandes"],
   ["phone-input", "transforma", "C", "M", "pr", "Teclado de teléfono, autocompletar y país en pantalla de selección"],
   ["rating", "igual", "C", "S", "pr", "Mismas estrellas, más grandes, con háptico", ["haptics"]],
+  ["rich-text-editor", "web", "—", "", "", "Redactar una política con títulos y listas es trabajo de escritorio; en la app se escribe texto corriente"],
   ["searchable-select", "transforma", "C", "M", "pr", "Pantalla de selección con búsqueda", ["search-field"]],
   ["settings", "transforma", "G", "M", "p", "Lista agrupada con controles nativos (interruptor, menú)", ["switch"]],
   ["single-select", "transforma", "C", "M", "pr", "Menú nativo si son pocas opciones; si no, pantalla de selección", ["dropdown-menu"]],
@@ -243,7 +245,7 @@ export const CLASIFICACION = [
   // ── scheduling ──────────────────────────────────────────────────────────────
   ["day-strip", "igual", "E", "M", "pr", "Ya pensada para el dedo"],
   ["month-occupancy-grid", "transforma", "E", "M", "p", "Mes compacto; tocar un día abre su detalle"],
-  ["resource-day-grid", "transforma", "E", "L", "p", "Un barbero por página, deslizar entre barberos con la tira de caras arriba. Mantener abre las acciones; mantener y mover cambia la hora"],
+  ["resource-day-grid", "transforma", "E", "L", "p", "Todos lado a lado o un barbero a lo ancho, elegido en la tira de caras. Mantener abre las acciones; mantener y mover cambia la hora o la columna"],
   ["shift-week-compact", "transforma", "E", "M", "p", "Los días en tira arriba y una fila por persona con sus horas de ese día"],
   ["time-slot-groups", "igual", "E", "S", "pr", "Mismas franjas"],
   ["time-slot-picker", "igual", "E", "M", "pr", "Mismo selector de día y hora", ["day-strip", "time-slot-groups"]],
@@ -394,6 +396,7 @@ export const WEB_COMPACTA = {
 
   // solo web (no van a la app nativa), pero la web en pantalla chica igual tiene que resolverlas
   "rail-drag-handle": "Se oculta: la barra va abajo",
+  "rich-text-editor": "El mismo editor; la barra es una fila que se desliza, con botones de 44 px",
   "rail-settings-menu": "Se oculta",
   "barber-piece": "Igual: es de la landing y la doc",
   "barber-pole": "Igual: es de la landing",

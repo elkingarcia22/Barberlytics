@@ -10,7 +10,7 @@ import { originOf, screenContext } from "./screenIdeas";
 
 /**
  * El agente de la app: el almacén de quien entró y quien contesta. Hoy responde la demo de la web; cuando haya
- * servidor, aquí se cambia el `backend` y quien aplica los cambios.
+ * servidor, aquí se cambia el `backend` y quien aplica los cambios. Hasta entonces, quien entra no ve a Clipper (`clipperAccess.ts`).
  */
 const backend = createDemoBackend();
 

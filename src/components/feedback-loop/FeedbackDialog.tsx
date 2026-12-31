@@ -221,7 +221,7 @@ export function FeedbackDialog({
             <form onSubmit={submit} noValidate className="flex min-h-0 flex-col">
               <header data-slot="dialog-header" className="space-y-1 px-6 pb-3 pt-5 pr-12 max-lg:px-4 max-lg:pr-16">
                 <DialogTitle className="text-lg font-semibold text-text-primary">{text.title}</DialogTitle>
-                <DialogDescription className="text-sm text-text-secondary">{text.description}</DialogDescription>
+                <DialogDescription className="text-sm text-text-secondary lg:line-clamp-1">{text.description}</DialogDescription>
               </header>
 
               <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-6 pb-5 pt-1 max-lg:px-4">

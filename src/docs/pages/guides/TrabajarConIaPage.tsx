@@ -70,7 +70,7 @@ export function TrabajarConIaPage() {
         }
       />
 
-      <GuidePart id="lee" n="01 — Lo que lee" title="Seis capas antes de tocar nada" lead="Al fondo, lo que vale siempre; delante, tu pedido. Nada se adivina: todo está en el repo.">
+      <GuidePart id="lee" n="01 — Lo que lee" title="Seis capas antes de tocar nada" lead="Abajo, lo que vale siempre; arriba, tu pedido. Nada se adivina: todo está en el repo.">
         <AiContext />
       </GuidePart>
 

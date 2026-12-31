@@ -32,7 +32,7 @@ function OptionsDemo() {
       <ul className="space-y-2">
         {options.map((option, index) => (
           <li key={`${option}-${index}`} className="flex items-center gap-2">
-            <Input defaultValue={option} className="h-8 text-[13px]" />
+            <Input aria-label="Opción" defaultValue={option} className="h-8 text-[13px]" />
             <Button size="icon-sm" variant="destructive" aria-label="Quitar" onClick={() => remove(index)}>
               <Trash2 />
             </Button>
@@ -133,7 +133,7 @@ export const drawerSectionEntry = defineEntry({
   badge={String(options.length)}
   action={<Button size="xs" variant="outline" onClick={add}><Plus /> Agregar</Button>}
 >
-  {options.map((option) => <Input defaultValue={option} />)}
+  {options.map((option) => <Input aria-label="Opción" defaultValue={option} />)}
 </DrawerSection>`,
       render: () => <OptionsDemo />,
     },

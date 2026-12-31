@@ -23,6 +23,11 @@ export interface PeriodStepperPicker {
   ariaLabel: string
   locale?: Locale
   testId?: string
+  /**
+   * La fecha solo abre y cierra; el calendario lo pinta quien monta, debajo de la fila, y empuja el contenido.
+   * `id` es el de ese panel. Sin esto, el calendario sale flotando.
+   */
+  panel?: { id: string; open: boolean; onOpenChange: (open: boolean) => void }
 }
 
 export interface PeriodStepperProps {
@@ -57,19 +62,25 @@ export function PeriodStepper({ label, caption, badge, onStep, previousLabel, ne
   const isToolbar = variant === "toolbar"
   const isTouch = size === "touch"
   const arrow = isToolbar ? ({ variant: "outline", size: "icon" } as const) : ({ variant: "ghost", size: "icon-sm" } as const)
-  const arrowClass = cn(isTouch && "size-11 shrink-0")
+  const arrowClass = cn(isTouch && "size-11 shrink-0 rounded-full")
 
-  const period = picker ? (
+  const panel = picker?.panel
+  const trigger = picker && (
+    <Button type="button" variant={isToolbar ? "outline" : "ghost"} className={cn("justify-between", isToolbar && "min-w-[10.5rem]", isTouch && "h-11 min-w-0 flex-1 justify-center px-1 text-sm max-[399px]:[&:has([data-badge]:not(:empty))>svg]:hidden")} aria-label={isTouch ? `${label}. ${picker.ariaLabel}` : picker.ariaLabel} data-testid={picker.testId} {...(panel && { "aria-expanded": panel.open, "aria-controls": panel.id, onClick: () => panel.onOpenChange(!panel.open) })}>
+      <span className="flex min-w-0 items-center gap-1.5">
+        <span className={cn("font-semibold", isTouch && "truncate")}>{label}</span>
+        {/* Con marca, en un teléfono estrecho la flecha cede su sitio: si no, se corta la fecha. */}
+        <span data-badge className="contents">{badge}</span>
+      </span>
+      {isTouch ? <ChevronDown className={cn("shrink-0 text-text-muted transition-transform duration-moderate motion-reduce:transition-none", (panel?.open ?? pickerOpen) && "rotate-180")} /> : <CalendarIcon className="text-text-muted" />}
+    </Button>
+  )
+
+  const period = panel ? (
+    trigger
+  ) : picker ? (
     <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
-      <PopoverTrigger asChild>
-        <Button type="button" variant={isToolbar ? "outline" : "ghost"} className={cn("justify-between", isToolbar && "min-w-[10.5rem]", isTouch && "h-11 min-w-0 flex-1 justify-center px-2 text-base")} aria-label={isTouch ? `${label}. ${picker.ariaLabel}` : picker.ariaLabel} data-testid={picker.testId}>
-          <span className="flex min-w-0 items-center gap-1.5">
-            <span className={cn("font-semibold", isTouch && "truncate")}>{label}</span>
-            {badge}
-          </span>
-          {isTouch ? <ChevronDown className="shrink-0 text-text-muted" /> : <CalendarIcon className="text-text-muted" />}
-        </Button>
-      </PopoverTrigger>
+      <PopoverTrigger asChild>{trigger}</PopoverTrigger>
       <PopoverContent align={isTouch ? "center" : "start"} className="w-auto p-0">
         <Calendar
           mode="single"

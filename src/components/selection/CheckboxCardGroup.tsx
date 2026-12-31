@@ -1,4 +1,4 @@
-import { Checkbox } from '@/components/ui/checkbox'
+import { Check } from '@/icons/glyphs/Check'
 import { Field } from '@/components/forms/Field'
 import { cn } from '@/lib/utils'
 import { Card } from '@/components/ui/card'
@@ -79,25 +79,18 @@ export function CheckboxCardGroup({
                 isDisabled && 'cursor-not-allowed'
               )}
             >
-              {/* Invisible checkbox for accessibility */}
-              <Checkbox
-                id={`check-${option.value}`}
-                checked={isSelected}
-                onCheckedChange={() => handleToggle(option.value)}
-                disabled={isDisabled}
-                className="absolute top-4 left-4 z-20 pointer-events-none opacity-0 disabled:opacity-0"
-              />
-              
               <button
                 type="button"
+                role="checkbox"
+                aria-checked={isSelected}
                 disabled={isDisabled}
                 onClick={() => handleToggle(option.value)}
                 className={cn(
-                  'group flex flex-col w-full text-left p-0 rounded-xl outline-none transition-all duration-200 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
+                  'group flex flex-col w-full text-left p-0 rounded-xl outline-none transition duration-moderate focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
                 )}
               >
                 <Card className={cn(
-                  'flex flex-col w-full h-full p-5 border transition-all duration-200',
+                  'flex flex-col w-full h-full p-5 border transition duration-moderate',
                   isSelected 
                     ? 'border-primary bg-primary/[0.02] ring-1 ring-primary/20' 
                     : 'border-border/60 bg-surface hover:border-primary/30',
@@ -111,12 +104,12 @@ export function CheckboxCardGroup({
                         ? 'bg-primary text-primary-foreground border-primary' 
                         : 'bg-muted/40 text-muted-foreground border-border/60 group-hover:bg-primary/5 group-hover:text-primary group-hover:border-primary/20'
                     )}>
-                      {Icon ? <Icon className="h-5 w-5" /> : <Checkbox checked={isSelected} className="rounded" />}
+                      {Icon ? <Icon className="h-5 w-5" /> : isSelected ? <Check className="h-5 w-5" /> : <span className="block h-5 w-5" />}
                     </div>
                     {option.badge && (
                       <Badge 
                         variant={isSelected ? "default" : "outline"} 
-                        className="mr-3 font-bold text-[10px]"
+                        className="mr-3 font-bold text-micro"
                       >
                         {option.badge}
                       </Badge>
@@ -126,7 +119,7 @@ export function CheckboxCardGroup({
                   {/* Content */}
                   <div className="flex flex-col min-w-0 flex-1">
                     {option.eyebrow && (
-                      <span className="text-[10px] font-bold text-primary/70   mb-1">
+                      <span className="text-micro font-bold text-primary   mb-1">
                         {option.eyebrow}
                       </span>
                     )}
@@ -134,7 +127,7 @@ export function CheckboxCardGroup({
                       {option.label}
                     </h4>
                     {option.description && (
-                      <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed line-clamp-2">
+                      <p className="text-ui text-muted-foreground mt-1.5 leading-relaxed line-clamp-2 lg:line-clamp-1">
                         {option.description}
                       </p>
                     )}
@@ -142,7 +135,7 @@ export function CheckboxCardGroup({
 
                   {/* Multiple Selection Indicator (Visual Checkbox) */}
                   <div className={cn(
-                    "absolute top-2 right-2 flex items-center justify-center h-5 w-5 rounded border-2 transition-all duration-200",
+                    "absolute top-2 right-2 flex items-center justify-center h-5 w-5 rounded border-2 transition duration-moderate",
                     isSelected ? "bg-primary border-primary text-primary-foreground scale-100" : "bg-background border-muted-foreground/70 text-transparent scale-90 opacity-0 group-hover:opacity-100 pointer-coarse:opacity-100 max-lg:opacity-100"
                   )}>
                     <svg

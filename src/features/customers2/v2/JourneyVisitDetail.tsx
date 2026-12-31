@@ -110,7 +110,7 @@ export function JourneyVisitDetail({ entry, barbers, nameOf, showMoney, formatMo
                 <IconTile icon={style.icon} tone={style.tone === "default" ? "neutral" : style.tone} shape="circle" />
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-text-primary">{text.title}</p>
-                  {text.description && <p className="text-xs text-text-muted">{text.description}</p>}
+                  {text.description && <p className="text-ui text-text-muted lg:line-clamp-1">{text.description}</p>}
                 </div>
               </li>
             );
@@ -118,7 +118,7 @@ export function JourneyVisitDetail({ entry, barbers, nameOf, showMoney, formatMo
         </ul>
       )}
 
-      <p className="flex items-center gap-1.5 text-xs text-text-muted">
+      <p className="flex items-center gap-1.5 text-ui text-text-muted">
         <Scissors className="size-3.5" aria-hidden /> {t("book.v2.explorer.formulaHint")}
       </p>
     </div>
@@ -129,7 +129,7 @@ export function JourneyVisitDetail({ entry, barbers, nameOf, showMoney, formatMo
 function Metric({ label, badge, children }: { label: string; badge?: React.ReactNode; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1 rounded-lg bg-surface-subtle p-3">
-      <p className="text-xs text-text-muted">{label}</p>
+      <p className="text-ui text-text-muted">{label}</p>
       {/* La insignia al lado del valor: las cuatro cajas quedan del mismo alto. */}
       <div className="flex flex-wrap items-center gap-2">
         <p className="text-base font-semibold tabular-nums text-text-primary first-letter:uppercase">{children}</p>

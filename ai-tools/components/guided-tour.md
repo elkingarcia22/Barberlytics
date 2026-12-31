@@ -17,6 +17,16 @@ import { GuidedTour, type TourStep } from "@/components/feedback-loop"
 | `onComplete` | `() => void` |  | Solo al pulsar «Finalizar»; ✕, Escape o el velo cierran sin completar. |
 | `labels` | `Partial<GuidedTourLabels>` |  | Textos de los botones y el formato de «Paso N de M». |
 
+## Cuándo usarlo
+
+- Se enseña por pasos algo nuevo sobre la propia pantalla.
+
+Es otra pieza si:
+
+- Es una sola pista → `tooltip`
+- También se pide opinión → `feedback-campaign`
+- Son los pasos de una tarea → `stepper`
+
 ## Guías
 
 - Sí: Marca los objetivos con `data-tour` en vez de depender de clases de estilo.

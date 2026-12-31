@@ -32,7 +32,7 @@ export interface JourneyLoopProps {
   loop: readonly JourneyLoopStep[];
   outLabel: string;
   backLabel: string;
-  accessibilityLabel: string;
+  "aria-label": string;
 }
 
 const colorOf = (step: JourneyLoopStep, index: number, colors: ChartColors): string => {
@@ -88,7 +88,7 @@ function Arrow({ label, weak = false }: { label: string | null; weak?: boolean }
  * JourneyLoop: el camino del cliente y el ciclo de quien se va y vuelve. En el teléfono son dos listas de arriba
  * abajo, con lo que pasa de una etapa a otra escrito entre las dos; el dibujo de la web a 375 no se lee.
  */
-export function JourneyLoop({ path, transitions = [], weakTransition = null, loop, outLabel, backLabel, accessibilityLabel }: JourneyLoopProps) {
+export function JourneyLoop({ path, transitions = [], weakTransition = null, loop, outLabel, backLabel, "aria-label": accessibilityLabel }: JourneyLoopProps) {
   const colors = useChartColors();
   return (
     <View role="group" accessibilityLabel={accessibilityLabel} className="gap-4">

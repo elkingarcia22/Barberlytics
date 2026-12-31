@@ -162,7 +162,15 @@ const [value, setValue] = React.useState<string>("last_30_days")
     { name: "placeholder", type: "string", default: '"Select period"', description: "Texto del trigger sin valor." },
     { name: "disabled", type: "boolean", default: "false", description: "Desactiva el select." },
     { name: "className", type: "string", description: "Clases extra para el contenedor y el trigger." },
+    { name: "aria-labelledby", type: "string", description: "El id de una etiqueta que está fuera del componente." },
   ],
+  choose: {
+    when: ["Se escoge entre periodos ya hechos: hoy, últimos 7 días, este mes."],
+    instead: [
+      { need: "El rango lo decide la persona", use: "date-range-picker" },
+      { need: "Se avanza y se retrocede en el tiempo", use: "period-navigator" },
+    ],
+  },
   guidelines: {
     do: ["Ofrece siempre una opción `custom` que abra un DateRangePicker.", "Resuelve el `value` a fechas reales en un solo lugar (un helper) para que todos los informes coincidan."],
     dont: ["No mezcles periodos relativos (últimos 7 días) con fechas fijas en la misma lista sin separarlos visualmente.", "Si pasas `options` propias, no las dejes en otro idioma que el de la pantalla."],

@@ -45,7 +45,7 @@ function ThemeColumn({ title, rows, tone, active, onPick }: { title: string; row
   const max = Math.max(1, ...rows.map((row) => row[tone]));
   return (
     <div className="flex min-w-0 flex-col gap-2">
-      <Text as="span" size="xs" weight="medium" tone="muted">
+      <Text as="span" size="ui" weight="medium" tone="muted">
         {title}
       </Text>
       {rows.length === 0 ? (

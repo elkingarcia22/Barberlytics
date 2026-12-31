@@ -1,8 +1,6 @@
 import { LoadingRegion, SkeletonTableRows } from "@/components/feedback/Skeletons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-// Directo y no desde el índice: el índice trae ECharts, y `scheduling` lo carga medio sistema (también el mock).
-import { MetricCard } from "@/components/charts/MetricCard";
 
 /*
  * Lo que se ve del calendario mientras llega el día, la semana o el mes: la
@@ -102,16 +100,12 @@ export function WeekTableSkeleton({ rows = 5 }: { rows?: number }) {
   );
 }
 
-/** El mes mientras carga: las tres cifras (con su título) y la rejilla de días. */
-export function MonthSkeleton({ titles }: { titles: readonly string[] }) {
+/** El mes mientras carga: su línea de resumen y la rejilla de días. */
+export function MonthSkeleton({ className }: { className?: string }) {
   return (
     <LoadingRegion className="space-y-4" data-testid="calendar-month-skeleton">
-      <div className="grid gap-4 md:grid-cols-3">
-        {titles.map((title) => (
-          <MetricCard key={title} label={title} value="" loading />
-        ))}
-      </div>
-      <div className="overflow-hidden rounded-xl border border-border bg-surface">
+      <Skeleton className="h-4 w-56 max-w-full" />
+      <div className={cn("overflow-hidden rounded-xl border border-border bg-surface", className)}>
         <div className="grid grid-cols-7 border-b border-border bg-surface-subtle">
           {range(7).map((day) => (
             <div key={day} className="flex justify-center px-2 py-2.5">

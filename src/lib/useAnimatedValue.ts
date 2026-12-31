@@ -2,12 +2,15 @@ import * as React from "react";
 
 export function useAnimatedValue(target: number, duration = 800) {
   const [value, setValue] = React.useState(0);
+  // Con otra meta se vuelve a contar desde cero.
+  const [shownTarget, setShownTarget] = React.useState(target);
+  if (!Object.is(shownTarget, target)) {
+    setShownTarget(target);
+    setValue(0);
+  }
 
   React.useEffect(() => {
-    if (target === 0) {
-      setValue(0);
-      return;
-    }
+    if (target === 0) return;
 
     let startTimestamp: number | null = null;
     let animationFrame: number;
@@ -26,7 +29,6 @@ export function useAnimatedValue(target: number, duration = 800) {
       }
     };
     
-    setValue(0);
     animationFrame = window.requestAnimationFrame(step);
     
     return () => {

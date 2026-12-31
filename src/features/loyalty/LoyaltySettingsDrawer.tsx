@@ -6,7 +6,7 @@ import { SettingsDrawer } from "@/components/blocks";
 import { REASON_KEYS } from "@/features/customers2/bookModel";
 import { MomentDetail } from "@/features/customers2/FollowUpMomentDetail";
 import type { LoyaltyMomentId } from "@/features/customers2/followUpMoments";
-import { withOwnSenders } from "@/features/customers2/followUpRulesSummary";
+import { withOwnSenders } from "@/features/customers2/followUpRulesText";
 import type { FollowUpRulesInput } from "@/features/customers2/followUpTypes";
 import { useFollowUpRulesQuery, useSaveFollowUpRules } from "@/features/customers2/queries";
 import { useSaveSurveySettings, useSurveySettingsQuery } from "@/features/customers2/satisfaction/satisfactionQueries";

@@ -202,16 +202,16 @@ export const SPECS_LOTE14: PieceSpecs = {
         app: "La barra del sistema. Sus botones se tocan en 44 pt / 48 dp y el título usa la familia de Vaho.",
       },
       tocar: {
-        web: "Clic abre los avisos en un popover y la cuenta en su menú. En pantalla chica, el avatar abre una hoja y el «⋯», otra.",
-        app: "El avatar abre la cuenta, con la sucursal, los avisos y los comentarios. El «⋯» abre la hoja de la pantalla.",
+        web: "Clic abre los avisos en un popover y la cuenta en su menú. En pantalla chica, el avatar abre una hoja.",
+        app: "El avatar abre la cuenta, con la sucursal, los avisos y los comentarios. La lupa y la campana van a su lado.",
       },
       estados: {
         web: "Popover abierto, avisos sin leer y cargando avisos.",
         app: "Título grande o plegado, y un punto en el avatar si hay avisos sin leer. No hay popover.",
       },
       disposicion: {
-        web: "El hueco de la pantalla a la izquierda y cinco controles a la derecha. En pantalla chica: «Atrás» o avatar, título entero y «⋯».",
-        app: "«Atrás» si toca, el título entero, el avatar y el «⋯». La acción principal va abajo, en el botón redondo.",
+        web: "El hueco de la pantalla a la izquierda y cinco controles a la derecha. En pantalla chica: «Atrás» o la cuenta, y el título entero.",
+        app: "«Atrás» si toca, el título entero y, en las pestañas, la cuenta. Las acciones van debajo, en una fila.",
       },
       lector: {
         web: "`header` con `aria-label` en cada botón y `aria-description` para los avisos sin leer.",

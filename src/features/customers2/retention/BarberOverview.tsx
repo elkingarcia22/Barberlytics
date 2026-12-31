@@ -54,6 +54,7 @@ function BarberNumbers({ rows, shopKeep }: Pick<BarberOverviewProps, "rows" | "s
   const keep = shopKeep ?? 0;
   return (
     <MetricSummary
+      phone="none"
       label={t("book.ret.barbers.ov.aria")}
       testId="barber-numbers"
       items={[

@@ -320,7 +320,7 @@ export const haloVisual: DocVisual = {
     { id: "contrast", title: "El texto encima pasa AA", detail: "Mide el titular justo sobre el centro, en claro y en oscuro.", code: "AA · texto grande" },
     { id: "still", title: "Quieto", detail: "No lo animes: no hay nada que apagar con reducir movimiento.", code: "sin transition" },
   ],
-  history: [MOLDE_ENTRY, bornWithAtmosphere("Halo", "Resplandor del primario en un punto; solo un gradiente, sin coste de scroll.")],
+  history: [MOLDE_ENTRY, { date: "24 dic 2026", title: "Luz, no mancha, en claro", body: "En claro el halo usa el primario encendido (`--color-brand-glow-hsl`); con el primario tal cual, oscuro, se leía como una sombra. En oscuro no cambia." }, bornWithAtmosphere("Halo", "Resplandor del primario en un punto; solo un gradiente, sin coste de scroll.")],
 };
 
 /* ── PoleRing ──────────────────────────────────────────────────────────────────────────── */
@@ -434,5 +434,5 @@ export const vaporVisual: DocVisual = {
     { id: "once", title: "Una vez por pantalla", detail: "En la cabecera o de fondo, no las dos; nunca dentro de tarjetas.", code: "<AdminShell config={{ backdrop: \"halo\" }} />" },
     { id: "fallback", title: "Sin WebGL, el gradiente", detail: "Si el navegador no tiene WebGL queda el gradiente del tema: revísalo.", code: "failed → gradiente" },
   ],
-  history: [MOLDE_ENTRY, { date: "23 dic 2026", title: "El humo se dispersa, sin recuadro", body: "`fade=\"edges\"` es el valor por defecto: el humo se deshace en jirones antes del borde y se mezcla con lo que haya detrás.", breaking: "Si lo usas de fondo a pantalla completa, añade `fade=\"none\"`. En lo demás, quita el borde, el fondo y el `overflow-hidden` del contenedor." }, { date: "15 dic 2026", title: "Nace Vapor", body: "Vapor de fondo y vidrio en toda la app; los fondos de módulo quedan guardados." }],
+  history: [MOLDE_ENTRY, { date: "24 dic 2026", title: "Humo más vivo en claro", body: "En claro, el humo sube la luz del color de marca y deja huecos entre los jirones; antes salía beige. En oscuro no cambia." }, { date: "23 dic 2026", title: "El humo se dispersa, sin recuadro", body: "`fade=\"edges\"` es el valor por defecto: el humo se deshace en jirones antes del borde y se mezcla con lo que haya detrás.", breaking: "Si lo usas de fondo a pantalla completa, añade `fade=\"none\"`. En lo demás, quita el borde, el fondo y el `overflow-hidden` del contenedor." }, { date: "15 dic 2026", title: "Nace Vapor", body: "Vapor de fondo y vidrio en toda la app; los fondos de módulo quedan guardados." }],
 };

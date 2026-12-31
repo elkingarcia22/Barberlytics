@@ -16,17 +16,22 @@ import { SearchableSelect } from "@/components/forms"
 | `value` | `string` |  | Valor seleccionado (controlado). |
 | `onValueChange` | `(value: string) => void` |  | Se llama al elegir; el popover se cierra solo. |
 | `placeholder` | `string` | `"Selecciona una opción"` | Texto del trigger sin selección. |
-| `searchPlaceholder` | `string` | `"Buscar..."` | Placeholder del CommandInput. |
+| `searchPlaceholder` | `string` | `"Buscar…"` | Placeholder del CommandInput. |
 | `emptyMessage` | `string` | `"No se encontraron resultados."` | Mensaje cuando el filtro no coincide con nada. |
 | `disabled` | `boolean` | `false` | Deshabilita el trigger. |
 | `className` | `string` |  | Clases extra para el trigger. |
 | `defaultOpen` | `boolean` | `false` | Abre la lista al aparecer, cuando lo siguiente es elegir. |
 | `onOpenChange` | `(open: boolean) => void` |  | Avisa al abrirse y al cerrarse, también al elegir. |
+| `onCreate` | `(text: string) => string \| null` |  | Deja crear lo que no está en la lista: al escribir algo nuevo aparece la fila para crearlo. Devuelve el valor que queda elegido; súmalo tú a `options`. |
+| `createLabel` | `(text: string) => string` | `«Crear «texto»»` | El texto de la fila para crear. |
+| `id` | `string` |  | Para enlazarlo con su `<label htmlFor>`. |
+| `aria-label` | `string` |  | El nombre del campo cuando no hay etiqueta visible; sin él ni `id`, el `placeholder`. |
 
 ## Cuándo usarlo
 
 - Se elige una entre más de 10 opciones, o entre nombres propios: clientes, ciudades.
 - Hay que encontrar por algo que no se ve, como el celular (`keywords`).
+- Se repiten nombres que alguien escribe, como una marca: sugiere los que ya hay y crea el nuevo (`onCreate`).
 
 Es otra pieza si:
 
@@ -108,6 +113,26 @@ El error desaparece al elegir un barbero.
   }))}
   value={clientId}
   onValueChange={setClientId}
+/>
+```
+
+### Crear lo que no está
+
+Con `onCreate` se sugieren los que ya existen y se crea el nuevo al escribirlo. Escribe «Suavecito» y pulsa Enter. No ofrece crear uno que ya está, aunque cambien las mayúsculas.
+
+```tsx
+const [brand, setBrand] = React.useState("");
+const [brands, setBrands] = React.useState(["Johnny B", "Tec Italy"]);
+
+<SearchableSelect
+  options={brands.map((name) => ({ value: name, label: name }))}
+  value={brand}
+  onValueChange={setBrand}
+  onCreate={(text) => {
+    setBrands((current) => [...current, text]);
+    return text;
+  }}
+  placeholder="Elige o escribe una marca"
 />
 ```
 

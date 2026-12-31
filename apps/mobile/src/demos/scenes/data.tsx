@@ -3,7 +3,7 @@ import * as React from "react";
 import { View } from "react-native";
 
 import { shiftPeriod, toIsoDate } from "@/components/date/periodRange";
-import type { ScheduleEvent, ScheduleResource } from "@/components/scheduling/scheduleTypes";
+import type { ScheduleDrop, ScheduleEvent, ScheduleResource } from "@/components/scheduling/scheduleTypes";
 import { atMinutes, findConflicts } from "@/components/scheduling/scheduleUtils";
 import { Avatar, Badge, IconTile, JourneyLoop, ProgressRing, StatusBadge, TicketCard, Timeline, TimelineItem, type JourneyLoopStep } from "~/vaho/data-display";
 import { PeriodStepper } from "~/vaho/date";
@@ -263,7 +263,7 @@ const DAY_EVENTS: readonly ScheduleEvent[] = [
 ];
 const PROPOSAL_EVENTS: readonly ScheduleEvent[] = [
   ...DAY_EVENTS,
-  { id: "p", resourceId: "camilo", start: at(11), end: at(11, 45), title: "Hueco para Andrés Gómez", note: "Camilo está libre y es 15 min antes", badge: { label: "Sugerido", tone: "primary" }, tone: "primary", ghost: true, intent: "book" },
+  { id: "p", resourceId: "camilo", start: at(11), end: at(11, 45), title: "Hueco para Andrés Gómez", note: "Camilo está libre y es 15 min antes", badge: { label: "Sugerido", tone: "primary" }, tone: "primary", ghost: true },
 ];
 const LINKED_EVENTS: readonly ScheduleEvent[] = [
   { id: "g1", resourceId: "mateo", start: at(10), end: at(10, 45), title: "Andrés Ruiz", subtitle: "Corte clásico", group: { id: "ruiz", index: 1, size: 3, color: 1, highlight: true } },
@@ -301,8 +301,14 @@ function DayWithProposal() {
 }
 
 function WeekOfOne() {
-  const [day, setDay] = React.useState("2026-09-25");
-  return <ResourceDayGrid date={TODAY} now={TODAY} resources={WEEK_RESOURCES} resourceId={day} onResourceChange={setDay} events={WEEK_EVENTS} startHour={9} endHour={14} onSlotPress={openSlot} onEventPress={openEvent} />;
+  return <ResourceDayGrid sideBySide date={TODAY} now={TODAY} resources={WEEK_RESOURCES} events={WEEK_EVENTS} startHour={9} endHour={14} onSlotPress={openSlot} onEventPress={openEvent} />;
+}
+
+const TEAM_PRESETS = [{ id: "working", label: "Trabajando", icon: "scissors" as const }];
+
+function TeamSideBySide() {
+  const [who, setWho] = React.useState("working");
+  return <ResourceDayGrid date={TODAY} now={TODAY} resources={BARBERS} presets={TEAM_PRESETS} resourceId={who} onResourceChange={setWho} events={DAY_EVENTS} startHour={9} endHour={14} onSlotPress={openSlot} onEventPress={openEvent} />;
 }
 
 function DayByDay() {
@@ -315,7 +321,7 @@ function DayByDay() {
         onStep={step}
         previousLabel="Día anterior"
         nextLabel="Día siguiente"
-        picker={{ selected: day, onSelect: setDay, ariaLabel: "Ir a una fecha" }}
+        picker={{ selected: day, onSelect: setDay, "aria-label": "Ir a una fecha" }}
       />
       <ResourceDayGrid date={day} now={TODAY} resources={BARBERS} events={isSameDay(day, TODAY) ? DAY_EVENTS : []} startHour={9} endHour={14} onDayStep={step} />
     </View>
@@ -324,6 +330,10 @@ function DayByDay() {
 
 function MovableDay() {
   const [events, setEvents] = React.useState(DAY_EVENTS);
+  const change = (event: ScheduleEvent, drop: ScheduleDrop) => {
+    setEvents(events.map((item) => (item.id === event.id ? { ...item, ...drop } : item)));
+    toast.success(`${event.title}: ${dropText(drop)}`);
+  };
   return (
     <ResourceDayGrid
       date={TODAY}
@@ -334,10 +344,8 @@ function MovableDay() {
       endHour={20}
       onSlotPress={openSlot}
       onEventPress={openEvent}
-      onEventMove={(event, drop) => {
-        setEvents(events.map((item) => (item.id === event.id ? { ...item, ...drop } : item)));
-        toast.success(`${event.title}: ${dropText(drop)}`);
-      }}
+      onEventMove={change}
+      onEventResize={change}
     />
   );
 }
@@ -388,6 +396,12 @@ const HEAVY_DAY_MONTH = monthDays(1.3, { markers: true });
 const VACATION_WEEK_MONTH = monthDays(1, { off: [7, 8, 9, 10, 11, 12] });
 const OFF_MONTH = NORMAL_MONTH.map(({ date }): MonthOccupancyDay => ({ date, occupancy: null, count: 0 }));
 
+/** Con un filtro puesto: cuántas citas de cada día lo cumplen. */
+const FILTERED_MONTH = NORMAL_MONTH.map((day, index) => {
+  const matching = day.count ? (index * 3) % 5 : 0;
+  return { ...day, figure: { value: String(matching), share: day.count ? matching / day.count : null, spoken: `${matching} de ${day.count} citas`, empty: matching === 0 } };
+});
+
 function SelectableMonth({ days, start = TODAY }: { days: readonly MonthOccupancyDay[]; start?: Date | null }) {
   const [selected, setSelected] = React.useState<Date | null>(start);
   return <MonthOccupancyGrid month={SEPTEMBER} days={days} today={TODAY} selected={selected} onSelectDay={setSelected} />;
@@ -405,12 +419,12 @@ const isBusy = (date: Date) => {
 
 function PickDayAndTime() {
   const [value, setValue] = React.useState<Date | null>(null);
-  return <TimeSlotPicker startDate={TODAY} value={value} onChange={setValue} startHour={8} endHour={20} />;
+  return <TimeSlotPicker startDate={TODAY} value={value} onValueChange={setValue} startHour={8} endHour={20} />;
 }
 
 function PickAvailable() {
   const [value, setValue] = React.useState<Date | null>(null);
-  return <TimeSlotPicker startDate={TODAY} value={value} onChange={setValue} startHour={9} endHour={19} isSlotDisabled={isBusy} />;
+  return <TimeSlotPicker startDate={TODAY} value={value} onValueChange={setValue} startHour={9} endHour={19} isSlotDisabled={isBusy} />;
 }
 
 function PickAsClient() {
@@ -420,7 +434,7 @@ function PickAsClient() {
     <TimeSlotPicker
       startDate={TODAY}
       value={value}
-      onChange={setValue}
+      onValueChange={setValue}
       day={day}
       onDayChange={setDay}
       startHour={9}
@@ -436,7 +450,7 @@ const IN_CART = new Set(["2026-09-27", "2026-09-30"]);
 
 function MarkedDays() {
   const [day, setDay] = React.useState(TODAY);
-  return <DayStrip first={TODAY} count={21} value={day} onChange={setDay} marked={IN_CART} />;
+  return <DayStrip first={TODAY} count={21} value={day} onValueChange={setDay} marked={IN_CART} />;
 }
 
 const MORNING = [
@@ -463,7 +477,7 @@ function DayWithSlots() {
         first={TODAY}
         count={14}
         value={day}
-        onChange={(next) => {
+        onValueChange={(next) => {
           setDay(next);
           setTime(null);
         }}
@@ -549,7 +563,7 @@ export const DATA_SCENES = defineScenes({
         note: "actions va al lado de la parte que se toca, no encima.",
         render: () => (
           <ListSection>
-            <ListItem leading={<Avatar name="Julián Torres" />} title="Julián Torres" description="Mañana 9:00 a. m. · con Daniela" onPress={say("Abre la cita de Julián")} actions={<Menu items={APPOINTMENT_ACTIONS} onSelect={sayAction} title="Julián Torres" accessibilityLabel="Más acciones de Julián Torres" />} />
+            <ListItem leading={<Avatar name="Julián Torres" />} title="Julián Torres" description="Mañana 9:00 a. m. · con Daniela" onPress={say("Abre la cita de Julián")} actions={<Menu items={APPOINTMENT_ACTIONS} onSelect={sayAction} title="Julián Torres" aria-label="Más acciones de Julián Torres" />} />
           </ListSection>
         ),
       },
@@ -567,7 +581,7 @@ export const DATA_SCENES = defineScenes({
               description="10:30 a. m."
               badge={<StatusBadge status="active" label="Confirmada" />}
               onPress={() => toast("Abre la cita de Andrés")}
-              actions={<Menu items={APPOINTMENT_ACTIONS} onSelect={sayAction} title="Andrés Gómez" accessibilityLabel="Acciones de Andrés Gómez" />}
+              actions={<Menu items={APPOINTMENT_ACTIONS} onSelect={sayAction} title="Andrés Gómez" aria-label="Acciones de Andrés Gómez" />}
             />
           </ListSection>
         ),
@@ -780,7 +794,7 @@ export const DATA_SCENES = defineScenes({
         note: "Un «⋯» al final de la fila. Abre el menú del sistema en iOS y una hoja en Android.",
         render: () => (
           <ListSection>
-            <ListItem title="Santiago Pérez" description="10:00 · Corte y barba" actions={<Menu items={APPOINTMENT_ACTIONS} onSelect={sayAction} title="Santiago Pérez" accessibilityLabel="Acciones de Santiago Pérez" />} />
+            <ListItem title="Santiago Pérez" description="10:00 · Corte y barba" actions={<Menu items={APPOINTMENT_ACTIONS} onSelect={sayAction} title="Santiago Pérez" aria-label="Acciones de Santiago Pérez" />} />
           </ListSection>
         ),
       },
@@ -788,7 +802,7 @@ export const DATA_SCENES = defineScenes({
         note: "También va en el «⋯»: así todas las filas se abren igual.",
         render: () => (
           <ListSection>
-            <ListItem title="Mateo Rojas" description="10:45 · Fade" actions={<Menu items={[{ id: "charge", label: "Cobrar" }]} onSelect={sayAction} accessibilityLabel="Acciones de Mateo Rojas" />} />
+            <ListItem title="Mateo Rojas" description="10:45 · Fade" actions={<Menu items={[{ id: "charge", label: "Cobrar" }]} onSelect={sayAction} aria-label="Acciones de Mateo Rojas" />} />
           </ListSection>
         ),
       },
@@ -799,8 +813,8 @@ export const DATA_SCENES = defineScenes({
         note: "El «⋯» nombra la fila para el lector: «Acciones de Santiago Pérez». Tócalo para ver el menú.",
         render: () => (
           <ListSection>
-            <ListItem title="Santiago Pérez" description="10:30 a. m. · Corte y barba" actions={<Menu items={APPOINTMENT_ACTIONS} onSelect={sayAction} title="Santiago Pérez" accessibilityLabel="Acciones de Santiago Pérez" />} />
-            <ListItem title="Mateo Rojas" description="11:15 a. m. · Corte" actions={<Menu items={APPOINTMENT_ACTIONS} onSelect={sayAction} title="Mateo Rojas" accessibilityLabel="Acciones de Mateo Rojas" />} />
+            <ListItem title="Santiago Pérez" description="10:30 a. m. · Corte y barba" actions={<Menu items={APPOINTMENT_ACTIONS} onSelect={sayAction} title="Santiago Pérez" aria-label="Acciones de Santiago Pérez" />} />
+            <ListItem title="Mateo Rojas" description="11:15 a. m. · Corte" actions={<Menu items={APPOINTMENT_ACTIONS} onSelect={sayAction} title="Mateo Rojas" aria-label="Acciones de Mateo Rojas" />} />
           </ListSection>
         ),
       },
@@ -808,7 +822,7 @@ export const DATA_SCENES = defineScenes({
         note: "Con `disabled`, «Cobrar» no se puede elegir mientras el servicio no termine. La razón va en la fila.",
         render: () => (
           <ListSection>
-            <ListItem title="Mateo Rojas" description="En silla · se cobra al terminar" actions={<Menu items={BLOCKED_ACTIONS} onSelect={sayAction} title="Mateo Rojas" accessibilityLabel="Acciones de Mateo Rojas" />} />
+            <ListItem title="Mateo Rojas" description="En silla · se cobra al terminar" actions={<Menu items={BLOCKED_ACTIONS} onSelect={sayAction} title="Mateo Rojas" aria-label="Acciones de Mateo Rojas" />} />
           </ListSection>
         ),
       },
@@ -816,13 +830,13 @@ export const DATA_SCENES = defineScenes({
         note: "Con una sola, el «⋯» se mantiene: el botón no cambia de forma entre una fila y otra.",
         render: () => (
           <ListSection>
-            <ListItem title="Cierre de caja de ayer" description="$640.000" actions={<Menu items={[{ id: "receipt", label: "Enviar el recibo" }]} onSelect={sayAction} accessibilityLabel="Acciones del cierre de caja" />} />
+            <ListItem title="Cierre de caja de ayer" description="$640.000" actions={<Menu items={[{ id: "receipt", label: "Enviar el recibo" }]} onSelect={sayAction} aria-label="Acciones del cierre de caja" />} />
           </ListSection>
         ),
       },
     },
     estados: {
-      rest: { note: "El «⋯» en reposo, con todo su menú detrás.", hug: true, render: () => <Menu items={APPOINTMENT_ACTIONS} onSelect={sayAction} accessibilityLabel="Acciones de Santiago Pérez" /> },
+      rest: { note: "El «⋯» en reposo, con todo su menú detrás.", hug: true, render: () => <Menu items={APPOINTMENT_ACTIONS} onSelect={sayAction} aria-label="Acciones de Santiago Pérez" /> },
       blocked: { skip: "Cerrado, el «⋯» se ve igual: lo bloqueado se nota al abrirlo, en Casos." },
       "single-blocked": { skip: "En la app una acción sola también va dentro del «⋯», que se ve igual cerrado." },
     },
@@ -859,7 +873,7 @@ export const DATA_SCENES = defineScenes({
               description="10:30 a. m. · Corte y barba"
               separator={false}
               onPress={() => toast("Abre la cita de Santiago")}
-              actions={<Menu items={APPOINTMENT_ACTIONS} onSelect={sayAction} title="Santiago Pérez" accessibilityLabel="Acciones de Santiago Pérez" />}
+              actions={<Menu items={APPOINTMENT_ACTIONS} onSelect={sayAction} title="Santiago Pérez" aria-label="Acciones de Santiago Pérez" />}
             />
           </ContextMenu>
         ),
@@ -1022,7 +1036,7 @@ export const DATA_SCENES = defineScenes({
     tipos: {
       brand: {
         render: () => (
-          <TicketCard stub={<TicketStub />} accessibilityLabel="Parte 1 de 3 de tu visita">
+          <TicketCard stub={<TicketStub />} aria-label="Parte 1 de 3 de tu visita">
             <Text weight="semibold">Corte clásico con Mateo</Text>
             <Text variant="caption">Jueves 19 · 4:30 p. m. · 30 min</Text>
           </TicketCard>
@@ -1030,7 +1044,7 @@ export const DATA_SCENES = defineScenes({
       },
       neutral: {
         render: () => (
-          <TicketCard tone="neutral" stub={<TicketStub part={2} />} accessibilityLabel="Parte 2 de 3 de tu visita">
+          <TicketCard tone="neutral" stub={<TicketStub part={2} />} aria-label="Parte 2 de 3 de tu visita">
             <Text weight="semibold">Perfilado de barba con Mateo</Text>
             <Text variant="caption">Jueves 19 · 5:00 p. m. · 20 min</Text>
           </TicketCard>
@@ -1038,7 +1052,7 @@ export const DATA_SCENES = defineScenes({
       },
       icon: {
         render: () => (
-          <TicketCard stub={<ThemaIcon name="ticket" tone="inverse" />} accessibilityLabel="Paquete de 5 cortes">
+          <TicketCard stub={<ThemaIcon name="ticket" tone="inverse" />} aria-label="Paquete de 5 cortes">
             <Text weight="semibold">Paquete de 5 cortes</Text>
             <Text variant="caption">Quedan 3 · vence el 30 de enero</Text>
           </TicketCard>
@@ -1049,7 +1063,7 @@ export const DATA_SCENES = defineScenes({
       neutral: {
         note: "Con `tone=\"neutral\"` el talón es gris suave: para cuando el color de la marca ya está en otra parte de la pantalla.",
         render: () => (
-          <TicketCard tone="neutral" stub={<TicketStub total={2} />} accessibilityLabel="Parte 1 de 2 de tu visita">
+          <TicketCard tone="neutral" stub={<TicketStub total={2} />} aria-label="Parte 1 de 2 de tu visita">
             <Text weight="semibold">Corte clásico</Text>
             <Text variant="caption">Luego: corte de niño</Text>
             <Button variant="outline" size="sm" onPress={say("Junta las dos partes en una visita")}>Juntar todo</Button>
@@ -1062,9 +1076,9 @@ export const DATA_SCENES = defineScenes({
     tipos: {
       leak: {
         note: "weakTransition y highlight señalan dónde se pierde más. En el teléfono, el camino baja en dos listas.",
-        render: () => <JourneyLoop path={LEAKY_PATH} transitions={TRANSITIONS} weakTransition={0} loop={LOOP} outLabel="Se alejan desde cualquier etapa" backLabel="Vuelven al camino" accessibilityLabel="El camino del cliente" />,
+        render: () => <JourneyLoop path={LEAKY_PATH} transitions={TRANSITIONS} weakTransition={0} loop={LOOP} outLabel="Se alejan desde cualquier etapa" backLabel="Vuelven al camino" aria-label="El camino del cliente" />,
       },
-      plain: { render: () => <JourneyLoop path={PATH} transitions={TRANSITIONS} loop={LOOP} outLabel="Se alejan desde cualquier etapa" backLabel="Vuelven al camino" accessibilityLabel="El camino del cliente" /> },
+      plain: { render: () => <JourneyLoop path={PATH} transitions={TRANSITIONS} loop={LOOP} outLabel="Se alejan desde cualquier etapa" backLabel="Vuelven al camino" aria-label="El camino del cliente" /> },
       short: {
         render: () => (
           <JourneyLoop
@@ -1073,12 +1087,13 @@ export const DATA_SCENES = defineScenes({
             loop={[{ id: "atRisk", label: "Se alejan", value: "14", tone: "warning" }, { id: "wonBack", label: "Recuperados", value: "5", tone: "brand" }]}
             outLabel="Se alejan desde cualquier etapa"
             backLabel="Vuelven al camino"
-            accessibilityLabel="De nuevo a recurrente"
+            aria-label="De nuevo a recurrente"
           />
         ),
       },
     },
     casos: {
+      exits: { skip: "En la app el camino todavía no lleva las salidas de cada etapa (`exit`)." },
       "two-steps": {
         note: "Dos etapas de ida y dos de vuelta, con lo que pasa de una a otra escrito entre las dos.",
         render: () => (
@@ -1088,27 +1103,27 @@ export const DATA_SCENES = defineScenes({
             loop={[{ id: "late", label: "Tarde", value: "12", tone: "warning" }, { id: "back", label: "Volvieron", value: "7", tone: "brand" }]}
             outLabel="Pasan su ventana"
             backLabel="Vuelven"
-            accessibilityLabel="De la primera a la segunda visita"
+            aria-label="De la primera a la segunda visita"
           />
         ),
       },
     },
     estados: {
-      leak: { render: () => <JourneyLoop path={LEAKY_PATH} transitions={TRANSITIONS} weakTransition={0} loop={LOOP} outLabel="Se alejan" backLabel="Vuelven" accessibilityLabel="El camino del cliente, con su fuga" /> },
-      calm: { render: () => <JourneyLoop path={PATH} transitions={TRANSITIONS} loop={LOOP} outLabel="Se alejan" backLabel="Vuelven" accessibilityLabel="El camino del cliente" /> },
+      leak: { render: () => <JourneyLoop path={LEAKY_PATH} transitions={TRANSITIONS} weakTransition={0} loop={LOOP} outLabel="Se alejan" backLabel="Vuelven" aria-label="El camino del cliente, con su fuga" /> },
+      calm: { render: () => <JourneyLoop path={PATH} transitions={TRANSITIONS} loop={LOOP} outLabel="Se alejan" backLabel="Vuelven" aria-label="El camino del cliente" /> },
     },
   },
   "resource-day-grid": {
     tipos: {
-      team: { full: true, note: "Un barbero por página, elegido en las caras de arriba. Deslizar pasa al siguiente o, con `onDayStep`, de día.", render: () => <ResourceDayGrid date={TODAY} now={TODAY} resources={BARBERS} events={DAY_EVENTS} startHour={9} endHour={14} onSlotPress={openSlot} onEventPress={openEvent} /> },
-      week: { full: true, note: "Con resource.date, cada página es un día de la misma persona.", render: () => <WeekOfOne /> },
+      team: { full: true, note: "Con `presets`, «Trabajando» pone a todos lado a lado y se recorren deslizando. Una cara deja solo a esa persona.", render: () => <TeamSideBySide /> },
+      week: { full: true, note: "Con `sideBySide` y resource.date, cada columna es un día de la misma persona.", render: () => <WeekOfOne /> },
       proposal: { full: true, render: () => <DayWithProposal /> },
       compact: { skip: "En la app cada franja mide 56 puntos: más baja no se acierta con el dedo." },
     },
     casos: {
       basic: {
         full: true,
-        note: "Fuera de la jornada la columna se raya. El almuerzo va tachado y no se mueve. Sebastián no trabaja y su página lo dice.",
+        note: "Fuera de la jornada la columna se raya. El almuerzo va tachado. Sebastián no trabaja y su página lo dice.",
         render: () => (
           <ResourceDayGrid
             date={TODAY}
@@ -1123,7 +1138,7 @@ export const DATA_SCENES = defineScenes({
         ),
       },
       phone: { full: true, label: "Pasar de día", note: "Con `onDayStep`, deslizar la agenda pasa de día. La persona se elige en las caras de arriba.", render: () => <DayByDay /> },
-      week: { full: true, note: "Cada página es un día: toca arriba o desliza de lado para cambiar. Abre en hoy.", render: () => <WeekOfOne /> },
+      week: { full: true, note: "Un día por columna, y se recorren deslizando de lado. Abre en hoy.", render: () => <WeekOfOne /> },
       drag: { full: true, label: "Mover con el dedo", note: "Mantén pulsada una cita y muévela: cambia de hora de 15 en 15 minutos. Suéltala sin mover y salen sus acciones.", render: () => <MovableDay /> },
       nobody: { full: true, note: "Quien no trabaja ese día tiene la columna rayada entera y el aviso junto a su nombre.", render: () => <ResourceDayGrid date={TODAY} now={TODAY} resources={[SEBASTIAN]} events={[]} startHour={8} endHour={20} onSlotPress={openSlot} onEventPress={openEvent} /> },
       grouped: { full: true, note: "Las citas de un mismo agendamiento llevan el enlace con «1/3» y un borde discontinuo del color de su grupo.", render: () => <ResourceDayGrid date={TODAY} now={TODAY} resources={BARBERS} events={LINKED_EVENTS} startHour={8} endHour={20} onSlotPress={openSlot} onEventPress={openEvent} /> },
@@ -1163,6 +1178,7 @@ export const DATA_SCENES = defineScenes({
     },
     casos: {
       basic: { label: "Septiembre de un barbero", note: "Descansa los domingos y estuvo de vacaciones del 7 al 12: esos días van sin porcentaje. Toca un día para ver su detalle.", render: () => <SelectableMonth days={VACATION_WEEK_MONTH} /> },
+      figure: { note: "figure: la cifra del filtro en lugar del porcentaje. Los días sin ninguna cita van atenuados.", render: () => <SelectableMonth days={FILTERED_MONTH} /> },
     },
     estados: {
       selected: { note: "Debajo sale el día elegido, con su ocupación y sus citas.", render: () => <SelectableMonth days={NORMAL_MONTH} /> },
@@ -1172,9 +1188,9 @@ export const DATA_SCENES = defineScenes({
   },
   "time-slot-picker": {
     tipos: {
-      desk: { render: () => <Live<Date | null> start={at(11)}>{(value, setValue) => <TimeSlotPicker startDate={TODAY} value={value} onChange={setValue} startHour={9} endHour={14} isSlotDisabled={isBusy} />}</Live> },
-      client: { note: "hideUnavailable: solo lo libre. En la app el tamaño ya es el del dedo.", render: () => <Live<Date | null> start={null}>{(value, setValue) => <TimeSlotPicker startDate={TODAY} value={value} onChange={setValue} startHour={9} endHour={14} isSlotDisabled={isBusy} hideUnavailable />}</Live> },
-      step: { render: () => <Live<Date | null> start={null}>{(value, setValue) => <TimeSlotPicker startDate={TODAY} value={value} onChange={setValue} startHour={9} endHour={12} slotMinutes={15} isSlotDisabled={isBusy} />}</Live> },
+      desk: { render: () => <Live<Date | null> start={at(11)}>{(value, setValue) => <TimeSlotPicker startDate={TODAY} value={value} onValueChange={setValue} startHour={9} endHour={14} isSlotDisabled={isBusy} />}</Live> },
+      client: { note: "hideUnavailable: solo lo libre. En la app el tamaño ya es el del dedo.", render: () => <Live<Date | null> start={null}>{(value, setValue) => <TimeSlotPicker startDate={TODAY} value={value} onValueChange={setValue} startHour={9} endHour={14} isSlotDisabled={isBusy} hideUnavailable />}</Live> },
+      step: { render: () => <Live<Date | null> start={null}>{(value, setValue) => <TimeSlotPicker startDate={TODAY} value={value} onValueChange={setValue} startHour={9} endHour={12} slotMinutes={15} isSlotDisabled={isBusy} />}</Live> },
     },
     casos: {
       basic: { note: "La tira de días se desliza con el dedo. Las horas van de media en media y se agrupan en mañana, tarde y noche.", render: () => <PickDayAndTime /> },
@@ -1182,15 +1198,15 @@ export const DATA_SCENES = defineScenes({
       client: { note: "Solo las horas libres, con los domingos apagados. La pantalla lleva el día para pedir sus horas al servidor.", render: () => <PickAsClient /> },
     },
     estados: {
-      empty: { render: () => <Live<Date | null> start={null}>{(value, setValue) => <TimeSlotPicker startDate={TODAY} value={value} onChange={setValue} startHour={9} endHour={17} />}</Live> },
-      picked: { render: () => <Live start={at(11)}>{(value, setValue) => <TimeSlotPicker startDate={TODAY} value={value} onChange={setValue} startHour={9} endHour={17} />}</Live> },
-      loading: { render: () => <TimeSlotPicker startDate={TODAY} value={null} onChange={() => undefined} loading /> },
+      empty: { render: () => <Live<Date | null> start={null}>{(value, setValue) => <TimeSlotPicker startDate={TODAY} value={value} onValueChange={setValue} startHour={9} endHour={17} />}</Live> },
+      picked: { render: () => <Live start={at(11)}>{(value, setValue) => <TimeSlotPicker startDate={TODAY} value={value} onValueChange={setValue} startHour={9} endHour={17} />}</Live> },
+      loading: { render: () => <TimeSlotPicker startDate={TODAY} value={null} onValueChange={() => undefined} loading /> },
       emptyDay: {
         render: () => (
           <Live<Date | null> start={null}>{(value, setValue) => <TimeSlotPicker
             startDate={TODAY}
             value={value}
-            onChange={setValue}
+            onValueChange={setValue}
             hideUnavailable
             isSlotDisabled={() => true}
             emptyDay={
@@ -1206,8 +1222,8 @@ export const DATA_SCENES = defineScenes({
   },
   "day-strip": {
     tipos: {
-      default: { render: () => <Live start={TODAY}>{(value, setValue) => <DayStrip first={TODAY} count={14} value={value} onChange={setValue} />}</Live> },
-      marked: { render: () => <Live start={WEEK[6]}>{(value, setValue) => <DayStrip first={TODAY} count={14} value={value} onChange={setValue} marked={IN_CART} />}</Live> },
+      default: { render: () => <Live start={TODAY}>{(value, setValue) => <DayStrip first={TODAY} count={14} value={value} onValueChange={setValue} />}</Live> },
+      marked: { render: () => <Live start={WEEK[6]}>{(value, setValue) => <DayStrip first={TODAY} count={14} value={value} onValueChange={setValue} marked={IN_CART} />}</Live> },
       lg: { skip: "En la app hay un solo tamaño, y ya es el del dedo." },
     },
     casos: {
@@ -1215,9 +1231,9 @@ export const DATA_SCENES = defineScenes({
       "with-slots": { render: () => <DayWithSlots /> },
     },
     estados: {
-      first: { render: () => <Live start={TODAY}>{(value, setValue) => <DayStrip first={TODAY} count={14} value={value} onChange={setValue} />}</Live> },
-      other: { render: () => <Live start={new Date(2026, 8, 29)}>{(value, setValue) => <DayStrip first={TODAY} count={14} value={value} onChange={setValue} />}</Live> },
-      marked: { render: () => <Live start={WEEK[6]}>{(value, setValue) => <DayStrip first={TODAY} count={14} value={value} onChange={setValue} marked={IN_CART} />}</Live> },
+      first: { render: () => <Live start={TODAY}>{(value, setValue) => <DayStrip first={TODAY} count={14} value={value} onValueChange={setValue} />}</Live> },
+      other: { render: () => <Live start={new Date(2026, 8, 29)}>{(value, setValue) => <DayStrip first={TODAY} count={14} value={value} onValueChange={setValue} />}</Live> },
+      marked: { render: () => <Live start={WEEK[6]}>{(value, setValue) => <DayStrip first={TODAY} count={14} value={value} onValueChange={setValue} marked={IN_CART} />}</Live> },
     },
   },
   "time-slot-groups": {

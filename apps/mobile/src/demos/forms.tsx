@@ -380,7 +380,7 @@ function CardSelectionDemo() {
     <CardSelection
       aria-label="Cómo se cobra la reserva"
       value={pay}
-      onChange={setPay}
+      onValueChange={setPay}
       options={[
         { value: "arrive", label: "Al llegar", description: "El cliente paga en la sucursal." },
         { value: "deposit", label: "Anticipo", description: "Un 30 % al reservar; el resto al llegar." },
@@ -396,7 +396,7 @@ function RatingDemo() {
     <View className="gap-section">
       <Rating value={4.8} caption="4,8 · 120 reseñas" />
       <Field label="¿Cómo te fue con Daniela?" description="Desliza el dedo por las estrellas.">
-        <Rating value={stars} onChange={setStars} aria-label="Tu calificación" />
+        <Rating value={stars} onValueChange={setStars} aria-label="Tu calificación" />
       </Field>
     </View>
   );
@@ -408,7 +408,7 @@ function ColorPickerDemo() {
     <Field label="Color primario">
       <ColorPicker
         value={color}
-        onChange={setColor}
+        onValueChange={setColor}
         label="Color primario"
         swatchesLabel="Del logo"
         swatches={[{ color: "#8B5E1A", label: "Cobre" }, { color: "#1F2937", label: "Carbón" }, { color: "#B45309", label: "Ámbar" }]}

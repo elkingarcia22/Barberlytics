@@ -8,6 +8,7 @@ import { IconTile } from "@/components/utility/IconTile";
 import { ThemaIcon, type IconName } from "@/icons";
 import { initialsOf, parseStart } from "../bookingFormat";
 import type { BookedAppointment, Reservation } from "../types";
+import { shopAt } from "../useBookingTotals";
 import { useBookingFlow } from "./BookingContext";
 import { BookingSheet } from "./BookingSheet";
 
@@ -17,7 +18,7 @@ function Row({ icon, leading, label, children, action }: { icon?: IconName; lead
     <div className="flex items-center gap-3 py-3">
       {leading ?? <IconTile size="sm" shape="circle" tone="neutral" icon={<ThemaIcon name={icon ?? "info"} />} />}
       <div className="flex min-w-0 flex-1 flex-col">
-        <Text size="xs" tone="muted">
+        <Text size="ui" tone="muted">
           {label}
         </Text>
         <div className="min-w-0 text-sm text-text-primary">{children}</div>
@@ -49,7 +50,7 @@ function AppointmentDetail({ item }: { item: BookedAppointment }) {
           </Text>
           <div className="flex flex-wrap items-center gap-2 pt-1">
             <Badge variant="secondary">{t("booking.manage.status.scheduled")}</Badge>
-            <Text size="xs" tone="muted">
+            <Text size="ui" tone="muted">
               {t("booking.review.minutes", { count: item.durationMin })}
             </Text>
           </div>
@@ -69,11 +70,11 @@ function AppointmentDetail({ item }: { item: BookedAppointment }) {
           }
         >
           {item.barberName}
-          {item.noPreference && <Text as="span" size="xs" tone="muted">{` · ${t("booking.review.noPreference")}`}</Text>}
+          {item.noPreference && <Text as="span" size="ui" tone="muted">{` · ${t("booking.review.noPreference")}`}</Text>}
         </Row>
         <Row icon="users" label={t("booking.confirmed.detailFor")}>
           {item.personName}
-          {item.guestRelation && <Text as="span" size="xs" tone="muted">{` · ${item.guestRelation}`}</Text>}
+          {item.guestRelation && <Text as="span" size="ui" tone="muted">{` · ${item.guestRelation}`}</Text>}
         </Row>
         <Row
           icon="building"
@@ -90,7 +91,7 @@ function AppointmentDetail({ item }: { item: BookedAppointment }) {
           }
         >
           <span className="block truncate">{item.branchName}</span>
-          {branch && <Text as="span" size="xs" tone="muted" className="block truncate">{`${branch.address}, ${branch.city}`}</Text>}
+          {branch && <Text as="span" size="ui" tone="muted" className="block truncate">{`${branch.address}, ${branch.city}`}</Text>}
         </Row>
       </div>
     </article>
@@ -130,9 +131,9 @@ export function AppointmentDetailSheet({ reservation, open, onOpenChange }: { re
         {reservation.appointments.map((item) => (
           <AppointmentDetail key={item.id} item={item} />
         ))}
-        <Text size="xs" tone="muted" className="flex items-start gap-2">
+        <Text size="ui" tone="muted" className="flex items-start gap-2">
           <ThemaIcon name="clock" size="sm" />
-          {t("booking.confirmed.detailPolicy", { hours: shop.cancelHours })}
+          {t("booking.confirmed.detailPolicy", { hours: shopAt(shop, reservation.appointments[0]?.branchId).cancelHours })}
         </Text>
       </div>
     </BookingSheet>

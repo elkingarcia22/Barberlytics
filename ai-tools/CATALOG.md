@@ -2,7 +2,7 @@
 
 Generado con `npm run catalog` desde `src/docs/registry`. No se edita a mano. Las reglas están en `AGENTS.md`.
 
-**258 componentes** en 22 familias · 116 iconos en el registro · 116 tokens.
+**260 componentes** en 22 familias · 117 iconos en el registro · 122 tokens.
 
 Este archivo es el índice: sirve para elegir la pieza. Antes de usarla, abre su ficha en `ai-tools/components/<id>.md` (props, guías y ejemplos); el `<id>` va entre corchetes en cada línea. No leas `catalog.json` entero: es el mismo contenido para consultarlo con un script.
 
@@ -102,7 +102,7 @@ Heading y Text: la escala tipográfica como componentes, sin tamaños a mano.
 - **Heading** [heading] — Los seis niveles de título del sistema como un componente. `@/components/typography`
 - **Text** [text] — Todo el texto que no es un título: cuerpo, etiquetas, ayudas, cifras y código inline. `@/components/typography`
 
-## Formularios · 14
+## Formularios · 15
 
 Campos, secciones y selects compuestos.
 
@@ -117,6 +117,7 @@ Campos, secciones y selects compuestos.
 - **NumberField** [number-field] — Campo numérico con botones de − y +. `@/components/forms`
 - **PhoneInput** [phone-input] — Teléfono con selector de país y prefijo. `@/components/forms`
 - **Rating** [rating] — Puntuación con estrellas para calificar una visita y mostrar promedios. `@/components/forms`
+- **RichTextEditor** [rich-text-editor] (beta) — Campo de texto con formato: títulos, negrita, listas y enlaces. `@/components/forms`
 - **SearchableSelect** [searchable-select] — Un select de una sola opción con búsqueda integrada en el popover, filtrada por cmdk. `@/components/forms`
 - **Settings** [settings] (beta) — Las filas de una configuración: el nombre y su explicación a la izquierda, el control a la derecha. `@/components/forms`
 - **SingleSelect** [single-select] — El select de una opción con el mismo trigger y lista que MultiSelect: fondo muted, filas redondeadas y check a la derecha. `@/components/forms/SingleSelect`
@@ -127,7 +128,7 @@ Tarjetas, tiles y controles segmentados para elegir.
 
 - **CardSelection** [card-selection] — Una grilla de tarjetas donde solo una puede estar elegida, con icono, eyebrow, badge y descripción por opción. `@/components/selection`
 - **CheckboxCardGroup** [checkbox-card-group] — La grilla de tarjetas para selección múltiple: cada una alterna su presencia en un arreglo y muestra un checkbox cuadrado en la esquina. `@/components/selection`
-- **InlineList** [inline-list] (beta) — La lista que se abre en su sitio, bajo su campo (PanelField) o su fila. `@/components/panel`
+- **InlineList** [inline-list] (beta) — La lista que se abre en su sitio, dentro de su campo (PanelField) o bajo su fila. `@/components/panel`
 - **OptionTile** [option-tile] — Un tile horizontal y compacto con icono, label, descripción y un radio a la derecha, pensado para listas densas. `@/components/selection`
 - **PanelField** [panel-field] (beta) — El campo del panel: se lee como un select con foto, con el nombre del campo, lo elegido y un detalle. `@/components/panel`
 - **RadioCardGroup** [radio-card-group] — Las mismas tarjetas de CardSelection, pero montadas sobre Radix RadioGroup: navegación con flechas, roving tabindex y un input oculto con n… `@/components/selection`
@@ -212,7 +213,7 @@ Tablas configurables y badges de estado.
 - **TableShell** [table-shell] — La tarjeta que envuelve una tabla: título, descripción y acciones en la cabecera, y el estado vacío resuelto por defecto. `@/components/data-display/TableShell`
 - **TicketCard** [ticket-card] — Una entrada: a la izquierda el talón —un número, una etiqueta— y, tras una línea de puntos con sus dos muescas, el cuerpo con lo que import… `@/components/data-display`
 - **Timeline** [timeline] — Línea de tiempo de eventos: un punto o icono de 24px sobre una línea vertical continua, con título, hora y una descripción o cuerpo opciona… `@/components/data-display/Timeline`
-- **Tree** [tree] — Árbol jerárquico con expansión y selección: barbería → sedes → personas, o cualquier estructura anidada que haya que recorrer o elegir. `@/components/data-display/Tree`
+- **Tree** [tree] — Árbol jerárquico con expansión y selección: barbería → sucursales → personas, o cualquier estructura anidada que haya que recorrer o elegir. `@/components/data-display/Tree`
 
 ## Fechas y rangos · 13
 
@@ -283,7 +284,7 @@ ECharts con el tema Vaho resuelto en tiempo real.
 
 Botones, loaders, badges y paneles con la identidad de IA.
 
-- **AiAgentDrawer** [ai-agent-drawer] — El panel lateral del Agente IA. `@/components/ai/AiAgentDrawer`
+- **AiAgentDrawer** [ai-agent-drawer] — El panel lateral de Clipper. `@/components/ai/AiAgentDrawer`
 - **AiAnalyzingState** [ai-analyzing-state] — La forma única en que la IA dice «dame un momento» en toda la plataforma. `@/components/ai-interaction`
 - **AIButton** [ai-button] — El botón que dispara una acción de IA. `@/components/ai-interaction`
 - **AiGeneratedBadge** [ai-generated-badge] — Marca de procedencia: este contenido lo escribió la IA. `@/components/ai-interaction`
@@ -295,19 +296,20 @@ Botones, loaders, badges y paneles con la identidad de IA.
 - **ChatComposer** [chat-composer] (beta) — La caja de escribir del chat: el borde que recorre y la malla al enfocar, Enter envía y Shift+Enter baja de línea, el «+» con conectores y… `@/components/chat`
 - **ChatPanel** [chat-panel] (beta) — El chat como panel lateral: se porta al ancla de AdminShell (la pantalla se estrecha, no se tapa) y flota a OVERLAY_INSET del borde. `@/components/chat`
 - **ChatQuestionCard** [chat-question-card] (beta) — Una pregunta del agente con opciones numeradas: se contesta tocando, con la tecla del número o escribiendo en «Otro». `@/components/chat`
-- **ChatScreen** [chat-screen] (beta) — El chat a pantalla completa: lo que AdminShell enseña en modo «Agente IA» cuando la app lo pasa en `config.agentView`. `@/components/chat`
+- **ChatScreen** [chat-screen] (beta) — El chat a pantalla completa: lo que AdminShell enseña en modo «Clipper» cuando la app lo pasa en `config.agentView`. `@/components/chat`
 - **ChatThread** [chat-thread] (beta) — El hilo: las preguntas a la derecha (copiar, editar y reenviar desde ahí) y las respuestas con el destello del agente. `@/components/chat`
 - **ChatVoiceMode** [chat-voice-mode] (beta) — El modo voz, a pantalla completa: en `immersive` siempre en oscuro con la malla de IA; en `page` (el de Clipper, lo usan la app y la reserv… `@/components/chat`
 - **Chip** [chip] — Pastilla compacta para filtros, etiquetas y sugerencias. `@/components/ai-interaction`
 - **ClipperOrb** [clipper-orb] — El símbolo de la IA en todo el sistema: el orbe de Clipper, un poste de barbería hecho esfera de vidrio con el gradiente de IA. `@/components/ai-interaction`
 - **SaveIndicator** [save-indicator] — Indicador discreto del estado de autoguardado: en la nube, guardando, guardado, error o sin conexión. `@/components/ai-interaction`
 
-## Action rail · 10
+## Action rail · 11
 
 La barra de acciones flotante y sus piezas.
 
-- **ActionFab** [action-fab] — La acción principal en pantalla chica: un botón redondo abajo a la derecha, donde llega el pulgar. `@/components/action-rail`
+- **ActionFab** [action-fab] — La acción principal de una pantalla chica que lo llena todo, como la agenda: un botón redondo abajo a la derecha. `@/components/action-rail`
 - **ActionRailShell** [action-rail-shell] — La barra de acciones flotante que comparten todas las pantallas. `@/components/action-rail`
+- **CompactActionsRow** [compact-actions-row] (beta) — Las acciones de una pantalla por debajo de 1024 px, juntas, en iconos y a la derecha del título. `@/components/action-rail`
 - **ConfirmActionPopover** [confirm-action-popover] — El sí/no de una acción de la barra, anclado al botón que lo pide en vez de un diálogo centrado con velo. `@/components/action-rail`
 - **DataListActionRail** [data-list-action-rail] — La barra flotante de una pantalla con lista, ya cableada: concentra todo lo que se puede hacer y cambia de contenido según lo marcado. `@/components/action-rail`
 - **DrawerActionRail** [drawer-action-rail] — La barra flotante de un drawer de pasos. `@/components/action-rail`
@@ -323,7 +325,7 @@ Sidebar, header, shell de administración y páginas.
 
 - **AccountMenu** [account-menu] — Quién eres, dónde estás y como quién estás mirando, en una sola puerta al final de la cabecera. `@/components/app-shell`
 - **AdminShell** [admin-shell] — El cascarón del panel de administración: AppSidebar plegable (se recoge solo a los dos segundos), AppHeader, pie legal y un diálogo de come… `@/components/app-shell`
-- **AgentView** [agent-view] (beta) — La pantalla inicial del Agente IA que AdminShell muestra en modo «agent». `@/components/app-shell/AgentView`
+- **AgentView** [agent-view] (beta) — La pantalla inicial de Clipper que AdminShell muestra en modo «agent». `@/components/app-shell/AgentView`
 - **AppHeader** [app-header] — La franja de 56px del AdminShell. `@/components/app-shell/AppHeader`
 - **AppSidebar** [app-sidebar] — El sidebar del AdminShell, en dos capas: un rail de iconos de 64px que está siempre y no se mueve, y un panel de 240px que se desliza por e… `@/components/app-shell/AppSidebar`
 - **CompanyMenu** [company-menu] — El espacio de trabajo activo y su cambio. `@/components/app-shell/CompanyMenu`
@@ -408,10 +410,10 @@ Composiciones completas listas para una pantalla: piezas del sistema ya cableada
 - **MetricRow** [metric-row] (beta) — La fila de cifras de una pantalla. `@/components/blocks`
 - **MetricSummary** [metric-summary] (beta) — Las cifras que acompañan a una lista. `@/components/blocks`
 - **ModuleShell** [module-shell] (beta) — El marco de las pantallas de un módulo. `@/components/blocks`
-- **PickerField** [picker-field] (beta) — Elegir dentro de un panel sin abrir otra ventana: un campo con foto que dice qué hay elegido y, al tocarlo, su lista justo debajo. `@/components/blocks`
+- **PickerField** [picker-field] (beta) — Elegir dentro de un panel sin abrir otra ventana: un campo con foto que dice qué hay elegido y, al tocarlo, su lista en la misma tarjeta. `@/components/blocks`
 - **SettingsDrawer** [settings-drawer] (beta) — Configurar una pantalla sin salir de ella. `@/components/blocks`
 - **TaskPanel** [task-panel] (beta) — Hacer una cosa al lado de la página. `@/components/blocks`
 
 ## Iconos del registro
 
-`<ThemaIcon name="…" />` · analytics, appointment, arrowLeft, arrowRight, attach, audioWave, award, barberChair, barbershop, bolt, book, bug, building, calendar, calendarAdd, camera, cashRegister, chart, chat, check, chevronDown, chevronLeft, chevronRight, chevronUp, clock, close, code, compass, copy, crop, dashboard, download, edit, error, expand, expense, eyeOff, eyeOn, facebook, feedback, file, filter, flag, folderAdd, globe, google, graduation, grooming, handPointer, help, home, idea, image, info, instagram, layers, link, lock, login, logout, loyalClients, loyalty, magicWand, mail, mic, micOff, microsoft, moon, more, mustache, neutral, notification, palette, pause, payroll, phone, plus, pointer, queue, record, refresh, rocket, rotateLeft, rotateRight, scissors, search, securityLock, send, settings, share, sliders, smsCode, sparkles, star, stop, success, sun, survey, target, task, templates, thumbsDown, thumbsUp, ticket, trendDown, trendUp, upload, userAdd, users, vacancies, video, volume, wallet, warning, zoomIn, zoomOut
+`<ThemaIcon name="…" />` · analytics, appointment, arrowLeft, arrowRight, attach, audioWave, award, barberChair, barbershop, bolt, book, bug, building, calendar, calendarAdd, camera, cashRegister, chart, chat, check, chevronDown, chevronLeft, chevronRight, chevronUp, clock, close, code, compass, copy, crop, dashboard, download, edit, error, expand, expense, eyeOff, eyeOn, facebook, feedback, file, filter, flag, folderAdd, globe, google, graduation, grooming, handPointer, help, home, idea, image, info, instagram, layers, link, lock, login, logout, loyalClients, loyalty, magicWand, mail, mic, micOff, microsoft, moon, more, mustache, neutral, notification, offline, palette, pause, payroll, phone, plus, pointer, queue, record, refresh, rocket, rotateLeft, rotateRight, scissors, search, securityLock, send, settings, share, sliders, smsCode, sparkles, star, stop, success, sun, survey, target, task, templates, thumbsDown, thumbsUp, ticket, trendDown, trendUp, upload, userAdd, users, vacancies, video, volume, wallet, warning, zoomIn, zoomOut

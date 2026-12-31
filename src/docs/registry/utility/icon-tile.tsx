@@ -158,6 +158,14 @@ export const iconTileEntry = defineEntry({
     { name: "shape", type: '"rounded" | "circle"', default: '"rounded"', description: "Esquinas según el tamaño o círculo completo." },
     { name: "...props", type: 'React.HTMLAttributes<"span">', description: "Atributos del span. Lleva `aria-hidden`: el significado va en el texto contiguo." },
   ],
+  choose: {
+    when: ["Un atajo, una fila o una cabecera de tarjeta necesita un icono con color."],
+    instead: [
+      { need: "Representa a una persona", use: "avatar" },
+      { need: "Es una ilustración grande", use: "glass-icon" },
+      { need: "El icono va solo, sin fondo", use: "thema-icon" },
+    ],
+  },
   guidelines: {
     do: ["Asocia un tono a un dominio y mantenlo: cobros en `positive`, servicios en `primary`, IA en `ai`.", "Acompaña siempre la baldosa de un texto; es decorativa (`aria-hidden`).", "Usa `lg` en atajos y cabeceras de tarjeta, `md` en filas de lista y `sm` en tablas densas.", "Con `src`, deja el icono del tipo de cosa: es lo que se ve si la foto no está."],
     dont: ["No mezcles baldosas y avatares en la misma lista: elige una convención por lista.", "No uses `negative` o `warning` de forma decorativa; son estados.", "No cambies el tamaño del icono con clases: lo controla la baldosa."],

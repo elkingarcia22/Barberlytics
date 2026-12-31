@@ -19,6 +19,10 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Text } from "@/components/typography";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useBranchCountry } from "@/features/branches";
+import { CustomerPhotoField } from "./CustomerPhotoField";
+import { CustomerPlaceFields } from "./CustomerPlaceFields";
+import { phoneCountryOf, prefillFromSearch } from "./newCustomerPrefill";
 import { CUSTOMER_SOURCES } from "./loyalty";
 import { SOURCE_KEYS } from "./customersUtils";
 import { useCreateCustomer, useUpdateCustomer } from "./queries";
@@ -32,16 +36,18 @@ export interface CustomerFormDrawerProps {
   /** La sucursal en la que se da de alta. */
   branchId: string;
   onCreated?: (customer: CustomerDetail) => void;
+  /** Lo que se buscó sin encontrarlo: al crear, llega puesto en el celular, el correo o el nombre. */
+  search?: string;
 }
 
-const FORM_ID = "customer-form";
+export const CUSTOMER_FORM_ID = "customer-form";
 
 /**
  * Crear o editar un cliente sin salir de donde se está. Arriba va lo que
  * hace falta para agendarle —nombre, celular y correo—; la dirección y el
  * resto, que casi nunca se piden en el mostrador, quedan plegados.
  */
-export function CustomerFormDrawer({ open, onOpenChange, customer = null, branchId, onCreated }: CustomerFormDrawerProps) {
+export function CustomerFormDrawer({ open, onOpenChange, customer = null, branchId, onCreated, search }: CustomerFormDrawerProps) {
   const t = useAppT();
   const isEdit = customer !== null;
   const [submitting, setSubmitting] = React.useState(false);
@@ -54,27 +60,32 @@ export function CustomerFormDrawer({ open, onOpenChange, customer = null, branch
       description={isEdit ? t("customers.form.editHint") : t("customers.form.createHint")}
       submitLabel={isEdit ? t("customers.form.save") : t("customers.form.create")}
       pending={submitting}
-      formId={FORM_ID}
+      formId={CUSTOMER_FORM_ID}
       submitTestId="customer-form-submit"
     >
       {/* El cuerpo se monta al abrir: cada apertura arranca limpia. */}
-      {open && <CustomerFormBody customer={customer} branchId={branchId} onSubmittingChange={setSubmitting} onDone={() => onOpenChange(false)} onCreated={onCreated} />}
+      {open && <CustomerFormBody customer={customer} search={search} branchId={branchId} onSubmittingChange={setSubmitting} onDone={() => onOpenChange(false)} onCreated={onCreated} />}
     </FormDrawer>
   );
 }
 
-interface CustomerFormBodyProps {
+export interface CustomerFormBodyProps {
   customer: CustomerDetail | null;
   branchId: string;
+  search?: string;
   onSubmittingChange: (submitting: boolean) => void;
-  onDone: () => void;
-  onCreated?: (customer: CustomerDetail) => void;
+  onDone?: () => void;
+  /** Se espera a que termine: hasta entonces el formulario sigue guardando. */
+  onCreated?: (customer: CustomerDetail) => void | Promise<void>;
+  /** Con ese celular ya hay alguien: cómo elegirlo aquí mismo. Sin esto, se ofrece abrir su ficha. */
+  onUseDuplicate?: (customerId: string) => (() => void) | undefined;
 }
 
 /** El valor del select que no elige nada (Radix no admite la cadena vacía). */
 const NO_SOURCE = "none";
 
-function CustomerFormBody({ customer, branchId, onSubmittingChange, onDone, onCreated }: CustomerFormBodyProps) {
+/** El formulario sin su ventana, para un panel que ya está abierto. El botón que guarda va fuera, con `form={CUSTOMER_FORM_ID}`. */
+export function CustomerFormBody({ customer, branchId, search = "", onSubmittingChange, onDone, onCreated, onUseDuplicate }: CustomerFormBodyProps) {
   const t = useAppT();
   const create = useCreateCustomer();
   const update = useUpdateCustomer();
@@ -82,13 +93,15 @@ function CustomerFormBody({ customer, branchId, onSubmittingChange, onDone, onCr
   // El celular ya es de otro cliente: se ofrece abrir su ficha en vez de crear un duplicado.
   const [duplicateOf, setDuplicateOf] = React.useState<{ id: string; name: string } | null>(null);
   const navigate = useNavigate();
-  const defaults = React.useMemo(() => (customer ? inputFromDetail(customer) : EMPTY_CUSTOMER_INPUT), [customer]);
+  const phoneCountry = phoneCountryOf(useBranchCountry());
+  const defaults = React.useMemo(() => (customer ? inputFromDetail(customer) : { ...EMPTY_CUSTOMER_INPUT, ...prefillFromSearch(search, phoneCountry) }), [customer, search, phoneCountry]);
   /* Al editar, lo opcional se abre si ya tiene algo escrito. */
   const [showMore, setShowMore] = React.useState(() => Boolean(defaults.address || defaults.city || defaults.birthDate || defaults.onlineOnly));
 
   const form = useForm<CustomerInput>({ resolver: zodResolver(customerInputSchema), defaultValues: defaults });
   const { errors } = form.formState;
-  const phone = useWatch({ control: form.control, name: "phone" });
+  const [phone, firstName, lastName, avatarUrl, country, state, city] = useWatch({ control: form.control, name: ["phone", "firstName", "lastName", "avatarUrl", "country", "state", "city"] });
+  const pickDuplicate = duplicateOf ? onUseDuplicate?.(duplicateOf.id) : undefined;
   /* El esquema guarda claves; un error del servidor ya viene escrito. */
   const message = (value?: string) => (value?.startsWith("customers.") ? t(value as AppMessageKey) : value);
 
@@ -103,9 +116,9 @@ function CustomerFormBody({ customer, branchId, onSubmittingChange, onDone, onCr
       } else {
         const created = await create.mutateAsync({ input: values, branchId });
         toast.success(t("customers.form.created"), { description: created.name });
-        onCreated?.(created);
+        await onCreated?.(created);
       }
-      onDone();
+      onDone?.();
     } catch (error) {
       const fields = isApiError(error) ? error.fieldErrors : undefined;
       setDuplicateOf(isApiError(error) ? duplicateFrom(error.details) : null);
@@ -121,12 +134,14 @@ function CustomerFormBody({ customer, branchId, onSubmittingChange, onDone, onCr
   });
 
   return (
-    <form id={FORM_ID} onSubmit={onSubmit} noValidate className="space-y-5" data-testid="customer-form">
+    <form id={CUSTOMER_FORM_ID} onSubmit={onSubmit} noValidate className="space-y-5" data-testid="customer-form">
       {formError && (
         <Alert variant="destructive">
           <AlertDescription>{formError}</AlertDescription>
         </Alert>
       )}
+
+      <CustomerPhotoField name={`${firstName} ${lastName}`.trim() || "?"} value={avatarUrl} onChange={(value) => form.setValue("avatarUrl", value, { shouldDirty: true })} error={message(errors.avatarUrl?.message)} />
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={t("customers.form.firstName")} required error={message(errors.firstName?.message)}>
@@ -138,12 +153,12 @@ function CustomerFormBody({ customer, branchId, onSubmittingChange, onDone, onCr
       </div>
 
       <Field label={t("customers.form.phone")} required error={message(errors.phone?.message)} description={t("customers.form.smsConsent")}>
-        <PhoneInput value={phone} onValueChange={(value) => form.setValue("phone", value, { shouldDirty: true, shouldValidate: form.formState.isSubmitted })} aria-invalid={!!errors.phone} data-testid="customer-form-phone" />
+        <PhoneInput key={phoneCountry} defaultCountry={phoneCountry} autoComplete="off" value={phone} onValueChange={(value) => form.setValue("phone", value, { shouldDirty: true, shouldValidate: form.formState.isSubmitted })} aria-invalid={!!errors.phone} data-testid="customer-form-phone" />
       </Field>
 
       {duplicateOf && (
-        <Button type="button" size="sm" variant="outline" className="-mt-2" onClick={() => (onDone(), navigate(`/clientes/${duplicateOf.id}`))} data-testid="customer-form-open-duplicate">
-          {t("customers.form.openDuplicate", { name: duplicateOf.name })}
+        <Button type="button" size="sm" variant="outline" className="-mt-2" onClick={pickDuplicate ?? (() => (onDone?.(), navigate(`/clientes/${duplicateOf.id}`)))} data-testid="customer-form-open-duplicate">
+          {t(pickDuplicate ? "customers.form.useDuplicate" : "customers.form.openDuplicate", { name: duplicateOf.name })}
         </Button>
       )}
 
@@ -203,15 +218,14 @@ function CustomerFormBody({ customer, branchId, onSubmittingChange, onDone, onCr
             )}
           />
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={t("customers.form.country")}>
-              <Input autoComplete="off" {...form.register("country")} />
-            </Field>
-            <Field label={t("customers.form.state")}>
-              <Input autoComplete="off" {...form.register("state")} />
-            </Field>
-            <Field label={t("customers.form.city")}>
-              <Input autoComplete="off" {...form.register("city")} />
-            </Field>
+            <CustomerPlaceFields
+              value={{ country, state, city }}
+              onChange={(place) => {
+                form.setValue("country", place.country, { shouldDirty: true });
+                form.setValue("state", place.state, { shouldDirty: true });
+                form.setValue("city", place.city, { shouldDirty: true });
+              }}
+            />
             <Field label={t("customers.form.zipcode")}>
               <Input autoComplete="off" inputMode="numeric" {...form.register("zipcode")} />
             </Field>

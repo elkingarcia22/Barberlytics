@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useT } from "@/i18n";
 import { ArrowLeft } from "@/icons/glyphs/ArrowLeft";
 import { LayoutGrid } from "@/icons/glyphs/LayoutGrid";
 import { Rows3 } from "@/icons/glyphs/Rows3";
@@ -60,9 +61,12 @@ export function TemplateCatalogDrawer({
   groups,
   onUseTemplate,
   initialTemplateId,
-  title = "Empieza con una plantilla",
-  description = "Explora el catálogo por categoría, abre una para ver lo que trae y úsala como punto de partida.",
+  title: titleProp,
+  description: descriptionProp,
 }: TemplateCatalogDrawerProps) {
+  const t = useT();
+  const title = titleProp ?? t("templates.title");
+  const description = descriptionProp ?? t("templates.description");
   // El cuerpo se remonta en cada apertura, así que puede tener su propio
   // estado —dónde está, qué se busca— arrancando de las props cada vez, sin
   // efectos sincronizando nada. El contador sube comparando la prop con la
@@ -158,8 +162,8 @@ function CatalogBody({
 type GalleryLayout = "card" | "row";
 
 const LAYOUT_OPTIONS = [
-  { value: "card", label: "Tarjetas", icon: LayoutGrid },
-  { value: "row", label: "Lista", icon: Rows3 },
+  { value: "card", labelKey: "templates.layoutCard", icon: LayoutGrid },
+  { value: "row", labelKey: "table.config.viewList", icon: Rows3 },
 ];
 
 function TemplateGallery({
@@ -177,6 +181,7 @@ function TemplateGallery({
   onUseTemplate: (template: TemplateDefinition) => void;
   cascadeClassName: string;
 }) {
+  const t = useT();
   const [layout, setLayout] = React.useState<GalleryLayout>("card");
   const isSearching = query.trim().length > 0;
   const featured = featuredTemplate(groups);
@@ -191,11 +196,11 @@ function TemplateGallery({
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex shrink-0 flex-wrap items-center justify-end gap-inline px-1 pb-4">
         <SegmentedControl
-          options={LAYOUT_OPTIONS}
+          options={LAYOUT_OPTIONS.map(({ labelKey, ...option }) => ({ ...option, label: t(labelKey) }))}
           value={layout}
           onChange={(value) => setLayout(value as GalleryLayout)}
           size="sm"
-          ariaLabel="Tipo de vista"
+          ariaLabel={t("templates.viewType")}
         />
         <div className="relative w-full sm:w-[280px]">
           <Search
@@ -203,8 +208,8 @@ function TemplateGallery({
             className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted"
           />
           <Input
-            aria-label="Buscar plantilla"
-            placeholder="Buscar por nombre o contenido…"
+            aria-label={t("templates.search")}
+            placeholder={t("templates.searchPlaceholder")}
             value={query}
             onChange={(event) => onQueryChange(event.target.value)}
             className="pl-9 pr-8"
@@ -212,7 +217,7 @@ function TemplateGallery({
           {isSearching && (
             <button
               type="button"
-              aria-label="Limpiar búsqueda"
+              aria-label={t("table.clearSearch")}
               onClick={() => onQueryChange("")}
               className="tap-target absolute right-2 top-1/2 flex size-5 -translate-y-1/2 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-surface-muted hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
             >
@@ -247,11 +252,11 @@ function TemplateGallery({
         ) : (
           <EmptyState
             icon="search"
-            title={`No encontramos plantillas para «${query.trim()}»`}
-            description="Prueba con otra palabra o vuelve a ver todo el catálogo."
+            title={t("templates.noMatch", { query: query.trim() })}
+            description={t("templates.noMatchHint")}
             action={
               <Button variant="outline" onClick={() => onQueryChange("")}>
-                Ver todas las plantillas
+                {t("templates.seeAll")}
               </Button>
             }
           />
@@ -275,15 +280,16 @@ function FeaturedTemplateCard({
   onOpen: () => void;
   onUse: () => void;
 }) {
+  const t = useT();
   return (
     <article
-      aria-label={`Recomendada: ${template.name}`}
+      aria-label={t("templates.recommendedNamed", { name: template.name })}
       className="group relative flex items-stretch gap-stack overflow-hidden rounded-2xl border border-border/60 bg-surface p-3 shadow-card magic-card-sweep"
     >
       <button
         type="button"
         onClick={onOpen}
-        aria-label={`Ver la plantilla ${template.name}`}
+        aria-label={t("templates.open", { name: template.name })}
         className="z-[1] shrink-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
       >
         <TemplateStage template={template} className="h-full w-[188px]">
@@ -294,7 +300,7 @@ function FeaturedTemplateCard({
       <div className="relative z-[1] flex min-w-0 flex-1 flex-col justify-center gap-1.5 py-1.5">
         <Badge variant="info" className="w-fit gap-1">
           <Sparkles className="size-3" strokeWidth={2.25} aria-hidden />
-          Recomendada para empezar
+          {t("templates.recommended")}
         </Badge>
         <h3 className="text-base font-bold leading-tight tracking-tight text-text-primary">
           {template.name}
@@ -302,13 +308,13 @@ function FeaturedTemplateCard({
         <p className="line-clamp-2 text-xs leading-relaxed text-text-secondary">
           {template.pitch ?? template.description}
         </p>
-        <p className="text-[11px] font-medium text-text-muted">{template.meta}</p>
+        <p className="text-caption font-medium text-text-muted">{template.meta}</p>
       </div>
 
       <div className="relative z-[1] flex shrink-0 flex-col justify-center gap-inline pr-2">
-        <Button onClick={onUse}>Usar plantilla</Button>
+        <Button onClick={onUse}>{t("templates.use")}</Button>
         <Button variant="outline" onClick={onOpen}>
-          Ver contenido
+          {t("templates.preview")}
         </Button>
       </div>
     </article>
@@ -340,10 +346,10 @@ function TemplateShelf({
           )}
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-inline">
-              <h3 id={headingId} className="text-[13.5px] font-semibold leading-tight text-text-primary">
+              <h3 id={headingId} className="text-sm font-semibold leading-tight text-text-primary">
                 {group.label}
               </h3>
-              <span className="text-[11px] font-semibold tabular-nums text-text-muted">
+              <span className="text-caption font-semibold tabular-nums text-text-muted">
                 {group.templates.length}
               </span>
             </div>
@@ -395,15 +401,16 @@ function TemplateDetail({
   onOpenTemplate: (template: TemplateDefinition) => void;
   cascadeClassName: string;
 }) {
+  const t = useT();
   const suggestions = suggestTemplates(groups, template, SUGGESTION_LIMIT);
   const maxWeight = Math.max(...template.items.map((item) => item.weight), 0);
 
   return (
     <div className={cn("flex min-h-0 flex-1 flex-col gap-stack", cascadeClassName)}>
-      <nav aria-label="Ubicación de la plantilla" className="flex shrink-0 items-center px-1">
+      <nav aria-label={t("templates.location")} className="flex shrink-0 items-center px-1">
         <Button variant="ghost" size="sm" onClick={onBack} className="-ml-2">
           <ArrowLeft className="h-4 w-4" strokeWidth={2} aria-hidden />
-          Todas las plantillas
+          {t("templates.all")}
         </Button>
       </nav>
 
@@ -418,22 +425,22 @@ function TemplateDetail({
               <h2 className="text-lg font-bold leading-snug tracking-tight text-text-primary">
                 {template.name}
               </h2>
-              <p className="mt-0.5 text-[11px] font-medium text-text-muted">{template.meta}</p>
+              <p className="mt-0.5 text-caption font-medium text-text-muted">{template.meta}</p>
             </div>
           </div>
           <Button onClick={onUseTemplate} className="shrink-0">
-            Usar plantilla
+            {t("templates.use")}
           </Button>
         </div>
 
         {/* Para qué sirve es lo que decide si la plantilla vale, así que se lee
             como una cita destacada, con su propio filete. */}
         <div className="mt-4 border-l-2 pl-3.5" style={toneBorder(template.tone, 45)}>
-          <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-text-muted">
+          <p className="flex items-center gap-1.5 text-caption font-bold uppercase tracking-wider text-text-muted">
             <Target className="h-3.5 w-3.5" strokeWidth={2} aria-hidden />
-            Para qué sirve
+            {t("templates.purpose")}
           </p>
-          <p className="mt-1 text-[13.5px] leading-relaxed text-text-secondary">
+          <p className="mt-1 text-sm leading-relaxed text-text-secondary">
             {template.description}
           </p>
         </div>
@@ -441,7 +448,7 @@ function TemplateDetail({
 
       <div className="min-h-0 flex-1 overflow-y-auto pr-1">
         <div className="flex flex-col gap-6 pb-2">
-          <section aria-label="Contenido de la plantilla" className="flex flex-col gap-2">
+          <section aria-label={t("templates.content")} className="flex flex-col gap-2">
             {template.items.map((item, index) => (
               <article
                 key={item.label}
@@ -449,13 +456,13 @@ function TemplateDetail({
               >
                 <span
                   aria-hidden
-                  className="flex size-6 shrink-0 items-center justify-center rounded-lg text-[11px] font-bold tabular-nums"
+                  className="flex size-6 shrink-0 items-center justify-center rounded-lg text-caption font-bold tabular-nums"
                   style={toneChip(template.tone)}
                 >
                   {index + 1}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[13px] font-semibold leading-tight text-text-primary">
+                  <p className="text-ui font-semibold leading-tight text-text-primary">
                     {item.label}
                   </p>
                   {item.hint && (
@@ -475,7 +482,7 @@ function TemplateDetail({
                       }}
                     />
                   </span>
-                  <span className="w-10 text-right text-[11px] font-semibold tabular-nums text-text-secondary">
+                  <span className="w-10 text-right text-caption font-semibold tabular-nums text-text-secondary">
                     {item.weight}
                   </span>
                 </span>
@@ -484,9 +491,9 @@ function TemplateDetail({
           </section>
 
           {suggestions.length > 0 && (
-            <section aria-label="Otras plantillas" className="flex flex-col gap-stack">
-              <h3 className="px-1 text-[13px] font-semibold text-text-secondary">
-                Otras que te pueden servir
+            <section aria-label={t("templates.others")} className="flex flex-col gap-stack">
+              <h3 className="px-1 text-ui font-semibold text-text-secondary">
+                {t("templates.othersTitle")}
               </h3>
               <div className="grid grid-cols-1 gap-stack sm:grid-cols-3">
                 {suggestions.map((suggestion) => (

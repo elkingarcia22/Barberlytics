@@ -1,4 +1,4 @@
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 
-/** Un teléfono: en la agenda cabe una sola persona. La tableta (768–1023 px) usa la misma cabecera, pero enseña varias columnas. */
+/** Un teléfono: la agenda usa columnas más angostas. La tableta (768–1023 px) lleva la misma cabecera con las columnas de siempre. */
 export const usePhone = (): boolean => useMediaQuery("(max-width: 767px)");

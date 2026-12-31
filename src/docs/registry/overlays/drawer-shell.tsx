@@ -120,7 +120,7 @@ export const drawerShellEntry = defineEntry({
   name: "DrawerShell",
   group: "overlays",
   description:
-    "El panel lateral del producto sobre `Sheet`: cabecera con título, cuerpo con scroll propio y pie con acciones, en once tamaños y desde cualquier lado. Admite modo no modal y recorte del velo para convivir con paneles externos como el del Agente IA.",
+    "El panel lateral del producto sobre `Sheet`: cabecera con título, cuerpo con scroll propio y pie con acciones, en once tamaños y desde cualquier lado. Admite modo no modal y recorte del velo para convivir con paneles externos como el de Clipper.",
   importPath: 'import { DrawerShell } from "@/components/overlays"',
   sourcePath: "src/components/overlays/DrawerShell.tsx",
   status: "stable",
@@ -201,6 +201,7 @@ export const drawerShellEntry = defineEntry({
     { name: "title / description", type: "string", description: "Cabecera con borde inferior; si ambos faltan, no se pinta." },
     { name: "leading", type: "React.ReactNode", description: "Avatar o icono a la izquierda del título: quién o qué se abrió (el cliente de una cita, por ejemplo)." },
     { name: "headerActions", type: "React.ReactNode", description: "Botones de icono en la cabecera, antes del cierre: solo navegación o vistas del propio panel (anterior / siguiente, la actividad de una cita). Son terciarios (`ghost`, `icon-sm`) y llevan su tooltip. Las acciones sobre lo abierto van en el pie." },
+    { name: "tabs", type: "React.ReactNode", description: "Pestañas fijas bajo el título. No bajan con el contenido: siempre se puede cambiar." },
     { name: "children", type: "React.ReactNode", description: "Cuerpo con scroll propio y `scrollbar-gutter: stable`." },
     { name: "actions", type: "React.ReactNode", description: "Botones del pie, en un `SheetFooter` con borde superior." },
     { name: "footer", type: "React.ReactNode", description: "Pie completamente personalizado; reemplaza a `actions`." },
@@ -229,7 +230,7 @@ export const drawerShellEntry = defineEntry({
       { need: "Explica una cifra o una gráfica", use: "detail-drawer" },
       { need: "Es una confirmación", use: "confirm-dialog" },
     ],
-    pitfalls: ["Bajo 1024 px es una hoja. Di con `compactAs` qué es: `full` si se llena, `page` si solo se mira.", "Bajo 1024 px, otro cajón abierto desde este lo reemplaza y trae «Volver». La alerta y el menú sí salen encima: duran un toque.", "El «atrás» del teléfono cierra la ventana de encima, con la pregunta de `confirmDiscard` si hay algo escrito. Con `compactBack` vuelve un paso; con `closeDisabled` no cierra. Ya viene puesto: no agregues entradas al historial.", "Al abrir, el foco va a lo primero enfocable: si es un buscador, en el celular sube el teclado. Se cambia con `onOpenAutoFocus`.", "Dentro de un marco (la reserva, un widget) se abre en la ventana si no lo envuelves en `PortalContainerProvider`."],
+    pitfalls: ["Bajo 1024 px es una hoja. Di con `compactAs` qué es: `full` si se llena, `page` si solo se mira. Las dos primeras suben; `page` y las páginas de `compactBack` entran de lado.", "Bajo 1024 px, otro cajón abierto desde este lo reemplaza, entra de lado y trae «Volver». Solo el menú sale encima: dura un toque.", "El «atrás» del teléfono cierra la ventana de encima, con la pregunta de `confirmDiscard` si hay algo escrito. Con `compactBack` vuelve un paso; con `closeDisabled` no cierra. Ya viene puesto: no agregues entradas al historial.", "Al abrir, el foco va a lo primero enfocable: si es un buscador, en el celular sube el teclado. Se cambia con `onOpenAutoFocus`.", "Dentro de un marco (la reserva, un widget) se abre en la ventana si no lo envuelves en `PortalContainerProvider`."],
   },
   guidelines: {
     do: ["En el teléfono, un solo botón principal en una línea. Si el texto no cabe, acórtalo.", "En el teléfono, un aviso va en el cuerpo, no entre los botones del pie.", "En una lista dentro de la hoja, el nombre se lleva el ancho. La cifra baja a la segunda línea; editar y borrar van en el «⋮».", "Al formulario ponle `compactCancelLabel` y `confirmDiscard`: «Cancelar» queda arriba a la derecha y no se pierde lo escrito.", "Compón el cuerpo con `DrawerSection` para que todos los paneles se lean igual.", "Las acciones van en el pie, en una fila alineada a la derecha. Primero el «⋮» con lo demás, luego las secundarias como `outline` y la primaria al final.", "El cierre es un botón secundario (`secondary`, `icon-sm`) y lo pone el drawer: no lo cambies.", "Usa `lg` o más solo para vistas de detalle con varias columnas."],

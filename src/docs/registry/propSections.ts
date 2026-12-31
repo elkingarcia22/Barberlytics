@@ -14,6 +14,13 @@ const CHART_SECTIONS = {
 } as const;
 
 export const PROP_SECTIONS: Readonly<Record<string, PropSections>> = {
+  "global-search": {
+    "Lo que encuentra": ["objects", "navigate", "engine", "scope"],
+    "Preguntar a Clipper": ["onAsk", "askHint", "askSuggestions"],
+    "Antes de escribir": ["actions", "contextLabel", "recentsKey"],
+    "Cómo se abre": ["variant", "hasShortcut", "hideTrigger"],
+    Textos: ["placeholder", "triggerLabel", "idleHint", "mark"],
+  },
   "bar-chart": { Datos: ["data", "seriesName", "horizontal", "stacked"], ...CHART_SECTIONS },
   "line-chart": { Datos: ["data", "seriesName", "smooth"], ...CHART_SECTIONS },
   "area-chart": { Datos: ["data", "seriesName", "smooth"], ...CHART_SECTIONS },
@@ -41,7 +48,7 @@ export const PROP_SECTIONS: Readonly<Record<string, PropSections>> = {
     "Las filas": ["tableId", "rows", "columns", "cells", "getRowId", "getRowLabel", "noun", "gender"],
     "Cómo se ven": ["title", "description", "showCount", "renderListItem", "DataListRowState", "renderDetail", "cells[id].foot", "fit", "fitMinWidth"],
     "Buscar, filtrar y vistas": ["searchBy", "searchPlaceholder", "filters", "filterCount", "views", "view", "onViewChange", "viewsVariant", "viewsLabel"],
-    "Selección y acciones": ["selectable", "selected", "onSelectedChange", "recordActions", "onActionsPlacementChange", "actions"],
+    "Selección y acciones": ["selectable", "selected", "onSelectedChange", "recordActions", "onActionsPlacementChange", "actions", "hostsScreenActions"],
     "Servidor y estados": ["server", "pageSize", "loading", "emptyState", "noMatch"],
   },
   "detail-drawer": {
@@ -68,14 +75,14 @@ export const PROP_SECTIONS: Readonly<Record<string, PropSections>> = {
   "task-panel": {
     Abrir: ["open", "onOpenChange", "size", "loading"],
     "La tarjeta": ["title", "head", "tone", "children", "subpage"],
-    "Total y botón": ["summary", "action"],
+    "Total y botón": ["summary", "action", "secondary"],
     "En pantalla chica": ["compactAs", "compactCancelLabel", "closeDisabled", "confirmDiscard"],
     Pruebas: ["testId", "cardTestId"],
   },
   "picker-field": {
     "El campo": ["field", "open", "onOpenChange", "children"],
     "La lista": ["list", "options", "multiple", "value", "onPick", "search", "summary"],
-    "La página": ["title", "description", "done", "footer", "onClose"],
+    "La página": ["title", "description", "note", "done", "footer", "onClose"],
   },
   "chat-composer": {
     Escribir: ["value / onChange", "onSend", "placeholder", "disabled", "autoFocus", "inputRef"],
@@ -102,13 +109,13 @@ export const PROP_SECTIONS: Readonly<Record<string, PropSections>> = {
   },
   "drawer-shell": {
     Abrir: ["open / onOpenChange", "trigger", "modal", "onInteractOutside", "onOpenAutoFocus"],
-    Contenido: ["title / description", "leading", "headerActions", "children", "actions", "footer", "loading"],
+    Contenido: ["title / description", "leading", "headerActions", "tabs", "children", "actions", "footer", "loading"],
     Aspecto: ["side", "size", "showCloseButton", "disablePadding / disableScrollbarGutter", "overlayClassName / overlayStyle", "contentStyle"],
     "En pantalla chica": ["compactAs", "compactCancelLabel", "closeDisabled", "confirmDiscard", "compactBack"],
   },
   "side-panel-shell": {
     Abrir: ["open / onOpenChange"],
-    Contenido: ["title / description", "leading", "headerActions", "children", "actions", "footer", "loading"],
+    Contenido: ["title / description", "leading", "headerActions", "tabs", "children", "actions", "footer", "loading"],
     Aspecto: ["size", "showCloseButton", "disablePadding"],
     "En pantalla chica": ["compactAs", "compactCancelLabel", "closeDisabled", "confirmDiscard", "compactBack"],
   },
@@ -120,9 +127,9 @@ export const PROP_SECTIONS: Readonly<Record<string, PropSections>> = {
   },
   "resource-day-grid": {
     "El día": ["date", "resources", "events", "startHour / endHour", "slotMinutes", "now"],
-    Tocar: ["onSlotClick", "onEventClick", "eventActions", "resourceActions"],
-    Arrastrar: ["onEventMove", "onEventResize", "validateDrop", "onDropRejected"],
-    Medidas: ["slotHeight", "columnWidths", "onColumnResize", "height", "fill", "edgeToEdge"],
+    Tocar: ["onSlotClick", "onEventClick", "eventActions", "resourceActions", "onResourceClick"],
+    Arrastrar: ["onEventMove", "onEventResize", "dragMinutes", "validateDrop", "onDropRejected", "onEventDropOut", "dropOutLabel", "onEventDropIn", "dropInRef"],
+    Medidas: ["slotHeight", "columnWidths", "minColumnWidth", "onColumnResize", "height", "fill", "edgeToEdge"],
   },
   "upload-zone": {
     Archivos: ["value", "onChange", "multiple"],

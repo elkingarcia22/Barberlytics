@@ -23,6 +23,15 @@ import { Calendar } from "@/components/ui/calendar"
 | `buttonVariant` | `ButtonProps["variant"]` | `"ghost"` | Variante de los botones de navegación de mes. |
 | `...props` | `DayPickerProps` |  | Cualquier otra prop de react-day-picker (defaultMonth, fromDate, toDate, etc.). |
 
+## Cuándo usarlo
+
+- La cuadrícula del mes está a la vista o se arma un selector propio.
+
+Es otra pieza si:
+
+- Es un campo de fecha en un formulario → `date-picker`
+- Se muestran citas en los días → `event-calendar`
+
 ## Guías
 
 - Sí: Pasa siempre `locale={es}` en interfaces en español.

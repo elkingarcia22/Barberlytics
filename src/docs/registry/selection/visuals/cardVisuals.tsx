@@ -140,6 +140,7 @@ export const cardSelectionVisual: DocVisual = {
     },
   ],
   history: [
+    { date: "24 dic 2026", title: "En una columna, la tarjeta se acuesta", body: "Icono, texto y badge van en una fila: en el teléfono caben más opciones y la descripción se lee entera." },
     HISTORY_MOLD,
     { date: "20 sep 2026", title: "Nace CardSelection", body: "La grilla de tarjetas de una sola elección." },
   ],
@@ -288,6 +289,7 @@ export const checkboxCardGroupVisual: DocVisual = {
     },
   ],
   history: [
+      { date: "24 dic 2026", title: "Una parada por tarjeta", body: "La tarjeta entera es la casilla: antes el Tab pasaba dos veces por cada opción." },
     HISTORY_MOLD,
     { date: "23 dic 2026", title: "Se ve que se elige", body: "La casilla sin marcar se ve siempre con el dedo o bajo 1024 px. Antes solo salía al pasar el puntero." },
     { date: "20 sep 2026", title: "Nace CheckboxCardGroup", body: "La grilla de tarjetas para selección múltiple." },

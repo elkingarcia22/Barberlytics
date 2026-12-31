@@ -193,6 +193,13 @@ export const filePreviewEntry = defineEntry({
     { name: "error", type: "string", description: "Mensaje de error por archivo; cambia el borde y el icono." },
     { name: "className", type: "string", description: "Clases extra (p. ej. un ancho fijo)." },
   ],
+  choose: {
+    when: ["Se muestra un archivo con su nombre, su tamaño y su tipo."],
+    instead: [
+      { need: "Son varios", use: "attachment-list" },
+      { need: "Hay que ver la imagen en grande", use: "media-preview" },
+    ],
+  },
   guidelines: {
     do: ["Usa `row` en listas verticales y `compact` cuando el espacio es un resumen o un chip de filtro.", "Muestra el `error` aquí cuando el fallo es de un archivo, no de toda la carga."],
     dont: ["No lo uses para previsualizar el contenido de la imagen: para eso está MediaPreview.", "No mezcles variantes dentro de la misma lista."],

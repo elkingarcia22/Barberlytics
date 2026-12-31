@@ -57,6 +57,13 @@ export const coverHeroEntry = defineEntry({
     { name: "columnClassName", type: "string", description: "El ancho de la columna (lo pone el marco: `max-w-…`)." },
     { name: "title / lead / aside", type: "CoverTitle", description: "CoverTitle: el título en vidrio, su bajada y lo que va a la derecha." },
   ],
+  choose: {
+    when: ["Un paso se abre con una foto de marca, como elegir sucursal en la reserva."],
+    instead: [
+      { need: "Es una pantalla de trabajo con datos", use: "page-header" },
+      { need: "Es la imagen de un recurso, no una portada", use: "media-preview" },
+    ],
+  },
   guidelines: {
     do: ["Úsala una vez por pantalla, arriba de todo.", "Pon el título con CoverTitle: sobre la foto el texto normal no contrasta."],
     dont: ["No la uses en pantallas de datos: es para pasos de elegir con imagen de marca.", "No pongas una foto con texto o logos: el título ya va encima."],

@@ -66,6 +66,46 @@ interface ThemaTabsProps {
   scrollable?: boolean;
 }
 
+/** Cuánto se desvanece el borde por el que sigue la tira. */
+const EDGE_FADE = "1.5rem";
+/** Menos de esto es redondeo del navegador, no una pestaña escondida. */
+const EDGE_TOLERANCE = 2;
+
+interface HiddenEdges {
+  start: boolean;
+  end: boolean;
+}
+
+/** Por qué lados quedan pestañas fuera de la vista: sin esa pista, una tira que se desliza parece completa. */
+function useHiddenEdges(ref: React.RefObject<HTMLDivElement | null>, enabled: boolean): HiddenEdges {
+  const [edges, setEdges] = React.useState<HiddenEdges>({ start: false, end: false });
+  React.useEffect(() => {
+    const strip = ref.current;
+    if (!enabled || !strip) return;
+    const measure = () => {
+      const start = strip.scrollLeft > EDGE_TOLERANCE;
+      const end = strip.scrollWidth - strip.clientWidth - strip.scrollLeft > EDGE_TOLERANCE;
+      setEdges((current) => (current.start === start && current.end === end ? current : { start, end }));
+    };
+    measure();
+    strip.addEventListener("scroll", measure, { passive: true });
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    observer?.observe(strip);
+    if (strip.firstElementChild) observer?.observe(strip.firstElementChild);
+    return () => {
+      strip.removeEventListener("scroll", measure);
+      observer?.disconnect();
+    };
+  }, [ref, enabled]);
+  return enabled ? edges : { start: false, end: false };
+}
+
+function edgeMask({ start, end }: HiddenEdges): React.CSSProperties | undefined {
+  if (!start && !end) return undefined;
+  const maskImage = `linear-gradient(to right, ${start ? "transparent" : "black"}, black ${EDGE_FADE}, black calc(100% - ${EDGE_FADE}), ${end ? "transparent" : "black"})`;
+  return { maskImage, WebkitMaskImage: maskImage };
+}
+
 /**
  * Thema TABS
  *
@@ -85,27 +125,29 @@ export const ThemaTabs: React.FC<ThemaTabsProps> = ({
 }) => {
   const compact = useCompactViewport();
   const stripRef = React.useRef<HTMLDivElement>(null);
-  // En pantalla chica, columnas iguales montan un nombre sobre otro: cada pestaña mide lo suyo y la tira se desliza.
+  // Se reparten el ancho por igual mientras quepan; ninguna baja de lo que mide su nombre (dos nombres
+  // se montarían) y, si no caben, la tira se desliza. En pantalla chica, además, van más apretadas.
   const scrollable = scrollableProp || (compact && !fitContent);
   // La elegida siempre a la vista. Se mueve la tira y no la página, que es lo que haría `scrollIntoView`.
   React.useEffect(() => {
     const strip = stripRef.current;
     const active = strip?.querySelector<HTMLElement>('[data-state="active"]');
-    if (!compact || !strip || !active) return;
+    if (!strip || !active || strip.scrollWidth <= strip.clientWidth) return;
     strip.scrollLeft = active.offsetLeft - (strip.clientWidth - active.clientWidth) / 2;
-  }, [activeTabId, compact]);
+  }, [activeTabId]);
   const shown = hideEmpty ? tabs.filter((tab) => tab.count !== 0) : tabs;
-  if (hideEmpty && shown.length < 2) return null;
-  const isGrid = !fitContent && !scrollable;
+  const isHidden = hideEmpty && shown.length < 2;
+  const edges = useHiddenEdges(stripRef, !isHidden);
+  if (isHidden) return null;
   return (
-    <Tabs ref={stripRef} value={activeTabId} onValueChange={onTabChange} className={cn("mb-8 w-full", (scrollable || fitContent) && "overflow-x-auto [scrollbar-width:none]", className)}>
+    <Tabs ref={stripRef} value={activeTabId} onValueChange={onTabChange} className={cn("mb-section w-full overflow-x-auto [scrollbar-width:none]", className)} style={edgeMask(edges)} data-hidden-start={edges.start || undefined} data-hidden-end={edges.end || undefined}>
       <TabsList
         variant={variant}
-        className={cn(isGrid ? "grid w-full" : scrollable ? "w-full min-w-max" : "inline-flex w-auto")}
-        style={isGrid ? { gridTemplateColumns: `repeat(${shown.length}, minmax(0, 1fr))` } : undefined}
+        // La tira recorta la zona de toque invisible de sus pestañas: con el dedo crece de verdad.
+        className={cn("pointer-coarse:h-11", fitContent && !scrollable ? "w-auto" : "w-full min-w-max")}
       >
         {shown.map((tab) => (
-          <TabsTrigger key={tab.id} value={tab.id} className={cn(fitContent && "px-5", scrollable && "flex-1 gap-1.5 px-2 sm:px-3")}>
+          <TabsTrigger key={tab.id} value={tab.id} aria-controls={undefined /* la tira no lleva panel propio: no hay a qué apuntar */} className={cn(fitContent ? "px-5" : "flex-1", scrollable && "flex-1 gap-1.5 px-2 sm:px-3")}>
             {tab.icon}
             {tab.label}
             {tab.count !== undefined && <span className={cn("text-xs font-normal tabular-nums", variant === "page" ? "opacity-70" : "text-text-muted")}>{tab.count}</span>}
@@ -113,7 +155,7 @@ export const ThemaTabs: React.FC<ThemaTabsProps> = ({
               <span
                 style={variant === "page" || !tab.badgeTone ? undefined : toneChip(tab.badgeTone)}
                 className={cn(
-                  "inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[11px] font-bold tabular-nums",
+                  "inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-caption font-bold tabular-nums",
                   variant === "page"
                     ? "bg-primary-foreground/25 text-primary-foreground"
                     : !tab.badgeTone && "bg-primary text-primary-foreground"

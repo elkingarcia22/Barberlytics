@@ -1,19 +1,18 @@
 import { fireEvent, screen } from "@testing-library/react-native";
-import { PixelRatio, Text } from "react-native";
+import { Text } from "react-native";
 
+import { Badge, StatusBadge } from "~/vaho/data-display";
 import { FilterTiles } from "~/vaho/filters";
+import { withFontScale } from "~/test/fontScale";
 import { renderVaho } from "~/test/render";
 import { listBlockRowClass } from "./ListBlockRow";
-import { ListItem } from "./ListItem";
+import { ListItem, ListSection } from "./ListItem";
 
 const row = <ListItem title="Juan Sebastián Rodríguez Castellanos" description="Corte y barba" meta="US$ 50" badge={<Text>Sin confirmar</Text>} />;
-const withFontScale = (fontScale: number) => jest.spyOn(PixelRatio, "getFontScale").mockReturnValue(fontScale);
 
 describe("ListItem", () => {
-  afterEach(() => jest.restoreAllMocks());
-
   test("el nombre puede ocupar dos líneas y el detalle es lo que se corta", async () => {
-    withFontScale(1);
+    await withFontScale(1);
     await renderVaho(row);
     expect(screen.getByText("Juan Sebastián Rodríguez Castellanos").props.numberOfLines).toBe(2);
     expect(screen.getByText("Corte y barba").props.numberOfLines).toBe(1);
@@ -21,9 +20,32 @@ describe("ListItem", () => {
   });
 
   test("con la letra grande del teléfono el detalle ya no se corta", async () => {
-    withFontScale(1.5);
+    await withFontScale(1.5);
     await renderVaho(row);
     expect(screen.getByText("Corte y barba").props.numberOfLines).toBeUndefined();
+  });
+});
+
+describe("lo que dice el lector de la fila", () => {
+  test.each([
+    ["StatusBadge con su texto", <StatusBadge key="a" status="pending" />, undefined, "Ana, Pendiente"],
+    ["Badge", <Badge key="b">Nuevo</Badge>, undefined, "Ana, Nuevo"],
+    ["otra cosa, con badgeLabel", <Text key="c">★</Text>, "Favorita", "Ana, Favorita"],
+  ])("%s", async (_, badge, badgeLabel, label) => {
+    await renderVaho(<ListItem title="Ana" badge={badge} badgeLabel={badgeLabel} />);
+    expect(screen.getByLabelText(label)).toBeTruthy();
+  });
+});
+
+describe("ListSection records", () => {
+  const row = <ListItem title="Mateo" description="Hace 3 días" footer="Massachusetts" onPress={() => undefined} />;
+
+  test("en tarjeta sale el dato del pie; en un bloque, no", async () => {
+    await renderVaho(<ListSection records>{row}</ListSection>);
+    expect(screen.getByText("Massachusetts")).toBeTruthy();
+    await screen.unmount();
+    await renderVaho(<ListSection>{row}</ListSection>);
+    expect(screen.queryByText("Massachusetts")).toBeNull();
   });
 });
 
@@ -39,7 +61,7 @@ describe("ListBlockRow", () => {
 describe("FilterTiles", () => {
   test("lleva «Filtros» delante y elige de un toque", async () => {
     const onChange = jest.fn();
-    await renderVaho(<FilterTiles label="Clientes" items={[{ value: "all", label: "Todos" }, { value: "due", label: "Por volver", count: 4 }]} value="all" onChange={onChange} leading={<Text>Filtros</Text>} />);
+    await renderVaho(<FilterTiles label="Clientes" items={[{ value: "all", label: "Todos" }, { value: "due", label: "Por volver", count: 4 }]} value="all" onValueChange={onChange} leading={<Text>Filtros</Text>} />);
     expect(screen.getByText("Filtros")).toBeTruthy();
     await fireEvent.press(screen.getByText("Por volver"));
     expect(onChange).toHaveBeenCalledWith("due");

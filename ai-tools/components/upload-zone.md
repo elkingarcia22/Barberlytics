@@ -46,6 +46,15 @@ import { UploadZone } from "@/components/upload"
 | `disabled` | `boolean` | `false` | Bloquea arrastre, clic y eliminación. |
 | `className` | `string` |  | Clases extra para el contenedor. |
 
+## Cuándo usarlo
+
+- Subir archivos es lo principal y conviene poder arrastrarlos.
+
+Es otra pieza si:
+
+- Es un campo más del formulario → `file-upload`
+- Son registros en CSV → `import-csv-panel`
+
 ## Guías
 
 - Sí: Úsala como carga principal de una pantalla, con espacio suficiente para arrastrar.

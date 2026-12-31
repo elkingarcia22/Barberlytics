@@ -44,10 +44,10 @@ Relacionados: skeleton, slider
 El color dice algo del estado: verde al completar, ámbar cerca del límite, rojo al superarlo.
 
 ```tsx
-<Progress value={45} />
-<Progress value={100} color="success" />
-<Progress value={85} color="warning" />
-<Progress value={100} color="destructive" />
+<Progress aria-label="Reservas del mes" value={45} />
+<Progress aria-label="Ficha completa" value={100} color="success" />
+<Progress aria-label="Cupo de mensajes" value={85} color="warning" />
+<Progress aria-label="Cupo agotado" value={100} color="destructive" />
 ```
 
 ### Carga simulada
@@ -62,7 +62,7 @@ const [value, setValue] = React.useState(0);
   <span>Subiendo clientes.csv</span>
   <span className="tabular-nums">{value}%</span>
 </div>
-<Progress value={value} color={value === 100 ? "success" : "primary"} />
+<Progress aria-label="Subiendo clientes.csv" value={value} color={value === 100 ? "success" : "primary"} />
 ```
 
 ### Con etiqueta y cuota

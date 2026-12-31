@@ -190,7 +190,7 @@ export function FollowUpWorkspace({ data, scope = "recovery", tableTitle, screen
       {compact && (
         <SegmentedControl
           fullWidth
-          className="mb-stack"
+          className="mb-stack max-lg:mb-section"
           ariaLabel={viewProps.viewsLabel}
           value={view}
           onChange={onViewChange}

@@ -6,19 +6,27 @@ import { timeClockHandlers } from "./team/timeClock";
 import { barberHomeHandlers } from "./team/barberHome";
 import { barberPayHandlers } from "./payroll/barber";
 import { delay, http, HttpResponse, type DefaultBodyType } from "msw";
+import { accountHandlers, patchAccount } from "./auth/accountHandlers";
+import { companiesOf, type MockAccountCompany } from "./auth/companies";
 import { allAccounts, accountById, db, type MockAccount, type MockAuthProvider, type MockBranding, type MockUser, type MockUserRole, type MockUserStatus } from "./db";
 import { forbidden, hasStepUp, isBarber, isManager, sessionOf, stepUpRequired } from "./session";
 import { calendarHandlers } from "./calendar/handlers";
 import { depositHandlers } from "./calendar/deposits";
+import { paymentHandlers } from "./calendar/payments";
+import { bankOptionHandlers } from "./team/bankOptions";
 import { teamHandlers } from "./team/handlers";
 import { scheduleHandlers } from "./team/scheduleHandlers";
 import { memberActionHandlers } from "./team/memberActions";
 import { bookHandlers } from "./customers/book";
+import { messageLogHandlers } from "./customers/messageLog";
+import { customerPaymentsHandlers } from "./customers/payments";
 import { satisfactionHandlers } from "./customers/satisfaction";
 import { followUpHandlers } from "./customers/followUps";
 import { retentionHandlers } from "./customers/retention";
 import { portfolioHandlers } from "./customers/portfolio";
 import { customersHandlers } from "./customers/handlers";
+import { guestHandlers } from "./customers/guests";
+import { placesHandlers } from "./places";
 import { relationshipHandlers } from "./customers/relationship";
 import { customerImportHandlers } from "./customers/import";
 import { rhythmHandlers } from "./customers/rhythm";
@@ -40,6 +48,8 @@ import { workforceHandlers } from "./team/workforce";
 import { servicesHandlers } from "./services/handlers";
 import { productsHandlers } from "./products/handlers";
 import { transactionsHandlers } from "./transactions/handlers";
+import { salesImportHandlers } from "./transactions/import";
+import { receiptHandlers } from "./transactions/receipts";
 import { expensesHandlers } from "./expenses/handlers";
 import { payrollHandlers } from "./payroll/handlers";
 import { registerHandlers } from "./register/handlers";
@@ -47,7 +57,9 @@ import { frontDeskHandlers } from "./frontDesk/handlers";
 import { legalHandlers } from "./legal/handlers";
 import { privacyHandlers } from "./customers/privacy";
 import { legalVersion } from "@/features/legal/documents";
+import { messagingHandlers } from "./messages/messaging";
 import { messagesHandlers } from "./messages/handlers";
+import { startPlan } from "./settings/plan";
 import { settingsHandlers } from "./settings/handlers";
 import { bookingHandlers } from "./booking/handlers";
 import { ALL_BRANCHES, branchesOf, buildBusinessMetrics } from "./metrics";
@@ -147,6 +159,10 @@ const STEP_UP_MS = 5 * 60_000;
 /** Un mismo mensaje para número desconocido y código malo: entrar no revela quién está registrado. */
 const BAD_CODE = "El código no es correcto o ya venció. Pide uno nuevo.";
 
+const BAD_PASSWORD = "El número o la contraseña no son correctos.";
+/** Los enlaces de cambio de número de la demo; el servidor real los manda por correo y vencen. */
+const CHANGE_NUMBER_LINKS: Readonly<Record<string, string>> = { "cambio-demo": "acc_reception" };
+
 function isLocked(phone: string): boolean {
   const until = db.loginLocks.get(phone);
   if (until === undefined) return (db.loginFailures.get(phone) ?? 0) >= MAX_LOGIN_FAILURES;
@@ -178,14 +194,14 @@ function lockPhone(phone: string): void {
   }
 }
 
-function registerFailure(phone: string) {
+function registerFailure(phone: string, message = BAD_CODE) {
   const failures = (db.loginFailures.get(phone) ?? 0) + 1;
   db.loginFailures.set(phone, failures);
   if (failures >= MAX_LOGIN_FAILURES) {
     lockPhone(phone);
     return lockedError(phone);
   }
-  return error(401, "unauthorized", BAD_CODE, { details: { attemptsLeft: MAX_LOGIN_FAILURES - failures } });
+  return error(401, "unauthorized", message, { details: { attemptsLeft: MAX_LOGIN_FAILURES - failures } });
 }
 
 const TICKET_REASONS = ["recovery", "lockout", "other"] as const;
@@ -216,12 +232,29 @@ function noteDevice(accountId: string, device: { id?: unknown; label?: unknown }
   db.security = { devices: { ...db.security.devices, [accountId]: devices }, events };
 }
 
-function sessionFor(account: MockAccount): { accessToken: string; user: MockAccount["user"] } {
+function sessionFor(account: MockAccount): { accessToken: string; user: MockAccount["user"]; companies?: readonly MockAccountCompany[] } {
   const token = `mock-${account.id}-${Math.random().toString(36).slice(2)}`;
   db.sessions.set(token, account.id);
   db.persist();
-  return { accessToken: token, user: liveUser(account) };
+  // Quien trabaja en varias empresas elige a cuál entra cada vez que inicia sesión.
+  patchAccount(account.id, { companyId: undefined });
+  const companies = companiesOf(account.id, liveUser(account).teamRole);
+  return { accessToken: token, user: liveUser(account), ...(companies.length > 1 ? { companies } : {}) };
 }
+
+/** Por dónde se identifica quien entra: su celular o su correo (el de la cuenta o el de respaldo). */
+function loginTarget(body: { phone?: unknown; email?: unknown }): { key: string; account: MockAccount | undefined; isValid: boolean } {
+  if (body.email !== undefined) {
+    const email = text(body.email).toLowerCase();
+    const account = allAccounts().find((item) => item.email === email || db.backupEmails[item.id] === email);
+    return { key: account?.phone ?? email, account, isValid: EMAIL.test(email) };
+  }
+  const phone = normalizePhone(body.phone);
+  return { key: phone, account: allAccounts().find((item) => item.phone === phone || db.accounts.byId[item.id]?.pendingPhone === phone), isValid: PHONE_E164.test(phone) };
+}
+
+/** Quien está inactivo en Equipo (o borró su usuario) no entra: responde igual que un número desconocido. */
+const hasLeft = (account: MockAccount): boolean => db.team.members.find((member) => member.id === account.user.memberId)?.status === "inactive";
 
 function openSession(account: MockAccount) {
   return HttpResponse.json(sessionFor(account));
@@ -248,7 +281,7 @@ function validateUserInput(body: DefaultBodyType, existing?: MockUser) {
 }
 
 /** Lo que sí se puede hacer mirando como otro rol: salir, marcar avisos leídos y mandar comentarios. */
-const VIEW_AS_ALLOWED = ["/auth/logout", "/notifications/read", "/feedback", "/feedback/attachments"] as const;
+const VIEW_AS_ALLOWED = ["/auth/logout", "/me/language", "/me/profile", "/notifications/read", "/feedback", "/feedback/attachments"] as const;
 
 export const handlers = [
   // «Ver como» es para mirar: con `X-View-As` el servidor no deja cambiar nada (docs/API_CONTRACT.md,
@@ -269,9 +302,10 @@ export const handlers = [
   // cuenta tiene correo de respaldo. El código vale igual llegue por donde llegue.
   http.post(`${BASE}/auth/otp/request`, async ({ request }) => {
     await delay(LATENCY_MS);
-    const body = (await request.json().catch(() => ({}))) as { phone?: string; channel?: string };
-    const phone = normalizePhone(body.phone);
-    if (!PHONE_E164.test(phone)) return error(422, "validation_error", "Escribe un celular válido.", { fields: { phone: ["Escribe un celular válido."] } });
+    const body = (await request.json().catch(() => ({}))) as { phone?: string; email?: string; channel?: string };
+    const { key: phone, isValid } = loginTarget(body);
+    if (!isValid && body.email !== undefined) return error(422, "validation_error", "Escribe un correo válido.", { fields: { email: ["Escribe un correo válido."] } });
+    if (!isValid) return error(422, "validation_error", "Escribe un celular válido.", { fields: { phone: ["Escribe un celular válido."] } });
     if (body.channel !== undefined && !OTP_CHANNELS.includes(body.channel as (typeof OTP_CHANNELS)[number])) {
       return error(422, "validation_error", "Ese canal no existe.", { fields: { channel: ["Elige SMS o correo."] } });
     }
@@ -288,14 +322,43 @@ export const handlers = [
   // es de ninguna barbería responde igual que un código malo: no se revela quién está registrado.
   http.post(`${BASE}/auth/otp/verify`, async ({ request }) => {
     await delay(LATENCY_MS);
-    const body = (await request.json().catch(() => ({}))) as { phone?: string; code?: string; device?: { id?: unknown; label?: unknown } };
+    const body = (await request.json().catch(() => ({}))) as { phone?: string; email?: string; code?: string; device?: { id?: unknown; label?: unknown } };
+    const { key: phone, account } = loginTarget(body);
+    if (isLocked(phone)) return lockedError(phone);
+    if (!account || hasLeft(account) || body.code !== OTP_CODE) return registerFailure(phone);
+    db.loginFailures.delete(phone);
+    // El celular nuevo queda en la cuenta cuando su código vuelve, no antes.
+    if (db.accounts.byId[account.id]?.pendingPhone === phone) patchAccount(account.id, { phone, pendingPhone: undefined });
+    noteDevice(account.id, body.device);
+    return openSession(accountById(account.id) ?? account);
+  }),
+
+  // Recepción también entra con contraseña si se la activaron en su ficha. Falla igual que un código malo: no dice
+  // si el número existe ni si tiene contraseña.
+  http.post(`${BASE}/auth/password/verify`, async ({ request }) => {
+    await delay(LATENCY_MS);
+    const body = (await request.json().catch(() => ({}))) as { phone?: string; password?: unknown; device?: { id?: unknown; label?: unknown } };
     const phone = normalizePhone(body.phone);
     if (isLocked(phone)) return lockedError(phone);
     const account = allAccounts().find((item) => item.phone === phone);
-    if (!account || body.code !== OTP_CODE) return registerFailure(phone);
+    const saved = account && db.accounts.passwords[account.user.memberId];
+    if (!account || hasLeft(account) || !saved || body.password !== saved.value) return registerFailure(phone, BAD_PASSWORD);
     db.loginFailures.delete(phone);
     noteDevice(account.id, body.device);
     return openSession(account);
+  }),
+
+  // Cambiar el celular desde el enlace que llega al correo: manda el código al número nuevo.
+  http.post(`${BASE}/auth/change-number/:token`, async ({ request, params }) => {
+    await delay(LATENCY_MS);
+    const account = accountById(CHANGE_NUMBER_LINKS[String(params.token)]);
+    if (!account) return error(404, "not_found", "Este enlace ya no sirve. Pide otro desde el inicio de sesión.");
+    const body = (await request.json().catch(() => ({}))) as { phone?: string };
+    const phone = normalizePhone(body.phone);
+    if (!PHONE_E164.test(phone)) return error(422, "validation_error", "Escribe un celular válido.", { fields: { phone: ["Escribe un celular válido."] } });
+    if (phoneTaken(phone)) return error(409, "conflict", "Ese celular ya es de otra cuenta.", { fields: { phone: ["Ese celular ya es de otra cuenta."] } });
+    patchAccount(account.id, { pendingPhone: phone });
+    return new HttpResponse(null, { status: 204 });
   }),
 
   // «No fui yo» (desde el aviso de dispositivo nuevo): cierra todas las sesiones de la cuenta menos esta.
@@ -385,6 +448,8 @@ export const handlers = [
     if (phoneTaken(phone)) return error(409, "conflict", "Este celular ya tiene una cuenta.", { details: { reason: "phone_taken" }, fields: { phone: ["Este celular ya tiene una cuenta: entra con él."] } });
     if (emailTaken(email)) return error(409, "conflict", "Ese correo ya tiene una cuenta.", { details: { reason: "email_taken" }, fields: { email: ["Ya hay una cuenta con ese correo. Inicia sesión."] } });
     const { account, summary } = startBarbershop({ firstName: text(body.firstName), lastName: text(body.lastName), company: text(body.company), email, phone, country: text(body.country), timezone: text(body.timezone) });
+    const plan = body.plan as { id?: unknown; trial?: unknown } | undefined;
+    if (plan) startPlan(plan.id, plan.trial === true);
     noteDevice(account.id, body.device as { id?: unknown; label?: unknown } | undefined);
     // La cuenta entra ya, con su sucursal hecha con el paquete del país.
     return HttpResponse.json({ ...sessionFor(account), setup: summary }, { status: 201 });
@@ -409,7 +474,7 @@ export const handlers = [
     const phone = normalizePhone(body.phone);
     const pending = db.unlockRequests.get(phone);
     const account = allAccounts().find((item) => item.phone === phone);
-    if (!pending || !account || pending.expiresAt < Date.now()) return error(401, "unauthorized", BAD_CODE);
+    if (!pending || !account || hasLeft(account) || pending.expiresAt < Date.now()) return error(401, "unauthorized", BAD_CODE);
     if (body.code !== OTP_CODE) {
       const failures = pending.failures + 1;
       if (failures >= MAX_UNLOCK_FAILURES) db.unlockRequests.delete(phone);
@@ -448,7 +513,7 @@ export const handlers = [
     const provider = AUTH_PROVIDERS.find((item) => item === body.provider);
     if (!provider || !body.credential) return error(422, "validation_error", "Falta el proveedor o la credencial.");
     const account = allAccounts().find((item) => item.providers.includes(provider));
-    if (!account) return error(401, "unauthorized", "Esa cuenta no está vinculada a ninguna barbería.");
+    if (!account || hasLeft(account)) return error(401, "unauthorized", "Esa cuenta no está vinculada a ninguna barbería.");
     return openSession(account);
   }),
 
@@ -524,6 +589,8 @@ export const handlers = [
     db.persist();
     return new HttpResponse(null, { status: 204 });
   }),
+
+  ...accountHandlers,
 
   // ---------- Dashboard ----------
   // Feedback de campañas: en producción lo atiende la función de Vercel
@@ -715,11 +782,13 @@ export const handlers = [
   // ---------- Calendario ----------
   ...calendarHandlers,
   ...depositHandlers,
+  ...paymentHandlers,
 
   // ---------- Equipo ----------
   ...workforceHandlers,
   ...memberActionHandlers,
   ...scheduleHandlers,
+  ...bankOptionHandlers,
   ...teamHandlers,
 
   // ---------- Clientes ----------
@@ -744,7 +813,11 @@ export const handlers = [
   // Antes que `bookHandlers`: `/customers-v2/:id` se tragaría `/customers-v2/satisfaction`.
   ...satisfactionHandlers,
   ...bookHandlers,
+  ...customerPaymentsHandlers,
+  ...messageLogHandlers,
   ...customersHandlers,
+  ...guestHandlers,
+  ...placesHandlers,
 
   // ---------- Servicios ----------
   ...servicesHandlers,
@@ -754,6 +827,8 @@ export const handlers = [
 
   // ---------- Transacciones ----------
   ...transactionsHandlers,
+  ...salesImportHandlers,
+  ...receiptHandlers,
 
   // ---------- Gastos ----------
   ...payableHandlers,
@@ -772,6 +847,7 @@ export const handlers = [
   ...frontDeskHandlers,
   ...legalHandlers,
   ...privacyHandlers,
+  ...messagingHandlers,
   ...messagesHandlers,
 
   // ---------- Configuración ----------

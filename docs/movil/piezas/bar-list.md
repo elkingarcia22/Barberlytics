@@ -39,7 +39,7 @@ Misma pieza y misma API. Cambian el alto de fila y dónde va la etiqueta.
 - **Disposición.** La etiqueta pasa arriba de la barra si no cabe en una línea; con letra grande, siempre
   arriba. La cifra queda a la derecha.
 - **Lector.** Web: cada fila lleva `title` y el botón dice «Corte clásico: 42». App: «Corte clásico, 42
-  ventas, 1.º de 8»; con `onItemClick`, rol de botón.
+  ventas, 1.º de 8»; con `onItemPress`, rol de botón.
 - **Solo en la app.** El puesto en el anuncio y la etiqueta arriba de la barra.
 - **Solo en la web.** El `title` al pasar, `className` y la etiqueta fija de 7,5 rem.
 

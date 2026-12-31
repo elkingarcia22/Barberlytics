@@ -16,7 +16,7 @@ function buildDays(busy: number): MonthOccupancyDay[] {
     if (weekday === 0 || vacation) return { date, occupancy: null, count: 0 };
     const wave = 0.35 + 0.3 * Math.sin(index / 3) + (weekday === 6 ? 0.25 : 0);
     const occupancy = Math.min(1, Math.max(0.05, wave * busy));
-    return { date, occupancy, count: Math.round(occupancy * 14) };
+    return { date, occupancy, count: Math.round(occupancy * 14), alert: occupancy >= 0.95 };
   });
 }
 
@@ -34,6 +34,15 @@ function PlaygroundDemo({ busy, withSelection }: { busy: number; withSelection: 
 function BasicDemo() {
   const [selected, setSelected] = React.useState<Date | null>(DAY);
   return <MonthOccupancyGrid month={DAY} days={buildDays(1)} selected={selected} today={DAY} onSelectDay={setSelected} />;
+}
+
+/** Las citas por cobrar de cada día: la cifra cambia y la barra es su parte del total. */
+function FigureDemo() {
+  const days = buildDays(1).map((day) => {
+    const matched = Math.floor(day.count / 3);
+    return day.occupancy === null ? day : { ...day, figure: { value: String(matched), caption: `de ${day.count}`, share: day.count > 0 ? matched / day.count : 0, spoken: `${matched} de ${day.count} citas por cobrar`, empty: matched === 0 } };
+  });
+  return <MonthOccupancyGrid month={DAY} days={days} today={DAY} />;
 }
 
 export const monthOccupancyGridEntry = defineEntry({
@@ -72,15 +81,37 @@ export const monthOccupancyGridEntry = defineEntry({
 <MonthOccupancyGrid month={hoy} days={dias} selected={selected} onSelectDay={setSelected} />`,
       render: () => <BasicDemo />,
     },
+    {
+      id: "figure",
+      title: "Con un filtro puesto",
+      description: "Al filtrar por estado, cada día cambia el porcentaje por cuántas citas lo cumplen. Los días sin ninguna van atenuados.",
+      layout: "stretch",
+      frameClassName: FRAME,
+      code: `<MonthOccupancyGrid
+  month={mes}
+  days={dias.map((d) => ({ ...d, figure: { value: String(d.cumplen), caption: \`de \${d.count}\`, share: d.cumplen / d.count, spoken: \`\${d.cumplen} de \${d.count} citas\` } }))}
+/>`,
+      render: () => <FigureDemo />,
+    },
   ],
   props: [
     { name: "month", type: "Date", description: "Cualquier día del mes a mostrar." },
-    { name: "days", type: "{ date: Date; occupancy: number | null; count: number; marker?: ReactNode }[]", description: "Un elemento por día: `occupancy` de 0 a 1, o `null` si no trabaja; `count` de citas; `marker`, una marca pequeña en la esquina (en la agenda, «día pesado» o «día suave» con su tooltip)." },
+    { name: "days", type: "{ date: Date; occupancy: number | null; count: number; marker?: ReactNode; alert?: boolean; figure?: { value: string; caption?: string; share: number | null; spoken: string; empty?: boolean } }[]", description: "Un elemento por día: `occupancy` de 0 a 1, o `null` si no trabaja; `count` de citas; `marker`, una marca pequeña en la esquina (en la agenda, «día pesado» o «día suave» con su tooltip); `alert`, el día pide atención: el porcentaje va en rojo con su icono y el botón lo dice; `figure`, otra cifra en lugar del porcentaje (con un filtro, cuántas citas lo cumplen)." },
     { name: "selected", type: "Date | null", description: "El día marcado." },
     { name: "onSelectDay", type: "(date: Date) => void", description: "Se llama al tocar un día del mes." },
     { name: "today", type: "Date", description: "Qué día lleva el círculo de «hoy». Inyectable para la doc y las pruebas." },
+    { name: "fill", type: "boolean", default: "false", description: "Llena el alto de su contenedor (una columna flex): las semanas se lo reparten." },
+    { name: "edgeToEdge", type: "boolean", default: "false", description: "Va de borde a borde de la pantalla: sin caja, solo con sus líneas." },
     { name: "locale", type: "Locale", description: "Locale de date-fns; sin él, el idioma de la aplicación." },
   ],
+  choose: {
+    when: ["Se mira qué tan lleno está el mes y se entra en un día."],
+    instead: [
+      { need: "Se elige una fecha", use: "date-picker" },
+      { need: "Interesa qué citas hay", use: "event-calendar" },
+      { need: "Es un solo día por barbero", use: "resource-day-grid" },
+    ],
+  },
   guidelines: {
     do: [
       "Calcula la ocupación como minutos reservados sobre minutos de jornada, no sobre 24 horas.",

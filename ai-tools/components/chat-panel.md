@@ -13,8 +13,17 @@ import { ChatPanel, ChatProvider } from "@/components/chat"
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `open / onOpenChange` | `boolean / (open) => void` |  | Abierto o cerrado; Escape cierra. |
-| `title / subtitle` | `string` | `«Agente IA» / «Asistente de la plataforma»` | La cabecera; el chat de ayuda pone «Ayuda». |
+| `title / subtitle` | `string` | `«Clipper» / «Asistente de la plataforma»` | La cabecera; el chat de ayuda pone «Ayuda». |
 | `onMore` | `(messageId: string, action: "share" \| "task" \| "report") => void` |  | Las opciones del menú «Más» de cada respuesta. |
+
+## Cuándo usarlo
+
+- Se conversa con el agente sin dejar la pantalla en la que se está.
+
+Es otra pieza si:
+
+- La conversación es lo principal → `chat-screen`
+- Se habla en vez de escribir → `chat-voice-mode`
 
 ## Guías
 

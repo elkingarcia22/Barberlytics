@@ -153,6 +153,13 @@ endOfDay(date)                          // 23:59:59.999 local`,
     { name: "formatQuarter", type: "(year: number, quarter: 1 | 2 | 3 | 4, locale?: string) => string", description: "Devuelve `Q<n> <año>`; el locale se reserva para futuro." },
     { name: "getQuarterFromDate", type: "(date: Date) => 1 | 2 | 3 | 4", description: "Trimestre natural de la fecha." },
   ],
+  choose: {
+    when: ["Se calcula, se compara o se escribe una fecha en código sin pintar nada."],
+    instead: [
+      { need: "La persona tiene que elegir la fecha", use: "date-picker" },
+      { need: "Se necesita la cuadrícula del mes", use: "calendar" },
+    ],
+  },
   guidelines: {
     do: ["Formatea siempre con estas funciones para que pickers y tablas coincidan.", "Pasa el mismo `locale` que usas en los pickers.", "Usa `startOfDay`/`endOfDay` al construir filtros de rango para incluir el día completo."],
     dont: ["No compares fechas con `===`; usa `compareDates`.", "No reimplementes el formateo con `toLocaleDateString` suelto por la app."],

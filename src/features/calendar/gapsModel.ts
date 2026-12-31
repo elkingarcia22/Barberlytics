@@ -1,6 +1,7 @@
-import { isSameDay } from "date-fns";
-import { atMinutes, minutesOfDay, parseClock } from "@/components/scheduling";
+import { isBefore, isSameDay, startOfDay } from "date-fns";
+import { atMinutes, minutesOfDay, parseClock } from "@/components/scheduling/scheduleUtils";
 import { clashingAppointments, clashingBlocks, isWorkingOn, workingHoursOn } from "./calendarModel";
+import { dayKeyOf, fitsGap, waitsOn } from "./waitlistModel";
 import type { Barber, CalendarCatalog, CalendarDay, Service, WaitlistEntry } from "./types";
 
 /**
@@ -37,12 +38,12 @@ export const DEFAULT_MIN_GAP_MINUTES = 15;
 /** Hoy los huecos empiezan en el próximo cuarto de hora, no en el minuto exacto. */
 const ROUND_TO_MINUTES = 15;
 
-const dateKeyOf = (date: Date): string => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-
 export function dayGaps({ day, catalog, barbers, date, now, waitlist = [], minMinutes = DEFAULT_MIN_GAP_MINUTES }: DayGapsOptions): DayGap[] {
+  // Un día que ya pasó no tiene nada que vender.
+  if (now && isBefore(date, startOfDay(now))) return [];
   const from = now && isSameDay(now, date) ? Math.ceil(minutesOfDay(now) / ROUND_TO_MINUTES) * ROUND_TO_MINUTES : 0;
-  const key = dateKeyOf(date);
-  const waiting = waitlist.filter((entry) => entry.slots.some((slot) => slot.date === key));
+  const key = dayKeyOf(date);
+  const waiting = waitlist.filter((entry) => waitsOn(entry, key));
   const gaps: DayGap[] = [];
 
   for (const barber of barbers.filter((item) => isWorkingOn(item, date))) {
@@ -67,7 +68,7 @@ export function dayGaps({ day, catalog, barbers, date, now, waitlist = [], minMi
           end: atMinutes(date, end),
           minutes,
           fits: catalog.services.filter((service) => service.durationMin <= minutes).sort((a, b) => b.durationMin - a.durationMin),
-          waitlist: waiting.filter((entry) => (entry.barberId === null || entry.barberId === barber.id) && (catalog.services.find((service) => service.id === entry.serviceId)?.durationMin ?? 30) <= minutes),
+          waitlist: waiting.filter((entry) => (entry.barberId === null || entry.barberId === barber.id) && fitsGap(entry, key, start, end, catalog.services.find((service) => service.id === entry.serviceId)?.durationMin ?? 30)),
         });
       };
       for (const [start, end] of busy) {

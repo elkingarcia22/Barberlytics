@@ -1,5 +1,6 @@
 import { cn } from '@/lib/utils'
 import { Field } from '@/components/forms/Field'
+import { SELECTED_SEGMENT } from '@/components/ui/selectedSegment'
 import type { SelectionOption, SegmentedControlVariant, SegmentedControlSize } from './selectionTypes'
 
 export interface SegmentedControlProps {
@@ -57,8 +58,8 @@ export function SegmentedControl({
   }[variant]
 
   const segmentBase = cn(
-    'relative flex items-center justify-center transition-all duration-200 outline-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-primary',
-    size === 'sm' ? 'px-3 py-1.5 text-[11px]' : 'px-4 py-2 text-xs',
+    'relative flex items-center justify-center transition duration-moderate outline-none focus-visible:z-raised focus-visible:ring-2 focus-visible:ring-primary',
+    size === 'sm' ? 'px-3 py-1.5 text-caption' : 'px-4 py-2 text-xs',
     // Con dedo crece de verdad: la pista se desplaza por dentro y recortaría la zona invisible de 44 px.
     'pointer-coarse:min-h-11',
     // A lo ancho, cada parte puede encogerse (el texto se recorta) en vez de desbordar el contenedor.
@@ -94,6 +95,7 @@ export function SegmentedControl({
               type="button"
               role="radio"
               aria-checked={isActive}
+              data-state={isActive ? 'on' : 'off'}
               disabled={isDisabled}
               onClick={() => onChange?.(option.value)}
               className={cn(
@@ -104,7 +106,7 @@ export function SegmentedControl({
                 variant === 'solid' && cn(
                   'rounded-md',
                   isActive
-                    ? 'bg-surface text-primary shadow-card ring-1 ring-border'
+                    ? cn('text-primary', SELECTED_SEGMENT)
                     : 'text-text-secondary hover:text-text-primary'
                 ),
 

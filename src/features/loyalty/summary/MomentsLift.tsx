@@ -73,7 +73,7 @@ function MomentRow({ item, onOpen }: { item: MomentImpact; onOpen: () => void })
     return (
       <li className={cn(ROW, "min-h-11 px-2")} data-testid={`loyalty-moment-${item.reason}`}>
         <span className="line-clamp-2 text-sm text-text-secondary">{name}</span>
-        <span className={cn(TRACK, "text-xs text-text-muted")}>{item.sent === 0 ? t("loyalty.verdict.none") : t("loyalty.moments.measuring", { count: formatNumber(item.measuring) })}</span>
+        <span className={cn(TRACK, "text-ui text-text-muted")}>{item.sent === 0 ? t("loyalty.verdict.none") : t("loyalty.moments.measuring", { count: formatNumber(item.measuring) })}</span>
       </li>
     );
   }
@@ -113,7 +113,7 @@ function MomentRow({ item, onOpen }: { item: MomentImpact; onOpen: () => void })
 function Legend() {
   const t = useAppT();
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-2 pb-2 text-xs text-text-muted">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-2 pb-2 text-ui text-text-muted">
       <span className="flex items-center gap-1.5">
         <span className="size-2.5 rounded-full bg-brand" aria-hidden />
         {t("loyalty.moments.withMessage")}
@@ -129,7 +129,7 @@ function Legend() {
 
 function Axis() {
   return (
-    <div className={cn(ROW, "px-2 pt-1 text-xs text-text-muted")} aria-hidden>
+    <div className={cn(ROW, "px-2 pt-1 text-ui text-text-muted")} aria-hidden>
       <span />
       <span className={cn(TRACK, "relative h-4")}>
         {TICKS.map((tick) => (

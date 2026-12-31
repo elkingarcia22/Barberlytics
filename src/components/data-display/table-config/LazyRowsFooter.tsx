@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -38,6 +39,7 @@ export function LazyRowsSentinel({
   colSpan: number;
   noun: string;
 }) {
+  const t = useT();
   const { count, hasMore, remaining, failed, attachSentinel, loadMore } = lazy;
   if (!hasMore) return null;
   if (failed) {
@@ -87,8 +89,8 @@ export function LazyRowsSentinel({
           lista sería inalcanzable sin esto. */}
       <tr>
         <td colSpan={colSpan} className="p-0">
-          <button type="button" onClick={loadMore} className="sr-only focus:not-sr-only focus:block focus:w-full focus:py-3 focus:text-center focus:text-[12px] focus:font-semibold focus:text-primary">
-            Cargar más {noun}
+          <button type="button" onClick={loadMore} className="sr-only focus:not-sr-only focus:block focus:w-full focus:py-3 focus:text-center focus:text-label focus:font-semibold focus:text-primary">
+            {t("table.loadMore")} {noun}
           </button>
         </td>
       </tr>
@@ -97,11 +99,12 @@ export function LazyRowsSentinel({
 }
 
 function LoadMoreFailed({ noun, onRetry }: { noun: string; onRetry: () => void }) {
+  const t = useT();
   return (
     <div role="alert" className="flex flex-wrap items-center justify-center gap-inline px-card py-3 text-sm text-text-secondary">
-      No se pudieron cargar más {noun}.
+      {t("table.loadMoreFailed", { noun })}
       <Button size="sm" variant="outline" onClick={onRetry}>
-        Reintentar
+        {t("common.retry")}
       </Button>
     </div>
   );
@@ -109,6 +112,7 @@ function LoadMoreFailed({ noun, onRetry }: { noun: string; onRetry: () => void }
 
 /** Lo mismo que `LazyRowsSentinel` para la vista de lista, que no tiene `<tbody>` donde poner filas. */
 export function LazyListSentinel({ lazy, noun }: { lazy: LazyRows; noun: string }) {
+  const t = useT();
   const { count, hasMore, remaining, failed, attachSentinel, loadMore } = lazy;
   if (!hasMore) return null;
   if (failed) return <LoadMoreFailed noun={noun} onRetry={loadMore} />;
@@ -121,7 +125,7 @@ export function LazyListSentinel({ lazy, noun }: { lazy: LazyRows; noun: string 
         </div>
       ))}
       <button type="button" onClick={loadMore} className="sr-only focus:not-sr-only focus:block focus:w-full focus:py-3 focus:text-center focus:text-xs focus:font-semibold focus:text-primary">
-        Cargar más {noun}
+        {t("table.loadMore")} {noun}
       </button>
     </>
   );
@@ -140,7 +144,7 @@ export function LazyRowsSummary({
   className?: string;
 }) {
   return (
-    <p className={cn("text-[12px] text-muted-foreground", className)}>
+    <p className={cn("text-label text-muted-foreground", className)}>
       {total === 0 ? `0 ${noun}` : `${format(lazy.count)} de ${format(total)} ${noun}`}
     </p>
   );

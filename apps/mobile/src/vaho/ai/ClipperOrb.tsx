@@ -59,7 +59,8 @@ function useLoop(on: boolean, duration: number, pingPong: boolean) {
 export function ClipperOrb({ size = 128, state = "idle", bare = false, live = false }: ClipperOrbProps) {
   const { theme } = useVahoTheme();
   const { id, gradient, fill } = useAiGradient();
-  const moving = live && !useReducedMotion();
+  const reduceMotion = useReducedMotion();
+  const moving = live && !reduceMotion;
   const plain = bare || size < BARE_UNDER;
   const dark = theme.mode === "dark";
   const { background, foreground, aiStop1, aiStop2, aiStop3 } = theme.colors;

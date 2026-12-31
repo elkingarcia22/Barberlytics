@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { describeError } from "@/lib/api";
-import { AccountSheetRow } from "@/components/app-shell";
+import { ShellMenuRow } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
 import { useAccess } from "@/features/access";
 import { useBranchId } from "../teamUtils";
@@ -32,7 +32,7 @@ function useClock() {
   return { open: status.data.open, shift: status.data.shift, isPending: action.isPending, run };
 }
 
-/** Fichar en pantalla chica: una fila en la hoja de la cuenta. */
+/** Fichar en pantalla chica: una fila en el pie del menú. */
 export function ClockInRow() {
   const t = useAppT();
   const { formatDate } = useLocale();
@@ -40,9 +40,9 @@ export function ClockInRow() {
   if (!clock) return null;
   const { open, shift } = clock;
   return open ? (
-    <AccountSheetRow icon={<LogOut />} label={t("team.clock.outAria", { time: formatDate(new Date(open.clockIn), TIME) })} disabled={clock.isPending} onSelect={() => clock.run("out")} />
+    <ShellMenuRow icon={<LogOut />} label={t("team.clock.outAria", { time: formatDate(new Date(open.clockIn), TIME) })} disabled={clock.isPending} onSelect={() => clock.run("out")} />
   ) : (
-    <AccountSheetRow icon={<LogIn />} label={t("team.clock.in")} description={shift ? t("team.clock.shift", { start: shift.start, end: shift.end }) : undefined} disabled={clock.isPending} onSelect={() => clock.run("in")} />
+    <ShellMenuRow icon={<LogIn />} label={t("team.clock.in")} description={shift ? t("team.clock.shift", { start: shift.start, end: shift.end }) : undefined} disabled={clock.isPending} onSelect={() => clock.run("in")} />
   );
 }
 

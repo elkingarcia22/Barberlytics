@@ -27,6 +27,16 @@ import { TimeSlotPicker } from "@/components/scheduling"
 | `size` | `"default" \| "lg"` | `"default"` | `lg` agranda días y horas para el dedo: tablet, kiosco. |
 | `locale` | `Locale` |  | Locale de date-fns; sin él, el idioma de la aplicación. |
 
+## Cuándo usarlo
+
+- Se elige el día y la hora de una cita en un mismo sitio.
+
+Es otra pieza si:
+
+- Los días y las horas van en lugares distintos → `time-slot-groups`
+- Solo importa la fecha → `date-picker`
+- Se escribe una hora cualquiera → `time-picker`
+
 ## Guías
 
 - Sí: Apaga las horas pasadas de hoy y las que caen fuera del horario de quien atiende.

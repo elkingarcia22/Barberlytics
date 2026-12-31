@@ -164,6 +164,13 @@ export const glassIconEntry = defineEntry({
     { name: "label", type: "string", description: "Etiqueta accesible. Sin ella la ilustración es decorativa (`aria-hidden`); con ella pasa a `role=\"img\"`." },
     { name: "className", type: "string", description: "Clases extra del SVG (p. ej. una sombra o un margen)." },
   ],
+  choose: {
+    when: ["Un atajo del inicio, un indicador o un estado vacío pide una ilustración grande."],
+    instead: [
+      { need: "Es un icono en línea, en un botón o en una tabla", use: "thema-icon" },
+      { need: "Un icono pequeño necesita fondo de color", use: "icon-tile" },
+    ],
+  },
   guidelines: {
     do: [
       "Acompáñala siempre de texto: es una ilustración, no un icono de acción.",

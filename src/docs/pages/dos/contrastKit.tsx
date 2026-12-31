@@ -117,7 +117,7 @@ export function A11yChecklist({ checks, readyNote }: { checks: readonly A11yChec
               <label
                 htmlFor={inputId}
                 className={cn(
-                  "flex h-full cursor-pointer flex-col gap-3 rounded-2xl border p-4 transition-all duration-200 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0",
+                  "flex h-full cursor-pointer flex-col gap-3 rounded-2xl border p-4 transition duration-200 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0",
                   checked ? "border-success/40 bg-success/5" : "border-border/60 bg-card/70 hover:border-border"
                 )}
               >

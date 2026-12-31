@@ -98,7 +98,7 @@ export function FieldAnatomy() {
             aria-pressed={on[item.id]}
             onClick={() => toggle(item.id)}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm transition-all",
+              "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm transition",
               on[item.id]
                 ? "border-primary/60 bg-primary/10 font-medium text-text-primary"
                 : "border-border/60 text-text-secondary hover:bg-muted",

@@ -2,27 +2,12 @@ import * as React from "react";
 import { useSearchParams } from "react-router";
 import { fromIsoDate, toIsoDate, type PeriodGranularity } from "@/components/date";
 import { useAccess } from "@/features/access";
+import { allBranchesParam, readsAllBranches, useAllBranches } from "@/features/branches";
 import { useBranchId } from "@/features/team/teamUtils";
-import type { TeamRole } from "@/features/team/types";
 import { ALL_BARBERS, ALL_BRANCHES, periodGranularitySchema, type MetricsParams } from "./types";
+import { NO_MEMBER, metricsTabsFor, type MetricsTab } from "./metricsTabs";
 
-export const METRICS_TABS = ["business", "customers", "barbers", "marketing", "insights"] as const;
-export type MetricsTab = (typeof METRICS_TABS)[number];
-
-/**
- * Las pestañas que ve cada rol (docs/roles/02-metricas-caja-nomina.md):
- * - el barbero por comisión, como en producción: Negocio, Clientes y Barberos, con sus cifras;
- * - el de renta, lo mismo más Marketing (sus reservas online): es su negocio;
- * - la IA (salud, riesgo de clientes, capacidad) son las alertas del dueño: ningún barbero la ve.
- */
-export function metricsTabsFor(role: TeamRole): readonly MetricsTab[] {
-  if (role === "barbero-comision") return ["business", "customers", "barbers"];
-  if (role === "barbero-renta") return ["business", "customers", "barbers", "marketing"];
-  return METRICS_TABS;
-}
-
-/** Sin ficha de equipo no hay «lo suyo»: se pide un barbero que no existe y no sale nada de nadie. */
-const NO_MEMBER = "none";
+export * from "./metricsTabs";
 
 /**
  * Lo que decide qué se ve, en la URL: la pestaña, el grano del periodo, la
@@ -70,8 +55,9 @@ export function useMetricsFilters() {
 
   // La sucursal de la cabecera viaja en la consulta: cada una tiene sus cifras. El dueño puede ver todas sumadas.
   const headerBranch = useBranchId();
+  const { isAll: headerAll } = useAllBranches();
   const canSeeAll = access.role === "owner";
-  const allBranches = canSeeAll && searchParams.get("sucursales") === "todas";
+  const allBranches = canSeeAll && readsAllBranches(searchParams, headerAll);
   const branchId = allBranches ? ALL_BRANCHES : headerBranch;
   const params: MetricsParams = { granularity, date: toIsoDate(date), barberId, branchId };
   const today = toIsoDate(new Date());
@@ -85,10 +71,10 @@ export function useMetricsFilters() {
     date,
     barberId,
     params,
-    /** El dueño mira todas las sucursales sumadas (`?sucursales=todas`). */
+    /** El dueño mira todas las sucursales sumadas (la cabecera en «Todas» o `?sucursales=todas`). */
     canSeeAll,
     allBranches,
-    setAllBranches: (value: boolean) => set({ sucursales: value ? "todas" : undefined, barber: undefined }),
+    setAllBranches: (value: boolean) => set({ sucursales: allBranchesParam(value, headerAll), barber: undefined }),
     setTab: (value: MetricsTab) => set({ tab: value === "business" ? undefined : value }),
     setGranularity: (value: PeriodGranularity) => set({ period: value === "month" ? undefined : value }),
     setDate: (value: Date) => {

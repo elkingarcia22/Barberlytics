@@ -140,7 +140,7 @@ function PackagesBody() {
               <Text size="sm" weight="medium" truncate>
                 {item.name}
               </Text>
-              <Text size="xs" tone="secondary" tabular className="shrink-0">
+              <Text size="ui" tone="secondary" tabular className="shrink-0">
                 {t("booking.packages.ownedLine", { count: item.remaining, date: fmt.day(new Date(item.expiresAt)) })}
               </Text>
             </div>
@@ -174,7 +174,7 @@ function PackagesBody() {
                   <Text as="span" size="sm" weight="semibold">
                     {offer.name}
                   </Text>
-                  <Text as="span" size="xs" tone="secondary">
+                  <Text as="span" size="ui" tone="secondary">
                     {t("booking.packages.offerLine", { count: offer.sessions, days: offer.validDays })}
                   </Text>
                 </span>
@@ -212,7 +212,7 @@ function PackagesBody() {
             {fieldErrors?.card?.[0] ?? describeError(buy.error).description}
           </Text>
         )}
-        <Text size="xs" tone="muted" className="flex items-center gap-1.5">
+        <Text size="ui" tone="muted" className="flex items-center gap-1.5">
           <ThemaIcon name="securityLock" size="xs" />
           {t("booking.payment.secure")}
         </Text>

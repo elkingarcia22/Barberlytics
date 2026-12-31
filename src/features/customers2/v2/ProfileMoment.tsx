@@ -150,7 +150,7 @@ function RelationshipColumn({ row, visits, barbers, nameOf, className }: { class
             <div className="min-w-0">
               <p className="truncate text-base font-semibold text-text-primary">{focusName ?? t("book.v2.moment.anyBarber")}</p>
               {earned ? (
-                <p className="text-xs text-text-muted">{relationship.since ? t("book.v2.moment.since", { date: formatDate(new Date(relationship.since), DATE) }) : t("book.facts.relationshipBarber", { name: barber })}</p>
+                <p className="text-ui text-text-muted">{relationship.since ? t("book.v2.moment.since", { date: formatDate(new Date(relationship.since), DATE) }) : t("book.facts.relationshipBarber", { name: barber })}</p>
               ) : (
                 // La racha hacia ganárselo: un punto por cada vez seguida que lo pidió, hasta las que hacen falta.
                 <div className="mt-1 flex items-center gap-2" aria-label={t("book.v2.moment.streakAria", { count: formatNumber(streak.count), needed: formatNumber(EARN_AFTER) })}>
@@ -159,13 +159,13 @@ function RelationshipColumn({ row, visits, barbers, nameOf, className }: { class
                       <span key={index} aria-hidden className={cn("h-1.5 w-5 rounded-full", index < streak.count ? "bg-primary" : "bg-border-strong")} />
                     ))}
                   </span>
-                  <span className="text-xs tabular-nums text-text-muted">{t("book.v2.moment.streakValue", { count: formatNumber(streak.count), needed: formatNumber(EARN_AFTER) })}</span>
+                  <span className="text-ui tabular-nums text-text-muted">{t("book.v2.moment.streakValue", { count: formatNumber(streak.count), needed: formatNumber(EARN_AFTER) })}</span>
                 </div>
               )}
             </div>
           </div>
           {/* Sus últimas visitas, de la más vieja a la más nueva, como fotos encimadas. */}
-          <p className="mt-auto text-xs text-text-muted">{t("book.v2.moment.barberStripShort")}</p>
+          <p className="mt-auto text-ui text-text-muted">{t("book.v2.moment.barberStripShort")}</p>
           <div className="flex items-center gap-3" data-testid="profile-v2-barber-strip">
             <ol className="flex -space-x-2" aria-label={t("book.v2.moment.barberStrip")}>
               {strip.map((visit) => {

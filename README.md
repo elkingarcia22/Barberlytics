@@ -27,13 +27,16 @@ npm run catalog    # regenera ai-tools/ (el catálogo que lee la IA) desde el re
 npm run codemap    # regenera ai-tools/CODEMAP.md (rutas, endpoints y exports del producto)
 npm run mcp        # servidor MCP: buscar piezas, ver fichas, revisar código y ver cambios
 npm run verify     # check + lint + tipos + pruebas + build
-npm run build:lib  # la librería en dist-lib/ (ESM + styles.css)
+npm run build:lib  # la librería en dist-lib/ (ESM + tipos + styles.css)
+npm run check:a11y # axe (WCAG 2.2 AA) en la ficha de cada componente; admite ids, --mode y --preset
+npm run check:size # el JavaScript del build no pasa de su límite (también dentro de verify)
+npm run check:lib  # instala lo que salió de build:lib en un proyecto vacío y lo compila
 ```
 
 ## Qué incluye
 
-- **159 componentes documentados** en 17 familias, cada uno con playground interactivo, ejemplos con código, tabla de props y guías de uso.
-- **10 temas** (Azul, Índigo, Violeta, Esmeralda, Teal, Cian, Naranja, Rosa, Ámbar, Grafito), 4 escalas de radio, tipografía de cuerpo y títulos configurable (10 familias) y modo claro/oscuro/sistema, con exportación del tema como CSS estático. Cada tema deriva su propio gradiente de IA del color primario.
+- **258 componentes documentados** en 22 familias, cada uno con playground interactivo, ejemplos con código, tabla de props y guías de uso.
+- **10 temas** (Azul, Premium, Premium Jade, Premium Platino, Índigo, Violeta, Esmeralda, Teal, Cian y Rojo), 4 escalas de radio, tipografía de cuerpo y títulos configurable (10 familias) y modo claro/oscuro/sistema, con exportación del tema como CSS estático. Cada tema deriva su propio gradiente de IA del color primario.
 - Páginas de fundamentos: temas, colores y tokens, tipografía, radios y sombras, iconos, motion y punteros.
 - Guías: **Empezar** (cómo usar el sistema, flujo de trabajo, trabajar con la IA) y **Patrones** (botones, modales y drawers, estados y feedback, formularios).
 - Guía de theming en [docs/THEMING.md](docs/THEMING.md).

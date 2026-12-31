@@ -54,7 +54,7 @@ export function useCampaignsTable({ onOpen }: { onOpen: (item: Campaign) => void
           <button type="button" onClick={() => onOpen(item)} className="truncate text-left font-semibold text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50" data-testid="campaign-open">
             {item.name}
           </button>
-          <span className="truncate text-xs text-text-muted">
+          <span className="truncate text-ui text-text-muted">
             {[t("campaigns.row.people", { count: formatNumber(item.recipients) }), item.couponCode ? t("campaigns.row.coupon", { code: item.couponCode }) : null].filter(Boolean).join(" · ")}
           </span>
         </span>
@@ -65,7 +65,7 @@ export function useCampaignsTable({ onOpen }: { onOpen: (item: Campaign) => void
       cell: (item) => (
         <span className="flex w-36 flex-col items-start gap-1">
           <StatusBadge vocabulary={PHASE_VARIANT} status={item.phase} label={t(PHASE_KEYS[item.phase])} />
-          <span className="text-xs text-text-muted">{phaseDetail(item)}</span>
+          <span className="text-ui text-text-muted">{phaseDetail(item)}</span>
           {item.phase === "running" && <Progress value={(item.windowDay / RESULT_WINDOW_DAYS) * 100} className="h-1 w-full" aria-label={phaseDetail(item)} />}
         </span>
       ),
@@ -80,7 +80,7 @@ export function useCampaignsTable({ onOpen }: { onOpen: (item: Campaign) => void
         ) : (
           <span className="flex flex-col items-end">
             <span>{formatNumber(item.results.sent)}</span>
-            {item.results.failed > 0 && <span className="text-xs text-text-muted">{t("campaigns.row.failed", { count: formatNumber(item.results.failed) })}</span>}
+            {item.results.failed > 0 && <span className="text-ui text-text-muted">{t("campaigns.row.failed", { count: formatNumber(item.results.failed) })}</span>}
           </span>
         ),
     },
@@ -92,7 +92,7 @@ export function useCampaignsTable({ onOpen }: { onOpen: (item: Campaign) => void
         launched(item) ? (
           <span className="flex flex-col items-end">
             <span className="font-semibold text-text-primary">{formatNumber(item.results.bookedClients)}</span>
-            <span className="text-xs text-text-muted">{t("campaigns.row.rateExtra", { pct: pct(item.results.bookedClients, item.results.sent), extra: formatNumber(item.results.extraClients) })}</span>
+            <span className="text-ui text-text-muted">{t("campaigns.row.rateExtra", { pct: pct(item.results.bookedClients, item.results.sent), extra: formatNumber(item.results.extraClients) })}</span>
           </span>
         ) : (
           dash

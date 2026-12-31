@@ -11,7 +11,7 @@ const at = (date: number, hours: number) => new Date(2026, 11, date, hours);
 
 test("DayStrip: dice el punto, y un día cerrado no se elige", async () => {
   const onChange = jest.fn();
-  await renderVaho(<DayStrip first={MONDAY} count={7} value={MONDAY} onChange={onChange} marked={new Set(["2026-12-22"])} isDayDisabled={(day) => day.getDay() === 0} />);
+  await renderVaho(<DayStrip first={MONDAY} count={7} value={MONDAY} onValueChange={onChange} marked={new Set(["2026-12-22"])} isDayDisabled={(day) => day.getDay() === 0} />);
   await fireEvent.press(screen.getByLabelText(/^domingo, 27/));
   await fireEvent.press(screen.getByLabelText(/^lunes, 21/));
   expect(onChange).not.toHaveBeenCalled();
@@ -34,14 +34,14 @@ test("TimeSlotGroups: esconde la franja vacía y no repite la elegida", async ()
 
 describe("TimeSlotPicker", () => {
   // El lunes hay de 9 a 12; el martes, nada.
-  const props = { onChange: jest.fn(), startDate: MONDAY, startHour: 9, endHour: 14, slotMinutes: 60, hideUnavailable: true, isSlotDisabled: (date: Date) => date.getDate() === 22 || date.getHours() >= 12 };
+  const props = { onValueChange: jest.fn(), startDate: MONDAY, startHour: 9, endHour: 14, slotMinutes: 60, hideUnavailable: true, isSlotDisabled: (date: Date) => date.getDate() === 22 || date.getHours() >= 12 };
 
   test("al elegir devuelve el día con su hora y anuncia las libres", async () => {
     const announce = jest.spyOn(AccessibilityInfo, "announceForAccessibility").mockImplementation(() => undefined);
     await renderVaho(<TimeSlotPicker {...props} value={null} />);
     expect(screen.getAllByLabelText(/m\.$/)).toHaveLength(3);
     await fireEvent.press(screen.getByLabelText(/^10:00/));
-    expect(props.onChange).toHaveBeenCalledWith(at(21, 10));
+    expect(props.onValueChange).toHaveBeenCalledWith(at(21, 10));
     await fireEvent.press(screen.getByLabelText(/^martes, 22/));
     expect(announce).toHaveBeenLastCalledWith("Sin horas libres");
     expect(screen.getByText("Sin horas libres este día.")).toBeTruthy();

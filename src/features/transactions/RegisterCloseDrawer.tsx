@@ -329,7 +329,7 @@ function CashMovements({ branchId, date, movements, formatMoney, formatTime }: {
                 <span className="truncate">{item.reason}</span>
                 {item.expenseId && <Badge variant="neutral" className="shrink-0">{t("transactions.register.pettyCashTag")}</Badge>}
               </span>
-              <span className="shrink-0 text-xs tabular-nums text-text-muted">
+              <span className="shrink-0 text-ui tabular-nums text-text-muted">
                 {item.type === "in" ? "+" : "−"}
                 {formatMoney(item.amount)} · {formatTime(item.at)} · {item.by}
               </span>
@@ -359,7 +359,7 @@ function CashMovements({ branchId, date, movements, formatMoney, formatTime }: {
                 <Checkbox checked={asExpense} onCheckedChange={(checked) => setAsExpense(checked === true)} className="mt-0.5" />
                 <span>
                   <span className="text-text-primary">{t("transactions.register.pettyCash")}</span>
-                  <span className="block text-xs text-text-muted">{t("transactions.register.pettyCashHint")}</span>
+                  <span className="block text-ui text-text-muted">{t("transactions.register.pettyCashHint")}</span>
                 </span>
               </label>
               {asExpense && (

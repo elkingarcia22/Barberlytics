@@ -1,13 +1,15 @@
-import { router } from "expo-router";
-import { ScrollView } from "react-native";
 
 import { ProcessCenter } from "~/vaho/app-shell";
+import { ScreenScroll } from "~/vaho/overlays";
+import { useVahoTheme } from "~/vaho/theme";
+import { goBack } from "~/vaho/navigation/goBack";
 
 /** La hoja de «Procesos», desde la cabecera. */
 export default function ProcessesRoute() {
+  const { theme } = useVahoTheme();
   return (
-    <ScrollView className="flex-1 bg-background" contentContainerClassName="p-page" contentInsetAdjustmentBehavior="automatic">
-      <ProcessCenter onBeforeAction={() => router.back()} />
-    </ScrollView>
+    <ScreenScroll style={{ backgroundColor: theme.colors.background }}>
+      <ProcessCenter onBeforeAction={goBack} />
+    </ScreenScroll>
   );
 }

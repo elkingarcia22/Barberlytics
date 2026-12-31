@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DEFAULT_WINDOW_DAYS } from "@/lib/booking/window";
 import { bookingAppearanceSchema, GENERAL_BOOKING_APPEARANCE } from "@/lib/booking/appearance";
 import { GATEWAY_PROVIDERS, type GatewayProvider } from "./gatewayProviders";
 import { defaultWeekHours } from "@/features/branches/branchHours";
@@ -34,6 +35,8 @@ export const bookingSchema = z.object({
   minNotice: z.number(),
   minNoticeUnit: z.enum(["minutes", "hours", "days"]),
   slotInterval: z.number(),
+  /** Cuántos días hacia delante puede reservar un cliente. */
+  windowDays: z.number().int().min(1).max(365).default(DEFAULT_WINDOW_DAYS),
   surge: z.object({ enabled: z.boolean(), occupancy: z.number(), increase: z.number(), increaseType: z.enum(["percent", "amount"]) }),
   waitlist: z.object({ acceptMinutes: z.number(), arriveMinutes: z.number() }),
   paymentMethods: z.object({ card: z.boolean(), payAtShop: z.boolean() }),
@@ -64,7 +67,7 @@ export type PricingSettings = z.infer<typeof pricingSchema>;
 export const tipOptionSchema = z.object({ id: z.string(), type: z.enum(["percent", "amount"]), value: z.number() });
 export type TipOption = z.infer<typeof tipOptionSchema>;
 
-export const tipsSchema = z.object({ options: z.array(tipOptionSchema), defaultId: z.string().nullable(), checkout: z.enum(["unset", "amount", "percent", "both"]) });
+export const tipsSchema = z.object({ options: z.array(tipOptionSchema), defaultId: z.string().nullable(), checkout: z.enum(["unset", "amount", "percent", "both"]), firstTab: z.enum(["percent", "amount"]).nullable().default(null) });
 export type TipsSettings = z.infer<typeof tipsSchema>;
 
 /* -------------------------------------------------------------- marketing */
@@ -142,13 +145,15 @@ export type PayrollCycleSettings = z.infer<typeof payrollCycleSchema>;
 
 /* ----------------------------------------------------------------- avisos */
 
-/** Hasta tres recordatorios al cliente, cada uno a tantas horas de la cita. */
-export const MAX_REMINDERS = 3;
+/** Hasta cinco recordatorios al cliente, cada uno a tantas horas de la cita. */
+export const MAX_REMINDERS = 5;
 export const DEFAULT_REMINDER_HOURS: readonly number[] = [24, 2];
 export const notificationsSchema = z.object({
   toggles: z.record(z.string(), z.boolean()),
   thresholds: z.record(z.string(), z.number()),
   reminderHours: z.array(z.number().int().min(1).max(168)).max(MAX_REMINDERS).optional(),
+  /** Por dónde más sale cada recordatorio, en el mismo orden que las horas. WhatsApp sale siempre que esté encendido. */
+  reminderChannels: z.array(z.object({ email: z.boolean(), sms: z.boolean() })).max(MAX_REMINDERS).optional(),
 });
 export type NotificationSettings = z.infer<typeof notificationsSchema>;
 
@@ -157,10 +162,16 @@ export type NotificationSettings = z.infer<typeof notificationsSchema>;
 export const companySchema = z.object({ name: z.string(), legalName: z.string(), identification: z.string(), website: z.string(), phone: z.string(), country: z.string() });
 export type CompanySettings = z.infer<typeof companySchema>;
 
+/** Al día, en prueba, vencido o sin pagar todavía. */
+export const planStatusSchema = z.enum(["active", "trial", "expired", "unpaid"]);
+export type PlanStatus = z.infer<typeof planStatusSchema>;
+
 export const billingSchema = z.object({
-  plan: z.object({ name: z.string(), cycle: z.enum(["monthly", "annual"]), price: z.number(), nextInvoiceAt: z.string() }),
+  plan: z.object({ name: z.string(), cycle: z.enum(["monthly", "annual"]), price: z.number(), nextInvoiceAt: z.string(), status: planStatusSchema.default("active") }),
   details: z.object({ name: z.string(), address: z.string(), city: z.string(), state: z.string(), email: z.string() }),
   method: z.object({ brand: z.string(), last4: z.string() }),
+  /** Las tarjetas guardadas por la pasarela: de cada una solo se conocen la marca y los cuatro últimos. */
+  methods: z.array(z.object({ id: z.string(), brand: z.string(), last4: z.string(), isDefault: z.boolean() })).default([]),
   invoices: z.array(z.object({ id: z.string(), concept: z.string(), total: z.number(), date: z.string() })),
 });
 export type BillingSettings = z.infer<typeof billingSchema>;
@@ -190,6 +201,10 @@ export const branchSchema = z.object({
   /** Con qué pasarela cobra en línea; sin ella, la reserva solo deja pagar en la barbería. */
   gatewayId: z.string().nullable().default(null),
   description: z.string(),
+  /** Su ficha en Google Maps; vacío, la reserva abre la dirección. */
+  googleMaps: z.string().default(""),
+  /** Hasta cinco: las ve el cliente al reservar. */
+  photos: z.array(z.string()).default([]),
   /** Cuándo abre cada día; sin él (datos viejos), lunes a sábado de 9 a 7. */
   hours: weekHoursSchema.default(defaultWeekHours()),
   status: z.enum(["active", "inactive"]),
@@ -197,6 +212,8 @@ export const branchSchema = z.object({
   teamSize: z.number().optional(),
 });
 export type Branch = z.infer<typeof branchSchema>;
+export const branchSummarySchema = z.object({ customers: z.number(), team: z.number(), plan: z.string(), licenseUntil: z.string() });
+export type BranchSummary = z.infer<typeof branchSummarySchema>;
 export type BranchInput = Omit<Branch, "id" | "status" | "createdAt" | "teamSize">;
 
 export const closureSchema = z.object({ id: z.string(), startDate: z.string(), endDate: z.string(), branchIds: z.array(z.string()), description: z.string() });
@@ -207,13 +224,14 @@ export const taxGroupSchema = z.object({ id: z.string(), name: z.string(), taxes
 export type TaxGroup = z.infer<typeof taxGroupSchema>;
 export type TaxGroupInput = Omit<TaxGroup, "id">;
 
-export const deviceSchema = z.object({ id: z.string(), name: z.string(), serial: z.string(), tpn: z.string(), hasAuthKey: z.boolean() });
+export const deviceSchema = z.object({ id: z.string(), name: z.string(), serial: z.string(), tpn: z.string(), hasAuthKey: z.boolean(), /** La sucursal donde está; `null` = sirve en todas. */ branchId: z.string().nullable().default(null) });
 export type Device = z.infer<typeof deviceSchema>;
 export interface DeviceInput {
   name: string;
   serial: string;
   tpn: string;
   authKey: string;
+  branchId: string | null;
 }
 
 export const CURRENCIES: readonly string[] = ["USD", "COP", "MXN", "EUR"];

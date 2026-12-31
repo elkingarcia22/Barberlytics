@@ -43,7 +43,7 @@ function DemoValue({ row, copied, onCopy }: { row: DemoRow; copied: boolean; onC
           {row.label}
         </Text>
         {row.note && (
-          <Text size="xs" tone="muted">
+          <Text size="ui" tone="muted">
             {row.note}
           </Text>
         )}
@@ -63,7 +63,7 @@ function DemoValue({ row, copied, onCopy }: { row: DemoRow; copied: boolean; onC
           <ThemaIcon name={copied ? "check" : "copy"} size="xs" tone={copied ? "positive" : "muted"} className={cn(!copied && "opacity-60 group-hover:opacity-100")} />
         </button>
       ) : (
-        <Text size="xs" tone="secondary" className="shrink-0">
+        <Text size="ui" tone="secondary" className="shrink-0">
           {row.value}
         </Text>
       )}
@@ -150,7 +150,7 @@ export function DemoHints() {
       <PopoverContent align="end" className="w-[min(24rem,calc(100vw-2rem))] p-0">
         <div className="flex flex-col gap-0.5 border-b border-border px-4 py-3">
           <Text weight="semibold">{t("booking.preview.demoTitle")}</Text>
-          <Text size="xs" tone="muted">
+          <Text size="ui" tone="muted">
             {t("booking.preview.demoLead")}
           </Text>
         </div>

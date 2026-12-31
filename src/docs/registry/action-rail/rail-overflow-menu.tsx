@@ -187,6 +187,14 @@ ${archive}${danger}
     { name: "RailOverflowItem.blockedReason", type: "string | null", description: "Desactiva la fila y muestra el motivo como `title`." },
     { name: "RailOverflowItem.subItems", type: "readonly RailOverflowSubItem[]", description: "Sub-opciones; la fila abre otro popover en vez de ejecutar `onClick`." },
   ],
+  choose: {
+    when: ["La barra flotante tiene más acciones de las que caben."],
+    instead: [
+      { need: "El menú no está en la barra", use: "dropdown-menu" },
+      { need: "Son las acciones de una fila", use: "row-actions-menu" },
+      { need: "Son los ajustes de la barra", use: "rail-settings-menu" },
+    ],
+  },
   guidelines: {
     do: [
       "Pliega a partir de la sexta acción: cinco iconos aún se reconocen de un vistazo.",

@@ -32,8 +32,8 @@ export const NATIVE_CURSOR_DOCS: Readonly<Record<NativeCursorId, NativeCursorDoc
   "row-resize": { family: "tamano", name: "Alto de panel", says: "Sube o baja la división.", where: "Paneles uno encima del otro" },
 
   "context-menu": { family: "estado", name: "Menú contextual", says: "El clic derecho abre un menú.", instead: "Las filas y las citas tienen ese menú, pero el clic normal manda: conservan la mano." },
-  help: { family: "estado", name: "Ayuda", says: "Hay una explicación.", instead: "La ayuda se abre con un botón o un icono, y va con la mano." },
-  progress: { family: "estado", name: "En segundo plano", says: "Algo trabaja y puedes seguir.", instead: "Lo cuenta el centro de procesos de la cabecera." },
+  help: { family: "estado", name: "Ayuda", says: "Hay una explicación.", where: "Iconos de información de las cifras y de los mensajes de la cita: explican, no abren nada" },
+  progress: { family: "estado", name: "En segundo plano", says: "Algo trabaja y puedes seguir.", where: "Métricas y Clientes › Métricas, mientras llegan las cifras de otro periodo o filtro" },
   wait: { family: "estado", name: "Espera", says: "Nada responde hasta que termine.", instead: "Usa el skeleton o el estado de carga del botón." },
   none: { family: "estado", name: "Invisible", says: "El puntero desaparece.", instead: "En una pantalla de trabajo la persona se pierde. Solo sale en una demostración de esta doc." },
   cell: { family: "seleccion", name: "Celda", says: "Se seleccionan celdas, como en una hoja de cálculo.", instead: "Las tablas se marcan por filas, con casilla." },

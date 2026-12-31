@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ThemaIcon } from "@/icons/ThemaIcon";
@@ -11,15 +12,17 @@ export function AILoader({
   status = "thinking",
   className,
 }: AILoaderProps) {
+  const t = useT();
   const statusLabels: Record<string, string> = {
-    thinking: "Pensando…",
-    generating: "Escribiendo la respuesta…",
-    analyzing: "Revisando los datos…",
-    complete: "Listo",
-    error: "No pudimos terminar la respuesta",
+    thinking: t("ai.loader.thinking"),
+    generating: t("ai.loader.generating"),
+    analyzing: t("ai.loader.analyzing"),
+    complete: t("ai.loader.complete"),
+    error: t("ai.loader.error"),
   };
 
   const currentLabel = label || statusLabels[status];
+  const value = typeof progress === "number" ? Math.max(0, Math.min(100, Math.round(progress))) : null;
 
   if (variant === "inline") {
     return (
@@ -54,16 +57,16 @@ export function AILoader({
           )}
         </div>
         
-        {typeof progress === "number" ? (
+        {value !== null ? (
           <div className="space-y-2">
             <div className="relative h-2 w-full overflow-hidden rounded-full bg-muted">
                <div 
-                  className="h-full bg-ai-gradient transition-all duration-500 ease-out" 
-                  style={{ width: `${progress}%` }}
+                  className="h-full bg-ai-gradient transition-[width] duration-slow ease-out" 
+                  style={{ width: `${value}%` }}
                />
             </div>
-            <div className="flex justify-end text-[10px] font-black text-ai-gradient uppercase tracking-widest">
-              {Math.round(progress)}%
+            <div className="flex justify-end text-micro font-black text-ai-gradient uppercase tracking-widest">
+              {value}%
             </div>
           </div>
         ) : (

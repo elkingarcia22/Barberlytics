@@ -1,8 +1,107 @@
 # Cambios de Vaho
 
+## 2026-12-31
+
+- Se cierra deslizando — En pantalla chica, el menú se cierra al empujarlo hacia la izquierda, además de tocar fuera. [AppSidebar]
+- Leídas y no leídas — Las notificaciones se separan en dos pestañas, con cuántas hay en cada una. Abre en «No leídas», donde está «Marcar todo como leído». [AppHeader]
+
+## 2026-12-30
+
+- **Rompe** · En pantalla chica, una fila — Se van el «⋯» de la cabecera y el botón redondo: buscar, filtros, «⋮» y la principal van juntos, en iconos, al lado del título. La agenda conserva el botón redondo con `roundPrimary`. Qué hacer: Pon `hostsScreenActions` en la DataListBlock de la pantalla para que la fila salga con su buscador. Si la pantalla lo llena todo, usa `roundPrimary`. [DataListActionRail]
+- **Rompe** · Solo en la agenda — En las demás pantallas la principal va en la fila de acciones, al lado del título. Qué hacer: DataListActionRail ya no lo pone solo: pídelo con `roundPrimary`. [ActionFab]
+- Piezas nuevas (1): CompactActionsRow
+- Tamaño de 13 px y grises más claros de leer — `size="ui"` es el de las descripciones. `secondary` y `muted` se acercan al color principal en todos los temas. [Text]
+- Crea lo que no está — Con `onCreate` se elige entre los que ya hay o se crea el nuevo al escribirlo, sin salir del campo. [SearchableSelect]
+- Solo la lista — Con `spectrum={false}` se elige entre las muestras y nada más: así se pone el color de un servicio. [ColorPicker]
+- Desde una hoja, pregunta la misma hoja — Bajo 1024 px ya no sale una alerta encima de otra ventana. La pregunta sube en el pie de la hoja y lo demás se atenúa. [ConfirmDialog]
+- Lo de adentro entra de lado — En pantalla chica, una hoja sube desde abajo. La pantalla de detalle, el segundo paso y las páginas de `compactBack` entran desde la derecha y vuelven por ahí. [DrawerShell]
+- Pestañas fijas bajo el título — Con `tabs`, las pestañas quedan fuera del scroll: al bajar por el contenido siguen a la vista. [DrawerShell, SidePanelShell]
+- La descripción sube a 13 px — Debajo del nombre se leía pequeño y apagado. El gris también se acerca al color principal. [ListItem]
+- La etiqueta pesa igual que en Field — Junto a otros campos, la etiqueta de la fecha se ve del mismo grosor. [DatePicker]
+- El calendario habla tu idioma — Los meses y los días salen en el idioma de la app; antes, siempre en inglés. [DateRangePicker]
+- Un color propio — El `color` de una cita o de un tramo admite `#RRGGBB`, además del índice de la paleta. Así se pinta el color que se le puso a cada servicio. [ResourceDayGrid]
+- Con categoría — `category` dice de qué trata la sugerencia, en un badge de la esquina. [AIInsightCard]
+- En el teléfono, entra de lado — En una ventana de pantalla chica recorre todo el ancho desde la derecha. Al volver, regresa por la izquierda y a la misma altura. [PanelSubpage]
+- La descripción se lee mejor — La línea bajo el título y la referencia de `Stat` pasan de 12 a 13 px. [InfoCard]
+- La descripción se lee mejor — Pasa de 12 a 13 px, como el resto del texto secundario. [ActionTile]
+- En el teléfono, las acciones en una fila — Debajo de las pestañas o, en una ficha, encima. Se fueron el «⋯» de la cabecera y el botón redondo. [ModuleShell]
+- Todo al lado del título — En el teléfono, buscar, filtros, «⋮» y la acción principal van en iconos junto al título. El campo de buscar sale al tocar su icono. Las acciones de la pantalla llegan con `hostsScreenActions`. [DataListBlock]
+
+## 2026-12-29
+
+- Solo el icono — `iconOnly` quita el texto del botón cuando la fila no tiene sitio: el nombre pasa al tooltip y el número, a la esquina. [FilterPanel]
+- Se abre en la misma tarjeta — La lista va como `children` y el campo es su cabecera. Antes eran dos tarjetas, cada una con su título. [PanelField]
+- Un solo scroll y sin segunda cabecera — Dentro de un PanelField no repite título ni cierre. Se desplaza el panel y el pie queda a la vista. `note` dice lo que hay que saber antes de elegir. [InlineList]
+- El foco solo al abrirse — Con la columna abierta, la página puede repintarse sin que el panel recupere el foco: un filtro abierto al lado ya no se cierra al marcar una opción. [SidePanelShell]
+- Registros en tarjetas — `ListItemGroup records` da a cada fila su tarjeta en el teléfono: el nombre arriba, el estado al pie y, enfrente, `footer`. Los menús y selectores siguen en un bloque. [ListItem]
+- Con el dedo — En pantalla chica, mantener el dedo abre las acciones en la hoja de abajo, la misma del «⋮». `holdToOpen` lo apaga si la pieza ya tiene su gesto de mantener. [RowContextMenu]
+- Deja sitio a los botones — En size="touch" la fecha va en letra pequeña y las flechas son redondas: caben tres botones a su lado en un teléfono de 360 px. [PeriodStepper]
+- Todo, también con el dedo — Dejar pulsada una tarjeta abre las acciones del clic derecho, con «Cambiar duración» para sacar las asas; las cobradas también las abren. En la app se mueven los bloqueos, se pasa de columna arrastrando de lado, se estira con `onEventResize`, la agenda corre sola en los bordes, `resourceActions` da acciones a cada persona y `offHours` deja agendar fuera de la jornada. [ResourceDayGrid]
+- Todo el equipo en el teléfono — `minColumnWidth` angosta las columnas para ver a más de una persona y recorrerlas de lado. En la app, `sideBySide` hace lo mismo y `presets` suma «Trabajando» y «Todo el equipo» a la tira. [ResourceDayGrid]
+- Llena la pantalla y cuenta lo filtrado — `fill` reparte el alto entre las semanas y `edgeToEdge` quita la caja. Solo salen las semanas que tocan el mes. Con `figure`, cada día dice cuántas citas cumplen un filtro en lugar del porcentaje. En una celda estrecha los datos van en una ficha separada de las líneas, más intensa cuanto más lleno está el día. [MonthOccupancyGrid]
+- Menos alto en el teléfono — `phone="none"` quita las cifras de la lista cuando ya están en Métricas: Clientes, Campañas, Servicios, Productos y Equipo. En Transacciones, Gastos y Nómina van en una línea, con las tres primeras. [MetricSummary]
+- Tarjetas en el teléfono — Por debajo de 1024 px cada registro es una tarjeta, no una fila de un bloque. El estado va al pie. [DataListBlock]
+- Sin resultados, otra salida — `noMatch.action` recibe lo buscado: Clientes ofrece crear a la persona con ese celular. [DataListBlock]
+- Una sola tarjeta — La lista se abre dentro del campo, sin otro título ni otro scroll. [PickerField]
+- El pie sabe qué se busca — `footer` puede ser una función: recibe lo escrito, para crear a quien no apareció con eso ya puesto. [PickerField]
+
+## 2026-12-28
+
+- **Rompe** · Búsqueda y avisos junto al avatar en el celular — La búsqueda y las notificaciones salen de la hoja de la cuenta y quedan a un toque. Ayuda, procesos y comentarios pasan al menú, encima de «Enviar comentarios». Qué hacer: `accountRows` de la configuración ahora es `menuRows`, y `AccountSheetRow` es `ShellMenuRow`. [AppHeader]
+- Piezas nuevas (1): RichTextEditor
+- Se ve cuál está elegida — La pestaña de vista lleva el tinte de marca con su borde. Antes, dentro de un panel, su fondo desaparecía. [Tabs]
+- Se ve cuál está elegido — El sólido lleva el tinte de marca con su borde. Antes, dentro de un panel, el fondo del elegido desaparecía y solo cambiaba el color de la letra. [SegmentedControl]
+- También en la página — Con `variant="inline"` se escribe en un campo grande y los resultados salen debajo, sin ventana. La estrena el Inicio de la documentación. [GlobalSearch]
+- La aplicación busca con motor propio — Encuentra también clientes, equipo, servicios y productos, solo los que tu rol puede ver. Entiende sinónimos y errores al escribir. Las pantallas van primero y la ayuda, al final. [GlobalSearch]
+- Enter abre lo primero — Con un motor queda marcado siempre el primer resultado. Preguntar a Clipper va al final, salvo que lo escrito sea una pregunta. Una persona puede llevar su foto con `media`. [GlobalSearch]
+- Se puede apagar — `disabled` calla el menú sin desmontar la fila: la agenda lo usa mientras se arrastra una cita. [RowContextMenu]
+- Las salidas de cada etapa — Con exit, cuántos se salen en cada parada va dentro del dibujo y no en una lista aparte. [JourneyLoop]
+- El mes empuja, no tapa — `picker.panel` deja que la pantalla pinte el calendario debajo de la fila. En la agenda del teléfono, tocar la fecha despliega el mes y baja la agenda, en la web y en la app. [PeriodStepper]
+- La cabecera se toca — `onResourceClick` abre lo que representa una columna sin menú: en la semana de una persona, ese día. [ResourceDayGrid]
+- Recibe lo que viene de fuera — Con `useScheduleCarry` se lleva a alguien de una lista hasta un hueco (`onEventDropIn`, `dropInRef`); y la zona de fuera se marca con `data-schedule-over` mientras se le lleva una tarjeta encima. [ResourceDayGrid]
+- De a 15 minutos y con el dedo — Las tarjetas se mueven y se estiran de a 15 minutos (`dragMinutes`), también desde arriba y con el dedo. Los bloqueos se arrastran igual, `onEventDropOut` avisa si se sueltan fuera y hay marcas para quien no eligió barbero, la actitud y el bloqueo. [ResourceDayGrid]
+- Días en alerta — `alert` pone el porcentaje en rojo con su icono cuando el día pide atención; lo decide quien trae los datos. [MonthOccupancyGrid]
+- El icono de información lleva el puntero de ayuda — Con el ratón, el puntero dice que ahí hay una explicación y no una acción. [MetricCard]
+- Un control junto al rótulo de un grupo — Un grupo del árbol admite `action`, por ejemplo un filtro de lo que cuelga debajo, y una fila hija admite `badge`. Con `badgeIcon` la marca es un icono que sale al pasar por la fila, con su texto al pasar por él. [AppSidebar]
+- Sucursal y rol a la vista en el celular — En pantalla chica, el avatar lleva al lado la sucursal y el rol activos, como en el escritorio. Al tocarlo se abre la cuenta, donde cada uno se cambia en su propia fila. [AppHeader]
+- Una segunda salida — `secondary` pone debajo del principal otra forma de terminar lo mismo: agendar y pasar a cobrar. [TaskPanel]
+
 ## 2026-12-24
 
+- **Rompe** · El nombre es obligatorio — TypeScript pide `aria-label`, `aria-labelledby` o, si la cifra ya está al lado, `aria-hidden`. Qué hacer: Agrega `aria-label` con lo que mide la barra, o `aria-hidden` si el número ya está escrito junto a ella. [Progress]
+- **Rompe** · El nombre es obligatorio — TypeScript pide `aria-label`, `aria-labelledby` o `thumbLabels`: sin nombre, el tirador se anunciaba solo con su número. Qué hacer: Agrega `aria-label` al control, o `thumbLabels` con un nombre por tirador en un rango. [Slider]
+- **Rompe** · El puntero de siempre — En un espacio libre sale la mano del sistema: las tijeras se retiran. Qué hacer: `intent` y la clase `cursor-book` ya no existen: quítalos. [ResourceDayGrid]
+- Las capas, con nombre — Usa `z-dialog` en vez de un `z-50` corregido con `!important` desde la hoja global. Si le pasas tu propio `z-*` por `className`, ahora se respeta. [Dialog, Sheet]
+- Las capas, con nombre — Usa `z-popover` en vez de un `z-50` corregido con `!important` desde la hoja global. Si le pasas tu propio `z-*` por `className`, ahora se respeta. [DropdownMenu, Popover, Tooltip]
+- Se recorre con el teclado — Si se desborda y no tiene nada enfocable dentro, entra en el orden de Tab. [PageShell, ScrollArea, Table]
+- Se traduce con la app — Los textos que trae de fábrica salen de `useT`: en inglés ya no aparecen en español. Si pasas los tuyos, ganan igual que antes. [AIInsightCard, AILoader, ConfirmDialog, FilterBar, FilterPanel, InputOtp, Kanban, MetricCard, MultiSelect, Resizable, SaveIndicator, SearchableSelect, SingleSelect, Sortable, StatusBadge, StatusBadge (animado), Tabla configurable]
+- Nombre propio — Admite `id` y `aria-label`; sin ellos se anuncia con su `placeholder`. [SearchableSelect]
+- En una columna, la tarjeta se acuesta — Icono, texto y badge van en una fila: en el teléfono caben más opciones y la descripción se lee entera. [CardSelection]
+- Una parada por tarjeta — La tarjeta entera es la casilla: antes el Tab pasaba dos veces por cada opción. [CheckboxCardGroup]
+- Una dirección larga se lee entera — El campo que no se abre baja de línea en vez de cortar el texto. [PanelField]
+- Sin su botón — Con `hideTrigger` la abre un botón propio de la pantalla, con `openGlobalSearch()`. [GlobalSearch]
+- Se puede decir que no sirvió — Con un motor que recibe avisos, bajo la respuesta sale «No me sirvió». Lo que no tuvo respuesta también le llega. [GlobalSearch]
+- La ventana también está en inglés — Pestañas, avisos y botones salen en el idioma de la app. Antes solo cambiaba el campo. [GlobalSearch]
+- La respuesta trae su código — Con `engine`, una respuesta puede llevar `code`: se ve debajo del texto y «Copiar código» lo copia sin cerrar la búsqueda. [GlobalSearch]
+- Se nota que hay más pestañas — Cuando la tira no cabe, se desvanece por el lado en que sigue. [ThemaTabs]
+- Los nombres ya no se montan — En una caja angosta, cada pestaña conserva el ancho de su nombre y la tira se desliza. Antes pasaba solo en pantalla chica. [ThemaTabs]
+- Un solo panel en toda la app — Al abrirse cierra el que hubiera: otro panel, el chat o Clipper. Un `DrawerShell` abierto encima lo tapa y lo devuelve al cerrarse, con lo escrito. [SidePanelShell]
+- Se lee la fecha elegida — El botón se anuncia con la etiqueta y el valor; antes solo con la etiqueta. [DatePicker, DateRangePicker]
+- Cada fecha es su botón — El lector oye la fecha elegida junto a su etiqueta y qué panel está abierto. [DualDateRangePicker]
+- La etiqueta nombra el campo — El botón se anuncia con su etiqueta o, si no hay, con su `placeholder`. [MonthPicker, QuarterSelector]
+- Etiqueta de fuera — `aria-labelledby` lo enlaza con una etiqueta que no pinta él. [PeriodSelector]
 - Separados con el dedo — En `toolbar`, las flechas, la fecha y «Hoy» se separan en pantallas táctiles: cada uno responde en 44 px sin tapar al vecino. [PeriodStepper]
+- Un solo estado para el lector — Cada día dice si está elegido con `aria-checked`; antes repetía `aria-pressed`, que una opción no admite. [DayStrip]
+- A media fila, el texto cabe — En el teléfono, el rótulo y la nota de una tarjeta a media fila ocupan hasta tres líneas en vez de cortarse. [MetricCard]
+- Cifras legibles en claro — El texto de cada banda baja de tono hasta 4,5:1 sobre su fondo. [HeatmapMatrix]
+- Bloqueada, dice por qué — Al tocarla sale un aviso con el motivo, como en la app. Antes estaba en un `title` que el dedo no abre. [ActionFab]
+- El agente se llama Clipper — El conmutador y el rail dicen «Clipper» en vez de «Agente IA», igual que el botón y el panel. [AppSidebar, SidebarIconRail]
+- Se nota cuál está elegido — El conmutador entre trabajo y Clipper va en una sola línea, con el elegido en color de marca, el mismo para los dos. [AppSidebar, SidebarIconRail]
+- Un solo degradado, en el contenedor — Dentro de un panel lateral o de un cajón ya no pinta caja ni tinte: el color lo lleva el contenedor entero, según `tone`. [PanelCard]
+- Acciones fuera de la casilla — La casilla cubre la tarjeta y las acciones van encima: ya no hay botones dentro de otro control. [PreviewCard]
+- Luz, no mancha, en claro — En claro el halo usa el primario encendido (`--color-brand-glow-hsl`); con el primario tal cual, oscuro, se leía como una sombra. En oscuro no cambia. [Halo]
+- Humo más vivo en claro — En claro, el humo sube la luz del color de marca y deja huecos entre los jirones; antes salía beige. En oscuro no cambia. [Vapor]
+- Cabeceras con menos botones — La principal, una secundaria y Clipper; lo demás, en «⋮». Vale para `PageActions` y `ScreenActions`. [ModuleShell]
 
 ## 2026-12-23
 
@@ -48,6 +147,8 @@
 - La misma onda en la app — En el teléfono la voz se mueve igual que en la web. Antes salía un orbe. [ChatVoiceMode]
 - El icono se lee — Va oscuro sobre el dorado, como en la app. Antes salía blanco y se perdía. [ActionFab]
 - Cabe en el teléfono — El margen es el de la pantalla y el campo de búsqueda solo sale en escritorio. [Header]
+- Saltar al contenido — Lo primero del Tab lleva a la pantalla sin recorrer el menú, y todo control del marco enseña su foco. [AdminShell]
+- Un solo menú para el teclado — El rail o el panel que no se ve queda inerte, igual que una sección plegada. Plegar con el teclado lleva el foco al botón de desplegar. [AppSidebar]
 - El error se lee entero — Lo que falló ocupa las líneas que necesite. [ProcessCenter]
 - Se apila en pantalla chica — Con menos de 480 px de ancho, los paneles en fila van uno encima del otro. `stackUnder` cambia la medida. [Resizable]
 - Tres por fila en el teléfono — Las miniaturas van de a tres, los nombres ocupan dos líneas y la marca de elegir se ve sin puntero. [ImageGrid]
@@ -56,7 +157,7 @@
 - La descripción, a lo ancho — Bajo 1024 px va debajo del título y del botón, no en una columna estrecha. [SectionHeader]
 - Llega `phoneDescription` — En el teléfono, la descripción puede ser otra o no salir. [PageHeader]
 - Descripción entera en el teléfono — Bajo 1024 px la descripción salta de línea en vez de cortarse. [PageHeader]
-- La pantalla, distinta en el teléfono — Llegan `PageActions`, `phoneDescription` y `back`: por debajo de 1024 px hay un botón redondo, un «⋯» y «Atrás», y la línea bajo el título solo sale si dice algo. El escritorio no cambia. [ModuleShell]
+- La pantalla, distinta en el teléfono — Llegan `PageActions`, `phoneDescription` y `back`. Por debajo de 1024 px hay un botón redondo, un «⋯» y «Atrás». La línea bajo el título solo sale si dice algo. El escritorio no cambia. [ModuleShell]
 - De dos en dos en el teléfono — Bajo 1024 px van dos por fila; si son impares, la primera a lo ancho. En media fila no salen el icono ni la gráfica del lado. [MetricRow]
 - Su forma en el teléfono — compactAs la abre como hoja completa (una venta) o como pantalla (los huecos del día). Con la letra grande, el botón de abajo pasa a dos líneas. [TaskPanel]
 

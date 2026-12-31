@@ -16,7 +16,7 @@ import { QueryBoundary } from "@/lib/query";
 import { useCompactViewport } from "@/lib/viewport";
 import { ScreenActions } from "@/components/app-shell";
 import { railFilterAction, type RailActionSpec } from "@/components/action-rail";
-import { DataListBlock, FilterTiles, MetricRow, ModuleShell } from "@/components/blocks";
+import { DataListBlock, FilterTiles, MetricSummary, ModuleShell } from "@/components/blocks";
 import { MetricRing } from "@/components/charts";
 import { ListItem } from "@/components/data-display/ListItem";
 import { AttentionCenter, EmptyState } from "@/components/feedback";
@@ -24,13 +24,15 @@ import { ConfirmDialog } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
 import { useAccess } from "@/features/access";
 import { catalogAccess } from "@/features/catalog/catalogAccess";
+import { sortCatalog, type CatalogSort } from "@/features/catalog/catalogSort";
+import { sortableCells } from "@/features/catalog/sortableCells";
 import { CatalogHomeSkeleton, type PulseSlot } from "@/features/catalog/CatalogHomeSkeleton";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { useBranchId } from "@/features/team/teamUtils";
 import { InventoryView } from "./InventoryView";
 import { ProductCategoriesDrawer } from "./ProductCategoriesDrawer";
 import { ProductFormDrawer } from "./ProductFormDrawer";
-import { ALL, PRODUCT_ALERTS, categoryName, parseCategory, productCells, productColumns, productsPulse, type ProductAlertId } from "./productsHome";
+import { ALL, PRODUCT_ALERTS, categoryName, parseCategory, PRODUCT_DESC_FIRST, productCells, productSortValues, productColumns, productsPulse, type ProductAlertId } from "./productsHome";
 import { ProductActiveBadge, ProductGlyph } from "./productsShared";
 import { useProductsQuery, useRemoveProduct, useSetProductsActive } from "./queries";
 import type { CatalogProduct, ProductsCatalog } from "./types";
@@ -146,12 +148,17 @@ function ProductsHome({ catalog, branchId }: { catalog: ProductsCatalog; branchI
   const access = useAccess();
   const can = React.useMemo(() => catalogAccess(access, "products"), [access]);
   const columns = React.useMemo(() => productColumns(t, { money: can.seesMoney }), [t, can.seesMoney]);
-  const cells = React.useMemo(() => productCells(t, { categories, formatMoney, formatPercent }), [t, categories, formatMoney, formatPercent]);
+  const [sort, setSort] = React.useState<CatalogSort | null>(null);
+  const sortValues = React.useMemo(() => productSortValues(categories), [categories]);
+  const cells = React.useMemo(
+    () => sortableCells(productCells(t, { categories, formatMoney, formatPercent }), { sort, onSort: setSort, values: sortValues, descFirst: PRODUCT_DESC_FIRST }),
+    [t, categories, formatMoney, formatPercent, sort, sortValues]
+  );
 
   const pool = React.useMemo(() => items.filter((item) => category === ALL || item.categoryId === category), [items, category]);
   const pulse = React.useMemo(() => productsPulse(pool), [pool]);
   const preset = PRODUCT_ALERTS.find((item) => item.id === alert);
-  const filtered = React.useMemo(() => pool.filter((item) => !preset || preset.matches(item)), [pool, preset]);
+  const filtered = React.useMemo(() => sortCatalog(pool.filter((item) => !preset || preset.matches(item)), sort, sortValues), [pool, preset, sort, sortValues]);
 
   const marked = React.useMemo(() => items.filter((item) => selected.has(item.id)), [items, selected]);
   const single = marked.length === 1 ? marked[0] : undefined;
@@ -264,8 +271,8 @@ function ProductsHome({ catalog, branchId }: { catalog: ProductsCatalog; branchI
       />
 
       {can.seesMoney && (
-      <React.Suspense fallback={<MetricRow loading className="mb-section" label={t("products.pulseAria")} items={productsPulseSlots(t)} />}>
-        <MetricRow
+      <React.Suspense fallback={<MetricSummary phone="none" loading className="mb-section" label={t("products.pulseAria")} items={productsPulseSlots(t)} />}>
+        <MetricSummary phone="none"
           className="mb-section"
           label={t("products.pulseAria")}
           items={[
@@ -324,6 +331,7 @@ function ProductsHome({ catalog, branchId }: { catalog: ProductsCatalog; branchI
 
       <DataListBlock
         tableId="productos-catalogo"
+        hostsScreenActions
         title={t("products.listTitle")}
         noun={t("products.noun")}
         gender="m"
@@ -356,7 +364,8 @@ function ProductsHome({ catalog, branchId }: { catalog: ProductsCatalog; branchI
             title={row.name}
             description={[categoryName(categories, row.categoryId), row.brand].filter(Boolean).join(" · ")}
             meta={<span className="font-medium tabular-nums text-text-primary">{formatMoney(row.branchPrice ?? row.price)}</span>}
-            badge={<ProductActiveBadge active={row.active} />}
+            // Casi todos están activos: en el teléfono la insignia sale solo en el que no.
+            badge={compact && row.active ? undefined : <ProductActiveBadge active={row.active} />}
             actions={state.menu}
             selected={state.selected}
             onClick={compact && !state.checkbox ? () => navigate(`/productos/${row.id}`) : undefined}

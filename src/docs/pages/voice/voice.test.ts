@@ -189,6 +189,15 @@ describe("el glosario, los verbos y las referencias: lo que la voz sí dice", ()
     for (const voice of Object.values(VOICES)) for (const verb of voice.verbs) expect({ verb: verb.use, found: reviewText(verb.use, { moment: "boton", locale: voice.locale }).filter((f) => f.rule === "verbo") }).toEqual({ verb: verb.use, found: [] });
   });
 
+  test("en una lista cada punto es su propia frase, y un nombre del código no es vocabulario", () => {
+    const item = "• Una lista de registros con buscador y filtros va en su bloque";
+    const rules = (text: string) => reviewText(text).map((finding) => finding.rule);
+    expect(rules([item, item, item].join("\n"))).toEqual([]);
+    expect(rules(`• ${"palabra ".repeat(30).trim()}`)).toContain("frase-larga");
+    expect(rules("`links` trae los atajos")).toEqual([]);
+    expect(rules("Los links traen los atajos")).toContain("vocabulario");
+  });
+
   test("el prompt lleva el glosario, los verbos y las referencias", () => {
     const prompt = voicePrompt("es");
     expect(prompt).toContain("Glosario del oficio");

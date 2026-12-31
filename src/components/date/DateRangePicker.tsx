@@ -11,6 +11,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
+import { calendarLocale } from './calendarLocale'
 import { formatDateRange, isValidDate, isDateInRange } from './dateUtils'
 
 export interface DateRangePickerProps {
@@ -100,7 +101,7 @@ export const DateRangePicker = React.forwardRef<
 }, ref) => {
   const [open, setOpen] = React.useState(false)
   // Sin `locale` propio manda el idioma de la aplicación.
-  const { current, t } = useLocale()
+  const { current, locale: activeLocale, t } = useLocale()
   const intlLocale = locale ?? current.intl
 
   // Validate range values
@@ -189,7 +190,8 @@ export const DateRangePicker = React.forwardRef<
             aria-haspopup="dialog"
             aria-expanded={open}
             aria-describedby={[descriptionId, errorId].filter(Boolean).join(' ') || undefined}
-            aria-labelledby={labelId}
+            // Con la etiqueta sola, el lector decía «Fecha» sin decir cuál: el propio botón aporta el valor.
+            aria-labelledby={labelId && `${labelId} ${pickerId}`}
           >
             <CalendarIcon className="mr-2 h-4 w-4" />
             <span className="truncate">{displayText}</span>
@@ -197,7 +199,7 @@ export const DateRangePicker = React.forwardRef<
         </PopoverTrigger>
 
         <PopoverContent
-          className="w-auto p-0 data-open:animate-in data-open:fade-in data-open:slide-in-from-top-2 data-open:zoom-in-100 data-open:duration-200 data-open:[animation-timing-function:ease-out]"
+          className="w-auto p-0 data-open:animate-in data-open:fade-in data-open:slide-in-from-top-2 data-open:zoom-in-100 data-open:duration-moderate data-open:[animation-timing-function:ease-out]"
           align="start"
           sideOffset={8}
         >
@@ -222,13 +224,14 @@ export const DateRangePicker = React.forwardRef<
           )}
           <Calendar
             mode="range"
+            locale={calendarLocale(activeLocale)}
             selected={
               value?.from || value?.to
                 ? { from: value.from, to: value.to }
                 : undefined
             }
             onSelect={handleRangeChange}
-            disabled={(date: any) => {
+            disabled={(date: Date) => {
               // Disable dates outside min/max range
               if (minDate && date < minDate) return true
               if (maxDate && date > maxDate) return true

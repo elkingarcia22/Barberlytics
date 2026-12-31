@@ -10,9 +10,10 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import type { ScheduleDrop, ScheduleDropValidator, ScheduleEvent, ScheduleResource, ScheduleResourceAction, ScheduleSlot, ScheduleTone } from "./scheduleTypes";
+import { Clock } from "@/icons/glyphs/Clock";
 import { RowContextMenu, type RowAction } from "@/components/data-display";
 import { ScheduleEventCard } from "./ScheduleEventCard";
-import { useScheduleDrag, type DragPreview } from "./useScheduleDrag";
+import { useScheduleDrag, type DragPreview, type ScheduleDropIn } from "./useScheduleDrag";
 import { ColumnResizeHandle } from "@/components/utility/ColumnResizeHandle";
 
 import {
@@ -59,8 +60,10 @@ const gapBottom = (event: ScheduleEvent, dragging: unknown): number => (event.gr
  * que alguien trabaja). Con más columnas de las que caben se desplaza a lo
  * ancho, y la columna de horas se queda pegada a la izquierda.
  *
- * Las tarjetas se arrastran a otra hora o a otra columna y se estiran desde
- * abajo. Con `validateDrop` la rejilla pregunta antes de soltar: mientras se
+ * Las tarjetas —y los bloqueos que no vengan con `locked`— se arrastran a otra
+ * hora o a otra columna y se estiran desde abajo o desde arriba, de a 15
+ * minutos aunque las líneas vayan cada media hora. Con el dedo hay que dejar
+ * pulsado: si se suelta sin mover, la tarjeta queda con sus asas a la vista. Con `validateDrop` la rejilla pregunta antes de soltar: mientras se
  * arrastra enseña el motivo («Se pisa con Marcela») y al soltar no mueve nada,
  * avisa por `onDropRejected`. El componente no guarda nada: avisa por
  * `onEventMove` y `onEventResize` y quien lo monta decide si acepta el cambio.
@@ -78,8 +81,10 @@ export interface ResourceDayGridProps {
   /** Primera y última hora visibles (la última exclusiva): de 6 a 24 por defecto. */
   startHour?: number;
   endHour?: number;
-  /** Minutos por franja de la rejilla. */
+  /** Minutos por franja de la rejilla: cada cuánto hay una línea y un hueco que se toca. */
   slotMinutes?: number;
+  /** De a cuántos minutos se mueve y se estira una tarjeta (15 por defecto): no depende de las líneas. */
+  dragMinutes?: number;
   /** Alto de cada franja en píxeles: la densidad. `SCHEDULE_DENSITIES` trae las tres. */
   slotHeight?: number;
   /** El «ahora» de la línea roja. Inyectable para que la doc y las pruebas no cambien cada día. */
@@ -88,12 +93,24 @@ export interface ResourceDayGridProps {
   onEventClick?: (event: ScheduleEvent) => void;
   onEventMove?: (event: ScheduleEvent, drop: ScheduleDrop) => void;
   onEventResize?: (event: ScheduleEvent, drop: ScheduleDrop) => void;
+  /**
+   * Una tarjeta se soltó fuera de la rejilla, sobre un elemento con `data-schedule-dropzone="zona"`
+   * (la lista de espera). `dropOutLabel` dice qué pasará mientras se lleva encima.
+   */
+  onEventDropOut?: (event: ScheduleEvent, zone: string) => void;
+  dropOutLabel?: string;
+  /** Se soltó en un hueco algo que venía de fuera de la rejilla, llevado con `useScheduleCarry`. */
+  onEventDropIn?: (event: ScheduleEvent, drop: ScheduleDrop) => void;
+  /** Recibe lo que `useScheduleCarry` necesita para enseñar y soltar aquí lo que se lleva. */
+  dropInRef?: React.Ref<ScheduleDropIn>;
   /** Si un destino vale al arrastrar; devuelve el motivo cuando no. */
   validateDrop?: ScheduleDropValidator;
   /** Se soltó una tarjeta donde `validateDrop` dijo que no. */
   onDropRejected?: (event: ScheduleEvent, drop: ScheduleDrop, reason: string) => void;
   /** Lo que se puede hacer desde el nombre de un recurso (ver perfil, bloquear…). */
   resourceActions?: (resource: ScheduleResource) => readonly ScheduleResourceAction[];
+  /** Tocar la cabecera de una columna sin menú: en la semana de una persona, abrir ese día. */
+  onResourceClick?: (resource: ScheduleResource) => void;
   /**
    * El clic derecho sobre una tarjeta: sus acciones (abrir, el siguiente paso, cancelar…). Es un atajo
    * de lo que ya ofrece la tarjeta al abrirla; sin acciones, el clic derecho es el del navegador.
@@ -116,12 +133,15 @@ export interface ResourceDayGridProps {
    * («9 a. m.», sin las medias) y un hueco al final para que el botón redondo no tape la última cita.
    */
   edgeToEdge?: boolean;
+  /** Lo mínimo que mide una columna sin ancho ajustado (`9rem`). En un teléfono, angosta para ver a más de una persona. */
+  minColumnWidth?: string;
   className?: string;
 }
 
 const DEFAULT_START_HOUR = 6;
 const DEFAULT_END_HOUR = 24;
 const DEFAULT_SLOT_MINUTES = 30;
+const DEFAULT_DRAG_MINUTES = 15;
 const DEFAULT_HEIGHT = "max(28rem, calc(100dvh - 17rem))";
 /** Ancho de la columna de horas y mínimo de cada columna de recurso. */
 const GUTTER_DEFAULT = "4.5rem";
@@ -169,21 +189,28 @@ export function ResourceDayGrid({
   startHour = DEFAULT_START_HOUR,
   endHour = DEFAULT_END_HOUR,
   slotMinutes: step = DEFAULT_SLOT_MINUTES,
+  dragMinutes = DEFAULT_DRAG_MINUTES,
   slotHeight: baseSlotHeight = SLOT_HEIGHT_PX,
   now,
   onSlotClick,
   onEventClick,
   onEventMove,
   onEventResize,
+  onEventDropOut,
+  dropOutLabel,
+  onEventDropIn,
+  dropInRef,
   validateDrop,
   onDropRejected,
   resourceActions,
+  onResourceClick,
   eventActions,
   columnWidths,
   onColumnResize,
   height = DEFAULT_HEIGHT,
   fill = false,
   edgeToEdge = false,
+  minColumnWidth,
   className,
 }: ResourceDayGridProps) {
   // En el teléfono la franja crece con la letra: si no, con la letra grande la cita se corta a media línea.
@@ -203,7 +230,17 @@ export function ResourceDayGrid({
   // Con una columna por día, soltar en otra columna es cambiar de día: la fecha del destino es la de esa columna.
   const dayByResource = React.useMemo(() => new Map(resources.flatMap((resource) => (resource.date ? [[resource.id, resource.date] as const] : []))), [resources]);
   const dropDayOf = React.useCallback((resourceId: string): Date => dayByResource.get(resourceId) ?? date, [dayByResource, date]);
-  const { preview, bind, wasDragged } = useScheduleDrag({ bodyRef, day: date, dayOf: dropDayOf, dayStart, dayEnd, step, onMove: onEventMove, onResize: onEventResize, validate: validateDrop, onRejected: onDropRejected });
+  // Con el dedo no hay clic derecho: dejar pulsada una tarjeta y soltarla abre las mismas acciones, con «Cambiar duración» entre ellas.
+  const [heldId, setHeldId] = React.useState<string | null>(null);
+  const openActions = (event: ScheduleEvent, card: Element, clientX: number, clientY: number): boolean => {
+    if (!eventActions?.(event).length) return false;
+    setHeldId(event.id);
+    // Un instante después: el menú está apagado mientras dura el gesto.
+    window.setTimeout(() => card.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX, clientY })), 0);
+    return true;
+  };
+  const { preview, bind, wasDragged, editingId, edit, dropIn } = useScheduleDrag({ onHold: openActions, bodyRef, scrollRef, day: date, dayOf: dropDayOf, dayStart, dayEnd, step: dragMinutes, onMove: onEventMove, onResize: onEventResize, onDropOut: onEventDropOut, onDropIn: onEventDropIn, validate: validateDrop, onRejected: onDropRejected });
+  React.useImperativeHandle(dropInRef, () => dropIn, [dropIn]);
 
   // Cada columna enseña su propio día (la semana de una persona) o el de la rejilla.
   const dayOf = React.useCallback((resource: ScheduleResource): Date => resource.date ?? date, [date]);
@@ -282,7 +319,8 @@ export function ResourceDayGrid({
   // Si todas las columnas a la vista tienen ancho fijo (p. ej. un solo barbero ajustado), la última
   // se estira: si no, la rejilla quedaba pegada a la izquierda con el resto vacío.
   // Los siete días de una semana caben a lo ancho en escritorio: su columna puede ser más angosta que la de un barbero.
-  const trackOf = (width: number | undefined): string => (width === undefined && perDay ? `minmax(${DAY_COLUMN_MIN}, 1fr)` : columnTrack(width));
+  const columnMin = minColumnWidth ?? (perDay ? DAY_COLUMN_MIN : undefined);
+  const trackOf = (width: number | undefined): string => (width === undefined && columnMin ? `minmax(${columnMin}, 1fr)` : columnTrack(width));
   const allFixed = resources.length > 0 && resources.every((resource) => widthOf(resource.id) !== undefined);
   const tracks =
     resources.length > 0
@@ -295,7 +333,7 @@ export function ResourceDayGrid({
       : columnTrack(undefined);
   const contentWidth = resources.map((resource) => {
     const width = widthOf(resource.id);
-    if (width === undefined) return perDay ? DAY_COLUMN_MIN : SCHEDULE_COLUMN_DEFAULT;
+    if (width === undefined) return columnMin ?? SCHEDULE_COLUMN_DEFAULT;
     return columnTrack(width);
   });
   const columns = `${GUTTER} ${tracks}`;
@@ -307,16 +345,21 @@ export function ResourceDayGrid({
     onEventClick?.(event);
   };
 
+  // El toque que saca a una tarjeta de su edición no agenda en el hueco donde cayó.
+  const pickSlot = (slot: ScheduleSlot) => {
+    if (!wasDragged()) onSlotClick?.(slot);
+  };
+
   return (
     <section aria-label={t("schedule.grid")} className={cn("relative isolate overflow-hidden border-border bg-surface", edgeToEdge ? "border-t" : "rounded-xl border", fill && "flex min-h-[24rem] flex-1 flex-col", className)}>
       {marker !== null && <p className="sr-only">{t("schedule.now", { time: formatClock(nowDate, intl) })}</p>}
       {edges.previous && (
-        <Button type="button" variant="outline" size="icon-sm" aria-label={t("schedule.scrollPrevious")} onClick={() => scrollColumns(-1)} className={cn("absolute top-3 z-overlay rounded-full", SCROLL_BUTTON)} style={{ left: `calc(${GUTTER} + 0.375rem)` }} data-testid="schedule-scroll-previous">
+        <Button type="button" variant="outline" size="icon-sm" aria-label={t("schedule.scrollPrevious")} onClick={() => scrollColumns(-1)} className={cn("absolute top-3 z-overlay rounded-full", SCROLL_BUTTON, edgeToEdge && "max-md:hidden")} style={{ left: `calc(${GUTTER} + 0.375rem)` }} data-testid="schedule-scroll-previous">
           <ChevronLeft />
         </Button>
       )}
       {edges.next && (
-        <Button type="button" variant="outline" size="icon-sm" aria-label={t("schedule.scrollNext")} onClick={() => scrollColumns(1)} className={cn("absolute right-1.5 top-3 z-overlay rounded-full", SCROLL_BUTTON)} data-testid="schedule-scroll-next">
+        <Button type="button" variant="outline" size="icon-sm" aria-label={t("schedule.scrollNext")} onClick={() => scrollColumns(1)} className={cn("absolute right-1.5 top-3 z-overlay rounded-full", SCROLL_BUTTON, edgeToEdge && "max-md:hidden")} data-testid="schedule-scroll-next">
           <ChevronRight />
         </Button>
       )}
@@ -330,6 +373,7 @@ export function ResourceDayGrid({
               resource={resource}
               isToday={resource.date !== undefined && isSameDay(resource.date, nowDate)}
               actions={resourceActions?.(resource)}
+              onClick={onResourceClick && (() => onResourceClick(resource))}
               solid={edgeToEdge}
               resizeHandle={
                 onColumnResize && (
@@ -361,7 +405,7 @@ export function ResourceDayGrid({
               ))}
               {marker !== null && (
                 <span
-                  className="absolute left-1 inline-flex -translate-y-1/2 items-center whitespace-nowrap rounded-full bg-destructive px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-destructive-foreground shadow-card"
+                  className="absolute left-1 inline-flex -translate-y-1/2 items-center whitespace-nowrap rounded-full bg-destructive px-1.5 py-0.5 text-micro font-semibold tabular-nums text-destructive-foreground shadow-card"
                   style={{ top: `${marker}%` }}
                 >
                   {edgeToEdge ? shortTime(nowDate, intl) : formatClock(nowDate, intl)}
@@ -371,7 +415,7 @@ export function ResourceDayGrid({
           </div>
 
           {/* Las columnas: comparten cuerpo para que la línea de «ahora» las cruce. */}
-          <div ref={bodyRef} className="relative grid" style={{ gridColumn: "2 / -1", gridRow: 2, gridTemplateColumns: tracks }}>
+          <div ref={bodyRef} data-schedule-body data-day-start={dayStart} data-day-end={dayEnd} className="relative grid" style={{ gridColumn: "2 / -1", gridRow: 2, gridTemplateColumns: tracks }}>
             {resources.map((resource) => (
               <ResourceColumn
                 key={resource.id}
@@ -391,9 +435,13 @@ export function ResourceDayGrid({
                 bind={bind}
                 canResize={Boolean(onEventResize)}
                 canMove={Boolean(onEventMove)}
-                onSlotClick={onSlotClick}
+                onSlotClick={onSlotClick ? pickSlot : undefined}
+                editingId={editingId}
+                dropOutLabel={dropOutLabel}
                 onOpen={onEventClick ? openEvent : undefined}
                 eventActions={eventActions}
+                heldId={heldId}
+                onEdit={onEventResize && edit}
               />
             ))}
 
@@ -431,19 +479,23 @@ function DayIdentity({ resource, isToday }: { resource: ScheduleResource & { dat
   );
 }
 
-function ResourceHeader({ resource, isToday = false, actions, resizeHandle, solid = false }: { /** Sin caja, las tarjetas pasan por debajo a la vista: el fondo tiene que ser opaco. */ solid?: boolean; resource: ScheduleResource; isToday?: boolean; actions?: readonly ScheduleResourceAction[]; resizeHandle?: React.ReactNode }) {
+const HEADER_BUTTON =
+  "flex min-w-0 max-w-full items-center gap-2 rounded-lg px-2 py-1 transition-colors duration-fast ease-out-expo hover:bg-surface-subtle motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50";
+
+function ResourceHeader({ resource, isToday = false, actions, onClick, resizeHandle, solid = false }: { onClick?: () => void; /** Sin caja, las tarjetas pasan por debajo a la vista: el fondo tiene que ser opaco. */ solid?: boolean; resource: ScheduleResource; isToday?: boolean; actions?: readonly ScheduleResourceAction[]; resizeHandle?: React.ReactNode }) {
   const t = useT();
+  const subtitleId = React.useId();
   const identity = resource.date ? (
     <DayIdentity resource={{ ...resource, date: resource.date }} isToday={isToday} />
   ) : (
     <>
       <Avatar size="sm">
         {resource.avatarUrl && <AvatarImage src={resource.avatarUrl} alt="" />}
-        <AvatarFallback>{initialsOf(resource.name)}</AvatarFallback>
+        <AvatarFallback aria-hidden>{initialsOf(resource.name)}</AvatarFallback>
       </Avatar>
       <span className="flex min-w-0 flex-col text-left">
         <span className="truncate text-sm font-semibold text-text-primary">{resource.name}</span>
-        {resource.subtitle && <span className="truncate text-xs text-text-muted">{resource.subtitle}</span>}
+        {resource.subtitle && <span id={subtitleId} className="truncate text-xs text-text-muted">{resource.subtitle}</span>}
       </span>
     </>
   );
@@ -464,11 +516,11 @@ function ResourceHeader({ resource, isToday = false, actions, resizeHandle, soli
             <button
               type="button"
               aria-label={t("schedule.resourceMenu", { name: resource.name })}
+              // El horario y las citas del día: se ven en el botón y su nombre no los dice.
+              aria-describedby={resource.subtitle && !resource.date ? subtitleId : undefined}
               className={cn(
-                "flex min-w-0 max-w-full items-center gap-2 rounded-lg px-2 py-1",
-                solid && "min-h-11",
-                "transition-colors duration-fast ease-out-expo hover:bg-surface-subtle motion-reduce:transition-none",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                HEADER_BUTTON,
+                solid && "min-h-11"
               )}
             >
               {identity}
@@ -484,6 +536,10 @@ function ResourceHeader({ resource, isToday = false, actions, resizeHandle, soli
             ))}
           </DropdownMenuContent>
         </DropdownMenu>
+      ) : onClick ? (
+        <button type="button" onClick={onClick} aria-label={resource.subtitle ? `${resource.name}, ${resource.subtitle}` : resource.name} className={cn(HEADER_BUTTON, solid && "min-h-11")}>
+          {identity}
+        </button>
       ) : (
         <div className="flex min-w-0 max-w-full items-center gap-2 px-2 py-1">{identity}</div>
       )}
@@ -496,7 +552,7 @@ function ResourceHeader({ resource, isToday = false, actions, resizeHandle, soli
             onClick={alert.onClick}
             data-testid={`schedule-alert-${resource.id}`}
             className={cn(
-              "max-w-full truncate rounded-full px-2 py-0.5 text-[11px] font-semibold",
+              "max-w-full truncate rounded-full px-2 py-0.5 text-caption font-semibold",
               "transition-colors duration-fast ease-out-expo motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
               ALERT_TONE[alert.tone ?? "warning"]
             )}
@@ -504,7 +560,7 @@ function ResourceHeader({ resource, isToday = false, actions, resizeHandle, soli
             {alert.label}
           </button>
         ) : (
-          <span data-testid={`schedule-alert-${resource.id}`} className={cn("max-w-full truncate rounded-full px-2 py-0.5 text-[11px] font-semibold", ALERT_TONE[alert.tone ?? "warning"])}>
+          <span data-testid={`schedule-alert-${resource.id}`} className={cn("max-w-full truncate rounded-full px-2 py-0.5 text-caption font-semibold", ALERT_TONE[alert.tone ?? "warning"])}>
             {alert.label}
           </span>
         ))}
@@ -538,11 +594,17 @@ interface ResourceColumnProps {
   onSlotClick?: (slot: ScheduleSlot) => void;
   onOpen?: (event: ScheduleEvent) => void;
   eventActions?: (event: ScheduleEvent) => readonly RowAction[];
+  editingId: string | null;
+  dropOutLabel?: string;
+  /** La tarjeta que se dejó pulsada con el dedo: sus acciones suman «Cambiar duración». */
+  heldId: string | null;
+  /** Saca las asas de una tarjeta, para estirarla con el dedo. */
+  onEdit?: (eventId: string) => void;
 }
 
-function ResourceColumn({ date, resource, events, slots, slotHeight, contentScale, step, dayStart, dayEnd, nowMarker, drawNowLine = false, intl, preview, bind, canResize, canMove, onSlotClick, onOpen, eventActions }: ResourceColumnProps) {
+function ResourceColumn({ date, resource, events, slots, slotHeight, contentScale, step, dayStart, dayEnd, nowMarker, drawNowLine = false, intl, preview, bind, canResize, canMove, onSlotClick, onOpen, eventActions, editingId, dropOutLabel, heldId, onEdit }: ResourceColumnProps) {
   const t = useT();
-  const placed = React.useMemo(() => layoutEvents(events, dayStart, dayEnd), [events, dayStart, dayEnd]);
+  const placed = React.useMemo(() => layoutEvents(events, dayStart, dayEnd, date), [events, dayStart, dayEnd, date]);
   const total = dayEnd - dayStart;
   const worksToday = (resource.workingHours?.length ?? 0) > 0;
   // Lo que se arrastra hacia esta columna desde otra se dibuja aquí como sombra.
@@ -562,8 +624,7 @@ function ResourceColumn({ date, resource, events, slots, slotHeight, contentScal
             onClick={() => onSlotClick?.({ resourceId: resource.id, start: slotDate, isWorking: working })}
             className={cn(
               "block w-full border-b border-border/60",
-              // Las tijeras: aquí se toma un espacio de la agenda.
-              onSlotClick ? "cursor-book" : "cursor-default",
+              onSlotClick ? "cursor-pointer" : "cursor-default",
               "transition-colors duration-fast ease-out-expo motion-reduce:transition-none",
               working ? "bg-surface hover:bg-primary/5" : "border-border/30 bg-foreground/[0.06] hover:bg-foreground/10",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50"
@@ -588,29 +649,33 @@ function ResourceColumn({ date, resource, events, slots, slotHeight, contentScal
       )}
 
       <div className="pointer-events-none absolute inset-0 px-1">
-        {placed.map(({ event, top, height, column, columns }) => {
+        {placed.map(({ event, top, height, visible, column, columns }) => {
           const dragged = preview?.eventId === event.id ? preview : null;
           const start = dragged ? atMinutes(date, dragged.startMin) : event.start;
           const end = dragged ? atMinutes(date, dragged.endMin) : event.end;
           const shownTop = dragged ? ((dragged.startMin - dayStart) / total) * 100 : top;
           const shownHeight = dragged ? ((dragged.endMin - dragged.startMin) / total) * 100 : height;
           const isBlock = event.kind === "block";
-          const moveHandlers = (onOpen || canResize) && !event.ghost ? bind(event, "move") : {};
+          // Un bloqueo cortado por el borde se escribe para el sitio que tiene, no para lo que dura.
+          const minutes = isBlock && !dragged ? visible.end - visible.start : eventMinutes({ ...event, start, end });
+          const moveHandlers = (canMove || canResize || eventActions) && !event.ghost ? bind(event, "move") : {};
           const card = (
             <ScheduleEventCard
               key={event.id}
               event={event}
-              minutes={eventMinutes({ ...event, start, end })}
-              heightPx={(eventMinutes({ ...event, start, end }) / step) * (slotHeight / contentScale)}
+              minutes={minutes}
+              heightPx={(minutes / step) * (slotHeight / contentScale)}
               timeLabel={formatClockRange(start, end, intl)}
               onOpen={onOpen}
               dragging={Boolean(dragged) && dragged?.resourceId === resource.id}
-              dragLabel={dragged ? formatClockRange(start, end, intl) : undefined}
+              dragLabel={dragged ? (dragged.zone ? dropOutLabel : formatClockRange(start, end, intl)) : undefined}
               dragReason={dragged?.reason}
               dragMode={dragged?.mode}
               movable={canMove}
-              onResizeStart={canResize && !isBlock && !event.ghost ? bind(event, "resize").onPointerDown : undefined}
-              className={cn("pointer-events-auto", isBlock && "z-base", dragged && dragged.resourceId !== resource.id && "opacity-30")}
+              editing={editingId === event.id}
+              onResizeStart={canResize && !event.ghost ? bind(event, "resize").onPointerDown : undefined}
+              onResizeTopStart={canResize && !event.ghost ? bind(event, "resize-start").onPointerDown : undefined}
+              className={cn("pointer-events-auto", isBlock && !dragged && editingId !== event.id && "z-base", dragged && dragged.resourceId !== resource.id && "opacity-30")}
               style={{
                 // Las citas de un mismo grupo pegadas en la columna no dejan aire entre ellas: se leen como un bloque.
                 top: `calc(${shownTop}% + ${gapTop(event, dragged)}px)`,
@@ -622,9 +687,11 @@ function ResourceColumn({ date, resource, events, slots, slotHeight, contentScal
             />
           );
           // Las propuestas no tienen menú: se aceptan tocándolas o se descartan desde su aviso.
-          const actions = !event.ghost && !dragged ? (eventActions?.(event) ?? []) : [];
+          // Mientras se arrastra el menú sigue montado: quitarlo cambiaría la tarjeta por otra y el dedo la perdería.
+          const own = event.ghost ? [] : (eventActions?.(event) ?? []);
+          const actions = own.length > 0 && onEdit && heldId === event.id && !event.locked ? [...own, { id: "resize", label: t("schedule.resize"), icon: <Clock />, onSelect: () => onEdit(event.id) }] : own;
           return actions.length > 0 ? (
-            <RowContextMenu key={event.id} rowLabel={event.title} actions={actions}>
+            <RowContextMenu key={event.id} rowLabel={event.title} actions={actions} holdToOpen={false} disabled={Boolean(dragged) || editingId === event.id}>
               {card}
             </RowContextMenu>
           ) : (
@@ -638,7 +705,7 @@ function ResourceColumn({ date, resource, events, slots, slotHeight, contentScal
             className={cn("absolute inset-x-1 rounded-lg border-2 border-dashed", incoming.reason ? "border-destructive/60 bg-destructive/10" : "border-primary/60 bg-primary/10")}
             style={{ top: `${((incoming.startMin - dayStart) / total) * 100}%`, height: `${((incoming.endMin - incoming.startMin) / total) * 100}%` }}
           >
-            <span className={cn("absolute right-1 top-1 max-w-[calc(100%-0.5rem)] truncate rounded-sm px-1.5 py-0.5 text-[10px] font-semibold tabular-nums", incoming.reason ? "bg-destructive text-destructive-foreground" : "bg-foreground text-background")}>
+            <span className={cn("absolute right-1 top-1 max-w-[calc(100%-0.5rem)] truncate rounded-sm px-1.5 py-0.5 text-micro font-semibold tabular-nums", incoming.reason ? "bg-destructive text-destructive-foreground" : "bg-foreground text-background")}>
               {incoming.reason ?? formatClockRange(atMinutes(date, incoming.startMin), atMinutes(date, incoming.endMin), intl)}
             </span>
           </div>

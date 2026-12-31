@@ -5,7 +5,7 @@ import { View } from "react-native";
 import { appointmentInsights } from "@/features/calendar/appointmentInsights";
 import { confirmationOf } from "@/features/calendar/appointmentPanel/confirmation";
 import { appointmentStage } from "@/features/calendar/appointmentPlaybook";
-import { appointmentRange, appointmentStart, clientTypeTone, durationLabel, findBarber, findClient, historyLabel, isFirstVisit, linkedOf, servicesOf, type ModelContext } from "@/features/calendar/calendarModel";
+import { appointmentRange, appointmentStart, appointmentTotal, attendeeName, clientTypeTone, durationLabel, findBarber, findClient, historyLabel, isFirstVisit, linkedOf, servicesOf, type ModelContext } from "@/features/calendar/calendarModel";
 import { CLIENT_TYPE_KEYS, STATUS_KEYS, type Appointment } from "@/features/calendar/types";
 import { NOTE_KIND_LABEL } from "~/customers/customerText";
 import { openCustomer } from "~/customers/customerRoutes";
@@ -15,13 +15,13 @@ import { Badge, Collapsible, Timeline, TimelineItem, type BadgeVariant } from "~
 import { DATE_FNS, DATE_LOCALE, DATE_PATTERNS } from "~/vaho/date/dateText";
 import { Alert } from "~/vaho/feedback";
 import { InfoCard, Stat } from "~/vaho/layout";
-import { ListItem, ListSection } from "~/vaho/lists";
+import { ListItem, ListSection, NavRow } from "~/vaho/lists";
 import { ImageGrid } from "~/vaho/media";
 import { PanelCard, PanelCardHead, PanelField } from "~/vaho/panel";
 import { Button } from "~/vaho/primitives";
 import { Heading } from "~/vaho/typography";
 
-import { editAppointment, openAppointment } from "./agendaRoutes";
+import { editAppointment, openAppointment, showInAgenda } from "./agendaRoutes";
 import { clock, CONFIRMATION_BADGE, dayText, momentOf, STAGE_CARD } from "./agendaText";
 import { BillLines } from "./BillLines";
 
@@ -50,9 +50,10 @@ export function AppointmentDetail({ appointment, ctx, dayAppointments }: Appoint
   const health = known?.notes.filter((note) => note.kind !== "note") ?? [];
   const personal = known?.notes.filter((note) => note.kind === "note") ?? [];
   const insights = appointmentInsights(appointment, client, catalog).filter(({ id }) => WARNINGS.has(id) && (id !== "firstVisit" || isFirstVisit(client)));
-  const linked = linkedOf(dayAppointments, appointment).filter((item) => item.id !== appointment.id);
+  const linked = linkedOf(dayAppointments, appointment);
+  const linkedTotal = linked.reduce((sum, item) => sum + appointmentTotal(catalog, item), 0);
 
-  const isOpen = stage !== "paid" && stage !== "cancelled" && stage !== "noShow";
+  const isOpen = stage !== "paid" && stage !== "cancelled" && stage !== "noShow" && stage !== "missed";
   const edit = isOpen ? () => editAppointment(appointment.id, date) : undefined;
   // El barbero por comisión no cambia con quién ni a qué hora cuando el cliente ya llegó.
   const locked = isOpen && Boolean(can?.locksAfterCheckIn) && appointment.status !== "scheduled";
@@ -73,6 +74,8 @@ export function AppointmentDetail({ appointment, ctx, dayAppointments }: Appoint
       <View className="flex-row flex-wrap gap-2">
         {appointment.status === "scheduled" ? <Badge variant={CONFIRMATION_BADGE[confirmation.kind]}>{t(confirmation.label)}</Badge> : null}
         {client ? <Badge variant={TYPE_BADGE[clientTypeTone(client.type)] ?? "neutral"}>{t(CLIENT_TYPE_KEYS[client.type])}</Badge> : null}
+        {appointment.guestName ? <Badge variant="info">{t("calendar.guest.of", { name: client?.name ?? "" })}</Badge> : null}
+        {linked.length > 0 ? <Badge variant="info">{t("calendar.panel.tag.linked")}</Badge> : null}
         {appointment.walkIn ? <Badge variant="neutral">{t("calendar.marker.walkIn")}</Badge> : null}
         {appointment.source === "online" ? <Badge variant="neutral">{t("calendar.marker.online")}</Badge> : null}
         {appointment.barberReady && stage === "waiting" ? <Badge variant="positive">{t("calendar.history.barberReady")}</Badge> : null}
@@ -111,16 +114,30 @@ export function AppointmentDetail({ appointment, ctx, dayAppointments }: Appoint
       </InfoCard>
 
       {linked.length > 0 ? (
-        <ListSection title="Vienen juntos">
-          {linked.map((item) => (
-            <ListItem
-              key={item.id}
-              title={findClient(catalog, item.clientId)?.name ?? t("calendar.clientType.walkin")}
-              description={[clock(appointmentStart(item)), findBarber(catalog, item.barberId)?.name].filter(Boolean).join(" · ")}
-              onPress={() => openAppointment(item.id, date)}
-            />
-          ))}
-        </ListSection>
+        <View className="gap-2">
+          <ListSection title={t("calendar.link.title", { count: linked.length })} footer={`${t("calendar.link.total")}: ${ctx.formatMoney(linkedTotal)}`}>
+            {linked.map((item) => {
+              const row = {
+                title: attendeeName(catalog, item) ?? t("calendar.clientType.walkin"),
+                description: [
+                  clock(appointmentStart(item)),
+                  servicesOf(catalog, item)
+                    .map(({ name }) => name)
+                    .join(" + "),
+                  findBarber(catalog, item.barberId)?.name.split(" ")[0],
+                ]
+                  .filter(Boolean)
+                  .join(" · "),
+                descriptionLines: 2,
+                meta: ctx.formatMoney(appointmentTotal(catalog, item)),
+              };
+              return item.id === appointment.id ? <ListItem key={item.id} {...row} selected /> : <NavRow key={item.id} {...row} onPress={() => openAppointment(item.id, date)} />;
+            })}
+          </ListSection>
+          <Button variant="ghost" onPress={() => showInAgenda(date, { barberId: appointment.barberId, linked: true })}>
+            {t("calendar.link.show")}
+          </Button>
+        </View>
       ) : null}
 
       {known ? (
@@ -138,7 +155,7 @@ export function AppointmentDetail({ appointment, ctx, dayAppointments }: Appoint
 
       {appointment.history.length > 0 ? (
         <Collapsible title={t("calendar.history.title")} summary={String(appointment.history.length)}>
-          <Timeline accessibilityLabel={t("calendar.history.title")}>
+          <Timeline aria-label={t("calendar.history.title")}>
             {[...appointment.history].reverse().map((entry) => (
               <TimelineItem key={entry.id} title={historyLabel(entry.event, ctx)} time={format(new Date(entry.at), DATE_PATTERNS.dayTime, DATE_FNS)} description={entry.actor} />
             ))}

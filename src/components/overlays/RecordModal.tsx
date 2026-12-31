@@ -77,7 +77,7 @@ export function RecordModal({ ids, openId, onOpenChange, title, titleLeading, de
               <Button variant="outline" size="icon-sm" disabled={!prevId} onClick={() => prevId && onOpenChange(prevId)} aria-label={prevLabel ?? t("common.previous")}>
                 <ChevronLeft />
               </Button>
-              <span className="min-w-16 text-center text-xs tabular-nums text-text-muted" aria-live="polite">
+              <span className="min-w-16 text-center text-ui tabular-nums text-text-muted" aria-live="polite">
                 {index + 1} {t("common.of")} {ids.length}
               </span>
               <Button variant="outline" size="icon-sm" disabled={!nextId} onClick={() => nextId && onOpenChange(nextId)} aria-label={nextLabel ?? t("common.next")}>

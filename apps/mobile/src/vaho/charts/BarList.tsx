@@ -10,6 +10,7 @@ import { cn } from "~/vaho/utils";
 import { GrowFill } from "~/vaho/feedback/GrowFill";
 import { haptic } from "~/vaho/haptics/haptics";
 
+import { ChartShell, type ChartStates } from "./ChartShell";
 import { formatNumber } from "./geometry";
 import { useChartColors } from "./useChartColors";
 
@@ -22,7 +23,7 @@ export interface BarListItem {
   meta?: string;
 }
 
-export interface BarListProps {
+export interface BarListProps extends ChartStates {
   /** Con título es su propia tarjeta; sin él, solo la lista. */
   title?: string;
   description?: string;
@@ -34,7 +35,7 @@ export interface BarListProps {
   /** Las que se ven al abrir; el resto, con «Ver todos». */
   limit?: number;
   /** Con él, cada fila abre su detalle. */
-  onItemClick?: (id: string) => void;
+  onItemPress?: (id: string) => void;
   /** Qué hace «Ver todos»: abrir una hoja. Sin él, las filas que faltan aparecen aquí mismo. */
   onShowAll?: () => void;
   /** Qué se cuenta, para el lector: «ventas». */
@@ -43,13 +44,15 @@ export interface BarListProps {
   emptyLabel?: string;
 }
 
+/** Lo que ocupa mientras carga: unas cinco filas. */
+const LOADING_HEIGHT = 160;
 /** Un nombre más largo no cabe al lado de su barra: en ese caso todos van encima, para que las barras empiecen igual. */
 const INLINE_LABEL_MAX = 12;
 /** Lo que se apagan las demás filas con una destacada: su cifra se sigue leyendo. */
 const DIMMED = 0.45;
 
-/** BarList: un ranking. La barra compara y el número informa; el nombre va encima de la barra si no cabe al lado. Sin `onItemClick`, tocar una fila la destaca. */
-export function BarList({ title, description, count, items, formatValue = formatNumber, tone = "brand", sorted = true, limit, onItemClick, onShowAll, unit, actions, emptyLabel = "Sin datos en este periodo" }: BarListProps) {
+/** BarList: un ranking. La barra compara y el número informa; el nombre va encima de la barra si no cabe al lado. Sin `onItemPress`, tocar una fila la destaca. */
+export function BarList({ title, description, count, items, formatValue = formatNumber, tone = "brand", sorted = true, limit, onItemPress, onShowAll, unit, actions, emptyLabel = "Sin datos en este periodo", loading, error, onRetry, staleLabel }: BarListProps) {
   const colors = useChartColors();
   const largeText = useFontScale() >= LARGE_TEXT_SCALE;
   const [expanded, setExpanded] = React.useState(false);
@@ -81,7 +84,7 @@ export function BarList({ title, description, count, items, formatValue = format
             </View>
           );
           const figures = (
-            <View className={cn("flex-row gap-1.5", onItemClick ? "items-center" : "items-baseline")}>
+            <View className={cn("flex-row gap-1.5", onItemPress ? "items-center" : "items-baseline")}>
               <Text size="sm" weight="semibold" tabular>
                 {formatValue(row.value)}
               </Text>
@@ -91,7 +94,7 @@ export function BarList({ title, description, count, items, formatValue = format
                 </Text>
               ) : null}
               {/* Sin cursor no hay otra señal de que la fila se abre. */}
-              {onItemClick ? <ThemaIcon name="chevronRight" size="xs" tone="muted" /> : null}
+              {onItemPress ? <ThemaIcon name="chevronRight" size="xs" tone="muted" /> : null}
             </View>
           );
           const name = (
@@ -114,8 +117,8 @@ export function BarList({ title, description, count, items, formatValue = format
               {figures}
             </View>
           );
-          return onItemClick ? (
-            <VahoPressable key={row.id} role="button" accessibilityLabel={spoken} accessibilityHint="Abre su detalle" onPress={() => onItemClick(row.id)} className="-mx-2 min-h-12 justify-center rounded-lg px-2 py-2" pressedClassName="active:bg-muted">
+          return onItemPress ? (
+            <VahoPressable key={row.id} role="button" accessibilityLabel={spoken} accessibilityHint="Abre su detalle" onPress={() => onItemPress(row.id)} className="-mx-2 min-h-12 justify-center rounded-lg px-2 py-2" pressedClassName="active:bg-muted">
               {body}
             </VahoPressable>
           ) : (
@@ -141,13 +144,16 @@ export function BarList({ title, description, count, items, formatValue = format
     </Button>
   ) : null;
 
-  if (!title)
-    return (
-      <View className="gap-1">
+  const body = (
+    <ChartShell loading={loading} loadingShape="line" height={LOADING_HEIGHT} error={error} onRetry={onRetry} staleLabel={staleLabel}>
+      <View className={title ? "gap-3" : "gap-1"}>
         {list}
         {more}
       </View>
-    );
+    </ChartShell>
+  );
+
+  if (!title) return body;
   return (
     <View role="group" accessibilityLabel={title} className="gap-3 rounded-2xl border border-border/60 bg-card p-4">
       <View className="flex-row items-start gap-3">
@@ -164,8 +170,7 @@ export function BarList({ title, description, count, items, formatValue = format
         </View>
         {actions}
       </View>
-      {list}
-      {more}
+      {body}
     </View>
   );
 }

@@ -1,5 +1,6 @@
+import { pct } from "@/lib/number/percent";
 import type { AppMessageKey } from "@/app/i18n/types";
-import type { Campaign, CampaignDetail, CampaignPhase, CampaignRecipient, RateRow } from "./campaigns";
+import type { Campaign, CampaignDetail, CampaignPhase, CampaignRecipient, RateRow } from "./campaignTypes";
 
 /**
  * La pestaña Campañas de Clientes, sin React: las vistas de la tabla, las cifras de arriba, el embudo de una campaña
@@ -34,8 +35,7 @@ export const inView = (campaign: Pick<Campaign, "phase">, view: CampaignView): b
 const PHASE_ORDER: Readonly<Record<CampaignPhase, number>> = { scheduled: 0, running: 1, finished: 2, cancelled: 3 };
 export const sortCampaigns = (items: readonly Campaign[]): Campaign[] => [...items].sort((a, b) => PHASE_ORDER[a.phase] - PHASE_ORDER[b.phase] || Date.parse(b.sendAt) - Date.parse(a.sendAt));
 
-/** Porcentaje entero de una parte, 0 sin base. */
-export const pct = (part: number, whole: number): number => (whole > 0 ? Math.round((part / whole) * 100) : 0);
+export { pct } from "@/lib/number/percent";
 
 /** Ya salió algún mensaje: hay resultados que contar. */
 export const hasResults = (campaign: Pick<Campaign, "results">): boolean => campaign.results.sent > 0;

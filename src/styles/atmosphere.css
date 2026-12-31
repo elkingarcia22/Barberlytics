@@ -69,7 +69,7 @@
   pointer-events: none;
   background-image: radial-gradient(
     var(--halo-size, 52rem 28rem) at var(--halo-x, 50%) var(--halo-y, 22%),
-    hsl(var(--primary) / var(--halo-alpha, 0.18)),
+    hsl(var(--color-brand-glow-hsl, var(--primary)) / var(--halo-alpha, 0.18)),
     transparent 70%
   );
   background-repeat: no-repeat;
@@ -684,23 +684,50 @@ html:not(.dark) [data-backdrop] .schedule-card-fill {
   border-color: hsl(var(--foreground) / 0.08);
 }
 
-/* Lectura: el texto tenue (`text-text-muted`, `text-muted-foreground`, los marcadores de los
-   campos) perdía contraste al dejar pasar el vapor, y ya iba justo sobre la superficie sólida.
-   Sobre el vidrio se acerca al texto secundario para pasar AA (4,5:1) en claro y en oscuro. */
-:is([data-backdrop], :is([data-radix-popper-content-wrapper] > *, [role="dialog"], [role="alertdialog"], [data-vaul-drawer], [data-sonner-toast])) :is(.text-text-muted, .text-muted-foreground),
+/* Lectura: el texto tenue perdía contraste al dejar pasar el vapor. Aquí solo se dice cuánto conserva de
+   su tono sobre el vidrio; el color lo resuelven `text-text-muted` y `text-muted-foreground` (tailwind.config.js),
+   así que una vista previa con otro tema usa los suyos. Los marcadores de los campos, igual. */
+:is([data-backdrop], :is([data-radix-popper-content-wrapper] > *, [role="dialog"], [role="alertdialog"], [data-vaul-drawer], [data-sonner-toast])) {
+  --text-muted-keep: 40%;
+  --muted-foreground-mix: 40%;
+}
 :is([data-backdrop], :is([data-radix-popper-content-wrapper] > *, [role="dialog"], [role="alertdialog"], [data-vaul-drawer], [data-sonner-toast])) ::placeholder {
   color: color-mix(in srgb, var(--color-text-muted) 40%, var(--color-text-secondary));
+}
+
+/* El foco: el brillo del vidrio es un `box-shadow` y pisaba el anillo de quien trae el suyo
+   (`focus-visible:ring-…`), que se quedaba sin foco visible. Sobre el vidrio ese anillo es un contorno. */
+[data-backdrop] :is(.bg-card, .bg-surface)[class*="focus-visible:ring-"]:focus-visible,
+:is([data-backdrop] :is(.bg-card, .bg-surface), :is([data-radix-popper-content-wrapper] > *, [role="dialog"], [role="alertdialog"], [data-vaul-drawer], [data-sonner-toast])) :is(.bg-card, .bg-surface, .bg-popover, .bg-surface-subtle)[class*="focus-visible:ring-"]:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: var(--focus-offset, 2px);
 }
 
 /* Los paneles laterales (la cita, Clipper) flotan con esquinas redondas y un resplandor arriba:
    Clipper con la malla de la IA (`ai-mesh-agent`), el de la cita con los colores de marca del
    tema. Sobre el vapor conservan su degradado y el vidrio va debajo. */
-.side-panel-glow {
+.side-panel-glow,
+[data-slot="sheet-content"]:has([data-slot="panel-card"]:not(.border)) {
   background-image:
-    radial-gradient(60% 26% at 15% 0%, color-mix(in srgb, var(--color-brand-gradient-from) 32%, transparent), transparent 70%),
-    radial-gradient(50% 22% at 55% 0%, color-mix(in srgb, var(--color-brand-gradient-via) 20%, transparent), transparent 70%),
-    radial-gradient(55% 26% at 92% 0%, color-mix(in srgb, var(--color-brand-gradient-to) 28%, transparent), transparent 70%);
+    radial-gradient(60% 26% at 15% 0%, color-mix(in srgb, var(--panel-glow, var(--color-brand-gradient-from)) 32%, transparent), transparent 70%),
+    radial-gradient(50% 22% at 55% 0%, color-mix(in srgb, var(--panel-glow, var(--color-brand-gradient-via)) 20%, transparent), transparent 70%),
+    radial-gradient(55% 26% at 92% 0%, color-mix(in srgb, var(--panel-glow, var(--color-brand-gradient-to)) 28%, transparent), transparent 70%);
 }
+/* Un solo degradado y un solo marco, en paneles y en cajones: la tarjeta teñida (`PanelCard`) no pinta los suyos dentro,
+   el cajón que la lleva se tiñe entero con su cabecera y el color de su momento (por cobrar, pagada, tarde) lo toma el resplandor. */
+:is(.side-panel-glow, [data-slot="sheet-content"]) [data-slot="panel-card"]:not(.border) {
+  padding: 0;
+  border-radius: 0;
+  background-image: none;
+}
+[data-slot="sheet-content"]:has([data-slot="panel-card"]:not(.border)) > [data-slot="sheet-header"] {
+  border-color: transparent;
+  background-color: transparent;
+}
+:is(.side-panel-glow, [data-slot="sheet-content"]):has([data-slot="panel-card"][data-tone="info"]:not(.border)) { --panel-glow: hsl(var(--info)); }
+:is(.side-panel-glow, [data-slot="sheet-content"]):has([data-slot="panel-card"][data-tone="success"]:not(.border)) { --panel-glow: hsl(var(--success)); }
+:is(.side-panel-glow, [data-slot="sheet-content"]):has([data-slot="panel-card"][data-tone="warning"]:not(.border)) { --panel-glow: hsl(var(--warning)); }
+:is(.side-panel-glow, [data-slot="sheet-content"]):has([data-slot="panel-card"][data-tone="danger"]:not(.border)) { --panel-glow: hsl(var(--destructive)); }
 [data-backdrop] :is(.ai-mesh-agent, .side-panel-glow):is(.bg-surface, .bg-card) {
   background-color: var(--glass-fill);
   border-color: var(--glass-edge);
@@ -709,7 +736,8 @@ html:not(.dark) [data-backdrop] .schedule-card-fill {
 /* En oscuro el resplandor aclara el fondo justo bajo la cabecera, y su texto secundario perdía
    contraste (3:1 en Platino y Cian). Se acerca al texto principal para pasar AA en todos los temas;
    sigue siendo el segundo por tamaño y peso. */
-.dark [data-backdrop] :is(.ai-mesh-agent, .side-panel-glow).bg-surface > header :is(.text-text-secondary, .text-text-muted, .text-muted-foreground) {
+.dark [data-backdrop] :is(.ai-mesh-agent, .side-panel-glow).bg-surface > header :is(.text-text-secondary, .text-text-muted, .text-muted-foreground),
+.dark [data-slot="sheet-content"]:has([data-slot="panel-card"]:not(.border)) > [data-slot="sheet-header"] .text-muted-foreground {
   color: color-mix(in srgb, var(--color-text-primary) 45%, var(--color-text-secondary));
 }
 

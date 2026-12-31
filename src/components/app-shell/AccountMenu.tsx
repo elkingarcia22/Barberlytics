@@ -48,13 +48,13 @@ export interface AccountMenuProps {
 
 /** La cara de la persona: su foto o, sin ella, sus iniciales sobre el color del tema. */
 export function UserAvatar({ user, size }: { user: ShellUser; size: "sm" | "md" }) {
-  const box = size === "md" ? "h-9 w-9 text-xs" : "h-8 w-8 text-[11px]";
+  const box = size === "md" ? "h-9 w-9 text-xs" : "h-8 w-8 text-caption";
   return (
     <span className={cn("shrink-0 overflow-hidden rounded-full border border-border/70", box)}>
       {user.avatarUrl ? (
         <img src={user.avatarUrl} alt="" className="h-full w-full object-cover" />
       ) : (
-        <span className="flex h-full w-full items-center justify-center bg-primary font-bold text-primary-foreground">
+        <span aria-hidden className="flex h-full w-full items-center justify-center bg-primary font-bold text-primary-foreground">
           {userInitials(user.name)}
         </span>
       )}
@@ -137,13 +137,13 @@ export function AccountMenu({
             {/* Un punto por debajo del cuerpo del sistema: el nombre de la
                 sucursal es contexto, no el título de la pantalla, y a 13px
                 pesaba más que lo que se está mirando. */}
-            <span className="truncate text-[12px] font-semibold leading-tight text-text-primary">{title}</span>
+            <span className="truncate text-label font-semibold leading-tight text-text-primary">{title}</span>
             {roleLabel && (
               // El rol como píldora y no como más texto gris: es lo que decide
               // qué se ve y qué se puede hacer, así que no se confunde con el
               // nombre del sitio donde ocurre.
               <span className="flex min-w-0">
-                <span className="inline-flex h-4 min-w-0 items-center rounded-full bg-primary/10 px-1.5 text-[10px] font-bold leading-none text-primary">
+                <span className="inline-flex h-4 min-w-0 items-center rounded-full bg-primary/10 px-1.5 text-micro font-bold leading-none text-primary">
                   <span className="truncate">{roleLabel}</span>
                 </span>
               </span>
@@ -151,7 +151,7 @@ export function AccountMenu({
           </span>
           <ChevronDown
             className={cn(
-              "size-3.5 shrink-0 text-text-muted transition-transform duration-200",
+              "size-3.5 shrink-0 text-text-muted transition-transform duration-moderate",
               open && "rotate-180"
             )}
             strokeWidth={2.5}
@@ -167,14 +167,14 @@ export function AccountMenu({
             <UserAvatar user={user} size="md" />
             <span className="min-w-0">
               <span className="block truncate text-sm font-bold leading-tight text-text-primary">{user.name}</span>
-              <span className="block truncate text-[11px] leading-tight text-text-muted">{user.email}</span>
+              <span className="block truncate text-caption leading-tight text-text-muted">{user.email}</span>
             </span>
           </div>
         )}
 
         {withCompany && (
           <>
-            <DropdownMenuLabel className="px-2.5 pb-1 pt-2 text-[10px] font-bold uppercase tracking-wider text-text-muted">
+            <DropdownMenuLabel className="px-2.5 pb-1 pt-2 text-micro font-bold uppercase tracking-wider text-text-muted">
               {labels.entity}
             </DropdownMenuLabel>
 
@@ -185,9 +185,9 @@ export function AccountMenu({
               <DropdownMenuSubTrigger data-testid="company-switch" className="gap-2.5 py-2" aria-label={labels.change}>
                 <CompanyMark company={activeCompany!} />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[13px] font-semibold text-text-primary">{activeCompany!.name}</span>
+                  <span className="block truncate text-ui font-semibold text-text-primary">{activeCompany!.name}</span>
                   {companyMeta(activeCompany!) && (
-                    <span className="block truncate text-[11px] tabular-nums text-text-muted">
+                    <span className="block truncate text-caption tabular-nums text-text-muted">
                       {companyMeta(activeCompany!)}
                     </span>
                   )}
@@ -196,7 +196,7 @@ export function AccountMenu({
               <DropdownMenuSubContent className="min-w-[272px]">
                 <DropdownMenuLabel className="flex items-center justify-between gap-2">
                   {labels.list}
-                  <span className="text-[11px] font-semibold tabular-nums text-text-muted">{companies.length}</span>
+                  <span className="text-caption font-semibold tabular-nums text-text-muted">{companies.length}</span>
                 </DropdownMenuLabel>
                 {companies.map((company) => {
                   const isActive = company.id === activeCompany!.id;
@@ -213,13 +213,13 @@ export function AccountMenu({
                       <span className="min-w-0 flex-1">
                         <span
                           className={cn(
-                            "block truncate text-[13px]",
+                            "block truncate text-ui",
                             isActive ? "font-semibold text-text-primary" : "font-medium"
                           )}
                         >
                           {company.name}
                         </span>
-                        <span className="block truncate text-[11px] tabular-nums text-text-muted">
+                        <span className="block truncate text-caption tabular-nums text-text-muted">
                           {company.plan ? `${company.plan} · ` : ""}
                           {companyMeta(company)}
                         </span>
@@ -248,7 +248,7 @@ export function AccountMenu({
         {withRoles && (
           <>
             <DropdownMenuSeparator />
-            <DropdownMenuLabel className="px-2.5 pb-1 pt-1 text-[10px] font-bold uppercase tracking-wider text-text-muted">
+            <DropdownMenuLabel className="px-2.5 pb-1 pt-1 text-micro font-bold uppercase tracking-wider text-text-muted">
               {t("shell.viewAs")}
             </DropdownMenuLabel>
             <DropdownMenuRadioGroup
@@ -279,13 +279,13 @@ export function AccountMenu({
                     <span className="min-w-0 flex-1">
                       <span
                         className={cn(
-                          "block truncate text-[13px] leading-tight",
+                          "block truncate text-ui leading-tight",
                           isActive ? "font-bold text-text-primary" : "font-semibold text-text-secondary"
                         )}
                       >
                         {role.label}
                       </span>
-                      <span className="mt-0.5 block truncate text-[11px] leading-tight text-text-muted">
+                      <span className="mt-0.5 block truncate text-caption leading-tight text-text-muted">
                         {role.description}
                       </span>
                     </span>

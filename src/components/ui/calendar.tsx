@@ -6,11 +6,55 @@ import {
   type Locale,
 } from "react-day-picker"
 
+import { useLocale } from "@/i18n"
 import { cn } from "@/lib/utils"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { ChevronLeftIcon } from "@/icons/glyphs/ChevronLeftIcon";
 import { ChevronRightIcon } from "@/icons/glyphs/ChevronRightIcon";
 import { ChevronDownIcon } from "@/icons/glyphs/ChevronDownIcon";
+
+/*
+ * Fuera del componente a propósito: creadas dentro, cada repintado de quien monta el calendario volvía a montar
+ * los días, y un toque que cayera en medio se perdía.
+ */
+const CALENDAR_PARTS: React.ComponentProps<typeof DayPicker>["components"] = {
+  Root: ({ className, rootRef, ...props }) => {
+    return (
+      <div
+        data-slot="calendar"
+        ref={rootRef}
+        className={cn(className)}
+        {...props}
+      />
+    )
+  },
+  Chevron: ({ className, orientation, ...props }) => {
+    if (orientation === "left") {
+      return (
+        <ChevronLeftIcon className={cn("size-4", className)} {...props} />
+      )
+    }
+
+    if (orientation === "right") {
+      return (
+        <ChevronRightIcon className={cn("size-4", className)} {...props} />
+      )
+    }
+
+    return (
+      <ChevronDownIcon className={cn("size-4", className)} {...props} />
+    )
+  },
+  WeekNumber: ({ children, ...props }) => {
+    return (
+      <td {...props}>
+        <div className="flex h-[var(--cell-size)] w-[var(--cell-size)] items-center justify-center text-center">
+          {children}
+        </div>
+      </td>
+    )
+  },
+}
 
 function Calendar({
   className,
@@ -26,9 +70,22 @@ function Calendar({
   buttonVariant?: React.ComponentProps<typeof Button>["variant"]
 }) {
   const defaultClassNames = getDefaultClassNames()
+  // El inicio de semana del negocio, si lo eligió; si no, el del idioma.
+  const { weekStartsOn } = useLocale()
+  const parts = React.useMemo(
+    () => ({
+      ...CALENDAR_PARTS,
+      DayButton: (dayProps: React.ComponentProps<typeof DayButton>) => (
+        <CalendarDayButton locale={locale} {...dayProps} />
+      ),
+      ...components,
+    }),
+    [locale, components]
+  )
 
   return (
     <DayPicker
+      weekStartsOn={weekStartsOn}
       showOutsideDays={showOutsideDays}
       className={cn(
         "group/calendar p-4 [--cell-radius:var(--radius-md)] [--cell-size:2.5rem]",
@@ -51,7 +108,7 @@ function Calendar({
         ),
         month: cn("flex w-full flex-col gap-3", defaultClassNames.month),
         nav: cn(
-          "absolute inset-x-0 flex justify-between px-2 top-4 z-10 pointer-events-none",
+          "absolute inset-x-0 flex h-[var(--cell-size)] items-center justify-between px-2 top-0 z-raised pointer-events-none",
           defaultClassNames.nav
         ),
         button_previous: cn(
@@ -107,20 +164,20 @@ function Calendar({
           defaultClassNames.day
         ),
         range_start: cn(
-          "relative isolate z-0 rounded-l-[var(--cell-radius)] bg-primary/10",
+          "relative isolate z-base rounded-l-[var(--cell-radius)] bg-primary/10",
           defaultClassNames.range_start
         ),
         range_middle: cn("rounded-none bg-primary/10", defaultClassNames.range_middle),
         range_end: cn(
-          "relative isolate z-0 rounded-r-[var(--cell-radius)] bg-primary/10",
+          "relative isolate z-base rounded-r-[var(--cell-radius)] bg-primary/10",
           defaultClassNames.range_end
         ),
         today: cn(
-          "rounded-[var(--cell-radius)] font-semibold text-foreground ring-1 ring-primary/50 data-[selected=true]:rounded-none",
+          "rounded-[var(--cell-radius)] font-semibold text-foreground ring-1 ring-primary/50 data-[selected=true]:rounded-none data-[selected=true]:ring-0",
           defaultClassNames.today
         ),
         outside: cn(
-          "text-muted-foreground/60 aria-selected:text-muted-foreground/60",
+          "text-muted-foreground aria-selected:text-muted-foreground",
           defaultClassNames.outside
         ),
         disabled: cn(
@@ -130,48 +187,7 @@ function Calendar({
         hidden: cn("invisible", defaultClassNames.hidden),
         ...classNames,
       }}
-      components={{
-        Root: ({ className, rootRef, ...props }: any) => {
-          return (
-            <div
-              data-slot="calendar"
-              ref={rootRef}
-              className={cn(className)}
-              {...props}
-            />
-          )
-        },
-        Chevron: ({ className, orientation, ...props }: any) => {
-          if (orientation === "left") {
-            return (
-              <ChevronLeftIcon className={cn("size-4", className)} {...props} />
-            )
-          }
-
-          if (orientation === "right") {
-            return (
-              <ChevronRightIcon className={cn("size-4", className)} {...props} />
-            )
-          }
-
-          return (
-            <ChevronDownIcon className={cn("size-4", className)} {...props} />
-          )
-        },
-        DayButton: ({ ...props }: any) => (
-          <CalendarDayButton locale={locale} {...props} />
-        ),
-        WeekNumber: ({ children, ...props }: any) => {
-          return (
-            <td {...props}>
-              <div className="flex h-[var(--cell-size)] w-[var(--cell-size)] items-center justify-center text-center">
-                {children}
-              </div>
-            </td>
-          )
-        },
-        ...components,
-      }}
+      components={parts}
       {...props}
     />
   )
@@ -214,7 +230,7 @@ function CalendarDayButton({
       data-range-end={modifiers.range_end && !isOutsideDay}
       data-range-middle={modifiers.range_middle && !isOutsideDay}
       className={cn(
-        "relative isolate z-10 flex aspect-square h-full w-full flex-col items-center justify-center gap-1 border-0 leading-none font-normal rounded-[var(--cell-radius)] transition-all hover:bg-muted/60 group-data-[focused=true]/day:relative group-data-[focused=true]/day:z-10 group-data-[focused=true]/day:ring-2 group-data-[focused=true]/day:ring-primary/60 data-[range-end=true]:rounded-[var(--cell-radius)] data-[range-end=true]:bg-primary data-[range-end=true]:text-primary-foreground data-[range-end=true]:hover:bg-primary/90 data-[range-end=true]:font-bold data-[range-middle=true]:rounded-none data-[range-middle=true]:bg-primary/10 data-[range-middle=true]:text-foreground data-[range-middle=true]:hover:bg-primary/20 data-[range-start=true]:rounded-[var(--cell-radius)] data-[range-start=true]:bg-primary data-[range-start=true]:text-primary-foreground data-[range-start=true]:hover:bg-primary/90 data-[range-start=true]:font-bold data-[selected-single=true]:bg-primary data-[selected-single=true]:text-primary-foreground data-[selected-single=true]:hover:bg-primary/90 data-[selected-single=true]:font-bold [&>span]:text-[10px] [&>span]:opacity-70",
+        "relative isolate z-raised flex aspect-square h-full w-full flex-col items-center justify-center gap-1 border-0 leading-none font-normal rounded-[var(--cell-radius)] transition hover:bg-muted/60 group-data-[focused=true]/day:relative group-data-[focused=true]/day:z-raised group-data-[focused=true]/day:ring-2 group-data-[focused=true]/day:ring-primary/60 data-[range-end=true]:rounded-[var(--cell-radius)] data-[range-end=true]:bg-primary data-[range-end=true]:text-primary-foreground data-[range-end=true]:hover:bg-primary/90 data-[range-end=true]:font-bold data-[range-middle=true]:rounded-none data-[range-middle=true]:bg-primary/10 data-[range-middle=true]:text-foreground data-[range-middle=true]:hover:bg-primary/20 data-[range-start=true]:rounded-[var(--cell-radius)] data-[range-start=true]:bg-primary data-[range-start=true]:text-primary-foreground data-[range-start=true]:hover:bg-primary/90 data-[range-start=true]:font-bold data-[selected-single=true]:bg-primary data-[selected-single=true]:text-primary-foreground data-[selected-single=true]:hover:bg-primary/90 data-[selected-single=true]:font-bold [&>span]:text-micro [&>span]:opacity-70",
         defaultClassNames.day,
         className
       )}

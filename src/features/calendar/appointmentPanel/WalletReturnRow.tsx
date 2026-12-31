@@ -25,7 +25,7 @@ export function WalletReturnRow({ wallet, checked, returned, onChange, formatMon
         <Text as="span" weight="medium">
           {label}
         </Text>
-        <Text as="span" size="xs" tone="muted" className="block">
+        <Text as="span" size="ui" tone="muted" className="block">
           {returned ? t("calendar.refund.wallet.returned") : `${parts.join(" · ")}. ${t("calendar.refund.wallet.hint")}`}
         </Text>
       </span>

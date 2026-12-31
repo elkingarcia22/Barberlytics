@@ -16,6 +16,15 @@ import { HairCanvas } from "@/components/atmosphere"
 | `onChrome` | `boolean` | `false` | Sobre el cromo oscuro (bg-surface-nav) las hebras de texto toman --nav-foreground en vez de --foreground, para verse también en modo claro. |
 | `className` | `string` |  | Clases extra para el <canvas>, que ya es absolute inset-0 y no intercepta el puntero. |
 
+## Cuándo usarlo
+
+- La portada pide movimiento de fondo detrás de un titular.
+
+Es otra pieza si:
+
+- Es una celebración de un momento → `hair-burst`
+- El fondo tiene que estar quieto → `barber-glyph`
+
 ## Guías
 
 - Sí: Úsalo en la portada y, con menos densidad, en el cierre: dos veces por página como mucho.

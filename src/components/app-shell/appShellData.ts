@@ -19,6 +19,8 @@ export interface NavLeaf {
   label: string;
   /** Ruta de la app; el shell la entrega en `onNavigate`. */
   path?: string;
+  badge?: string;
+  badgeIcon?: NavIcon;
 }
 
 /** Second-level item: with children it drills into its own panel. */
@@ -27,6 +29,10 @@ export interface NavChild {
   label: string;
   /** Una línea de contexto; la muestra la tarjeta del nivel al entrar. */
   description?: string;
+  /** Una marca corta al final de la fila («Solo app»). */
+  badge?: string;
+  /** La marca es este icono: sale al pasar por la fila, y su texto, al pasar por él. */
+  badgeIcon?: NavIcon;
   path?: string;
   children?: readonly NavLeaf[];
 }
@@ -51,6 +57,8 @@ export interface NavRoot {
 export interface NavGroup {
   kind: "group";
   label: string;
+  /** Un control en la misma línea del rótulo, como un filtro de lo que cuelga debajo. Plegado no se ve. */
+  action?: React.ReactNode;
 }
 
 export type NavEntry = NavRoot | NavGroup;

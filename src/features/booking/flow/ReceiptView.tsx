@@ -42,7 +42,7 @@ export function ReceiptView({ reservation, fmt }: ReceiptViewProps) {
       <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1.5">
         <div className="flex min-w-[10rem] flex-1 flex-col">
           <Heading level={6}>{t("booking.payment.order")}</Heading>
-          <Text size="xs" tone="muted" tabular>
+          <Text size="ui" tone="muted" tabular>
             {t("booking.confirmed.number", { number: reservation.number })} · {fmt.day(new Date(reservation.createdAt))}
           </Text>
         </div>

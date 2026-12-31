@@ -18,6 +18,15 @@ import { FluidHighlight } from "@/components/ui/fluid-highlight"
 | `data-variant` | `"destructive"` |  | En el ítem activo: la píldora se tiñe con `bg-destructive/10`. |
 | `Ítems` | `requisito` |  | Deben llevar `relative z-[1]` para quedar por encima de la píldora y no pintar su propio fondo de hover/focus. |
 
+## Cuándo usarlo
+
+- Una lista propia necesita que el fondo siga al elemento activo.
+
+Es otra pieza si:
+
+- Es un menú de acciones, que ya lo trae → `dropdown-menu`
+- Es un buscador de comandos, que ya lo trae → `command`
+
 ## Guías
 
 - Sí: Deja que DropdownMenu, Select y Command la monten por ti; no la dupliques dentro de ellos.

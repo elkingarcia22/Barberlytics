@@ -50,7 +50,7 @@ export function StarsByMonth({ months, lowRating, onMonth, onSee, className }: S
         <div className="overflow-x-auto overflow-y-hidden">
           <table className="w-full table-fixed border-separate border-spacing-1 text-sm">
             <thead>
-              <tr className="text-xs text-text-muted">
+              <tr className="text-ui text-text-muted">
                 <th scope="col" className="w-9">
                   <span className="sr-only">{t("loyalty.stars.column")}</span>
                 </th>
@@ -69,7 +69,7 @@ export function StarsByMonth({ months, lowRating, onMonth, onSee, className }: S
                 const sum = months.reduce((acc, row) => acc + countOf(row, stars), 0);
                 return (
                   <tr key={stars}>
-                    <th scope="row" className="whitespace-nowrap text-left text-xs font-normal text-text-secondary">
+                    <th scope="row" className="whitespace-nowrap text-left text-ui font-normal text-text-secondary">
                       {stars} ★
                     </th>
                     {months.map((row) => {
@@ -77,7 +77,7 @@ export function StarsByMonth({ months, lowRating, onMonth, onSee, className }: S
                       return (
                         <td key={row.month} className="h-11 p-0">
                           {count === 0 ? (
-                            <span className="flex h-11 items-center justify-center rounded-md bg-muted/40 text-xs text-text-muted">0</span>
+                            <span className="flex h-11 items-center justify-center rounded-md bg-muted/40 text-ui text-text-muted">0</span>
                           ) : (
                             <button
                               type="button"
@@ -93,7 +93,7 @@ export function StarsByMonth({ months, lowRating, onMonth, onSee, className }: S
                       );
                     })}
                     <td className="whitespace-nowrap text-right tabular-nums">
-                      <span className="font-semibold text-text-primary">{formatNumber(sum)}</span> <span className="text-xs text-text-muted">{pct(sum, total)}%</span>
+                      <span className="font-semibold text-text-primary">{formatNumber(sum)}</span> <span className="text-ui text-text-muted">{pct(sum, total)}%</span>
                     </td>
                   </tr>
                 );

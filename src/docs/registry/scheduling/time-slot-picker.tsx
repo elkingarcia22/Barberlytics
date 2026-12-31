@@ -173,6 +173,14 @@ export const timeSlotPickerEntry = defineEntry({
     { name: "size", type: '"default" | "lg"', default: '"default"', description: "`lg` agranda días y horas para el dedo: tablet, kiosco." },
     { name: "locale", type: "Locale", description: "Locale de date-fns; sin él, el idioma de la aplicación." },
   ],
+  choose: {
+    when: ["Se elige el día y la hora de una cita en un mismo sitio."],
+    instead: [
+      { need: "Los días y las horas van en lugares distintos", use: "time-slot-groups" },
+      { need: "Solo importa la fecha", use: "date-picker" },
+      { need: "Se escribe una hora cualquiera", use: "time-picker" },
+    ],
+  },
   guidelines: {
     do: [
       "Apaga las horas pasadas de hoy y las que caen fuera del horario de quien atiende.",

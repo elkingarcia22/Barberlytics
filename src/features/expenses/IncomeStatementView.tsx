@@ -232,7 +232,7 @@ function StatementTable({ data, formatMoney, percent }: { data: IncomeStatement;
                 {t(row.key)}
               </th>
               <td className={cn("whitespace-nowrap py-2 pl-2 text-right tabular-nums", row.total && row.amount < 0 && "text-status-negative")}>{row.minus ? `− ${formatMoney(row.amount)}` : formatMoney(row.amount)}</td>
-              <td className="w-16 py-2 text-right text-xs tabular-nums text-text-muted">{share(row.amount)}</td>
+              <td className="w-16 py-2 text-right text-ui tabular-nums text-text-muted">{share(row.amount)}</td>
             </tr>
           ))}
       </tbody>

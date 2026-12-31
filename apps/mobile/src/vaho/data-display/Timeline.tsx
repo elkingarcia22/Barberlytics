@@ -19,7 +19,7 @@ const DOT: Record<TimelineTone, { box: string; icon: IconTone; fill: string; wor
 
 const LastContext = React.createContext(false);
 
-export function Timeline({ accessibilityLabel, children }: { accessibilityLabel?: string; children: React.ReactNode }) {
+export function Timeline({ "aria-label": accessibilityLabel, children }: { "aria-label"?: string; children: React.ReactNode }) {
   const items = React.Children.toArray(children);
   return (
     <View role="list" accessibilityLabel={accessibilityLabel}>

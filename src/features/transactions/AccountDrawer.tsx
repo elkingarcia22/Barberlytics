@@ -9,13 +9,18 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { DrawerShell } from "@/components/overlays";
 import { Text } from "@/components/typography";
+import { Badge } from "@/components/ui/badge";
 import { IconTile } from "@/components/utility";
 import { STATUS_KEYS } from "@/features/calendar/types";
 import { maskPhone } from "@/features/customers/customersUtils";
 import { formatDuration } from "@/features/services/servicesUtils";
+import { ReceiptLinkActions } from "@/features/receipt/ReceiptLinkActions";
 import { RefundDialog } from "./RefundDialog";
+import { AccountJourney, AccountPayments } from "./AccountMovements";
+import { describeLine } from "./accountSummary";
+import { clientLabel } from "./transactionsHome";
 import { AccountStatusBadge } from "./transactionsShared";
-import { ACCOUNT_STATUS_HINT_KEYS, METHOD_KEYS, ONLINE_METHOD_KEYS, REFUND_TO_KEYS, refundableOf, type Account } from "./types";
+import { ACCOUNT_STATUS_HINT_KEYS, METHOD_KEYS, ONLINE_METHOD_KEYS, REFUND_TO_KEYS, refundableOf, type Account, type ImportedSale } from "./types";
 import { ActionFooter } from "@/components/blocks";
 
 export interface AccountDrawerProps {
@@ -25,17 +30,20 @@ export interface AccountDrawerProps {
   formatMoney: (value: number) => string;
   /** Quien puede devolver un pago (Transacciones · editar). */
   canRefund?: boolean;
+  /** Los atajos a la cita y al cliente. Sin ellos dentro de la ficha del cliente, donde ya se está. */
+  showLinks?: boolean;
 }
 
+const DAY: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short", year: "numeric" };
 const DATE_TIME: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" };
 
 /**
  * El detalle de una cuenta, en un panel: qué se cobró línea por línea, las
- * cuentas —subtotal, impuesto, total, propina, saldo—, cómo y quién lo
- * cobró, y los atajos a la cita y al cliente. Es de solo lectura: cobrar,
+ * cuentas —subtotal, impuesto, total, propina, saldo—, cada pago con su
+ * estado, el recorrido de la cita y los atajos a la cita y al cliente. Es de solo lectura: cobrar,
  * cancelar o mover una cita se hace en el calendario.
  */
-export function AccountDrawer({ account, onClose, formatMoney, canRefund = false }: AccountDrawerProps) {
+export function AccountDrawer({ account, onClose, formatMoney, canRefund = false, showLinks = true }: AccountDrawerProps) {
   const t = useAppT();
   const navigate = useNavigate();
   const { formatDate } = useLocale();
@@ -50,13 +58,13 @@ export function AccountDrawer({ account, onClose, formatMoney, canRefund = false
       size="md"
       compactAs="page"
       title={account?.invoice ? t("transactions.detail.titleInvoice", { invoice: account.invoice }) : t("transactions.detail.title")}
-      description={account ? formatDate(new Date(account.date), DATE_TIME) : undefined}
+      description={account ? formatDate(new Date(account.date), account.imported?.dayOnly ? DAY : DATE_TIME) : undefined}
       actions={
         account && (
           <ActionFooter
             actions={[
-              ...(account.appointmentId ? [{ id: "appointment", label: t("transactions.detail.seeAppointment"), icon: <CalendarDays />, testId: "account-see-appointment", onSelect: () => navigate(`/calendario?fecha=${account.date.slice(0, 10)}&cita=${account.appointmentId}`) }] : []),
-              ...(account.client ? [{ id: "client", label: t("transactions.detail.seeClient"), icon: <UserRound />, onSelect: () => navigate(`/clientes/${account.client?.id}`) }] : []),
+              ...(showLinks && account.appointmentId ? [{ id: "appointment", label: t("transactions.detail.seeAppointment"), icon: <CalendarDays />, testId: "account-see-appointment", onSelect: () => navigate(`/calendario?fecha=${account.date.slice(0, 10)}&cita=${account.appointmentId}`) }] : []),
+              ...(showLinks && account.client ? [{ id: "client", label: t("transactions.detail.seeClient"), icon: <UserRound />, onSelect: () => navigate(`/clientes/${account.client?.id}`) }] : []),
               ...(refundable ? [{ id: "refund", label: t("transactions.refund.action"), icon: <RotateCcw />, testId: "account-refund", onSelect: () => setRefunding(true) }] : []),
             ]}
           />
@@ -71,10 +79,13 @@ export function AccountDrawer({ account, onClose, formatMoney, canRefund = false
                 <Text variant="caption">{t("transactions.column.total")}</Text>
                 <p className="text-2xl font-semibold tabular-nums text-text-primary">{formatMoney(account.total)}</p>
               </div>
-              <AccountStatusBadge status={account.status} />
+              <div className="flex flex-wrap justify-end gap-1.5">
+                {account.imported && <Badge variant="neutral">{t("transactions.imported.badge")}</Badge>}
+                <AccountStatusBadge status={account.status} />
+              </div>
             </div>
             <Text variant="muted" className="mt-2">
-              {t(ACCOUNT_STATUS_HINT_KEYS[account.status])}
+              {t(account.imported ? "transactions.imported.hint" : ACCOUNT_STATUS_HINT_KEYS[account.status])}
             </Text>
           </div>
 
@@ -88,7 +99,7 @@ export function AccountDrawer({ account, onClose, formatMoney, canRefund = false
                   <IconTile icon={line.kind === "service" ? <Scissors /> : <Package />} tone="neutral" size="sm" />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium text-text-primary">{line.name}</span>
-                    <span className="block text-xs text-text-muted">{line.kind === "service" ? t("transactions.detail.service") : t("transactions.detail.product", { count: line.qty })}</span>
+                    <span className="block text-ui text-text-muted">{describeLine(line, t)}</span>
                   </span>
                   <span className="text-sm font-medium tabular-nums text-text-primary">{formatMoney(line.amount)}</span>
                 </li>
@@ -117,7 +128,7 @@ export function AccountDrawer({ account, onClose, formatMoney, canRefund = false
           </dl>
 
           <dl className="grid gap-3 border-t border-border/60 pt-4 sm:grid-cols-2">
-            <Fact label={t("transactions.column.client")} value={account.client ? `${account.client.name} · ${maskPhone(account.client.phone)}` : t("transactions.counterSale")} />
+            <Fact label={t("transactions.column.client")} value={account.client ? `${account.client.name} · ${maskPhone(account.client.phone)}` : clientLabel(account, t)} />
             <Fact label={t("transactions.column.attended")} value={account.barber ?? "—"} />
             {account.appointmentStatus && <Fact label={t("transactions.column.appointment")} value={`${t(STATUS_KEYS[account.appointmentStatus])}${account.durationMin ? ` · ${formatDuration(account.durationMin)}` : ""}`} />}
             <Fact
@@ -127,14 +138,22 @@ export function AccountDrawer({ account, onClose, formatMoney, canRefund = false
                   ? account.split
                     ? t("transactions.detail.split", { cash: formatMoney(account.split.cash), card: formatMoney(account.split.card) })
                     : t(METHOD_KEYS[account.method])
-                  : "—"
+                  : (account.imported?.methodInFile ?? "—")
               }
             />
-            <Fact label={t("transactions.detail.openedBy")} value={account.openedBy ?? "—"} />
-            <Fact label={t("transactions.detail.chargedBy")} value={account.chargedBy ?? "—"} />
-            {account.paidAt && <Fact label={t("transactions.detail.paidAt")} value={formatDate(new Date(account.paidAt), DATE_TIME)} />}
+            {account.imported ? (
+              <ImportedFacts imported={account.imported} formatMoney={formatMoney} />
+            ) : (
+              <>
+                <Fact label={t("transactions.detail.openedBy")} value={account.openedBy ?? "—"} />
+                <Fact label={t("transactions.detail.chargedBy")} value={account.chargedBy ?? "—"} />
+              </>
+            )}
+            {account.paidAt && !account.imported && <Fact label={t("transactions.detail.paidAt")} value={formatDate(new Date(account.paidAt), DATE_TIME)} />}
             <Fact label={t("transactions.detail.reference")} value={<span className="break-all font-mono text-xs">{account.reference}</span>} />
           </dl>
+
+          {(account.payments ?? []).length > 0 && <AccountPayments payments={account.payments ?? []} formatMoney={formatMoney} />}
 
           {(account.refunds ?? []).length > 0 && (
             <section aria-label={t("transactions.refund.list")} className="space-y-2 border-t border-border/60 pt-4">
@@ -144,14 +163,25 @@ export function AccountDrawer({ account, onClose, formatMoney, canRefund = false
                   <li key={item.at} className="flex items-center justify-between gap-3 text-sm">
                     <span className="min-w-0">
                       <span className="block text-text-primary">{item.reason}</span>
-                      <span className="block text-xs text-text-muted">
-                        {t(REFUND_TO_KEYS[item.to])} · {item.by} · {formatDate(new Date(item.at), DATE_TIME)}
+                      <span className="block text-ui text-text-muted">
+                        {t(REFUND_TO_KEYS[item.to])} · {item.givenBy && item.givenBy.name !== item.by ? t("transactions.refund.registeredBy", { giver: item.givenBy.name, by: item.by }) : item.by} · {formatDate(new Date(item.at), DATE_TIME)}
                       </span>
+                      {item.reference && <span className="block text-ui tabular-nums text-text-muted">{item.reference}</span>}
                     </span>
                     <span className="tabular-nums text-status-warning">−{formatMoney(item.amount)}</span>
                   </li>
                 ))}
               </ul>
+            </section>
+          )}
+
+          {(account.steps ?? []).length > 0 && <AccountJourney account={account} />}
+
+          {/* El recibo del cliente: solo de lo que ya se cobró, aunque después se haya devuelto. */}
+          {account.method !== null && !account.imported && (
+            <section aria-label={t("receipt.section")} className="space-y-2 border-t border-border/60 pt-4" data-testid="account-receipt">
+              <Text variant="label">{t("receipt.section")}</Text>
+              <ReceiptLinkActions accountId={account.id} />
             </section>
           )}
         </div>
@@ -172,10 +202,22 @@ function Row({ label, value, strong = false, tone = "default", testId }: { label
   );
 }
 
+/** Lo que decía el otro sistema: la ganancia y los nombres que aquí no existen. */
+function ImportedFacts({ imported, formatMoney }: { imported: ImportedSale; formatMoney: (value: number) => string }) {
+  const t = useAppT();
+  return (
+    <>
+      {imported.barberEarning !== null && <Fact label={t("transactions.imported.barberEarning")} value={formatMoney(imported.barberEarning)} />}
+      {imported.barberInFile && <Fact label={t("transactions.imported.barberInFile")} value={imported.barberInFile} />}
+      {imported.serviceInFile && <Fact label={t("transactions.imported.serviceInFile")} value={imported.serviceInFile} />}
+    </>
+  );
+}
+
 function Fact({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div>
-      <dt className="text-xs text-text-muted">{label}</dt>
+      <dt className="text-ui text-text-muted">{label}</dt>
       <dd className="text-sm text-text-primary">{value}</dd>
     </div>
   );

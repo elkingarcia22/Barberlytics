@@ -24,7 +24,7 @@ Un tema (`ThemePreset`, en `src/themes/presets.ts`) es:
 - Marca: `--color-brand`, `--color-brand-hover`, `--color-brand-pressed`, `--color-brand-hsl`, `--color-brand-rgb`, `--primary`, `--primary-foreground`, `--ring`.
 - Gradiente de marca: `--color-brand-gradient` (+ `-from`, `-via`, `-to`) y `--shadow-glow-brand`. En Tailwind: `bg-brand-gradient`, `text-brand-gradient`, `shadow-glow-brand`.
 - Atmósfera: `--page-atmosphere`, un halo radial del primario para el contenedor de página (`.page-atmosphere`, ya puesto en el `<main>` del shell y de la doc), y `--shadow-tint-rgb`, el matiz de los neutros para teñir sombras.
-- Espaciado: `buildSpacingTokens(density)` → `--space-unit`, `--space-1 … --space-16` y los alias `--space-inline` (8px), `--space-stack` (12px), `--space-card` (24px), `--space-page` (24px), `--space-section` (48px). Densidad `compact` ×0.875, `normal` ×1, `comfortable` ×1.125. En Tailwind: `gap-inline`, `space-y-stack`, `p-card`, `px-page`, `mt-section`; la escala numérica (`p-4`) no cambia.
+- Espaciado: `buildSpacingTokens(density)` → `--space-unit`, `--space-1 … --space-16` y los alias `--space-inline` (8px), `--space-stack` (12px), `--space-card` (24px), `--space-page` (24px), `--space-section` (32px). Densidad `compact` ×0.875, `normal` ×1, `comfortable` ×1.125. En Tailwind: `gap-inline`, `space-y-stack`, `p-card`, `px-page`, `mt-section`; la escala numérica (`p-4`) no cambia.
   La escala vive **también** en `tokens.css` con sus valores por defecto y cada utilitario lleva fallback (`var(--space-card, 24px)`). Sin eso, un contexto sin los tokens —un componente copiado a otro proyecto, una impresión, un test— resolvía `padding` a nada y la card se quedaba literalmente sin márgenes internas. Si añades un alias, añádelo en los tres sitios.
 - Neutros: fondo de app, superficie, superficie muted/subtle, pista de tabs, accent, bordes, textos, y sus equivalentes shadcn (`--background`, `--card`, `--popover`, `--secondary`, `--muted`, `--accent`, `--border`, `--input`, `--foreground`, `--muted-foreground`…).
 - IA: `--color-ai-gradient-start/end` (HEX y canales HSL, más las versiones pastel), las cinco paradas `--color-ai-stop-1..5` con sus `-rgb`, `--color-ai-bg`, `--color-ai-border`, `--shadow-ai-premium` y `--color-ai-ink` (el texto sobre el gradiente, blanco o tinta oscura: lo elige `aiInk` por tema y modo midiendo con APCA el tramo del gradiente donde cae el texto del botón principal de IA). Las mallas animadas de `globals.css` leen las paradas, así que también siguen al tema.
@@ -37,7 +37,10 @@ Lo que **no** cambia con el tema, a propósito: positivo, negativo, warning, inf
 
 `src/themes/presets.test.ts` recorre todos los presets en ambos modos y exige: 4.5:1 entre el primario y
 `--primary-foreground` (texto de botón), 7:1 del texto primario y 4.5:1 del secundario sobre fondo y
-card, y 3:1 del primario sobre el fondo (enlaces, ítem activo). Por eso los componentes deben usar
+card, y 3:1 del primario sobre el fondo. El primario como letra o icono (enlaces, ítem activo) no usa ese
+color a secas: `text-primary` sale de `--primary-text`, el mismo matiz aclarado u oscurecido lo justo para dar
+4.5:1 sobre el fondo, la tarjeta y su propio tinte (`buildTokens.test.ts`). `bg-primary` no cambia. Dentro del
+cromo oscuro (`bg-nav`, `bg-surface-nav`) toma `--nav-primary-text`. Por eso los componentes deben usar
 `text-primary-foreground` sobre `bg-primary` y nunca `text-white`: en Premium o Cian el primario
 oscuro es claro y el blanco se pierde.
 

@@ -76,10 +76,10 @@ export function RadioCardGroup({
               key={option.value}
               value={option.value}
               disabled={isDisabled}
-              className="group relative flex flex-col p-0 rounded-xl outline-none transition-all duration-200 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 data-[state=checked]:z-10"
+              className="group relative flex flex-col p-0 rounded-xl outline-none transition duration-moderate focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 data-[state=checked]:z-raised"
             >
               <Card className={cn(
-                'flex flex-col w-full h-full p-5 border transition-all duration-200',
+                'flex flex-col w-full h-full p-5 border transition duration-moderate',
                 'group-data-[state=checked]:border-primary group-data-[state=checked]:bg-primary/[0.02] group-data-[state=checked]:ring-1 group-data-[state=checked]:ring-primary/20',
                 'group-data-[state=unchecked]:border-border/60 group-data-[state=unchecked]:bg-surface group-data-[state=unchecked]:hover:border-primary/30',
                 isDisabled && 'opacity-50 grayscale-[0.5] hover:border-border/60'
@@ -96,7 +96,7 @@ export function RadioCardGroup({
                     <Badge 
                       variant="outline" 
                       className={cn(
-                        "font-bold uppercase tracking-wider text-[10px]",
+                        "font-bold uppercase tracking-wider text-micro",
                         "group-data-[state=checked]:bg-primary group-data-[state=checked]:text-primary-foreground group-data-[state=checked]:border-transparent"
                       )}
                     >
@@ -107,7 +107,7 @@ export function RadioCardGroup({
 
                 <div className="flex flex-col min-w-0 flex-1">
                   {option.eyebrow && (
-                    <span className="text-[10px] font-bold text-primary/70 uppercase tracking-widest mb-1">
+                    <span className="text-micro font-bold text-primary uppercase tracking-widest mb-1">
                       {option.eyebrow}
                     </span>
                   )}
@@ -115,14 +115,14 @@ export function RadioCardGroup({
                     {option.label}
                   </h4>
                   {option.description && (
-                    <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed line-clamp-2">
+                    <p className="text-ui text-muted-foreground mt-1.5 leading-relaxed line-clamp-2 lg:line-clamp-1">
                       {option.description}
                     </p>
                   )}
                 </div>
 
                 <div className={cn(
-                  "absolute top-2 right-2 flex items-center justify-center h-5 w-5 bg-primary rounded-full text-primary-foreground shadow-card scale-0 transition-transform duration-200",
+                  "absolute top-2 right-2 flex items-center justify-center h-5 w-5 bg-primary rounded-full text-primary-foreground shadow-card scale-0 transition-transform duration-moderate",
                   "group-data-[state=checked]:scale-100"
                 )}>
                   <CheckCircle2 className="h-3 w-3" />

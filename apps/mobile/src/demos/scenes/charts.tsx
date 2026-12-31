@@ -380,7 +380,7 @@ function FilterLegend() {
   const [active, setActive] = React.useState<string | null>("late");
   return (
     <ChartLegend
-      accessibilityLabel="Clientes por etapa"
+      aria-label="Clientes por etapa"
       items={etapas.map((part) => ({ ...part, value: String(part.value) }))}
       selectedId={active}
       onSelect={(id) => setActive(id === active ? null : id)}
@@ -907,7 +907,7 @@ export const CHARTS_SCENES = defineScenes({
     estados: {
       data: { render: () => <BarList title="Citas por barbero" items={BARBEROS_CON_AVISO} /> },
       limit: { note: "limit={3}: los tres primeros y un «Ver todos» que muestra el resto.", render: () => <BarList title="Citas por barbero" items={BARBEROS_CON_AVISO} limit={3} /> },
-      clickable: { note: "onItemClick: cada fila es un botón que abre su detalle.", render: () => <BarList title="Citas por barbero" items={BARBEROS_CON_AVISO} onItemClick={() => toast("Abre su detalle")} /> },
+      clickable: { note: "onItemPress: cada fila es un botón que abre su detalle.", render: () => <BarList title="Citas por barbero" items={BARBEROS_CON_AVISO} onItemPress={() => toast("Abre su detalle")} /> },
       empty: { render: () => <BarList title="Citas por barbero" items={[]} emptyLabel="Ningún barbero atendió en este periodo" /> },
     },
   },

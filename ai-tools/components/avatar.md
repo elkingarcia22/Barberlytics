@@ -31,6 +31,15 @@ import { Avatar, AvatarImage, AvatarFallback, AvatarBadge, AvatarGroup, AvatarGr
 |---|---|---|---|
 | `delayMs` | `number` |  | Retrasa el fallback para evitar parpadeos con imágenes rápidas. |
 
+## Cuándo usarlo
+
+- Se representa a una persona o a un equipo con su foto o sus iniciales.
+
+Es otra pieza si:
+
+- Es un concepto o una categoría, no una persona → `icon-tile`
+- Se elige a esa persona entre varias → `option-tile`
+
 ## Guías
 
 - Sí: Usa siempre un `AvatarFallback` con iniciales (máximo dos letras).

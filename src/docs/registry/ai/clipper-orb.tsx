@@ -61,6 +61,13 @@ export const clipperOrbEntry = defineEntry({
     { name: "state", type: '"idle" | "listening" | "thinking"', default: '"idle"', description: "Lo que hace Clipper: reposo, escuchando (gira rápido y late) o pensando (el halo se aviva)." },
     { name: "bare", type: "boolean", default: "false", description: "Sin halo ni anillo, para tamaños pequeños." },
   ],
+  choose: {
+    when: ["Se muestra el símbolo de la IA y cómo está: quieto, escuchando o hablando."],
+    instead: [
+      { need: "Solo se dice que está pensando", use: "ai-spark-glyph" },
+      { need: "Va dentro de un botón de la IA", use: "ai-button" },
+    ],
+  },
   guidelines: {
     do: ["Úsalo siempre que haya que mostrar «la IA»: botones, cargas, mensajes del agente, estados vacíos de IA.", "Usa `state` para reflejar lo que hace Clipper (escucha, piensa)."],
     dont: ["No dibujes otro destello o icono de IA: pide el orbe (`ThemaIcon name=\"sparkles\"` ya lo es).", "No lo uses como decoración en superficies que no son de IA: es la marca del agente."],

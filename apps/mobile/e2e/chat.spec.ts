@@ -10,8 +10,18 @@ const shot = async (page: Page, path: string) => {
   await page.screenshot({ path });
 };
 
-test("preguntar, seguir con una sugerencia y volver a la conversación", async ({ page }, info) => {
+test("con la sesión abierta no hay Clipper, tampoco con un enlace: todavía es de ejemplo", async ({ page }, info) => {
   await signIn(page);
+  await page.goto("/clipper");
+  await expect(page.getByRole("heading", { name: "Inicio" }).first()).toBeVisible(FIRST);
+  await expect(page.getByRole("tab", { name: "Clipper" })).toHaveCount(0);
+  await expect(field(page)).toHaveCount(0);
+  await shot(page, info.outputPath("sin-clipper.png"));
+});
+
+test("preguntar, seguir con una sugerencia y volver a la conversación", async ({ page }, info) => {
+  // Como en la doc, que es donde se ve.
+  await page.addInitScript(() => void Object.assign(window, { __VAHO_EMBED__: true }));
   await page.goto("/clipper");
   await expect(page.getByRole("button", { name: "Hablar con Clipper" })).toBeVisible(FIRST);
   await field(page).fill("¿Quién no vino esta semana?");
@@ -26,8 +36,7 @@ test("preguntar, seguir con una sugerencia y volver a la conversación", async (
   await expect(page.getByLabel(/^Tú: Confirmar las citas/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Copiar" })).toHaveCount(2, { timeout: 10_000 });
 
-  await page.getByRole("button", { name: "Más acciones" }).dispatchEvent("click");
-  await page.getByText("Conversaciones anteriores").click();
+  await page.getByRole("button", { name: "Conversaciones anteriores" }).click();
   await expect(page.getByText("Hoy", { exact: true })).toBeVisible();
   await shot(page, info.outputPath("historial.png"));
   await page.getByRole("button", { name: /^¿Quién no vino/ }).click();

@@ -49,5 +49,11 @@ export const SettingsSectionPage = React.lazy(() => import("@/features/settings/
 export const SectionPlaceholderPage = React.lazy(() =>
   import("@/features/sections/SectionPlaceholderPage").then((m) => ({ default: m.SectionPlaceholderPage }))
 );
+/** El recibo que abre el cliente desde su enlace; público. */
+export const PublicReceiptPage = React.lazy(() => import("@/features/receipt/PublicReceiptPage").then((m) => ({ default: m.PublicReceiptPage })));
+export const PlansPage = React.lazy(() => import("@/features/plans/PlansPage").then((m) => ({ default: m.PlansPage })));
+export const PlanPaymentPage = React.lazy(() => import("@/features/plans/PlanPaymentPage").then((m) => ({ default: m.PlanPaymentPage })));
+export const InvoicePage = React.lazy(() => import("@/features/plans/InvoicePage").then((m) => ({ default: m.InvoicePage })));
 export const PayslipPage = React.lazy(() => import("@/features/payroll/PayslipPage").then((m) => ({ default: m.PayslipPage })));
+export const PayrollReportPage = React.lazy(() => import("@/features/payroll/PayrollReportPage").then((m) => ({ default: m.PayrollReportPage })));
 export const IncomeCertificatePage = React.lazy(() => import("@/features/payroll/barber/IncomeCertificatePage").then((m) => ({ default: m.IncomeCertificatePage })));

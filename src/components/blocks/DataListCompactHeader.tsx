@@ -1,6 +1,8 @@
 import * as React from "react";
 import { ListChecks } from "@/icons/glyphs/ListChecks";
 import { ListFilter } from "@/icons/glyphs/ListFilter";
+import { SlidersHorizontal } from "@/icons/glyphs/SlidersHorizontal";
+import { CompactActionsRow, type RailActionSpec } from "@/components/action-rail";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { FilterSortHeader, SortOnlyHeader } from "@/components/data-display/TableHeaderControls";
 import type { TableColumnCells, TableColumnSpec } from "@/components/data-display/table-config";
@@ -13,9 +15,9 @@ import type { DataListView } from "./DataListViews";
 import { DataListSearch } from "./DataListHeader";
 
 /**
- * La cabecera de una lista en pantalla chica: una sola fila con el buscador y un botón «Filtros» con su
- * cifra (docs/movil/REGLAS.md, reglas 2 y 3). Vistas, filtros, orden, acciones de la lista y «Seleccionar»
- * van dentro de la hoja que abre.
+ * La cabecera de una lista en pantalla chica: el buscador, «Filtros» con su cifra, «⋮» y la acción principal, en
+ * iconos a la derecha del título (docs/movil/REGLAS.md, regla 4). El campo de buscar sale debajo al tocar su icono. Vistas,
+ * filtros, orden, acciones de la lista y «Seleccionar» van dentro de la hoja de «Filtros».
  */
 
 export interface DataListCompactHeaderProps {
@@ -30,7 +32,11 @@ export interface DataListCompactHeaderProps {
   /** El botón de columnas, solo cuando las filas se ven como tabla. */
   config?: React.ReactNode;
   onSelect?: () => void;
+  /** Las acciones de la pantalla, cuando esta lista es la que las lleva. */
+  screenActions?: readonly RailActionSpec[];
 }
+
+const NO_ACTIONS: readonly RailActionSpec[] = [];
 
 export interface CompactColumnHeader {
   id: string;
@@ -70,10 +76,9 @@ function useReportedCount() {
   return { reported: Object.values(counts).reduce((sum, count) => sum + count, 0), report };
 }
 
-export function DataListCompactHeader({ search, views, filters, filterCount = 0, headers, actions, config, onSelect }: DataListCompactHeaderProps) {
+export function DataListCompactHeader({ search, views, filters, filterCount = 0, headers, actions, config, onSelect, screenActions = NO_ACTIONS }: DataListCompactHeaderProps) {
   const t = useT();
   const [open, setOpen] = React.useState(false);
-  const [searching, setSearching] = React.useState(false);
   const { reported, report } = useReportedCount();
   const countHost = React.useMemo<FilterHost>(() => ({ mode: "count", report }), [report]);
   const inlineHost = React.useMemo<FilterHost>(() => ({ mode: "inline", report }), [report]);
@@ -84,17 +89,20 @@ export function DataListCompactHeader({ search, views, filters, filterCount = 0,
   const count = reported + filterCount + viewCount + headers.reduce((sum, header) => sum + header.count, 0);
   const label = t(isFiltering ? "blocks.filters" : "blocks.options");
 
-  return (
-    <div className="flex w-full min-w-0 items-center gap-2" data-slot="data-list-compact-header">
-      {search && <DataListSearch {...search} onFocusChange={setSearching} />}
-      {hasSheet && (
+  const SheetIcon = isFiltering ? ListFilter : SlidersHorizontal;
+
+  const sheet = hasSheet && (
         <Sheet open={open} onOpenChange={setOpen}>
-          {/* Mientras se escribe, su sitio es de «Cancelar»: a 320 px no caben los dos. */}
           <SheetTrigger asChild>
-            <Button variant="outline" className={searching ? "hidden" : search ? "h-11 shrink-0" : "h-11 w-full"} data-testid="data-list-options">
-              <ListFilter className="text-text-muted" />
-              {label}
-              {count > 0 && <span className="rounded-full bg-primary px-1.5 text-xs font-semibold tabular-nums text-primary-foreground">{count}</span>}
+            <Button
+              variant="outline"
+              size="icon"
+              className="relative size-11 [&_svg]:size-5"
+              aria-label={count > 0 ? `${label}: ${count}` : label}
+              data-testid="data-list-options"
+            >
+              <SheetIcon />
+              {count > 0 && <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-micro font-bold tabular-nums text-primary-foreground">{count}</span>}
             </Button>
           </SheetTrigger>
           <SheetContent side="bottom" className="max-h-[85dvh] gap-0 rounded-t-2xl">
@@ -151,7 +159,16 @@ export function DataListCompactHeader({ search, views, filters, filterCount = 0,
             </SheetFooter>
           </SheetContent>
         </Sheet>
-      )}
+  );
+
+  return (
+    <div className="contents" data-slot="data-list-compact-header">
+      <CompactActionsRow
+        className="contents"
+        actions={screenActions}
+        search={search && { label: search.label, isActive: search.value !== "", onClear: () => search.onChange(""), field: (options) => <DataListSearch {...search} {...options} /> }}
+        filters={sheet || undefined}
+      />
       {/* Con la hoja cerrada, los filtros siguen montados sin verse: son ellos quienes saben cuántos hay puestos. */}
       {!open && filters && (
         <div hidden>

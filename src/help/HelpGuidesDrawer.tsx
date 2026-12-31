@@ -54,7 +54,7 @@ function GuideCard({ guide, done, onOpen }: { guide: HelpGuide; done: number; on
     <button
       type="button"
       onClick={onOpen}
-      className="group flex w-full items-start gap-3 rounded-2xl border border-border/70 bg-surface p-3 text-left transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+      className="group flex w-full items-start gap-3 rounded-2xl border border-border/70 bg-surface p-3 text-left transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
       data-testid={`help-guide-${guide.id}`}
     >
       <IconTile size="sm" tone={complete ? "positive" : "neutral"} icon={complete ? <Check /> : <Icon />} />
@@ -108,7 +108,7 @@ function GuideSteps({
             </Button>
           )}
         </div>
-        <Progress value={(done.length / total) * 100} />
+        <Progress value={(done.length / total) * 100} aria-label={t("help.guideProgress", { done: done.length, total })} />
       </div>
 
       <ol className="flex flex-col gap-2">

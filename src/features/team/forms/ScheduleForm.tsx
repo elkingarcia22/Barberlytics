@@ -87,7 +87,7 @@ export function ScheduleForm({ value, onChange, error, bare = false }: ScheduleF
                 breaks.map((pause, index) => (
                   <div key={index} className="grid grid-cols-[auto_minmax(5rem,9rem)_1fr_1fr_auto] items-center gap-3 pl-1">
                     <Coffee className="size-4 text-text-muted" aria-hidden />
-                    <span className="text-xs text-text-muted">{t("teamMember.schedule.break")}</span>
+                    <span className="text-ui text-text-muted">{t("teamMember.schedule.break")}</span>
                     <ClockSelect value={pause.start} onChange={(start) => setBreak(index, { ...pause, start })} label={`${label} · ${t("teamMember.schedule.breakStart")}`} />
                     <ClockSelect value={pause.end} onChange={(end) => setBreak(index, { ...pause, end })} label={`${label} · ${t("teamMember.schedule.breakEnd")}`} />
                     <Button type="button" variant="ghost" size="icon-sm" onClick={() => setBreak(index, null)} aria-label={t("teamMember.schedule.removeBreak")}>

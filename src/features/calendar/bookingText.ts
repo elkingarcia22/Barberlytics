@@ -1,6 +1,5 @@
 import { addDays, startOfDay } from "date-fns";
-import { atMinutes } from "@/components/scheduling";
-import type { CreateAppointmentInitial } from "./CreateAppointmentDrawer";
+import { atMinutes } from "@/components/scheduling/scheduleUtils";
 import type { CalendarCatalog } from "./types";
 
 /**
@@ -10,8 +9,16 @@ import type { CalendarCatalog } from "./types";
  * que no entiende lo deja en blanco y el alta lo pide.
  */
 
+/** Con qué se abre el alta. */
+export interface BookingDraft {
+  clientId?: string;
+  serviceId?: string;
+  barberId?: string;
+  start?: Date;
+}
+
 export interface ParsedBooking {
-  initial: CreateAppointmentInitial;
+  initial: BookingDraft;
   /** Lo que se entendió, para decírselo a quien escribió. */
   client?: string;
   service?: string;

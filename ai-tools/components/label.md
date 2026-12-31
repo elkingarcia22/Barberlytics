@@ -17,6 +17,15 @@ import { Label } from "@/components/ui/label"
 | `className` | `string` |  | Clases extra (color, tamaño). |
 | `...props` | `React.ComponentProps<"label">` |  | Cualquier atributo nativo de <label>. |
 
+## Cuándo usarlo
+
+- Un control suelto necesita su nombre a la vista.
+
+Es otra pieza si:
+
+- El campo también lleva ayuda y error → `field`
+- Es texto que no nombra un control → `text`
+
 ## Guías
 
 - Sí: Usa frases cortas en forma de sustantivo: «Correo», «Fecha de inicio».

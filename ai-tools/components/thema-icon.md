@@ -19,6 +19,16 @@ import { ThemaIcon } from "@/icons"
 | `label` | `string` |  | Texto para `aria-label` cuando `decorative` es `false`. |
 | `className` | `string` |  | Clases extra; útil para el degradado de IA (`text-ai-gradient`) o animaciones. |
 
+## Cuándo usarlo
+
+- Cualquier icono de la interfaz: botones, menús, campos y tablas.
+
+Es otra pieza si:
+
+- Va grande y como ilustración → `glass-icon`
+- Necesita su baldosa de color → `icon-tile`
+- Marca que algo es de la IA → `ai-spark-glyph`
+
 ## Guías
 
 - Sí: Pide siempre el icono por su nombre semántico; nunca importes el proveedor (Hugeicons o Lucide) directamente en un componente.

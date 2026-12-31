@@ -2,6 +2,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 import { useRailAutoHide } from "./railAutoHide";
 import { RailOrientationContext, useRailIsVertical, useRailOrientation } from "./railOrientation";
+import { useRailExpansion } from "./useRailExpansion";
 import { useDraggableRail } from "./useDraggableRail";
 import { RailDragHandle } from "./RailDragHandle";
 import { RailSettingsMenu } from "./RailSettingsMenu";
@@ -51,35 +52,9 @@ export function ActionRailShell({
 }: ActionRailShellProps) {
   const [autoHide] = useRailAutoHide();
   const [orientation] = useRailOrientation();
-  const [isExpanded, setIsExpanded] = React.useState(true);
-  const timeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
-
   const isVertical = orientation === "vertical";
   const { barRef, position, isDragging, gripHandlers } = useDraggableRail();
-
-  const startCollapseTimer = React.useCallback(() => {
-    if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    if (isBlocked) return;
-    if (!autoHide || keepOpen || isDragging) return;
-    timeoutRef.current = setTimeout(() => setIsExpanded(false), 150);
-  }, [autoHide, keepOpen, isDragging, isBlocked]);
-
-  React.useEffect(() => {
-    if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    setIsExpanded(isBlocked ? false : !autoHide || keepOpen);
-  }, [autoHide, keepOpen, isBlocked]);
-
-  // Keep the rail open for the whole gesture — autoHide collapsing it out
-  // from under a drag in progress would strand the grip mid-move.
-  React.useEffect(() => {
-    if (!isDragging) return;
-    if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    setIsExpanded(true);
-  }, [isDragging]);
-
-  React.useEffect(() => () => {
-    if (timeoutRef.current) clearTimeout(timeoutRef.current);
-  }, []);
+  const { isExpanded, expand, collapseSoon } = useRailExpansion({ stayOpen: !autoHide || keepOpen, isBlocked, isDragging });
 
   // Undragged, the two axes dock in different places: flat along the bottom of
   // the shell's own anchor, upright against the right edge of the viewport.
@@ -115,15 +90,11 @@ export function ActionRailShell({
             "flex justify-end",
             isBlocked ? "pointer-events-none" : "pointer-events-auto",
             isVertical ? "w-16 flex-row items-center py-6" : "h-16 flex-col items-center px-6",
-            isFloating && "fixed z-[60]"
+            isFloating && "fixed z-drawer"
           )}
           style={isFloating ? floatingStyle : undefined}
-          onMouseEnter={() => {
-            if (isBlocked) return;
-            setIsExpanded(true);
-            if (timeoutRef.current) clearTimeout(timeoutRef.current);
-          }}
-          onMouseLeave={startCollapseTimer}
+          onMouseEnter={expand}
+          onMouseLeave={collapseSoon}
         >
           <motion.div
             layout={!isDragging}
@@ -154,8 +125,8 @@ export function ActionRailShell({
                 "dock-container flex items-center gap-2",
                 isVertical ? "h-max flex-col" : "w-max",
                 isExpanded
-                  ? "scale-100 opacity-100 transition-opacity duration-300"
-                  : "pointer-events-none scale-95 opacity-0 transition-opacity duration-150"
+                  ? "scale-100 opacity-100 transition-opacity duration-normal"
+                  : "pointer-events-none scale-95 opacity-0 transition-opacity duration-fast"
               )}
             >
               {/* The bar's own controls, kept together at the head of the

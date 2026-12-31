@@ -1,3 +1,4 @@
+import { refundReference } from "../calendar/refunds";
 import { delay, http, HttpResponse, type DefaultBodyType } from "msw";
 import { SIMULATED_TOKEN } from "@/features/payments/gateway";
 import { accountById, db } from "../db";
@@ -11,8 +12,11 @@ import { COUPON_PROBLEMS, checkCoupon, redeemCoupon } from "../marketing/coupons
 import {
   availability,
   barberFree,
+  restrictedOnline,
   branchDetail,
   barberPrice,
+  lastBookableDay,
+  onlinePrice,
   bookableBarbers,
   bookedOf,
   bookingRules,
@@ -207,7 +211,7 @@ function planItems(branchId: string, items: unknown[], client: MockClient): { pl
   const taken: { barberId: string; day: string; start: number; end: number }[] = [];
   // Una misma persona (el cliente o cada invitado) no puede estar en dos citas a la vez.
   const sitting: { person: string; day: string; start: number; end: number }[] = [];
-  const minNotice = bookingRules().minNoticeMinutes;
+  const minNotice = bookingRules(branchId).minNoticeMinutes;
   for (const raw of items) {
     const item = asRecord(raw as DefaultBodyType);
     const serviceIds = strings(item.serviceIds);
@@ -218,6 +222,8 @@ function planItems(branchId: string, items: unknown[], client: MockClient): { pl
     const time = start.slice(11, 16);
     const minute = parseClock(time);
     if (instantOf(start, branchTimeZone(branchId)).getTime() < Date.now() + minNotice * 60_000) return { problem: "Esa hora ya no se puede reservar. Elige otra." };
+    if (day > lastBookableDay(branchId)) return { problem: "Ese día todavía no se puede reservar. Elige uno más cercano." };
+    if (restrictedOnline(branchId, day, serviceIds, minute)) return { problem: "A esa hora no se reserva en línea ese servicio. Elige otra." };
     const durationMin = durationOf(serviceIds);
     appointmentsOn(branchId, day);
     const overlapsTaken = (barberId: string) => taken.some((slot) => slot.barberId === barberId && slot.day === day && minute < slot.end && slot.start < minute + durationMin);
@@ -248,7 +254,7 @@ function planItems(branchId: string, items: unknown[], client: MockClient): { pl
       day,
       time,
       durationMin,
-      price: serviceIds.reduce((sum, id) => sum + (barberPrice(chosen.id, id, branchId) ?? 0), 0),
+      price: serviceIds.reduce((sum, id) => sum + onlinePrice(chosen.id, id, branchId, day), 0),
       visitId: text(item.visitId) || null,
     });
   }
@@ -256,7 +262,7 @@ function planItems(branchId: string, items: unknown[], client: MockClient): { pl
 }
 
 /** Los invitados nuevos quedan guardados en la ficha del cliente para la próxima vez. */
-function rememberGuests(client: MockClient, planned: readonly PlannedItem[]) {
+function rememberGuests(client: MockClient, planned: readonly PlannedItem[]): void {
   const profile = profileOf(client);
   const known = new Set(profile.guests.map((guest) => guest.name.toLowerCase()));
   const fresh = planned.filter((item) => item.guestName && !known.has(item.guestName.toLowerCase()));
@@ -470,23 +476,23 @@ export const bookingHandlers = [
     const customer = customerOf(client);
     const promoResult = text(input.promoCode) ? checkCoupon(text(input.promoCode), { clientId: client.id, isNewClient: customer.isNew, appointments: plan.planned.length, serviceIds: plan.planned.flatMap((item) => item.serviceIds), branchId }) : null;
     const promo = promoResult && "promo" in promoResult ? promoResult.promo : null;
-    const tip = tipOptions().options.find((option) => option.id === text(input.tipId)) ?? null;
+    const tip = tipOptions(branchId).options.find((option) => option.id === text(input.tipId)) ?? null;
     const method = text(input.method) as MockReservation["payment"]["method"];
     // Cortesía de cliente frecuente: si la pide y tiene una por usar, se descuenta el servicio de cortesía
     // a lo que cobra el barbero de la cita que lo lleva (cada barbero tiene su precio).
     const loyalty = verified && input.useReward === true ? customer.loyalty : null;
     const rewardItem = loyalty ? plan.planned.find((item) => item.serviceIds.includes(loyalty.rewardServiceId)) : undefined;
-    const rewardValue = loyalty && loyalty.available > 0 ? ((rewardItem && barberPrice(rewardItem.barberId, loyalty.rewardServiceId, branchId)) ?? loyalty.rewardValue) : 0;
+    const rewardValue = loyalty && loyalty.available > 0 ? ((rewardItem && onlinePrice(rewardItem.barberId, loyalty.rewardServiceId, branchId, rewardItem.day)) || loyalty.rewardValue) : 0;
     // Paquetes: cada cita con un servicio que tiene visitas por usar se paga con una.
-    const coverage = verified && input.usePackages === true ? coverByPackages(plan.planned.map((item) => item.serviceIds.map((serviceId) => ({ serviceId, price: barberPrice(item.barberId, serviceId, branchId) ?? 0 }))), activePackages(client.id)) : { amount: 0, used: {} };
+    const coverage = verified && input.usePackages === true ? coverByPackages(plan.planned.map((item) => item.serviceIds.map((serviceId) => ({ serviceId, price: onlinePrice(item.barberId, serviceId, branchId, item.day) }))), activePackages(client.id)) : { amount: 0, used: {} };
     // Tarjeta de regalo: paga primero; lo que sobra queda en ella.
     const giftCode = text(input.giftCode);
     const giftCard = giftCode ? findGiftCard(giftCode) : undefined;
     if (giftCode && (!giftCard || giftCard.balance <= 0)) return error(422, "gift_invalid", "Esa tarjeta de regalo no existe o ya no tiene saldo.");
     // Cada línea con su tasa (la del artículo o la de la sucursal): el impuesto es el de esa sucursal.
-    const totals = computeTotals({ services: servicesTotal, products: productsTotal, discount: promoDiscount(promo, servicesTotal + productsTotal), taxPercent: reservationTaxPercent(branchId, plan.planned, productLines), taxInclusive: taxInclusive(), tip: tipAmount(tip, servicesTotal), cardFee: chargesCardFee(method) ? cardFeeRule() : null, giftBalance: giftCard?.balance ?? 0, reward: rewardValue, prepaid: coverage.amount });
+    const totals = computeTotals({ services: servicesTotal, products: productsTotal, discount: promoDiscount(promo, servicesTotal + productsTotal), taxPercent: reservationTaxPercent(branchId, plan.planned, productLines), taxInclusive: taxInclusive(branchId), tip: tipAmount(tip, servicesTotal), cardFee: chargesCardFee(method) ? cardFeeRule(branchId) : null, giftBalance: giftCard?.balance ?? 0, reward: rewardValue, prepaid: coverage.amount });
 
-    const rules = bookingRules();
+    const rules = bookingRules(branchId);
     // Lo que se cobra en línea pasa por la pasarela de la sucursal: sin pasarela conectada, solo se paga en la barbería.
     const onlineMethods = branchOnlineMethods(branchId);
     let payment: MockReservation["payment"];
@@ -546,6 +552,8 @@ export const bookingHandlers = [
       const utm = asRecord(input.utm as DefaultBodyType);
       return text(utm.source) ? { source: text(utm.source).toLowerCase().slice(0, 40), medium: text(utm.medium).slice(0, 40), campaign: text(utm.campaign).slice(0, 60) } : null;
     })();
+    rememberGuests(client, plan.planned);
+    const guestIds = new Map(profileOf(client).guests.map((guest) => [guest.name.toLowerCase(), guest.id]));
     const drafts: MockAppointment[] = plan.planned.map((item, index) => ({
       id: `apt_web_${Date.now().toString(36)}_${index}`,
       linkId,
@@ -563,7 +571,9 @@ export const bookingHandlers = [
       source: "online",
       repeat: "none",
       seriesId: null,
-      notes: [item.guestName ? `Para ${item.guestName}${item.guestRelation ? ` (${item.guestRelation})` : ""}` : null, partsOf(item.visitId) > 1 ? `Visita en ${partsOf(item.visitId)} partes` : null, notes, referencePhotos.length > 0 ? "Trae foto de referencia" : null].filter(Boolean).join(" · ") || null,
+      guestId: guestIds.get(item.guestName?.toLowerCase() ?? "") ?? null,
+      guestName: item.guestName,
+      notes: [partsOf(item.visitId) > 1 ? `Visita en ${partsOf(item.visitId)} partes` : null, notes, referencePhotos.length > 0 ? "Trae foto de referencia" : null].filter(Boolean).join(" · ") || null,
       referencePhotos,
       createdAt: new Date().toISOString(),
       createdBy: "Reserva en línea",
@@ -594,7 +604,6 @@ export const bookingHandlers = [
     db.booking.reservations = [reservation, ...db.booking.reservations];
     if (promo) redeemCoupon(promo.code, client.id, "booking", reservation.id);
     for (const appointment of created) scheduleMessages(appointment, client.phone);
-    rememberGuests(client, plan.planned);
     db.persist();
     return HttpResponse.json(reservationView(reservation), { status: 201 });
   })),
@@ -674,16 +683,17 @@ export const bookingHandlers = [
     const input = asRecord(await request.json().catch(() => ({})));
     const start = text(input.start);
     if (!START.test(start)) return error(422, "validation", "Elige fecha y hora.");
-    const terms = cancellationTerms({ start: startInstant(existing), now: new Date(), cancelHours: bookingRules().cancelHours, lateFeePercent: 0, price: 0, paid: 0 });
-    if (!terms.isFree) return error(409, "too_late", `Ya no se puede cambiar en línea: faltan menos de ${bookingRules().cancelHours} h. Llama a la barbería.`);
+    const terms = cancellationTerms({ start: startInstant(existing), now: new Date(), cancelHours: bookingRules(existing.branchId).cancelHours, lateFeePercent: 0, price: 0, paid: 0 });
+    if (!terms.isFree) return error(409, "too_late", `Ya no se puede cambiar en línea: faltan menos de ${bookingRules(existing.branchId).cancelHours} h. Llama a la barbería.`);
     const day = start.slice(0, 10);
     const minute = parseClock(start.slice(11, 16));
     const wanted = text(input.barberId);
     const candidates = bookableBarbers(existing.branchId).filter((barber) => (wanted ? barber.id === wanted : true) && existing.serviceIds.every((id) => barberPrice(barber.id, id) !== null));
+    if (restrictedOnline(existing.branchId, day, existing.serviceIds, minute)) return error(409, "conflict", "A esa hora no se reserva en línea ese servicio. Elige otra.");
     appointmentsOn(existing.branchId, day);
     const chosen = candidates.find((barber) => barberFree(existing.branchId, barber.id, day, minute, existing.durationMin, existing.id));
     if (!chosen) return error(409, "conflict", "Ese horario ya no está disponible. Elige otro.");
-    const updated: MockAppointment = { ...existing, start: localIso(day, start.slice(11, 16)), barberId: chosen.id, history: [...existing.history, { id: `h_${Math.random().toString(36).slice(2, 9)}`, at: new Date().toISOString(), actor: client.name, event: `moved:${start}` }] };
+    const updated: MockAppointment = { ...existing, start: localIso(day, start.slice(11, 16)), barberId: chosen.id, history: [...existing.history, { id: `h_${Math.random().toString(36).slice(2, 9)}`, at: new Date().toISOString(), actor: client.name, event: `moved:${start}`, change: { from: existing.start.slice(0, 16), to: start.slice(0, 16) } }] };
     db.calendar.appointments = db.calendar.appointments.map((item) => (item.id === updated.id ? updated : item));
     rescheduleMessages(updated, client.phone);
     db.persist();
@@ -812,7 +822,7 @@ export const bookingHandlers = [
     if (!client) return error(403, "booking_session", "Vuelve a pedir el código para cancelar.");
     const existing = db.calendar.appointments.find((item) => item.id === params.id && item.clientId === client.id);
     if (!existing || existing.status !== "scheduled") return error(404, "not_found", "Esa cita ya no se puede cancelar.");
-    const rules = bookingRules();
+    const rules = bookingRules(existing.branchId);
     const done = db.booking.cancellations[client.id] ?? 0;
     if (done >= rules.maxCancellations) return error(409, "limit", "Llegaste al límite de cancelaciones en línea. Llama a la barbería.");
     const view = bookedOf(existing);
@@ -829,7 +839,7 @@ export const bookingHandlers = [
     }
     cancelMessages(existing.id);
     // Lo que se devuelve queda en la cita: Transacciones la muestra devuelta, no anulada.
-    const refunds = terms.refund > 0 ? [...(existing.refunds ?? []), { id: `rf_${Date.now().toString(36)}`, amount: terms.refund, to: refundTo === "credit" ? ("credit" as const) : ("card" as const), reason: "Cancelada en línea", at: new Date().toISOString(), by: client.name }] : existing.refunds;
+    const refunds = terms.refund > 0 ? [...(existing.refunds ?? []), { id: `rf_${Date.now().toString(36)}`, amount: terms.refund, to: refundTo === "credit" ? ("credit" as const) : ("card" as const), reason: "Cancelada en línea", at: new Date().toISOString(), by: client.name, reference: refundReference(existing) }] : existing.refunds;
     const updated: MockAppointment = { ...releaseAppointmentStock(existing, client.name), status: "cancelled", refunds, history: [...existing.history, { id: `h_${Math.random().toString(36).slice(2, 9)}`, at: new Date().toISOString(), actor: client.name, event: "status:cancelled" }] };
     db.calendar.appointments = db.calendar.appointments.map((item) => (item.id === updated.id ? updated : item));
     // El hueco no se pierde: se ofrece a la lista de espera de esa hora.

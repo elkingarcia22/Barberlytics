@@ -22,10 +22,18 @@ export async function skipFeedbackTour(page: Page) {
   await page.addInitScript((key) => window.localStorage.setItem(key, "1"), campaignKey(ACTIVE_CAMPAIGN_DEFINITION.id, "tour"));
 }
 
+/** El buscador del Inicio de la documentación: un campo en la propia página, sin ventana. */
+export const docsHomeSearch = (page: Page) => page.getByRole("combobox", { name: "Busca o pregunta algo" });
+
 /** El menú arranca desplegado (solo el calendario lo pliega solo): deja a la vista el rail compacto. */
 export async function collapseMenu(page: Page) {
   await page.getByRole("button", { name: "Contraer menú" }).click();
   await expect(page.getByRole("button", { name: "Expandir menú" })).toBeVisible();
+}
+
+/** Con varias sucursales, al entrar se pregunta en cuál se trabaja: se sigue en la que ya venía marcada. */
+export async function chooseBranch(page: Page) {
+  await page.getByTestId("entry-branches").getByRole("radio", { checked: true }).click();
 }
 
 export async function login(page: Page, credentials = ADMIN) {
@@ -35,4 +43,5 @@ export async function login(page: Page, credentials = ADMIN) {
   await page.getByTestId("login-submit").click();
   await typeOtp(page);
   await expect(page).toHaveURL(/\/metricas/);
+  await chooseBranch(page);
 }

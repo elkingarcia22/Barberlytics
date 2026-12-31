@@ -1,7 +1,7 @@
 import * as React from "react";
 import { View } from "react-native";
 
-import { Field, useField } from "~/vaho/forms/Field";
+import { Field, readOnlyHint, useField } from "~/vaho/forms/Field";
 import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
 import { VahoPressable } from "~/vaho/primitives/VahoPressable";
 import { LARGE_TEXT_SCALE, useFontScale } from "~/vaho/typography/scale";
@@ -16,16 +16,19 @@ export interface PickerRowProps {
   error?: string;
   required?: boolean;
   disabled?: boolean;
+  readOnly?: boolean;
 }
 
 type Inner = Pick<SystemPickerProps, "value" | "initial" | "min" | "max" | "onPick" | "label" | "valueText" | "valueSpoken"> & { onClear?: () => void };
 
 function PickerControl({ onClear, ...props }: Inner) {
   const field = useField();
-  const disabled = field?.disabled ?? false;
+  const readOnly = field?.readOnly ?? false;
+  // El selector del sistema no tiene «solo lectura»: se bloquea, y la pista dice por qué.
+  const disabled = (field?.disabled ?? false) || readOnly;
   return (
     <View className="flex-row items-center gap-2">
-      <SystemPicker {...props} hint={field?.hint} invalid={field?.invalid ?? false} disabled={disabled} />
+      <SystemPicker {...props} hint={readOnlyHint(readOnly, field?.hint)} invalid={field?.invalid ?? false} disabled={disabled} />
       {onClear && props.value && !disabled ? (
         <VahoPressable onPress={onClear} visualSize={{ height: 16, width: 16 }} accessibilityRole="button" accessibilityLabel={`Quitar ${props.label.toLocaleLowerCase("es")}`}>
           <ThemaIcon name="close" size="sm" tone="muted" />
@@ -36,10 +39,10 @@ function PickerControl({ onClear, ...props }: Inner) {
 }
 
 /** La fila de una fecha o una hora: el nombre a la izquierda y el valor a la derecha; con letra grande, arriba. */
-export function PickerRow({ label, description, error, required, disabled, ...control }: PickerRowProps & Inner) {
+export function PickerRow({ label, description, error, required, disabled, readOnly, ...control }: PickerRowProps & Inner) {
   const large = useFontScale() >= LARGE_TEXT_SCALE;
   return (
-    <Field label={label} description={description} error={error} required={required} disabled={disabled} layout={large ? "stacked" : "row"}>
+    <Field label={label} description={description} error={error} required={required} disabled={disabled} readOnly={readOnly} layout={large ? "stacked" : "row"}>
       <PickerControl label={label} {...control} />
     </Field>
   );

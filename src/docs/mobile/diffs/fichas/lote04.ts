@@ -23,8 +23,8 @@ export const SPECS_LOTE04: PieceSpecs = {
         app: "Portada, con hilo, contestando, error con «Intentar de nuevo» y sin conexión. La pestaña lleva un punto si hay una respuesta sin leer.",
       },
       disposicion: {
-        web: "Historial en una columna a la izquierda que se pliega; en pantalla chica, desde el «⋯». La caja va al pie.",
-        app: "Una columna: hilo arriba y caja pegada al teclado. El historial es otra pantalla de la pila, desde el «⋯».",
+        web: "Historial en una columna a la izquierda que se pliega; en pantalla chica, desde un botón encima del hilo. La caja va al pie.",
+        app: "Una columna: hilo arriba y caja pegada al teclado. El historial es otra pantalla de la pila, desde un botón encima del hilo.",
       },
       lector: {
         web: "La caja tiene el foco al abrir y el hilo es un `role=\"log\"`. El historial es una lista de enlaces.",

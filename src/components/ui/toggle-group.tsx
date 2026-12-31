@@ -63,11 +63,11 @@ function ToggleGroupItem({
          * radio solo en los extremos, y con los bordes de `outline` solapados
          * un píxel para que la línea entre dos ítems no se vea doble.
          */
-        "min-w-0 flex-1 shrink-0 rounded-none shadow-none first:rounded-l-lg last:rounded-r-lg focus-visible:z-10 data-[variant=outline]:[&:not(:first-child)]:-ml-px",
+        "min-w-0 flex-1 shrink-0 rounded-none shadow-none first:rounded-l-lg last:rounded-r-lg focus-visible:z-raised data-[variant=outline]:[&:not(:first-child)]:-ml-px",
         // En el segmentado cada ficha conserva su radio y la medida de las del `SegmentedControl`.
         // Con dedo crecen de verdad: van pegados y la zona invisible de 44 px taparía al vecino.
         "pointer-coarse:h-11 pointer-coarse:min-w-11 pointer-coarse:after:content-none",
-        "data-[variant=segmented]:rounded-md data-[variant=segmented]:first:rounded-md data-[variant=segmented]:last:rounded-md data-[variant=segmented]:flex-initial data-[variant=segmented]:px-3 data-[size=sm]:data-[variant=segmented]:text-[11px]",
+        "data-[variant=segmented]:rounded-md data-[variant=segmented]:first:rounded-md data-[variant=segmented]:last:rounded-md data-[variant=segmented]:flex-initial data-[variant=segmented]:px-3 data-[size=sm]:data-[variant=segmented]:text-caption",
         className
       )}
       {...props}

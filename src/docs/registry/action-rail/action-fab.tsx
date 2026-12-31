@@ -43,7 +43,7 @@ export const actionFabEntry = defineEntry({
   name: "ActionFab",
   group: "action-rail",
   description:
-    "La acción principal en pantalla chica: un botón redondo abajo a la derecha, donde llega el pulgar. Tocarlo la hace; no despliega nada. Las demás acciones de la pantalla van al «⋯» de la cabecera, que abre una hoja por grupos. Con filas marcadas el botón se va y sale la barra de selección. Se esconde con el teclado y con una hoja abierta. No hace falta montarlo a mano: DataListActionRail lo pone solo por debajo de 1024px.",
+    "La acción principal de una pantalla chica que lo llena todo, como la agenda: un botón redondo abajo a la derecha. Tocarlo la hace; no despliega nada. En las demás pantallas la principal va en la fila de acciones (CompactActionsRow). Con filas marcadas el botón se va y sale la barra de selección. Se esconde con el teclado y con una hoja abierta. No hace falta montarlo a mano: DataListActionRail lo pone por debajo de 1024px con `roundPrimary`.",
   importPath: 'import { ActionFab } from "@/components/action-rail"',
   sourcePath: "src/components/action-rail/ActionFab.tsx",
   status: "stable",
@@ -86,21 +86,29 @@ export const actionFabEntry = defineEntry({
     },
   ],
   props: [
-    { name: "actions", type: "RailActionSpec[]", description: "Las mismas que recibe la barra, con su `scope`. El botón enseña la `primary`; sin ella no se pinta. Las demás van solas al «⋯» de la cabecera del marco." },
+    { name: "actions", type: "RailActionSpec[]", description: "Las mismas que recibe la barra, con su `scope`. El botón enseña la `primary`; sin ella no se pinta. Las demás las enseña la pantalla: en la agenda, los botones junto a la fecha." },
     { name: "selectedCount", type: "number", description: "Cuántos registros hay marcados. Con uno o más, la barra de selección sustituye al botón." },
     { name: "onClearSelection", type: "() => void", description: "La ✕ de la barra de selección: suelta las marcas." },
     { name: "gender", type: '"f" | "m"', default: '"m"', description: "Concordancia del recuento: «3 seleccionadas» frente a «3 seleccionados»." },
     { name: "className", type: "string", description: "Clases del contenedor anclado." },
   ],
+  choose: {
+    when: ["En el celular, el contenido llena la pantalla y no deja sitio a una fila de acciones: la agenda."],
+    instead: [
+      { need: "Una lista, una ficha o un tablero", use: "compact-actions-row" },
+      { need: "Es escritorio", use: "button" },
+    ],
+  },
   guidelines: {
     do: [
       "Déjalo dentro del ancla del rail del shell: se posiciona solo abajo a la derecha, sobre el contenido.",
       "Elige un icono que diga qué hace: el botón no lleva texto. El nombre lo lee el lector de pantalla.",
       "Marca la acción principal con `primary`: es la única que sale en el botón. Sin ella no hay botón.",
+      "Si no se puede hacer, di por qué en `blockedReason`: se ve apagada y al tocarla un aviso cuenta el motivo.",
     ],
     dont: [
       "No lo montes a la vez que la barra: `DataListActionRail` ya elige uno u otro según el ancho.",
-      "No lo uses para abrir un menú: lo demás va en el «⋯» de la cabecera.",
+      "No lo uses para abrir un menú: hace una sola cosa.",
     ],
   },
   visual: actionFabVisual,

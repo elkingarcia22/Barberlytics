@@ -20,9 +20,11 @@ funcionan con datos: Inicio, Agenda, Clientes, Mi cartera, Caja, Mi pago y Más.
 | 3 | **Cerrar A–D** | Las piezas están todas (22 dic). Faltan retoques: `AvatarGroup`; carga y error en `SelectionScreen`; «Cambios sin guardar» en las hojas | Las piezas de A–D en `stable`. Las absorbidas ya están marcadas (22 dic) |
 | 4 | **Datos y sesión** | **Hecho el 22 dic**: se entra con el código, la sesión se guarda en el teléfono y Clientes sale del mismo contrato que la web. Desde el mismo día sale en inglés si el teléfono está en inglés | Falta mirar en un teléfono el llavero, Face ID y el código que propone el teclado |
 | 5 | **Pantalla piloto** | **Hecha en la web de la app el 22 dic**: Clientes y Mi cartera con grupos, filtros y orden; la ficha con resumen, visitas y datos; y crear, editar, anotar, bloquear y borrar según el rol. `e2e/customers.spec.ts` lo recorre en los cinco roles | Falta mirarla en un iPhone y un Android |
-| 6 | **Agenda** (olas E, F y G) | **Hecha en la web de la app el 22 dic**: el día por barbero, la cita con lo que toca, crear, cambiar, mover, cobrar y bloquear según el rol. `e2e/agenda.spec.ts` lo recorre en los cinco roles | Falta mirarla en un iPhone y un Android |
+| 6 | **Agenda** (olas E, F y G) | **Hecha en la web de la app el 22 dic**: el día por barbero, la cita con lo que toca, crear, cambiar, mover, cobrar y bloquear según el rol. `e2e/agenda.spec.ts` lo recorre en los cinco roles. **El 24 dic se suman** la lista del día, la semana, el mes, la búsqueda, los ajustes de la vista, el resumen del día, la lista de espera y las ausencias con su aprobación: todo entra por el «⋯» y `e2e/agenda-vistas.spec.ts` lo recorre en los cinco roles. También las horas sin el equipo compartido ocupado, los filtros por servicio, equipo y tipo de cliente, los bloqueos que se repiten o duran varios días y su edición, las citas enlazadas y el asistente del día (`e2e/agenda-completa.spec.ts`) | Falta mirarla en un iPhone y un Android. No están en el teléfono, a propósito: la densidad de la rejilla (un hueco bajaría de 44 pt) y el estilo «Vivo». Enlazar y desenlazar citas a mano y «Ver en el calendario» desde una ausencia o un bloqueo también están (`e2e/agenda-enlaces.spec.ts`) |
 | 7 | **Caja** | **Hecha en la web de la app el 22 dic**: lo que entró en el día, las cuentas, vender, anotar, devolver y cerrar por turnos o el día, según el rol. `e2e/caja.spec.ts` lo recorre en los cinco roles | Falta mirarla en un iPhone y un Android |
 | 8 | **Inicio, Mi pago y Más** | **Hechas en la web de la app el 22 dic**: el día y la meta del mes; el pago de cada barbero por comisión o renta; y los demás módulos, que se abren en la web. `e2e/inicio.spec.ts` y `e2e/pago.spec.ts` las recorren | Falta mirarlas en un iPhone y un Android |
+| 8 b | **Seguimiento y Campañas** | **Hechas en la web de la app el 24 dic**, desde «Más»: por hacer, mensajes por aprobar, el caso del cliente y resultados (los cinco roles; mandar mensajes, solo dueño y administración), y las campañas con su detalle y crear una en tres pasos (dueño y administración). `e2e/seguimiento.spec.ts` y `e2e/campanas.spec.ts` las recorren | Falta mirarlas en un iPhone y un Android. Se quedan en la web: las reglas del seguimiento, los borradores de mensaje con IA, lo que el cliente tiene a su favor dentro del caso, los filtros combinados para elegir a quién va una campaña (en la app: buscar, condición y grupos guardados), guardar grupos y la comparación entre campañas. En la web una campaña tampoco se edita: se cancela lo pendiente o se repite |
+| 8 c | **Métricas y Fidelización** | **Hechas en la web de la app el 24 dic**, desde «Más». Métricas: la venta primero, y clientes, barberos, marketing y sugerencias cada uno en su pantalla; los barberos ven solo lo suyo y recepción no entra. Fidelización (dueño y administración): lo que calificó cada cliente, atender una mala con el mensaje ya escrito, los momentos (la misma cola de Seguimiento, con `?ambito=momentos`) y si todo eso los trae de vuelta. Se filtra por periodo, barbero, servicio y sentimiento, y los mismos filtros valen en Satisfacción y en sus métricas. Satisfacción suma tema, canal, etapa, ritmo y reseña de Google, que las métricas no usan (igual que en la web). «Por cobrar», canceladas y ausencias abren sus citas del periodo (`mas/metricas/citas?estado=`). El caso de un momento enseña lo que el cliente tiene y lo que ya se le dio. «Configurar» (dueño y administración): cada parte de la encuesta y cada momento en su hoja, con su propio «Guardar». `e2e/metricas.spec.ts`, `e2e/fidelizacion.spec.ts` | Falta mirarlas en un iPhone y un Android. **Solo en la web, por ahora:** los atajos de días, porcentajes y saldo al configurar un momento (en la app se suman o se escriben) |
 | 9 | **H, I y J** | Las tres están completas (22 dic) | Chat, avisos y atmósfera, probados en un teléfono |
 
 **En la web por debajo de 1024 px**, lo que más frena: en tableta no se mueve una cita con el dedo
@@ -58,7 +60,7 @@ cuando llegue el tema de Vaho; se instalan con `npx expo install` para que cuadr
 
 ### Lo que falta para ver la app
 
-La lista completa de qué mirar, paso a paso, está en `docs/movil/PRUEBA_TELEFONO.md`.
+La lista completa de qué mirar, paso a paso, está en `docs/movil/PRUEBA_TELEFONO.md`. Los pasos para las tiendas, en `docs/movil/PUBLICAR.md`.
 
 Hay tres caminos; el primero no pide nada más que el teléfono:
 
@@ -140,6 +142,7 @@ Hecho:
 
 - **ModuleScreen** (module-shell y page-header): título en la cabecera y el «⋯», la acción principal en el botón redondo de abajo, pestañas
   debajo y el motivo si no hay permiso.
+- **ScreenScroll**: el contenido de toda pantalla empujada. El campo sube con el teclado y lo último no queda tras la barra de Android.
 - **KeyboardFooter**: el pie con «Guardar» sube con el teclado (react-native-keyboard-controller, que viene en Expo Go).
 - **La cuenta** (`/cuenta`, desde «Más»): sucursal, rol y cerrar sesión, en una hoja.
 

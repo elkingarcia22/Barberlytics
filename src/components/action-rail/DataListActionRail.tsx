@@ -14,6 +14,7 @@ import {
 import { RailOverflowMenu, type RailOverflowItem } from "./RailOverflowMenu";
 import { RailSelectionChip } from "./RailSelectionChip";
 import { ActionFab } from "./ActionFab";
+import { CompactRail } from "./CompactRail";
 import { useCompactViewport } from "./useCompactViewport";
 import { usePublishSearchActions } from "@/components/search";
 import { useAnnounceRail, useRailAgentAction } from "./railAgent";
@@ -51,6 +52,11 @@ export interface DataListActionRailProps {
    * ruta de la pantalla (con los ids cambiados por `:id`).
    */
   layoutKey?: string;
+  /**
+   * En pantalla chica, la principal como botón redondo sobre el contenido. Solo para una pantalla que lo llena todo y
+   * pone ella misma lo demás (la agenda); el resto lleva sus acciones en una fila.
+   */
+  roundPrimary?: boolean;
 }
 
 /** Cinco caben sin apretar; la sexta ya pide plegarse. */
@@ -99,6 +105,7 @@ export function DataListActionRail({
   locked = false,
   isBlocked = false,
   layoutKey,
+  roundPrimary = false,
 }: DataListActionRailProps) {
   // El agente de IA de la app, si lo hay, cierra la barra por la derecha como
   // una segunda principal con el degradado de la IA: es de todas las
@@ -142,22 +149,16 @@ export function DataListActionRail({
     onClick: () => action.onSelect?.(),
   }));
 
-  if (locked) return null;
-
-  // Estrecho: la principal en un botón redondo y lo demás en el «⋯» de la
-  // cabecera. El reparto lo decide el mismo código, así que girar el teléfono
+  // Estrecho: la principal, el «⋮» y los filtros van en una fila dentro de la
+  // pantalla. El reparto lo decide el mismo código, así que girar el teléfono
   // no cambia lo que se puede hacer. El agente no va aquí: tiene su pestaña.
   if (isCompact) {
-    if (isBlocked) return null;
-    return (
-      <ActionFab
-        actions={actions}
-        selectedCount={selectedCount}
-        onClearSelection={onClearSelection}
-        gender={gender}
-      />
-    );
+    const compactProps = { actions, selectedCount, onClearSelection, gender };
+    if (!roundPrimary) return <CompactRail {...compactProps} isBlocked={isBlocked || locked} />;
+    return isBlocked || locked ? null : <ActionFab {...compactProps} />;
   }
+
+  if (locked) return null;
 
   // Su propio proveedor de tooltips: cada acción es un icono y su etiqueta vive
   // en el tooltip, así que la barra se puede soltar en cualquier pantalla sin
@@ -269,7 +270,7 @@ export function DataListActionRail({
                         aria-label={agent.label}
                         data-testid="rail-agent"
                         onClick={() => agent.onSelect?.()}
-                        className="relative flex size-10 items-center justify-center rounded-xl text-white transition-all hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 active:scale-95"
+                        className="relative flex size-10 items-center justify-center rounded-xl text-white transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 active:scale-95"
                       >
                         <ClipperIcon className="size-[26px]" />
                       </button>

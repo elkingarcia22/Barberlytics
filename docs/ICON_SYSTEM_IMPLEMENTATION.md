@@ -50,7 +50,7 @@ Uses semantic Thema tokens via Tailwind classes:
 - `primary`: `text-primary`
 - `positive`: `text-success`
 - `negative`: `text-destructive`
-- `warning`: `text-warning`
+- `warning`: `text-warning` (como texto, el tono de letra `--warning-text`)
 - `info`: `text-info`
 - `inverse`: `text-primary-foreground`
 

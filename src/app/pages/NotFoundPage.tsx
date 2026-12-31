@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/feedback";
 import { useAppT } from "@/app/i18n";
+import { CopyReportButton } from "../components/CopyReportButton";
 
 export function NotFoundPage() {
   const t = useAppT();
@@ -11,6 +12,7 @@ export function NotFoundPage() {
       <Button asChild>
         <Link to="/">{t("pages.goHome")}</Link>
       </Button>
+      <CopyReportButton />
     </div>
   );
 }

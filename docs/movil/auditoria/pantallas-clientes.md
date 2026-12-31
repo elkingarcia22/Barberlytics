@@ -42,8 +42,8 @@ Ninguna pantalla se sale por los lados, ni a 320.
 | Resumen (3469) | Qué hago con esta persona | «Para atenderlo» muy abajo; el botón de agendar cortado por los dos lados | Primero lo que sigue, luego «Para atenderlo» y después su ritmo; el botón dice «Agendar a esta hora» | hecho |
 | Métricas (5969) | Ver su ritmo y su gasto | Una tarjeta con tres selectores antes de la primera cifra; ocho cifras en columna | «Filtros» en una fila y el detalle por partes; un enlace a «Su ritmo» abre esa parte. Mide 3176. Las ocho cifras de a dos las lleva `movil-datos` | hecho |
 | Visitas (1216) | Encontrar una cita | Buscador, fecha y «Filtros» apilados | Buscador y «Filtros» en una fila; la fecha entra en la hoja | hecho |
-| Perfil (2710) | Leer y corregir un dato | Direcciones cortadas junto a su acción | Se queda igual | pendiente: el renglón es de `PanelField`, pieza general |
-| Cortes (771) y Fidelidad (1855) | Leer la fórmula, ver su plan | Renglones de la fórmula cortados; la pestaña elegida queda fuera de la vista | Se queda igual | pendiente: el corte es de la fila general y la pestaña que se esconde la lleva `movil-hojas` |
+| Perfil (2710) | Leer y corregir un dato | Direcciones cortadas junto a su acción | Se queda igual | hecho (24 dic): `PanelField` baja de línea si no se abre |
+| Cortes (771) y Fidelidad (1855) | Leer la fórmula, ver su plan | Renglones de la fórmula cortados; la pestaña elegida queda fuera de la vista | Se queda igual | hecho (24 dic): la fila enseña servicio y fecha, y la fórmula entera se lee al abrirla; la pestaña elegida queda a la vista |
 
 ## Web · Fidelización y campañas
 
@@ -71,7 +71,7 @@ Ninguna pantalla se sale por los lados, ni a 320.
 | Anotar respuesta (320) | Decir qué contestó | Las opciones se salían por la derecha | Caben en la hoja | hecho |
 | Satisfacción de un cliente (320) | Ver cómo califica | La tendencia tapaba la nota | La nota baja a su propia línea si no cabe | hecho |
 | Visita (320) | Ver esa cita | La fecha larga empujaba el cajón de lado | Fecha corta: «dom, 29 de nov, 9:00 a. m.» | hecho |
-| Detalle de una gráfica (métricas, fidelización, campaña, ficha) | Ver qué hay detrás | Ya abre una hoja y no otra pantalla. En una campaña, «Ver detalle» estrecha el texto | | pendiente: la cabecera de la gráfica es de `movil-datos` |
+| Detalle de una gráfica (métricas, fidelización, campaña, ficha) | Ver qué hay detrás | Ya abre una hoja y no otra pantalla. En una campaña, «Ver detalle» estrecha el texto | | hecho (24 dic): la cabecera de `ChartCard` baja las acciones de línea |
 
 ## App
 
@@ -82,15 +82,15 @@ Revisada en el código; no se abrió en un teléfono ni en el simulador.
 | Clientes (`(tabs)/clientes`) y sus filtros (`filtros`) | Encontrar a alguien | Nada: buscador, lista, hoja de filtros y un botón redondo | | no hacía falta |
 | Mi cartera (`(tabs)/cartera`) | Ver mi clientela | Es la misma lista con otro título: no trae sus cifras ni su ciclo | | pendiente: la función no existe en la app |
 | Cliente (`cliente`) | Qué hago con esta persona | Nada en lo que tiene. No trae métricas, visitas filtradas ni fidelidad | | no hacía falta |
-| Métricas, Fidelización, Seguimiento, Por barbero y Campañas | Ver cómo va, a quién llamar | No existen en la app | | pendiente: las funciones no existen en la app |
+| Métricas, Fidelización, Seguimiento, Por barbero y Campañas | Ver cómo va, a quién llamar | No existen en la app | | hecho (24 dic): en la app desde «Más», salvo «Por barbero», que son los barberos de Métricas |
 
 ## Lo que queda para las piezas generales
 
 - `ModuleShell` quita «Atrás» cuando la pantalla tiene dos o más pestañas. Una ficha con pestañas se queda sin salida:
   en la campaña se resolvió poniendo las pestañas dentro.
 - El botón «⋮» de las filas mide 28 px. **Hecho** (Hojas): se toca en 44.
-- La hoja del menú «⋯» de la ficha repite «Acciones»: una vez como título y otra encima del primer grupo.
-- `SettingsSwitch` deja el interruptor debajo de su texto en el teléfono; en una fila se lee mejor a la derecha.
+- La hoja del menú «⋯» de la ficha repite «Acciones»: una vez como título y otra encima del primer grupo. **Hecho**: sale una sola vez.
+- `SettingsSwitch` deja el interruptor debajo de su texto en el teléfono; en una fila se lee mejor a la derecha. **Hecho**: va a la derecha, con prueba.
 - Al cancelar WhatsApp o Etiquetar en la lista se pierden los clientes marcados, también en computador. **Hecho** en el cierre: solo se sueltan cuando algo se hizo.
 - Métricas › Barberos: la tabla «Detalle por barbero» se desliza de lado; repite lo que ya dicen las barras de arriba.
   **Hecho** en el cierre: son filas. La ocupación por hora tampoco se desliza ya, y las cifras van de dos en dos.

@@ -81,6 +81,20 @@ export function railScreenTiers<T extends RailTierAction>(actions: readonly T[])
   }
 }
 
+/** En una cabecera, además de la principal y de Clipper, cabe una sola secundaria. */
+export const HEADER_SECONDARY_MAX = 1
+
+/**
+ * El reparto de una cabecera: la principal, una secundaria a la vista y el resto en «más acciones», primero lo que en
+ * la barra iría a la vista y después lo plegado. Aquí el tope manda: un «⋮» con una sola opción se admite.
+ */
+export function headerTiers<T>(
+  { primary, inline, folded }: { primary: T | undefined; inline: readonly T[]; folded: readonly T[] },
+  secondaryMax: number = HEADER_SECONDARY_MAX
+): { primary: T | undefined; inline: readonly T[]; menu: readonly (readonly T[])[] } {
+  return { primary, inline: inline.slice(0, secondaryMax), menu: [inline.slice(secondaryMax), folded].filter((group) => group.length > 0) }
+}
+
 /**
  * Con algo marcado: qué se ve y qué se pliega en «más acciones».
  *

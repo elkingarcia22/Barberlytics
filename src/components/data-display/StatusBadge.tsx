@@ -3,6 +3,7 @@ import type { GlyphIcon } from "@/icons/glyphs/glyph"
 import { Badge } from "@/components/ui/badge"
 import { useTapTooltip } from "@/hooks/useTapTooltip"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
+import { useT } from "@/i18n"
 import { cn } from "@/lib/utils"
 
 export type StatusType = 
@@ -35,14 +36,14 @@ export type StatusVocabulary<V extends string> = Readonly<Record<V, StatusStyle 
 /** Tipado a las variantes reales de `Badge`: el `any` de antes dejó pasar
  *  cuatro variantes que no existían y los chips salían sin color. */
 const DEFAULT_VOCABULARY = {
-  active: { variant: "positive", label: "Activo" },
-  inactive: { variant: "neutral", label: "Inactivo" },
-  pending: { variant: "warning", label: "Pendiente" },
-  completed: { variant: "positive", label: "Completado" },
-  warning: { variant: "warning", label: "Advertencia" },
-  error: { variant: "negative", label: "Error" },
-  info: { variant: "info", label: "Información" },
-  neutral: { variant: "neutral", label: "Neutral" },
+  active: { variant: "positive" },
+  inactive: { variant: "neutral" },
+  pending: { variant: "warning" },
+  completed: { variant: "positive" },
+  warning: { variant: "warning" },
+  error: { variant: "negative" },
+  info: { variant: "info" },
+  neutral: { variant: "neutral" },
 } as const satisfies Record<StatusType, StatusStyle>
 
 export interface StatusBadgeProps<V extends string = StatusType> extends React.HTMLAttributes<HTMLDivElement> {
@@ -58,11 +59,14 @@ export interface StatusBadgeProps<V extends string = StatusType> extends React.H
 }
 
 export function StatusBadge<V extends string = StatusType>({ status, vocabulary, label, hint, truncate = false, className, ...props }: StatusBadgeProps<V>) {
+  const t = useT()
   const source = (vocabulary ?? DEFAULT_VOCABULARY) as Readonly<Partial<Record<string, StatusStyle | StatusBadgeVariant>>>
   const entry = source[status] ?? DEFAULT_VOCABULARY.neutral
   const style: StatusStyle = typeof entry === "string" ? { variant: entry } : entry
   const Icon = style.icon
-  const text = label || style.label || status
+  // Los ocho del sistema se nombran en el idioma de la app; los de un módulo, como los declare su vocabulario.
+  const ownName = !vocabulary && status in DEFAULT_VOCABULARY ? t(`statusBadge.${status as StatusType}`) : undefined
+  const text = label || style.label || ownName || status
   const help = hint ?? style.hint
 
   const tap = useTapTooltip()

@@ -93,7 +93,7 @@ function TypesGallery() {
               aria-checked={isSelected}
               onClick={() => setSelected(type.variant)}
               className={cn(
-                "dos-rise group/type relative flex flex-col overflow-hidden rounded-3xl border text-left transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "dos-rise group/type relative flex flex-col overflow-hidden rounded-3xl border text-left transition duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 isPrimary && "col-span-2 md:col-span-1",
                 isSelected ? "border-primary/70 bg-surface shadow-glow-brand" : "border-border/60 bg-card/60 hover:-translate-y-1 hover:border-border-strong"
               )}
@@ -320,7 +320,7 @@ function StatesPlayground() {
       <Stage className="min-h-[220px]">
         {view === "movil" ? <div inert><AppButton scene={`estados.${state}`} title="estados" /></div> : (
         <div key={state} className="dos-rise">
-          <Button size="lg" disabled={state === "disabled" || state === "loading"} className={cn("transition-all", STATE_LOOK[state], state === "loading" && "opacity-100")}>
+          <Button size="lg" disabled={state === "disabled" || state === "loading"} className={cn("transition", STATE_LOOK[state], state === "loading" && "opacity-100")}>
             {state === "loading" && <Spinner size="sm" tone="inverse" />}
             {state === "loading" ? "Guardando…" : "Guardar cita"}
           </Button>
@@ -340,7 +340,7 @@ function StatesPlayground() {
               setState(item.id);
             }}
             className={cn(
-              "flex items-center justify-between rounded-xl border px-4 py-2.5 text-sm transition-all",
+              "flex items-center justify-between rounded-xl border px-4 py-2.5 text-sm transition",
               state === item.id ? "border-primary/60 bg-primary/10 font-semibold text-text-primary" : "border-transparent text-text-secondary hover:bg-muted"
             )}
           >
@@ -389,7 +389,7 @@ function InAction() {
         </div>
         <div className="flex justify-end gap-2 border-t border-border/60 bg-muted/60 p-3">
           <Button variant="outline" disabled={phase !== "idle"}>Cancelar</Button>
-          <Button onClick={charge} disabled={phase !== "idle"} className={cn("min-w-[150px] transition-all", phase === "done" && "bg-success text-primary-foreground disabled:opacity-100")}>
+          <Button onClick={charge} disabled={phase !== "idle"} className={cn("min-w-[150px] transition", phase === "done" && "bg-success text-primary-foreground disabled:opacity-100")}>
             {phase === "busy" && <Spinner size="sm" tone="inverse" />}
             {phase === "done" && <ThemaIcon name="check" />}
             {phase === "idle" ? "Cobrar $45.000" : phase === "busy" ? "Cobrando…" : "Cobrado"}
@@ -533,7 +533,7 @@ function DiffStates({ mobile }: { mobile: boolean }) {
   const state = states[at % states.length].id;
   return (
     <span className="flex flex-col items-center gap-3">
-      <Button size="lg" disabled={state === "disabled" || state === "loading"} className={cn("transition-all", STATE_LOOK[state], state === "loading" && "opacity-100")}>
+      <Button size="lg" disabled={state === "disabled" || state === "loading"} className={cn("transition", STATE_LOOK[state], state === "loading" && "opacity-100")}>
         {state === "loading" && <Spinner size="sm" tone="inverse" />}
         {state === "loading" ? "Guardando…" : "Guardar cita"}
       </Button>
@@ -651,7 +651,7 @@ function PropsSection() {
 
 const HISTORY = [
   { date: "22 dic 2026", title: "Las diferencias se tocan", body: "La pieza de la web y la de la app funcionan las dos, cada una por su cuenta y sin notas debajo. El detalle escrito llega plegado en tres grupos." },
-  { date: "21 dic 2026", title: "Web y móvil en la misma ficha", body: "Debajo del encabezado se elige Web o Móvil. Con Móvil, cada sección conserva su diseño y el botón toma las medidas de la app (28 · 36 · 44 · 52), con sus estados y su forma de apilarse. «Copiar import» y «Copiar para IA» dan la versión de cada una." },
+  { date: "21 dic 2026", title: "Web y móvil en la misma ficha", body: "Debajo del encabezado se elige Web o Móvil. Con Móvil, cada sección conserva su diseño y el botón toma las medidas de la app: 28 · 36 · 44 · 52. También cambian sus estados y su forma de apilarse. «Copiar import» y «Copiar para IA» dan la versión de cada una." },
   { date: "21 oct 2026", title: "Planos en todos los temas", body: "Fuera los degradados; cada variante tiene sus estados de color. Se retira el tema Grafito." },
   { date: "7 oct 2026", title: "El icono toma el color del texto", body: "Un icono dentro de un botón ya no trae color propio: hereda el del texto de la variante." },
   { date: "22 sep 2026", title: "Escala compacta", body: "Tamaños xs a lg y los cuatro de solo icono, pensados para interfaces densas." },

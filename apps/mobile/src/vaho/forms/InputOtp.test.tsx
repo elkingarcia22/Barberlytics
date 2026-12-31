@@ -37,7 +37,7 @@ describe("InputOtp", () => {
 
   test("con letras las pasa a mayúscula", async () => {
     const onChange = jest.fn();
-    await renderVaho(<InputOtp type="alphanumeric" length={4} onChange={onChange} />);
+    await renderVaho(<InputOtp type="alphanumeric" length={4} onValueChange={onChange} />);
     await fireEvent.changeText(code(), "a1-b");
     expect(onChange).toHaveBeenLastCalledWith("A1B");
   });

@@ -34,6 +34,9 @@ export function rhythmText(days: number | null): string {
   return t(key, { count });
 }
 
+/** «69,8» en español, «69.8» en inglés. */
+export const numberText = (value: number): string => new Intl.NumberFormat(DATE_LOCALE, { maximumFractionDigits: 1 }).format(value);
+
 export function moneyText(value: number, currency = "USD"): string {
   return new Intl.NumberFormat(DATE_LOCALE, { style: "currency", currency, maximumFractionDigits: value % 1 === 0 ? 0 : 2 }).format(value);
 }

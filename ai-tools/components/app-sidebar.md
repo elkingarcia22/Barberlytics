@@ -1,6 +1,6 @@
 # AppSidebar
 
-El sidebar del AdminShell, en dos capas: un rail de iconos de 64px que está siempre y no se mueve, y un panel de 240px que se desliza por encima con la marca del producto, el segmentado Workspace / Agente IA, el árbol con acordeones y drill, una tarjeta promocional opt-in y un pie con «Novedades» —solo por debajo de `md`, donde la cabecera la suelta para dejarle su ancho al chip de la cuenta— y el feedback. Con `config.settings`, la marca es el disparador de `WorkspaceMenu` (personalización y ajustes agrupados); sin ajustes que ofrecer, es solo identidad. Plegar no encoge el panel: lo aparta y descubre el rail, así los iconos se quedan quietos y las etiquetas nunca se estrujan. Ninguna sección queda sin salida con el panel plegado: el icono de una sección con hijos despliega su árbol a la derecha, con submenú para los que tienen nietos. Dentro de una sección, una tarjeta dice dónde estás y deja saltar a un hermano sin volver atrás. Es un componente controlado: AdminShell le dice si está plegado, si el cajón móvil está abierto y en qué modo está.
+El sidebar del AdminShell, en dos capas: un rail de iconos de 64px que está siempre y no se mueve, y un panel de 240px que se desliza por encima con la marca del producto, el segmentado Workspace / Clipper, el árbol con acordeones y drill, una tarjeta promocional opt-in y un pie con «Novedades» —solo por debajo de `md`, donde la cabecera la suelta para dejarle su ancho al chip de la cuenta— y el feedback. Con `config.settings`, la marca es el disparador de `WorkspaceMenu` (personalización y ajustes agrupados); sin ajustes que ofrecer, es solo identidad. Plegar no encoge el panel: lo aparta y descubre el rail, así los iconos se quedan quietos y las etiquetas nunca se estrujan. Ninguna sección queda sin salida con el panel plegado: el icono de una sección con hijos despliega su árbol a la derecha, con submenú para los que tienen nietos. Dentro de una sección, una tarjeta dice dónde estás y deja saltar a un hermano sin volver atrás. Es un componente controlado: AdminShell le dice si está plegado, si el cajón móvil está abierto y en qué modo está.
 
 Familia: Layout y shell · Doc: `/docs#/components/app-sidebar` · Fuente: `src/components/app-shell/AppSidebar.tsx`
 
@@ -18,9 +18,18 @@ import { AppSidebar } from "@/components/app-shell/AppSidebar"
 | `onModeChange` | `(mode: ShellMode) => void` |  | Al pulsar el segmentado. |
 | `onToggleCollapse` | `() => void` |  | Al pulsar el botón de plegar (solo visible desde `lg`). |
 | `onOpenFeedback` | `() => void` |  | Al pulsar «Comentarios» en el pie. |
-| `onCloseMobile` | `() => void` |  | Tras cualquier selección, para cerrar el cajón móvil. |
+| `onCloseMobile` | `() => void` |  | Tras cualquier selección, y al empujar el cajón móvil hacia la izquierda, para cerrarlo. |
 | `onNavigateHome` | `() => void` |  | Al aterrizar en el nodo `objetivos` (aquí, «Inicio»), que significa «volver a la lista». |
 | `config.promo` | `ShellPromo \| null` | `null` | Tarjeta promocional del sidebar en modo Workspace. Apagada por defecto: no sale sola, se enciende a propósito pasando el objeto. |
+
+## Cuándo usarlo
+
+- La aplicación tiene varias secciones y se navega desde un menú lateral.
+
+Es otra pieza si:
+
+- Es la navegación de la app en el celular → `thema-mobile-tab-bar`
+- Se cambia de vista dentro de una misma pantalla → `tabs-nav`
 
 ## Guías
 
@@ -52,7 +61,7 @@ Relacionados: admin-shell, app-header
 />
 ```
 
-### Modo Agente IA
+### Modo Clipper
 
 Con `mode="agent"` el árbol se sustituye por el historial de chats y la tarjeta promocional desaparece. El segmentado desliza su fondo con el degradado de IA.
 

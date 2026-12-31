@@ -114,6 +114,13 @@ export const labelEntry = defineEntry({
     { name: "className", type: "string", description: "Clases extra (color, tamaño)." },
     { name: "...props", type: 'React.ComponentProps<"label">', description: "Cualquier atributo nativo de <label>." },
   ],
+  choose: {
+    when: ["Un control suelto necesita su nombre a la vista."],
+    instead: [
+      { need: "El campo también lleva ayuda y error", use: "field" },
+      { need: "Es texto que no nombra un control", use: "text" },
+    ],
+  },
   guidelines: {
     do: ["Usa frases cortas en forma de sustantivo: «Correo», «Fecha de inicio».", "Marca los campos obligatorios de forma consistente en todo el formulario.", "Coloca la etiqueta a la izquierda para Checkbox y Switch, encima para Input y Select."],
     dont: ["No termines las etiquetas con dos puntos.", "No uses el label para instrucciones largas; usa un texto de ayuda debajo del campo.", "No dejes controles sin etiqueta aunque tengan placeholder."],

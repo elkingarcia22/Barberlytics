@@ -87,7 +87,7 @@ export function WindowAlternatives({ day, barberWindows, isBlocked }: WindowAlte
                     <Text size="sm" weight="semibold" truncate>
                       {barber.name}
                     </Text>
-                    <Text size="xs" tone="muted" tabular truncate>
+                    <Text size="ui" tone="muted" tabular truncate>
                       {[barber.level, barber.reviews > 0 ? `★ ${barber.rating.toFixed(1)}` : null].filter(Boolean).join(" · ")}
                     </Text>
                   </div>

@@ -1,9 +1,11 @@
 import * as React from "react";
-import { ChartCard, CompositionDonut, DistributionBar, useChartPalette, type ChartTone, type EChartsOption } from "@/components/charts";
+import { ChartCard, CompositionDonut, DistributionBar, useChartClick, useChartPalette, type ChartTone, type EChartsOption } from "@/components/charts";
+import { Button } from "@/components/ui/button";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
-import { useMetricsFormatters } from "../metricsFormat";
+import { useHourLabel, useMetricsFormatters } from "../metricsFormat";
 import type { AppointmentStatus, BookingMethod, Daypart, MetricsBusiness, PaymentMethod } from "../types";
+import { TrafficHoursDrawer } from "./TrafficHoursDrawer";
 
 interface AppointmentsSectionProps {
   data: MetricsBusiness;
@@ -35,10 +37,8 @@ const DAYPART: Readonly<Record<Daypart, { labelKey: AppMessageKey; hintKey: AppM
   evening: { labelKey: "metrics.daypart.evening", hintKey: "metrics.daypart.eveningHint" },
 };
 
-const hourLabel = (hour: number) => `${String(hour).padStart(2, "0")}:00`;
-
 /** Citas por hora, con la hora pico en el dorado pleno y el resto en dorado suave. */
-function useTrafficOption(data: MetricsBusiness, seriesName: string): { option: EChartsOption; peak: { hour: number; count: number } | undefined } {
+function useTrafficOption(data: MetricsBusiness, seriesName: string, hourLabel: (hour: number) => string): { option: EChartsOption; peak: { hour: number; count: number } | undefined } {
   const palette = useChartPalette();
   return React.useMemo(() => {
     const rows = data.appointments.byHour;
@@ -51,7 +51,7 @@ function useTrafficOption(data: MetricsBusiness, seriesName: string): { option: 
       option: {
         grid: { left: 8, right: 8, top: 16, bottom: 8, containLabel: true },
         tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
-        xAxis: { type: "category", data: rows.map((row) => hourLabel(row.hour)), axisTick: { show: false }, axisLabel: { interval: 1 } },
+        xAxis: { type: "category", data: rows.map((row) => hourLabel(row.hour)), axisTick: { show: false }, axisLabel: { interval: 1, hideOverlap: true } },
         yAxis: { type: "value", minInterval: 1 },
         series: [
           {
@@ -70,7 +70,7 @@ function useTrafficOption(data: MetricsBusiness, seriesName: string): { option: 
         ],
       },
     };
-  }, [data.appointments.byHour, palette, seriesName]);
+  }, [data.appointments.byHour, palette, seriesName, hourLabel]);
 }
 
 /**
@@ -82,7 +82,10 @@ function useTrafficOption(data: MetricsBusiness, seriesName: string): { option: 
 export function AppointmentsSection({ data }: AppointmentsSectionProps) {
   const t = useAppT();
   const format = useMetricsFormatters();
-  const { option, peak } = useTrafficOption(data, t("metrics.traffic.series"));
+  const hourLabel = useHourLabel();
+  const { option, peak } = useTrafficOption(data, t("metrics.traffic.series"), hourLabel);
+  const [showsHours, setShowsHours] = React.useState(false);
+  const onChartReady = useChartClick(() => setShowsHours(true));
   const { appointments, payments } = data;
   const paid = payments.reduce((sum, row) => sum + row.amount, 0);
 
@@ -120,6 +123,14 @@ export function AppointmentsSection({ data }: AppointmentsSectionProps) {
         option={option}
         height={240}
         empty={!peak}
+        onChartReady={onChartReady}
+        actions={
+          peak && (
+            <Button variant="outline" size="sm" onClick={() => setShowsHours(true)} data-testid="traffic-all-hours">
+              {t("metrics.traffic.all")}
+            </Button>
+          )
+        }
         ariaLabel={t("metrics.traffic.title")}
         summary={peak ? t("metrics.traffic.peak", { hour: hourLabel(peak.hour), count: peak.count }) : undefined}
       />
@@ -136,6 +147,7 @@ export function AppointmentsSection({ data }: AppointmentsSectionProps) {
         formatValue={format.count}
         emptyLabel={t("metrics.empty")}
       />
+      <TrafficHoursDrawer open={showsHours} onClose={() => setShowsHours(false)} hours={appointments.byHour} peak={peak} />
     </div>
   );
 }

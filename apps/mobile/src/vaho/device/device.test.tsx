@@ -71,6 +71,19 @@ describe("sin conexión", () => {
     expect(send).toHaveBeenCalledTimes(3);
   });
 
+  test("sin a dónde enviar, en línea también espera; si no se puede escribir, no cuenta como guardado", async () => {
+    network(true);
+    const queue = createOfflineQueue<string>("sin-destino", null);
+    await expect(queue.submit("uno")).resolves.toBe("queued");
+    await queue.flush();
+    expect(JSON.parse((await AsyncStorage.getItem("vaho.queue.sin-destino"))!)).toEqual([expect.objectContaining({ value: "uno" })]);
+
+    jest.mocked(AsyncStorage.setItem).mockRejectedValueOnce(new Error("disk full"));
+    await expect(queue.submit("dos")).rejects.toThrow("disk full");
+    await queue.submit("tres");
+    expect(JSON.parse((await AsyncStorage.getItem("vaho.queue.sin-destino"))!).map((item: { value: string }) => item.value)).toEqual(["uno", "tres"]);
+  });
+
   test("en línea se envía ya, y si el servidor lo rechaza se sabe", async () => {
     const queue = createOfflineQueue<string>("otra", jest.fn().mockRejectedValue(new Error("no")));
     await expect(queue.submit("uno")).rejects.toThrow("no");

@@ -62,7 +62,7 @@ de la cabecera, que pregunta. Así el pie tiene un solo botón principal, como p
 Esto manda sobre la decisión de arriba.
 
 - Se usa con `useSettingsDrawer(props)`, que devuelve la función que abre. El borrador sigue en la pantalla.
-- Descartar es una alerta del sistema, como las demás confirmaciones, no una hoja.
+- Descartar se pregunta con la hoja de acciones del sistema, igual que en `FormSheet` (30 dic 2026; antes era una alerta).
 - Guardar no cierra: el pie pasa a «Todo guardado».
 
 ## Dudas abiertas

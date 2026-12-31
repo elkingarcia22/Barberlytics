@@ -17,6 +17,15 @@ import { BarberGlyph } from "@/components/atmosphere"
 | `rotate` | `number` | `0` | Grados de inclinación en reposo. |
 | `className` | `string` |  | Posición absoluta, ancho, color (`text-text-primary`) y opacidad (`opacity-[0.05]`). |
 
+## Cuándo usarlo
+
+- El fondo de una sección pide textura del oficio, casi invisible.
+
+Es otra pieza si:
+
+- El objeto tiene que verse bien → `barber-piece`
+- El fondo pide movimiento → `hair-canvas`
+
 ## Guías
 
 - Sí: Opacidad entre 4 % y 10 %: si se lee como dibujo, sobra.

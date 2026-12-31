@@ -241,6 +241,14 @@ const [date, setDate] = React.useState(new Date(2026, 8, 15));
     { name: "now", type: "Date", default: "new Date()", description: "El «ahora» de la línea roja. Fíjalo en pruebas y documentación para que el resultado no cambie cada día." },
     { name: "className", type: "string", description: "Clases del contenedor externo (ancho, márgenes)." },
   ],
+  choose: {
+    when: ["Hay que ver qué pasa en cada día: citas, turnos y cierres, por mes, semana o día."],
+    instead: [
+      { need: "Solo se elige una fecha", use: "date-picker" },
+      { need: "Es la agenda de un día, con una columna por barbero", use: "resource-day-grid" },
+      { need: "Importa qué tan lleno está cada día, no qué hay dentro", use: "month-occupancy-grid" },
+    ],
+  },
   guidelines: {
     do: [
       "Usa el tono para decir qué es cada cosa. `primary` para citas, `positive` para lo confirmado, `warning` y `negative` para cierres que se acercan o vencen.",

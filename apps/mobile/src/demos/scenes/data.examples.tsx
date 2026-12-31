@@ -73,7 +73,7 @@ function AppointmentList() {
           title={client}
           description={time}
           badge={<StatusBadge vocabulary={STATUS} status={status} />}
-          accessibilityLabel={`${client}, ${time}, ${STATUS[status].label}`}
+          aria-label={`${client}, ${time}, ${STATUS[status].label}`}
           onPress={() =>
             sheet.show({
               title: `Cita de ${client}`,
@@ -99,13 +99,13 @@ function PeriodLabels() {
   return (
     <View className="gap-4">
       <SegmentedControl
-        accessibilityLabel="Agrupar por"
+        aria-label="Agrupar por"
         options={[
           { value: "month", label: "Mes" },
           { value: "week", label: "Semana" },
         ]}
         value={granularity}
-        onChange={(value) => setGranularity(value as PeriodGranularity)}
+        onValueChange={(value) => setGranularity(value as PeriodGranularity)}
       />
       <PeriodStepper
         label={formatPeriodLabel(date, granularity, "es-CO")}
@@ -157,7 +157,7 @@ function AgendaDay() {
       previousLabel="Día anterior"
       nextLabel="Día siguiente"
       today={isSameDay(day, today) ? undefined : { label: "Hoy", onSelect: () => setDay(today) }}
-      picker={{ selected: day, onSelect: setDay, ariaLabel: "Ir a una fecha" }}
+      picker={{ selected: day, onSelect: setDay, "aria-label": "Ir a una fecha" }}
     />
   );
 }
@@ -277,7 +277,7 @@ function RetentionMetric() {
         description={label}
         action={
           <Menu
-            accessibilityLabel="Cambiar el periodo"
+            aria-label="Cambiar el periodo"
             title="Periodo"
             items={[
               { id: "month", label: PERIODS.month.label, checked: period === "month" },
@@ -356,7 +356,7 @@ function ReviewFilter() {
   return (
     <View className="gap-4">
       <ChartLegend
-        accessibilityLabel="Filtrar los comentarios"
+        aria-label="Filtrar los comentarios"
         items={[
           { id: "good", label: "Gusta", value: "2", color: tones.brand },
           { id: "bad", label: "Molesta", value: "1", color: tones.negative },

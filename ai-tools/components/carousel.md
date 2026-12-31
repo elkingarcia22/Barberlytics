@@ -26,6 +26,15 @@ import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext
 |---|---|---|---|
 | `className` | `string` |  | Usa `basis-1/2`, `basis-1/3`… para mostrar varios ítems por vista. |
 
+## Cuándo usarlo
+
+- Se recorren tarjetas o imágenes en orden y los controles los pone la pantalla.
+
+Es otra pieza si:
+
+- Falta el título, las flechas y los puntos → `thema-carousel`
+- Todo tiene que verse a la vez → `image-grid`
+
 ## Guías
 
 - Sí: Deja espacio lateral (`px-12`) para las flechas o reposiciónalas con `className`.

@@ -119,6 +119,8 @@ export interface AttributableVisit {
   status: "completed" | "cancelled" | "noShow" | "booked";
   walkIn: boolean;
   bookedAt: string;
+  /** Vino en una importación: no la trajo ningún mensaje de aquí. */
+  imported?: boolean;
 }
 
 /** Cuándo se decidió la visita: al reservar (sin cita, al llegar). */
@@ -131,7 +133,7 @@ const decidedAt = (visit: AttributableVisit) => time(visit.walkIn ? visit.start 
 export function broughtByOf(visits: readonly AttributableVisit[], touches: readonly Touch[], windowDays = TOUCH_WINDOW_DAYS): Map<string, Touch> {
   const result = new Map<string, Touch>();
   const used = new Set<string>();
-  const ordered = [...visits].filter((visit) => visit.status !== "cancelled").sort((a, b) => decidedAt(a) - decidedAt(b));
+  const ordered = [...visits].filter((visit) => visit.status !== "cancelled" && !visit.imported).sort((a, b) => decidedAt(a) - decidedAt(b));
   for (const visit of ordered) {
     const at = decidedAt(visit);
     const touch = touches

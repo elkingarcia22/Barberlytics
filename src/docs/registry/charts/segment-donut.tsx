@@ -72,6 +72,13 @@ export const segmentDonutEntry = defineEntry({
     { name: "onSelect", type: "(id) => void", description: "Al tocar una porción." },
     { name: "children", type: "ReactNode", description: "El centro del anillo." },
   ],
+  choose: {
+    when: ["Se arma un reparto propio con sus colores y su leyenda."],
+    instead: [
+      { need: "La leyenda y el total ya deben venir puestos", use: "composition-donut" },
+      { need: "Es un solo porcentaje", use: "progress-ring" },
+    ],
+  },
   guidelines: {
     do: ["Ponle al lado una `ChartLegend` que comparta `focusId`: ahí se lee el dato.", "Usa los colores con los que el producto ya nombra cada parte (los de la ficha, la escala dorada)."],
     dont: ["No lo uses solo, sin leyenda: el anillo no se lee con lector de pantalla.", "No pases de unas 7 porciones: para más, una tabla o BarList."],

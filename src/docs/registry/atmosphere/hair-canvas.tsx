@@ -73,6 +73,13 @@ export const hairCanvasEntry = defineEntry({
     { name: "onChrome", type: "boolean", default: "false", description: "Sobre el cromo oscuro (bg-surface-nav) las hebras de texto toman --nav-foreground en vez de --foreground, para verse también en modo claro." },
     { name: "className", type: "string", description: "Clases extra para el <canvas>, que ya es absolute inset-0 y no intercepta el puntero." },
   ],
+  choose: {
+    when: ["La portada pide movimiento de fondo detrás de un titular."],
+    instead: [
+      { need: "Es una celebración de un momento", use: "hair-burst" },
+      { need: "El fondo tiene que estar quieto", use: "barber-glyph" },
+    ],
+  },
   guidelines: {
     do: [
       "Úsalo en la portada y, con menos densidad, en el cierre: dos veces por página como mucho.",

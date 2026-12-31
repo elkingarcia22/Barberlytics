@@ -10,7 +10,7 @@ import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
 import { Button } from "~/vaho/primitives";
 import { Text } from "~/vaho/typography";
 
-import { clampView, coverScale, cropArea, guideIn, MAX_ZOOM, MIN_ZOOM, turned, type CropArea, type CropView, type Size } from "./cropMath";
+import { clampView, coverScale, cropArea, guideIn, MAX_ZOOM, MIN_ZOOM, scaleArea, turned, type CropArea, type CropView, type Size } from "./cropMath";
 
 /**
  * ImageCropper: encuadrar una foto con el dedo. Se arrastra para moverla y se pellizca para acercarla bajo una guía fija;
@@ -19,6 +19,8 @@ import { clampView, coverScale, cropArea, guideIn, MAX_ZOOM, MIN_ZOOM, turned, t
  */
 export interface ImageCropValue {
   area: CropArea;
+  /** La foto en la que se midió `area`, ya girada. Android la carga reducida: no siempre mide lo que el archivo. */
+  photo: Size;
   /** 0, 90, 180 o 270. */
   rotation: number;
   zoom: number;
@@ -30,8 +32,8 @@ export interface ImageCropperProps {
   aspect?: number;
   /** `round` solo cambia la guía: el resultado sigue siendo un cuadrado. */
   cropShape?: "rect" | "round";
-  onChange?: (value: ImageCropValue) => void;
-  accessibilityLabel?: string;
+  onValueChange?: (value: ImageCropValue) => void;
+  "aria-label"?: string;
 }
 
 const MARGIN = 16;
@@ -39,7 +41,7 @@ const ZOOM_STEP = 0.5;
 const SETTLE_MS = 180;
 const START: CropView = { x: 0, y: 0, zoom: 1 };
 
-export function ImageCropper({ uri, aspect = 1, cropShape = "rect", onChange, accessibilityLabel = "Encuadre de la foto" }: ImageCropperProps) {
+export function ImageCropper({ uri, aspect = 1, cropShape = "rect", onValueChange, "aria-label": accessibilityLabel = "Encuadre de la foto" }: ImageCropperProps) {
   const isStill = useReducedMotion();
   const [side, setSide] = React.useState(0);
   const [photo, setPhoto] = React.useState<Size | null>(null);
@@ -57,7 +59,8 @@ export function ImageCropper({ uri, aspect = 1, cropShape = "rect", onChange, ac
 
   const report = (view: CropView, degrees: number) => {
     if (!photo || side === 0) return;
-    onChange?.({ area: cropArea(view, turned(photo, degrees), guide), rotation: degrees, zoom: view.zoom });
+    const upright = turned(photo, degrees);
+    onValueChange?.({ area: cropArea(view, upright, guide), photo: upright, rotation: degrees, zoom: view.zoom });
   };
   const settle = (view: CropView) => {
     setZoom(view.zoom);
@@ -183,9 +186,10 @@ function Guide({ guide, canvas, isRound }: { guide: Size; canvas: Size; isRound:
 }
 
 /** Exporta el trozo elegido como una foto nueva; la original no se toca. */
-export async function cropImage(uri: string, { area, rotation }: ImageCropValue): Promise<string> {
+export async function cropImage(uri: string, { area, photo, rotation }: ImageCropValue): Promise<string> {
   const context = ImageManipulator.manipulate(uri);
-  const upright = rotation === 0 ? context : context.rotate(rotation);
-  const image = await upright.crop({ originX: Math.max(0, area.x), originY: Math.max(0, area.y), width: area.width, height: area.height }).renderAsync();
+  const upright = await (rotation === 0 ? context : context.rotate(rotation)).renderAsync();
+  const { x, y, width, height } = scaleArea(area, photo, upright);
+  const image = await ImageManipulator.manipulate(upright).crop({ originX: x, originY: y, width, height }).renderAsync();
   return (await image.saveAsync({ compress: 0.9, format: SaveFormat.JPEG })).uri;
 }

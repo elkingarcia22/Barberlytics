@@ -63,7 +63,7 @@ export function ServicesStep() {
             <div className="flex min-w-0 flex-1 flex-col">
               {selected.length > 0 ? (
                 <>
-                  <Text size="xs" tone="muted">
+                  <Text size="ui" tone="muted">
                     {t("booking.services.selected", { count: selected.length, minutes })}
                   </Text>
                   <Text size="lg" weight="semibold" tabular>
@@ -133,7 +133,7 @@ export function ServicesStep() {
                     {service.isCombo && <Badge variant="outline">{t("booking.services.combo")}</Badge>}
                   </span>
                   {service.description && (
-                    <Text size="xs" tone="secondary" className="line-clamp-2">
+                    <Text size="ui" tone="secondary" className="line-clamp-2">
                       {service.description}
                     </Text>
                   )}

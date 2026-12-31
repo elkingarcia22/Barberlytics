@@ -2,9 +2,10 @@ import { defineConfig, devices } from "@playwright/test";
 
 // Los gestos de la app, con el dedo, en Expo para web. Solo en local: `npm run e2e` (Playwright es el
 // de la raíz del repo). Puerto propio para no chocar con un `expo start` abierto.
-const PORT = 8094;
+// Con otra sesión probando a la vez: `E2E_PORT=8104 E2E_API_PORT=8805 npm run e2e`.
+const PORT = Number(process.env.E2E_PORT ?? 8094);
 // Las pantallas piden datos al backend de demo, también en su propio puerto.
-const API_PORT = 8795;
+const API_PORT = Number(process.env.E2E_API_PORT ?? 8795);
 
 export default defineConfig({
   testDir: ".",

@@ -9,6 +9,7 @@ import type { TableColumnCells, TableColumnSpec } from "@/components/data-displa
 import { Badge } from "@/components/ui/badge";
 import { ActiveBadge, ServiceGlyph, VisibilityBadge } from "./servicesShared";
 import { categoryName, formatDuration, marginOf } from "./servicesUtils";
+import type { SortValues } from "@/features/catalog/catalogSort";
 import { serviceKindSchema, type CatalogService, type ServiceCategory, type ServiceKind } from "./types";
 
 /**
@@ -54,6 +55,21 @@ export interface ServiceCellContext {
   formatPercent: (value: number) => string;
 }
 
+/** Lo que ordena cada columna. Encendido y a la vista van primero. */
+export const serviceSortValues = (categories: readonly ServiceCategory[]): SortValues<CatalogService> => ({
+  service: (row) => row.name,
+  category: (row) => categoryName(categories, row.categoryId),
+  duration: (row) => row.durationMin,
+  price: (row) => row.branchPrice ?? row.price,
+  cost: (row) => row.cost,
+  margin: marginOf,
+  team: (row) => row.offeredBy,
+  booking: (row) => (row.visibility === "public" ? 0 : 1),
+  status: (row) => (row.active ? 0 : 1),
+});
+
+export const SERVICE_DESC_FIRST: ReadonlySet<string> = new Set(["duration", "price", "cost", "margin", "team"]);
+
 export function serviceCells(t: Translate, { categories, formatMoney, formatPercent }: ServiceCellContext): TableColumnCells<CatalogService> {
   return {
     service: {
@@ -68,7 +84,7 @@ export function serviceCells(t: Translate, { categories, formatMoney, formatPerc
               </Link>
               {row.kind === "combo" && <Badge variant="outline">{t("services.comboOf", { count: row.includes.length })}</Badge>}
             </span>
-            {row.description && <span className="max-w-xs truncate text-xs text-text-muted">{row.description}</span>}
+            {row.description && <span className="max-w-xs truncate text-ui text-text-muted">{row.description}</span>}
           </span>
         </span>
       ),

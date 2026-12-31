@@ -4,6 +4,7 @@ import {
   ActionFab,
   ActionRailShell,
   AnimatedActionItem,
+  CompactActionsRow,
   DataListActionRail,
   DrawerActionRail,
   DrawerRailButton,
@@ -252,7 +253,7 @@ export const dataListActionRailVisual: DocVisual = {
       { id: "screen", label: "Sin selección", note: "Las de la pantalla en sus tres pesos: ⋮, las de a diario y la principal.", code: 'scope: ["screen"]', render: () => SCREEN_MODE },
       { id: "single", label: "Un registro", note: "Las de la pantalla se van y entran el recuento y lo que vale para uno.", code: 'scope: ["single"]', render: () => SINGLE_MODE },
       { id: "bulk", label: "Varios", note: "Se caen las individuales; countInLabel suma el recuento a la etiqueta.", code: 'scope: ["single", "bulk"], countInLabel: true', render: () => BULK_MODE },
-      { id: "fab", label: "Pantalla estrecha", note: "Por debajo de 1024 px queda el botón redondo con la principal; el resto va al «⋯» de la cabecera.", code: "useCompactViewport() → <ActionFab />", render: () => <div className="w-[200px]"><ActionFab actions={clientActions(NOOP)} selectedCount={0} onClearSelection={NOOP} /></div> },
+      { id: "fab", label: "Pantalla estrecha", note: "Por debajo de 1024 px las acciones van en iconos dentro de la pantalla: la principal a la derecha y «⋮» con el resto.", code: "useCompactViewport() → <CompactActionsRow />", render: () => <div className="w-[260px]"><CompactActionsRow actions={clientActions(NOOP)} /></div> },
     ],
   },
   anatomy: {
@@ -301,9 +302,10 @@ export const dataListActionRailVisual: DocVisual = {
     { id: "primary", title: "Una sola primary", detail: "Y solo en el modo pantalla.", code: 'primary: true, scope: ["screen"]' },
     { id: "blocked", title: "Explicar, no esconder", detail: "Lo que no se puede ahora lleva blockedReason con el porqué.", code: 'blockedReason: "Ya tiene una cita hoy"' },
     { id: "header", title: "Sin botones duplicados en la cabecera", detail: "Si la barra manda, la cabecera de la pantalla no repite acciones.", code: "<ScreenHeaderActions />" },
-    { id: "narrow", title: "Probada a 375 px", detail: "La principal queda abajo y el resto en el «⋯» de la cabecera.", code: "resize_window({ preset: \"mobile\" })" },
+    { id: "narrow", title: "Probada a 375 px", detail: "La principal cierra la fila, con color, y el resto está en «⋮».", code: "resize_window({ preset: \"mobile\" })" },
   ],
   history: [
+    { date: "30 dic 2026", title: "En pantalla chica, una fila", body: "Se van el «⋯» de la cabecera y el botón redondo: buscar, filtros, «⋮» y la principal van juntos, en iconos, al lado del título. La agenda conserva el botón redondo con `roundPrimary`.", breaking: "Pon `hostsScreenActions` en la DataListBlock de la pantalla para que la fila salga con su buscador. Si la pantalla lo llena todo, usa `roundPrimary`." },
     HISTORY_MOLD,
     { date: "22 dic 2026", title: "En pantalla chica, un botón y una hoja", body: "La principal es el botón redondo de abajo y las demás van al «⋯» de la cabecera, por grupos. `group` y `value` dicen dónde sale cada una." },
     { date: "22 sep 2026", title: "Nace DataListActionRail", body: "La barra de lista ya cableada: modos por selección, plegado y botón flotante en móvil." },
@@ -347,15 +349,15 @@ export const actionFabVisual: DocVisual = {
     items: [
       { id: "primary", label: "Con la principal", note: "Sin marcas: el botón hace la acción primary.", code: "<ActionFab actions={acciones} selectedCount={0} … />", render: () => <FabTile selectedCount={0} /> },
       { id: "count", label: "Con filas marcadas", note: "El botón se va y manda la barra: cuántas, soltar y qué hacer con ellas.", code: "selectedCount={2}", render: () => <FabTile selectedCount={2} /> },
-      { id: "only", label: "Una sola acción", note: "Es igual: el botón la hace y la cabecera no lleva «⋯».", code: "actions={[nuevaCita]}", render: () => <FabTile selectedCount={0} actions={ONLY_ONE} /> },
+      { id: "only", label: "Una sola acción", note: "Es igual: el botón la hace.", code: "actions={[nuevaCita]}", render: () => <FabTile selectedCount={0} actions={ONLY_ONE} /> },
     ],
   },
   anatomy: {
-    lead: "La principal, abajo; lo demás, en la cabecera.",
+    lead: "En la agenda: la principal, abajo; lo demás, junto a la fecha.",
     render: () => <FabPlaceStill />,
     marks: [
       "El botón redondo de 56 px, con el icono de la acción principal.",
-      "El «⋯» de la cabecera: abre la hoja con las demás acciones.",
+      "Los botones junto a la fecha: filtros, ajustes de la vista y «⋮» con las demás.",
       "El menú de abajo: el botón queda encima, sin taparlo.",
     ],
   },
@@ -378,7 +380,7 @@ export const actionFabVisual: DocVisual = {
       good: { note: "En lo estrecho, solo el botón con las mismas acciones.", render: () => <FabTile selectedCount={0} /> },
     },
   ],
-  inAction: { lead: "La lista de clientes en el celular: crear está a un toque y, al marcar, manda la selección.", hint: "Toca el botón y luego marca un cliente", render: () => <FabScene /> },
+  inAction: { lead: "Crear está a un toque y, al marcar, manda la selección.", hint: "Toca el botón y luego marca un cliente", render: () => <FabScene /> },
   keyboard: [
     { key: "Tab", does: "llega al botón o recorre la barra de selección" },
     { key: "Enter / Espacio", does: "hace la acción enfocada" },
@@ -386,11 +388,13 @@ export const actionFabVisual: DocVisual = {
   checks: [
     { id: "name", title: "El icono dice qué hace", detail: "Sin texto a la vista, el nombre lo lee el lector de pantalla.", code: 'label: "Nueva cita"' },
     { id: "primary", title: "Una principal marcada", detail: "Sin ella no hay botón.", code: "primary: true" },
-    { id: "not-both", title: "No a la vez que la barra", detail: "DataListActionRail ya elige uno u otro por ancho.", code: "<DataListActionRail … />" },
+    { id: "not-both", title: "No a la vez que la barra", detail: "DataListActionRail ya elige uno u otro por ancho.", code: "<DataListActionRail roundPrimary … />" },
     { id: "room", title: "La lista deja su alto", detail: "La última fila tiene que poder verse entera por encima del botón.", code: "resize_window 375" },
     { id: "gender", title: "El recuento concuerda", detail: "«2 seleccionados» para clientes.", code: 'gender="m"' },
   ],
   history: [
+    { date: "30 dic 2026", title: "Solo en la agenda", body: "En las demás pantallas la principal va en la fila de acciones, al lado del título.", breaking: "DataListActionRail ya no lo pone solo: pídelo con `roundPrimary`." },
+    { date: "24 dic 2026", title: "Bloqueada, dice por qué", body: "Al tocarla sale un aviso con el motivo, como en la app. Antes estaba en un `title` que el dedo no abre." },
     { date: "23 dic 2026", title: "El icono se lee", body: "Va oscuro sobre el dorado, como en la app. Antes salía blanco y se perdía." },
     HISTORY_MOLD,
     { date: "22 dic 2026", title: "Una sola acción, sin abanico", body: "El botón hace la acción principal. Las demás pasan al «⋯» de la cabecera y la selección tiene su barra.", breaking: "Marca con `primary` la acción principal de cada pantalla: sin ella no hay botón." },

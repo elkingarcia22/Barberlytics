@@ -109,6 +109,7 @@ function CampaignsTable({ items, view, onView, onOpen }: CampaignsTableProps) {
     <section aria-label={t("campaigns.tableTitle")} className="mb-section flex flex-col gap-stack" data-testid="campaigns-list">
       <DataListBlock
         tableId="clientes-campanas"
+        hostsScreenActions
         title={t("campaigns.tableTitle")}
         views={views}
         view={view}

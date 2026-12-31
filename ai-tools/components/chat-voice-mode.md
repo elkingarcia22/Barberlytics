@@ -23,6 +23,15 @@ import { ChatVoiceMode } from "@/components/chat"
 | `secret` | `boolean` | `false` | Muestra lo dicho con puntos: un código o una tarjeta. |
 | `opening` | `() => Promise<ChatReply>` |  | En conversación, el saludo con el que el asistente abre antes de escuchar. |
 
+## Cuándo usarlo
+
+- La persona habla con el agente y escucha la respuesta.
+
+Es otra pieza si:
+
+- Escribe o solo dicta un mensaje → `chat-composer`
+- Consulta sin dejar la pantalla → `chat-panel`
+
 ## Guías
 
 - Sí: Usa `lang` del ChatProvider (`es-CO`, `en-US`): es el idioma en que escucha y en que lee en voz alta.

@@ -298,7 +298,7 @@ export const UI_PARTS = defineScenes({
                 leading={<Avatar name="Julián Mora" />}
                 title="Julián Mora"
                 description="Corte clásico · 11:15"
-                actions={<Menu title="Cita de Julián" accessibilityLabel="Acciones de la cita" items={APPOINTMENT_ACTIONS} onSelect={(id) => toast(ACTION_DONE[id] ?? "Listo")} />}
+                actions={<Menu title="Cita de Julián" aria-label="Acciones de la cita" items={APPOINTMENT_ACTIONS} onSelect={(id) => toast(ACTION_DONE[id] ?? "Listo")} />}
               />
             </ListSection>
           </SheetPhone>
@@ -521,7 +521,7 @@ export const UI_PARTS = defineScenes({
     },
     tamanos: {
       sm: { skip: "En la app el interruptor es el del sistema y tiene un solo tamaño." },
-      default: { hug: true, note: "Lo que mide lo pone el teléfono", render: () => <Live start={true}>{(value, setValue) => <Switch accessibilityLabel="Agenda online" checked={value} onCheckedChange={setValue} />}</Live> },
+      default: { hug: true, note: "Lo que mide lo pone el teléfono", render: () => <Live start={true}>{(value, setValue) => <Switch aria-label="Agenda online" checked={value} onCheckedChange={setValue} />}</Live> },
     },
   },
   tabs: {
@@ -535,7 +535,7 @@ export const UI_PARTS = defineScenes({
         ],
         render: () => (
           <View className="gap-stack">
-            <Live start="hoy">{(value, setValue) => <ThemaTabs accessibilityLabel="Periodo" tabs={VIEW_TABS} activeTabId={value} onTabChange={setValue} />}</Live>
+            <Live start="hoy">{(value, setValue) => <ThemaTabs aria-label="Periodo" tabs={VIEW_TABS} activeTabId={value} onTabChange={setValue} />}</Live>
             <View testID="contenido">
               <Text weight="semibold">Hoy, 12 citas</Text>
               <Text variant="muted">La próxima es Andrés Gómez, a las 10:30.</Text>

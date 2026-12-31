@@ -55,7 +55,7 @@ export function AiAnalyzingState({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="truncate text-[12.5px] font-semibold text-ai-gradient"
+            className="truncate text-ui font-semibold text-ai-gradient"
           >
             {title}
           </motion.span>
@@ -72,11 +72,11 @@ export function AiAnalyzingState({
       role="status"
       aria-live="polite"
       className={cn(
-        "shimmer-mirror relative flex min-h-[300px] animate-in select-none flex-col rounded-xl bg-ai-gradient p-[2px] shadow-card duration-300 fade-in",
+        "shimmer-mirror relative flex min-h-[300px] animate-in select-none flex-col rounded-xl bg-ai-gradient p-[2px] shadow-card duration-normal fade-in",
         className
       )}
     >
-      <div className="relative z-10 flex w-full flex-1 flex-col items-center justify-center gap-6 rounded-[calc(var(--radius-xl)-2px)] bg-surface p-6">
+      <div className="relative z-raised flex w-full flex-1 flex-col items-center justify-center gap-6 rounded-[calc(var(--radius-xl)-2px)] bg-surface p-6">
         <div className="relative mb-1 flex h-16 w-16 items-center justify-center">
           <div className="absolute h-11 w-11 animate-pulse rounded-full bg-ai-gradient opacity-20 blur-xl" />
           <AiSparkGlyph size={42} />
@@ -90,7 +90,7 @@ export function AiAnalyzingState({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              className="text-[16px] font-bold text-ai-gradient"
+              className="text-field font-bold text-ai-gradient"
             >
               {title}
             </motion.p>
@@ -100,20 +100,20 @@ export function AiAnalyzingState({
         <div className="flex w-full max-w-sm flex-col gap-2">
           {value !== null && (
             <>
-              <div className="flex items-end justify-between text-[12px] font-bold">
+              <div className="flex items-end justify-between text-label font-bold">
                 <span className="text-text-secondary">{detail}</span>
                 <span className="text-ai-gradient">{value}%</span>
               </div>
               <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-muted">
                 <div
-                  className="h-full rounded-full bg-ai-gradient transition-all duration-300"
+                  className="h-full rounded-full bg-ai-gradient transition-[width] duration-normal"
                   style={{ width: `${value}%` }}
                 />
               </div>
             </>
           )}
           {caption && (
-            <p className="mt-2 text-center text-[11px] text-text-secondary">{caption}</p>
+            <p className="mt-2 text-center text-caption text-text-secondary">{caption}</p>
           )}
         </div>
       </div>

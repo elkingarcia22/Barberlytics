@@ -95,6 +95,13 @@ export const movingBorderBeamEntry = defineEntry({
     { name: "beamSize", type: "number", default: "160", description: "Diámetro del blob; solo aplica al modo `glow`." },
     { name: "className", type: "string", description: "Clases extra para la capa absoluta." },
   ],
+  choose: {
+    when: ["Un panel o una acción de la IA tiene que distinguirse del resto."],
+    instead: [
+      { need: "Se destaca algo que no es de la IA", use: "border-beam" },
+      { need: "Basta con decir que lo escribió la IA", use: "ai-generated-badge" },
+    ],
+  },
   guidelines: {
     do: ["Coloca el haz dentro de un contenedor `relative` con el mismo radio.", "Usa `line` en píldoras y tarjetas anchas; `glow` en botones cuadrados.", "Resérvalo para la superficie de IA del producto."],
     dont: ["No lo pongas en varios elementos a la vez en la misma vista.", "No lo uses como indicador de foco o de estado seleccionado."],

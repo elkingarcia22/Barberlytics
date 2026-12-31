@@ -27,7 +27,9 @@ function clean(node: Element): void {
   for (const child of Array.from(node.children)) {
     if (!ALLOWED_TAGS.has(child.tagName)) {
       // Keep the text, drop the wrapper: a disallowed <font> or <script> should
-      // never take its contents down with it silently.
+      // never take its contents down with it silently. The contents are cleaned
+      // first: once unwrapped they are siblings this loop no longer visits.
+      clean(child);
       child.replaceWith(...Array.from(child.childNodes));
       continue;
     }

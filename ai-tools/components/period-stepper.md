@@ -17,7 +17,7 @@ import { PeriodStepper } from "@/components/date"
 | `onStep` | `(direction: 1 \| -1) => void` |  | Retrocede o avanza un periodo. |
 | `previousLabel, nextLabel` | `string` |  | El nombre de cada flecha: «Semana anterior». |
 | `nextDisabled` | `boolean` | `false` | Frena el avance; útil cuando lo que viene aún no tiene datos. |
-| `picker` | `{ selected, onSelect, ariaLabel, locale?, testId? }` |  | Convierte el periodo en un botón que abre el calendario. |
+| `picker` | `{ selected, onSelect, ariaLabel, locale?, testId?, panel? }` |  | Convierte el periodo en un botón que abre el calendario. Con `panel` (`{ id, open, onOpenChange }`) no flota: lo pintas tú debajo de la fila y empuja el contenido, como en la agenda del teléfono. |
 | `today` | `{ label, onSelect, testId? }` |  | «Hoy». Pásalo solo cuando no se esté mirando hoy. |
 | `caption, badge` | `string · ReactNode` |  | Una línea encima (en `spread`) y una marca junto al periodo, como un festivo. |
 | `variant` | `"chip" \| "toolbar" \| "spread"` | `"chip"` | Barra de tablero, barra de pantalla o ancho de cajón. |

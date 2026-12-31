@@ -4,6 +4,7 @@ import type { EChartsInstance, EChartProps } from "./types"
 import { getChartTheme } from "./theme"
 import { useThemeKey } from "./useThemeKey"
 import { chartMotion } from "./motion"
+import { useT } from "@/i18n"
 import { cn } from "@/lib/utils"
 import { SkeletonChartArea, type SkeletonChartShape } from "@/components/feedback/Skeletons"
 
@@ -37,6 +38,7 @@ export function EChart({
   style,
   onChartReady,
 }: EChartProps & { loadingShape?: SkeletonChartShape }) {
+  const t = useT()
   const chartRef = React.useRef<HTMLDivElement>(null)
   const instanceRef = React.useRef<EChartsInstance | null>(null)
 
@@ -124,7 +126,7 @@ export function EChart({
        */}
       <div
         ref={chartRef}
-        className={cn("w-full h-full", isShown && isHeatmap(option) && "animate-in fade-in-0 duration-500 motion-reduce:animate-none")}
+        className={cn("w-full h-full", isShown && isHeatmap(option) && "animate-in fade-in-0 duration-slow motion-reduce:animate-none")}
         style={{ visibility: loading || empty ? 'hidden' : 'visible' }}
       />
 
@@ -143,9 +145,9 @@ export function EChart({
       */}
       {empty && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 p-card text-center">
-          <span className="text-sm font-semibold text-text-primary">Sin datos disponibles</span>
+          <span className="text-sm font-semibold text-text-primary">{t("chart.noData")}</span>
           <span className="max-w-[38ch] text-xs text-text-secondary">
-            No hay información para mostrar en este gráfico actualmente.
+            {t("chart.noDataHint")}
           </span>
         </div>
       )}

@@ -1,5 +1,5 @@
 import { PRODUCTS } from "../calendar/seed";
-import { PRODUCT_PHOTOS } from "../media";
+import { PRODUCT_GALLERIES, PRODUCT_PHOTOS } from "../media";
 
 /**
  * El catálogo de productos del backend simulado. Parte de los mismos
@@ -15,6 +15,7 @@ export interface MockProductCategory {
   id: string;
   name: string;
   description: string;
+  imageUrl?: string | null;
 }
 
 export interface MockCatalogProduct {
@@ -27,7 +28,8 @@ export interface MockCatalogProduct {
   /** Precio de compra; `null` si no se ha registrado. */
   cost: number | null;
   /** Porcentaje (0–100) o `null` si no lleva impuesto. */
-  taxRate: number | null;
+  /** Su impuesto de Configuración, `"none"` si no lleva, o `null` si usa el de la sucursal. */
+  taxGroupId: string | null;
   /** El precio en cada sucursal que no usa el general (id de sucursal → precio). */
   branchPrices?: Record<string, number>;
   sku: string | null;
@@ -41,6 +43,8 @@ export interface MockCatalogProduct {
   activeBranchIds: string[];
   /** La foto del producto; `null` si aún no tiene. */
   imageUrl: string | null;
+  /** Hasta cinco fotos más, para la ficha. */
+  gallery?: string[];
   createdAt: string;
 }
 
@@ -58,8 +62,8 @@ const CREATED_AT = "2026-06-10T15:00:00.000Z";
 const CATEGORY_IDS: Readonly<Record<string, string>> = { Styling: "pcat_styling", Barba: "pcat_barba", Cuidado: "pcat_cuidado", Accesorios: "pcat_accesorios" };
 
 const CATEGORIES: readonly MockProductCategory[] = [
-  { id: "pcat_styling", name: "Styling", description: "Ceras, pomadas y polvos para peinar." },
-  { id: "pcat_barba", name: "Barba", description: "Aceites y bálsamos para el cuidado de la barba." },
+  { id: "pcat_styling", name: "Styling", description: "Ceras, pomadas y polvos para peinar.", imageUrl: PRODUCT_PHOTOS.prd_pomada },
+  { id: "pcat_barba", name: "Barba", description: "Aceites y bálsamos para el cuidado de la barba.", imageUrl: PRODUCT_PHOTOS.prd_aceite },
   { id: "pcat_cuidado", name: "Cuidado", description: "Lavado e hidratación del cabello." },
   { id: "pcat_accesorios", name: "Accesorios", description: "Lo que no es cosmético." },
   { id: UNCATEGORIZED_PRODUCT_ID, name: "Sin categoría", description: "" },
@@ -95,7 +99,7 @@ export function seedProducts(): MockProductsState {
       categoryId: CATEGORY_IDS[product.category] ?? UNCATEGORIZED_PRODUCT_ID,
       price: product.price,
       cost: extra.costShare === null ? null : Math.round(product.price * extra.costShare * 100) / 100,
-      taxRate: null,
+      taxGroupId: null,
       sku: extra.sku,
       brand: extra.brand,
       distributor: extra.distributor,
@@ -103,14 +107,15 @@ export function seedProducts(): MockProductsState {
       sellable: true,
       activeBranchIds: [...BRANCH_IDS],
       imageUrl: PRODUCT_PHOTOS[product.id] ?? null,
+      gallery: PRODUCT_GALLERIES[product.id] ?? [],
       createdAt: CREATED_AT,
     };
   });
   /* Dos que la caja no conoce: uno de uso interno —no se vende— y otro que
      esta sucursal aún no activó. Así la lista enseña los dos estados. */
   const extras: MockCatalogProduct[] = [
-    { id: "prd_locion", name: "Loción after shave", description: "Se usa en el servicio; no está a la venta.", categoryId: "pcat_barba", price: 15, cost: 8, taxRate: 8, sku: "BR-LOC-100", brand: "Johnny B", distributor: "Barber Supply Co.", visibility: "private", sellable: false, activeBranchIds: [...BRANCH_IDS], imageUrl: PRODUCT_PHOTOS.prd_locion ?? null, createdAt: CREATED_AT },
-    { id: "prd_peine", name: "Peine de carbono", description: "", categoryId: UNCATEGORIZED_PRODUCT_ID, price: 9, cost: null, taxRate: null, sku: null, brand: null, distributor: null, visibility: "public", sellable: true, activeBranchIds: ["nc", "ri"], imageUrl: PRODUCT_PHOTOS.prd_peine ?? null, createdAt: CREATED_AT },
+    { id: "prd_locion", name: "Loción after shave", description: "Se usa en el servicio; no está a la venta.", categoryId: "pcat_barba", price: 15, cost: 8, taxGroupId: "tax_special", sku: "BR-LOC-100", brand: "Johnny B", distributor: "Barber Supply Co.", visibility: "private", sellable: false, activeBranchIds: [...BRANCH_IDS], imageUrl: PRODUCT_PHOTOS.prd_locion ?? null, createdAt: CREATED_AT },
+    { id: "prd_peine", name: "Peine de carbono", description: "", categoryId: UNCATEGORIZED_PRODUCT_ID, price: 9, cost: null, taxGroupId: null, sku: null, brand: null, distributor: null, visibility: "public", sellable: true, activeBranchIds: ["nc", "ri"], imageUrl: PRODUCT_PHOTOS.prd_peine ?? null, createdAt: CREATED_AT },
   ];
   return { categories: [...CATEGORIES], items: [...fromAgenda, ...extras] };
 }

@@ -40,15 +40,21 @@ function useCriteria(rows: readonly BookRow[], barbers: readonly BookBarber[]): 
   }, [access.scope, branches, barbers, rows]);
 }
 
-export function CustomerFilters({ rows, barbers, list, showMoney, loading }: { rows: readonly BookRow[]; barbers: readonly BookBarber[]; list: CustomerListState; showMoney: boolean; loading: boolean }) {
+/** «Cualquiera» es no filtrar. */
+const valueOf = (key: SheetKey, value: string) => (value === ANY ? null : value) as BookFilters[typeof key];
+
+interface CustomerFiltersProps {
+  rows: readonly BookRow[];
+  barbers: readonly BookBarber[];
+  list: CustomerListState;
+  showMoney: boolean;
+}
+
+/** «Filtros y orden»: el botón y su hoja. Con `iconOnly` cierra la fila de acciones; si no, abre la tira de condiciones. */
+export function CustomerFilterSheet({ rows, barbers, list, showMoney, iconOnly }: CustomerFiltersProps & { iconOnly?: boolean }) {
   const criteria = useCriteria(rows, barbers);
   const { filters, setFilter, order, setOrder } = list;
-  const set = (key: SheetKey, value: string) => setFilter(key, (value === ANY ? null : value) as BookFilters[SheetKey]);
-  const active = criteria.flatMap(({ key, options }): ActiveFilter[] => {
-    const value = filters[key];
-    if (value === null) return [];
-    return [{ id: key, label: options.find((option) => option.value === value)?.label ?? value, onRemove: () => set(key, ANY) }];
-  });
+  const count = criteria.filter(({ key }) => filters[key] !== null).length;
   const orders: readonly SelectOption<CustomerOrder>[] = [
     { value: "name", label: "Nombre" },
     { value: "lastVisit", label: "Última visita" },
@@ -58,21 +64,36 @@ export function CustomerFilters({ rows, barbers, list, showMoney, loading }: { r
   ];
 
   return (
+    <FilterSheet label="Filtros y orden" iconOnly={iconOnly} count={count} resultCount={list.visible.length} noun="cliente" onClear={list.clearFilters}>
+      <Field label="Ordenar por">
+        <Select options={orders} value={order} onValueChange={setOrder} inSheet />
+      </Field>
+      {criteria.map(({ key, label, any, options }) => (
+        <Field key={key} label={label}>
+          <Select options={[{ value: ANY, label: any }, ...options]} value={filters[key] ?? ANY} onValueChange={(value) => setFilter(key, valueOf(key, value))} inSheet />
+        </Field>
+      ))}
+    </FilterSheet>
+  );
+}
+
+export function CustomerFilters({ hasSheet, loading, ...props }: CustomerFiltersProps & { hasSheet: boolean; loading: boolean }) {
+  const { rows, barbers, list } = props;
+  const criteria = useCriteria(rows, barbers);
+  const { filters, setFilter } = list;
+  const active = criteria.flatMap(({ key, options }): ActiveFilter[] => {
+    const value = filters[key];
+    if (value === null) return [];
+    return [{ id: key, label: options.find((option) => option.value === value)?.label ?? value, onRemove: () => setFilter(key, null) }];
+  });
+
+  return (
     <FilterTiles
       label={t("book.column.condition")}
       loading={loading}
       leading={
         <>
-          <FilterSheet label="Filtros y orden" count={active.length} resultCount={list.visible.length} noun="cliente" onClear={list.clearFilters}>
-            <Field label="Ordenar por">
-              <Select options={orders} value={order} onValueChange={setOrder} inSheet />
-            </Field>
-            {criteria.map(({ key, label, any, options }) => (
-              <Field key={key} label={label}>
-                <Select options={[{ value: ANY, label: any }, ...options]} value={filters[key] ?? ANY} onValueChange={(value) => set(key, value)} inSheet />
-              </Field>
-            ))}
-          </FilterSheet>
+          {hasSheet ? <CustomerFilterSheet {...props} /> : null}
           {active.map((filter) => (
             <FilterChip key={filter.id} filter={filter} />
           ))}
@@ -80,7 +101,7 @@ export function CustomerFilters({ rows, barbers, list, showMoney, loading }: { r
       }
       items={list.tiles.map(({ value, count }) => ({ value, count, label: value === "all" ? t("book.stage.all") : (CONDITION_VOCABULARY[value].label ?? value) }))}
       value={filters.condition ?? "all"}
-      onChange={(value) => setFilter("condition", value === "all" ? null : value)}
+      onValueChange={(value) => setFilter("condition", value === "all" ? null : value)}
     />
   );
 }

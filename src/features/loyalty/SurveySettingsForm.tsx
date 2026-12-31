@@ -79,7 +79,7 @@ export function SurveySettingsForm({ value, onChange }: SurveySettingsFormProps)
               <Textarea aria-labelledby="survey-message-label" value={value.message} maxLength={MAX_SURVEY_MESSAGE} rows={3} onChange={(event) => set("message", event.target.value)} aria-invalid={issues.message ? true : undefined} data-testid="survey-message" />
               {issues.message && <p className="text-xs text-destructive">{t(issues.message)}</p>}
               <div className="flex flex-col gap-1">
-                <span className="text-xs font-medium text-text-muted">{t("loyalty.survey.preview")}</span>
+                <span className="text-ui font-medium text-text-muted">{t("loyalty.survey.preview")}</span>
                 <p className="max-w-md self-start whitespace-pre-line rounded-2xl rounded-bl-sm bg-surface-subtle px-3 py-2 text-sm text-text-primary" data-testid="survey-preview">
                   {surveyPreviewOf(value.message, { name: t("loyalty.survey.sample.name"), barber: t("loyalty.survey.sample.barber"), shop: t("loyalty.survey.sample.shop"), link: t("loyalty.survey.sample.link") })}
                 </p>

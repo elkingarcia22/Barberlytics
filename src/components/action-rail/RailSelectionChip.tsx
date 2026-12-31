@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { X } from "@/icons/glyphs/X";
 import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -34,6 +35,7 @@ export function RailSelectionChip({
   gender = "f",
   className,
 }: RailSelectionChipProps) {
+  const t = useT();
   const noun = gender === "f" ? "seleccionada" : "seleccionado";
   const isVertical = useRailIsVertical();
   const side = useRailPopoutSide();
@@ -50,27 +52,27 @@ export function RailSelectionChip({
       {isVertical ? (
         <Tooltip>
           <TooltipTrigger asChild>
-            <span className="flex h-8 min-w-8 items-center justify-center rounded-lg bg-nav-foreground/10 px-1.5 text-[13px] font-bold tabular-nums text-nav-foreground">
+            <span className="flex h-8 min-w-8 items-center justify-center rounded-lg bg-nav-foreground/10 px-1.5 text-ui font-bold tabular-nums text-nav-foreground">
               {count}
             </span>
           </TooltipTrigger>
           <TooltipContent side={side}>{readout}</TooltipContent>
         </Tooltip>
       ) : (
-        <span className="whitespace-nowrap text-[13px] font-semibold text-nav-foreground">{readout}</span>
+        <span className="whitespace-nowrap text-ui font-semibold text-nav-foreground">{readout}</span>
       )}
       <Tooltip>
         <TooltipTrigger asChild>
           <button
             type="button"
             onClick={onClear}
-            aria-label="Limpiar selección"
+            aria-label={t("rail.clearSelection")}
             className="dock-item relative flex h-8 w-8 items-center justify-center rounded-xl text-nav-foreground/60 transition-colors hover:bg-nav-foreground/10 hover:text-nav-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nav-foreground/30"
           >
             <X className="h-[18px] w-[18px]" strokeWidth={2} />
           </button>
         </TooltipTrigger>
-        <TooltipContent side={side}>Limpiar selección</TooltipContent>
+        <TooltipContent side={side}>{t("rail.clearSelection")}</TooltipContent>
       </Tooltip>
     </div>
   );

@@ -1,7 +1,7 @@
 import * as React from "react";
 import { View } from "react-native";
 
-import { DataListActionRail, RailButton, SelectionToolbar, type RailAction } from "~/vaho/actions";
+import { DataListActionRail, RailButton, ScreenActionsRow, SelectionToolbar, type RailAction } from "~/vaho/actions";
 import { ActionFooter, SettingsIndex, useSettingsDrawer, useTaskPanel } from "~/vaho/blocks";
 import { Avatar, Badge, IconTile, TicketCard, Timeline, TimelineItem } from "~/vaho/data-display";
 import { AttentionAction, AttentionCenter, AttentionStrip, SaveIndicator, toast, type SaveStatus } from "~/vaho/feedback";
@@ -54,6 +54,7 @@ function RailScreen() {
   const toggle = (id: string) => setSelected((ids) => (ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id]));
   return (
     <View className="flex-1 bg-background">
+      {selected.length === 0 ? <ScreenActionsRow actions={RAIL} title="Citas" className="px-page pt-2" /> : null}
       <View className="flex-1 p-page">
         <ListSection title="Hoy" footer="Toca una cita para marcarla.">
           {PEOPLE.map((person) => (
@@ -68,7 +69,7 @@ function RailScreen() {
 
 function FabDemo() {
   return (
-    <ModuleScreen title="Citas" actions={RAIL}>
+    <ModuleScreen title="Citas" roundPrimary actions={RAIL}>
       <ListSection title="Hoy">
         {[...PEOPLE, ...PEOPLE, ...PEOPLE].map((person, index) => (
           <ListItem key={index} leading={<Avatar name={person.name} size="md" />} title={person.name} description={person.detail} onPress={say(`Abre la cita de ${person.name}`)} />
@@ -233,7 +234,7 @@ function TicketDemo() {
   );
   return (
     <View className="gap-stack">
-      <TicketCard stub={stub("22")} accessibilityLabel="Tu próxima cita">
+      <TicketCard stub={stub("22")} aria-label="Tu próxima cita">
         <Text weight="semibold">Corte y barba</Text>
         <Text size="sm" tone="muted">
           Martes 22 de diciembre, 10:30 a. m. con Andrés
@@ -242,7 +243,7 @@ function TicketDemo() {
           Ver la cita
         </Button>
       </TicketCard>
-      <TicketCard tone="neutral" stub={stub("8")} accessibilityLabel="Cita pasada">
+      <TicketCard tone="neutral" stub={stub("8")} aria-label="Cita pasada">
         <Text weight="semibold">Corte clásico</Text>
         <Text size="sm" tone="muted">
           Martes 8 de diciembre, 4:00 p. m. con Mateo
@@ -255,7 +256,7 @@ function TicketDemo() {
 function TimelineDemo() {
   return (
     <InfoCard title="Lo que ha pasado">
-      <Timeline accessibilityLabel="Historial de la cita">
+      <Timeline aria-label="Historial de la cita">
         <TimelineItem icon="check" tone="positive" title="Cita cobrada" time="11:20" description="$ 45.000 en efectivo" />
         <TimelineItem icon="clock" tone="warning" title="Llegó 10 minutos tarde" time="10:40" />
         <TimelineItem icon="chat" tone="primary" title="Confirmó por mensaje" time="Ayer" />
@@ -374,7 +375,7 @@ function PanelBoxDemo() {
           <PanelBoxHead key={person.id} leading={<Avatar name={person.name} size="sm" />} title={person.name} description={person.detail} />
         ))}
       </PanelBox>
-      <PanelBox onPress={() => setOn(!on)} checked={on} accessibilityLabel="Avisarle por mensaje">
+      <PanelBox onPress={() => setOn(!on)} checked={on} aria-label="Avisarle por mensaje">
         <PanelBoxHead title="Avisarle por mensaje" description="Le llega al confirmar" action={<Switch checked={on} onCheckedChange={setOn} />} />
       </PanelBox>
     </View>
@@ -417,9 +418,9 @@ function PanelFieldDemo() {
         round
         value={BARBERS.find((option) => option.value === barber)?.label ?? ""}
         placeholder="Elige quién atiende"
-        onOpen={() => openInlineList({ title: "Barbero", options: BARBERS, value: barber, onChange: (next) => setBarber(String(next)), description: "Los que trabajan ese día.", footerAction: { label: "Invitar a un barbero", icon: "plus", onPress: say("Abre la invitación") } })}
+        onOpen={() => openInlineList({ title: "Barbero", options: BARBERS, value: barber, onValueChange: (next) => setBarber(String(next)), description: "Los que trabajan ese día.", footerAction: { label: "Invitar a un barbero", icon: "plus", onPress: say("Abre la invitación") } })}
       />
-      <PanelField eyebrow="Adicionales" icon="scissors" value={extras.join(", ")} placeholder="Ninguno" detail="Se suman al tiempo de la cita" onOpen={() => openInlineList({ title: "Adicionales", multiple: true, options: EXTRAS, value: extras, onChange: (next) => setExtras([...next]) })} />
+      <PanelField eyebrow="Adicionales" icon="scissors" value={extras.join(", ")} placeholder="Ninguno" detail="Se suman al tiempo de la cita" onOpen={() => openInlineList({ title: "Adicionales", multiple: true, options: EXTRAS, value: extras, onValueChange: (next) => setExtras([...next]) })} />
       <PanelField eyebrow="Cliente" round value="Carlos Pérez" detail="300 123 4567" locked lockedHint="La cita ya se cobró" />
     </View>
   );
@@ -513,6 +514,7 @@ function ActionTileDemo() {
 }
 
 export const PANEL_DEMOS: Readonly<Record<string, DemoEntry>> = {
+  "compact-actions-row": { title: "Citas", Demo: RailScreen, fullScreen: true },
   "action-fab": { title: "Citas", Demo: FabDemo, fullScreen: true },
   "action-rail-shell": { title: "Barra de selección", Demo: ShellDemo, fullScreen: true },
   "data-list-action-rail": { title: "Citas", Demo: RailScreen, fullScreen: true },

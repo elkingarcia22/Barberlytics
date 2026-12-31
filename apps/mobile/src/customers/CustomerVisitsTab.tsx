@@ -27,7 +27,7 @@ export function CustomerVisitsTab({ visits, nameOf, canSeeTotal, currency }: Vis
 
   return (
     <View className="gap-4">
-      <Timeline accessibilityLabel="Visitas">
+      <Timeline aria-label="Visitas">
         {sorted.slice(0, shown).map((visit) => {
           const { label, tone } = VISIT_STATUS[visit.status];
           const total = visit.status === "completed" && canSeeTotal(visit) ? moneyText(visit.total, currency) : null;

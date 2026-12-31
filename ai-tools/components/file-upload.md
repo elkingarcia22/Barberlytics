@@ -25,6 +25,16 @@ import { FileUpload } from "@/components/upload"
 | `buttonLabel` | `string` | `"Choose file"` | Texto del botón de selección. |
 | `className` | `string` |  | Clases extra para el contenedor. |
 
+## Cuándo usarlo
+
+- Un formulario pide uno o pocos archivos y hay poco espacio.
+
+Es otra pieza si:
+
+- Hay espacio para arrastrar o son muchos → `upload-zone`
+- Es una lista de clientes o de servicios en CSV → `import-csv-panel`
+- Es una foto que se encuadra → `image-cropper`
+
 ## Guías
 
 - Sí: Úsalo en formularios densos donde una zona de arrastre ocuparía demasiado.

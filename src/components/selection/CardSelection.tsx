@@ -5,6 +5,16 @@ import { Badge } from '@/components/ui/badge'
 import { Field } from '@/components/forms/Field'
 import type { SelectionOption, SelectionColumns } from './selectionTypes'
 
+/**
+ * En una sola columna la tarjeta se acuesta: icono, texto y badge en una fila, como en la app. De pie gastaba casi
+ * el doble de alto y dejaba las demás opciones fuera de la pantalla. Una columna es: bajo 640 px siempre, y con
+ * `columns={1}` en toda la pantalla chica.
+ */
+const LYING = {
+  phone: { card: 'max-sm:flex-row max-sm:items-start max-sm:gap-3 max-sm:p-4', header: 'max-sm:contents', badge: 'max-sm:order-1 max-sm:mr-4', label: 'max-sm:whitespace-normal', description: 'max-sm:mt-0.5 max-sm:line-clamp-none' },
+  compact: { card: 'max-lg:flex-row max-lg:items-start max-lg:gap-3 max-lg:p-4', header: 'max-lg:contents', badge: 'max-lg:order-1 max-lg:mr-4', label: 'max-lg:whitespace-normal', description: 'max-lg:mt-0.5 max-lg:line-clamp-none' },
+}
+
 export interface CardSelectionProps {
   /** Array of selectable options */
   options: SelectionOption[]
@@ -47,6 +57,7 @@ export function CardSelection({
     3: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3',
     4: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4',
   }[columns]
+  const lying = columns === 1 ? LYING.compact : LYING.phone
 
   return (
     <Field
@@ -69,21 +80,22 @@ export function CardSelection({
               disabled={isDisabled}
               onClick={() => onChange?.(option.value)}
               className={cn(
-                'group relative flex flex-col text-left p-0 rounded-xl outline-none transition-all duration-200 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
+                'group relative flex flex-col text-left p-0 rounded-xl outline-none transition duration-moderate focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
                 isDisabled && 'cursor-not-allowed'
               )}
               aria-checked={isSelected}
               role="radio"
             >
               <Card className={cn(
-                'flex flex-col w-full h-full p-5 border transition-all duration-200',
+                'flex flex-col w-full h-full p-5 border transition duration-moderate',
+                lying.card,
                 isSelected 
                   ? 'border-primary bg-primary/[0.02] ring-1 ring-primary/20' 
                   : 'border-border/60 bg-surface hover:border-primary/30',
                 isDisabled && 'opacity-50 grayscale-[0.5] hover:border-border/60'
               )}>
                 {/* Header: Icon + Badge */}
-                <div className="flex items-start justify-between gap-3 mb-4">
+                <div className={cn('flex items-start justify-between gap-3 mb-4', lying.header)}>
                   <div className={cn(
                     'p-2.5 rounded-xl border transition-colors',
                     isSelected 
@@ -93,7 +105,7 @@ export function CardSelection({
                     {Icon ? <Icon className="h-5 w-5" /> : <CheckCircle2 className={cn('h-5 w-5', isSelected ? 'opacity-100' : 'opacity-20')} />}
                   </div>
                   {option.badge && (
-                    <Badge variant={isSelected ? "default" : "outline"} className="font-bold   text-[10px]">
+                    <Badge variant={isSelected ? "default" : "outline"} className={cn('font-bold text-micro', lying.badge)}>
                       {option.badge}
                     </Badge>
                   )}
@@ -102,15 +114,15 @@ export function CardSelection({
                 {/* Content */}
                 <div className="flex flex-col min-w-0 flex-1">
                   {option.eyebrow && (
-                    <span className="text-[10px] font-bold text-primary/70   mb-1">
+                    <span className="text-micro font-bold text-primary   mb-1">
                       {option.eyebrow}
                     </span>
                   )}
-                  <h4 className="text-sm font-bold truncate leading-snug">
+                  <h4 className={cn('text-sm font-bold truncate leading-snug', lying.label)}>
                     {option.label}
                   </h4>
                   {option.description && (
-                    <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed line-clamp-2">
+                    <p className={cn('text-ui text-muted-foreground mt-1.5 leading-relaxed line-clamp-2 lg:line-clamp-1', lying.description)}>
                       {option.description}
                     </p>
                   )}

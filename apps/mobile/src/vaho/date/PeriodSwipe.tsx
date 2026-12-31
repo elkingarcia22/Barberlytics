@@ -27,11 +27,13 @@ export interface PeriodSwipeProps {
   onStep: (direction: 1 | -1) => void;
   nextDisabled?: boolean;
   enabled?: boolean;
+  /** Ocupa el alto que le dé su contenedor, y su contenido también. */
+  fill?: boolean;
   children: React.ReactNode;
 }
 
 /** Deslizar el contenido de lado para pasar de periodo. Las flechas de `PeriodStepper` son su alternativa. */
-export function PeriodSwipe({ onStep, nextDisabled = false, enabled = true, children }: PeriodSwipeProps) {
+export function PeriodSwipe({ onStep, nextDisabled = false, enabled = true, fill = false, children }: PeriodSwipeProps) {
   const reduceMotion = useReducedMotion();
   const width = useSharedValue(0);
   const offset = useSharedValue(0);
@@ -57,12 +59,12 @@ export function PeriodSwipe({ onStep, nextDisabled = false, enabled = true, chil
   return (
     <GestureDetector gesture={pan}>
       <View
-        className="overflow-hidden"
+        className={fill ? "grow overflow-hidden" : "overflow-hidden"}
         onLayout={(event) => {
           width.value = event.nativeEvent.layout.width;
         }}
       >
-        <Animated.View style={style}>{children}</Animated.View>
+        <Animated.View className={fill ? "grow" : undefined} style={style}>{children}</Animated.View>
       </View>
     </GestureDetector>
   );

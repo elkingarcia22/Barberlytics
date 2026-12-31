@@ -117,6 +117,13 @@ export const heatmapExplorerEntry = defineEntry({
     { name: "totalColumn", type: "HeatmapTotalColumn", description: "Columna fija junto a la de filas con el total de cada una (`row.total`)." },
     { name: "data-testid", type: "string", description: "Identificador para pruebas (`data-testid`) del contenedor." },
   ],
+  choose: {
+    when: ["El mapa de calor es la pantalla y se filtra, se amplía o se personaliza."],
+    instead: [
+      { need: "Es solo la tabla, sin controles", use: "heatmap-matrix" },
+      { need: "Es un gráfico más del tablero", use: "heatmap-chart" },
+    ],
+  },
   guidelines: {
     do: [
       "Pon en `actions` solo lo que cambia lo que se mide (ver por, filtros); lo que solo cambia cómo se ve ya está en Personalizar.",

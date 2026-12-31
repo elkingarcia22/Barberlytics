@@ -75,7 +75,7 @@ export function MembershipPerk() {
         <Text as="span" size="sm" weight="medium" truncate>
           {title}
         </Text>
-        <Text as="span" size="xs" tone="muted" tabular truncate>
+        <Text as="span" size="ui" tone="muted" tabular truncate>
           {detail}
         </Text>
       </span>

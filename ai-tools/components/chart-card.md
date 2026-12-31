@@ -42,6 +42,15 @@ import { ChartCard } from "@/components/charts"
 | `empty` | `boolean` | `false` | Estado vacío. |
 | `error` | `string \| null` | `null` | Mensaje de error. |
 
+## Cuándo usarlo
+
+- Un gráfico propio necesita título, filtros y sus estados.
+
+Es otra pieza si:
+
+- Hay un gráfico ya hecho para eso → `bar-chart`
+- El marco lo pone la pantalla → `chart-shell`
+
 ## Guías
 
 - Sí: Escribe títulos que digan qué se mide y en qué unidad: «Ingresos por barbero en pesos».
@@ -73,7 +82,7 @@ Eyebrow, título, descripción, acciones, filtros y footer. El title también es
   }
   filters={
     <Select defaultValue="q3">
-      <SelectTrigger size="sm" className="w-[160px]"><SelectValue /></SelectTrigger>
+      <SelectTrigger size="sm" aria-label="Periodo" className="w-[160px]"><SelectValue /></SelectTrigger>
       <SelectContent>
         <SelectItem value="q2">Q2 2026</SelectItem>
         <SelectItem value="q3">Q3 2026</SelectItem>

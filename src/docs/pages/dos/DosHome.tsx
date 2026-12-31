@@ -76,7 +76,7 @@ function Shelf() {
                     <p className="truncate font-heading text-lg font-bold text-text-primary">{group ? tr(group.label) : data!.name}</p>
                     <p className="truncate text-xs text-text-muted">{data!.name}</p>
                   </div>
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-border/60 text-text-secondary transition-all duration-300 group-hover/shelf:rotate-[-45deg] group-hover/shelf:border-primary group-hover/shelf:bg-primary group-hover/shelf:text-primary-foreground">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-border/60 text-text-secondary transition duration-300 group-hover/shelf:rotate-[-45deg] group-hover/shelf:border-primary group-hover/shelf:bg-primary group-hover/shelf:text-primary-foreground">
                     <ThemaIcon name="arrowRight" className="text-current size-4" />
                   </span>
                 </div>

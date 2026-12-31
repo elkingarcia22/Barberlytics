@@ -14,7 +14,7 @@ export const ICON_PX: Readonly<Record<IconSize, number>> = { xs: 14, sm: 16, md:
 const TONE_COLOR: Readonly<Record<IconTone, ColorName>> = {
   default: "foreground",
   muted: "mutedForeground",
-  primary: "primary",
+  primary: "primaryText",
   positive: "success",
   negative: "destructive",
   warning: "warning",

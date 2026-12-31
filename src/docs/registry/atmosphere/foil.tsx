@@ -46,6 +46,13 @@ export const foilEntry = defineEntry({
     { name: "as", type: '"span" | "em" | "strong"', default: '"span"', description: "Etiqueta en línea; `em` para la palabra enfática de un titular." },
     { name: "...props", type: "React.HTMLAttributes<HTMLElement>", description: "Atributos del elemento." },
   ],
+  choose: {
+    when: ["Una palabra de un titular de portada lleva el brillo de la marca."],
+    instead: [
+      { need: "Es un título normal", use: "heading" },
+      { need: "Lo que destaca es una tarjeta", use: "border-beam" },
+    ],
+  },
   guidelines: {
     do: ["Una palabra o dos por pantalla, en el titular de portada y en el de cierre.", "Úsalo sobre un Heading grande: a 14px la lámina no se ve."],
     dont: ["No lo apliques a un párrafo ni a un botón.", "No lo combines con `text-brand-gradient` en el mismo titular: uno de los dos sobra."],

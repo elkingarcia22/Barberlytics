@@ -15,7 +15,7 @@ export function screenHeaderOptions(theme: NativeTheme, { large = true }: { larg
     headerShadowVisible: false,
     headerTransparent: false,
     headerStyle: { backgroundColor: theme.colors.background },
-    headerTintColor: theme.colors.primary,
+    headerTintColor: theme.colors.primaryText,
     headerTitleStyle: { fontFamily: FONT_FAMILY.semibold, color: theme.colors.textPrimary },
     headerLargeTitleStyle: { fontFamily: FONT_FAMILY.bold, color: theme.colors.textPrimary },
     headerBackButtonDisplayMode: "minimal",

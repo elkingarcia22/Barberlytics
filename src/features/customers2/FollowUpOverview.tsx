@@ -72,6 +72,7 @@ export function FollowUpNumbers({ results }: { results: FollowUpResults | null }
   const days = formatNumber(results?.windowDays ?? 0);
   return (
     <MetricSummary
+      phone="none"
       label={t("book.fu.ov.aria")}
       className="mb-section"
       loading={!summary}

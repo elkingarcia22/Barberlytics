@@ -39,6 +39,13 @@ function PopoverPicker() {
   );
 }
 
+const LIST_SWATCHES = ["#7CB688", "#F1D072", "#4CA6CA", "#F08A34", "#B29CF8", "#CE3496"].map((color, index) => ({ color, label: `Color ${index + 1}` }));
+
+function ListPicker() {
+  const [color, setColor] = React.useState("");
+  return <ColorPicker spectrum={false} value={color} onChange={setColor} swatches={LIST_SWATCHES} swatchesLabel="Elige un color" />;
+}
+
 export const colorPickerEntry = defineEntry({
   id: "color-picker",
   name: "ColorPicker",
@@ -97,6 +104,20 @@ export const colorPickerEntry = defineEntry({
       layout: "start",
     },
     {
+      id: "list",
+      title: "De una lista cerrada",
+      description: "Con `spectrum={false}` quedan solo las muestras: es como se elige el color de un servicio para la agenda. Con `value` vacío no hay ninguno elegido.",
+      code: `<ColorPicker
+  spectrum={false}
+  value={color ?? ""}
+  onChange={setColor}
+  swatches={SERVICE_COLORS.map(({ hex, label }) => ({ color: hex, label }))}
+  swatchesLabel="Elige un color"
+/>`,
+      render: () => <ListPicker />,
+      layout: "start",
+    },
+    {
       id: "popover",
       title: "Detrás de un botón",
       description: "El selector es alto: si el color es un dato más del formulario, ábrelo en un Popover y enseña la muestra en el botón.",
@@ -121,19 +142,21 @@ export const colorPickerEntry = defineEntry({
     { name: "label", type: "string", default: '"Color"', description: "Nombre accesible; de él salen los del área, la barra de matiz y el campo HEX." },
     { name: "swatches", type: "{ color: string; label?: string }[]", description: "Muestras sugeridas encima del espectro." },
     { name: "swatchesLabel", type: "string", default: '"Sugeridos"', description: "Título de la fila de muestras." },
+    { name: "spectrum", type: "boolean", default: "true", description: "`false` deja solo las muestras: se elige uno de una lista cerrada y `value` puede ir vacío." },
     { name: "className", type: "string", description: "Se aplica al contenedor externo." },
   ],
   choose: {
     when: ["El color es un dato que la persona decide: su marca, una categoría."],
     instead: [
-      { need: "Se elige entre unos pocos tonos fijos", use: "segmented-control" },
+      { need: "Se elige entre dos o tres tonos fijos", use: "segmented-control" },
       { need: "Se elige el tema de la app", use: "settings" },
     ],
     pitfalls: ["El color elegido puede no contrastar como texto o fondo: ajústalo antes de pintar con él."],
   },
   guidelines: {
     do: [
-      "Úsalo cuando el color es un dato que la persona decide (su marca, una categoría), no para elegir entre unos pocos tonos fijos.",
+      "Úsalo cuando el color es un dato que la persona decide (su marca, una categoría), no para elegir entre dos o tres tonos fijos.",
+      "Si los colores son una lista cerrada (los 30 de un servicio), pásalos en `swatches` y quita el resto con `spectrum={false}`.",
       "Ofrece `swatches` cuando hay colores que probablemente quiere (los de su logo, los ya usados): casi nadie atina un color de marca a mano.",
       "Si el color se usa como texto o fondo de interfaz, ajústalo después para que contraste (el tema «Personalizado» lo hace con `fitToMode`) y dilo.",
     ],

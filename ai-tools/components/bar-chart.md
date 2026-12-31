@@ -47,6 +47,16 @@ import { BarChart } from "@/components/charts"
 | `className` | `string` |  | Clases extra para la Card. |
 | `onChartReady` | `(instance: EChartsInstance) => void` |  | Recibe la instancia de ECharts una vez inicializada y con datos. |
 
+## Cuándo usarlo
+
+- Se comparan cantidades entre días, barberos o servicios.
+
+Es otra pieza si:
+
+- Es un ranking con nombres largos → `bar-list`
+- Es una tendencia en el tiempo → `line-chart`
+- Son partes de un total → `composition-donut`
+
 ## Guías
 
 - Sí: Usa barras para comparar categorías discretas; para evolución en el tiempo prefiere LineChart.

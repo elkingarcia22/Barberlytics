@@ -1,5 +1,4 @@
 import { ThemaIcon } from "@/icons";
-import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { GlowCard } from "./dos/DosBits";
@@ -8,7 +7,7 @@ import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "./dos/DosDocLa
 import { CodeCard } from "../components/CodeCard";
 import { Guidelines } from "../components/EntryVisuals";
 import { CursorAgenda } from "./cursors/CursorAgenda";
-import { BookCursorTile, CursorImage, UnusedCursorList, UsedCursorTiles } from "./cursors/CursorTiles";
+import { CursorImage, UnusedCursorList, UsedCursorTiles } from "./cursors/CursorTiles";
 import { ACTION_ROWS } from "./cursors/cursorsData";
 import { UNUSED_CURSOR_IDS, USED_CURSOR_IDS } from "./cursors/nativeCursorDocs";
 
@@ -27,25 +26,12 @@ function Slot({ label, className }: { label?: string; className?: string }) {
   return (
     <div className={cn("relative flex h-16 w-64 items-center justify-center rounded-lg border text-sm", className)}>
       {label}
-      <CursorImage id="book" className="absolute -bottom-3 right-8" />
+      <CursorImage id="pointer" className="absolute -bottom-3 right-8" />
     </div>
   );
 }
 
 const RULES: readonly DosCase[] = [
-  {
-    title: "Las tijeras, solo para agendar",
-    bad: {
-      node: (
-        <div className="relative">
-          <Button>Guardar cambios</Button>
-          <CursorImage id="book" className="absolute -bottom-5 right-4" />
-        </div>
-      ),
-      note: "Guardar no es cortar. Con tijeras en todos los botones dejan de avisar algo.",
-    },
-    good: { node: <Slot label="10:30 · Agendar" className="border-primary/40 bg-primary/5 text-primary" />, note: "Un hueco de la agenda: las tijeras dicen que ahí se toma." },
-  },
   {
     title: "La mano abierta no miente",
     bad: { node: <Card title="Carlos Rojas" note="Cobrada"><CursorImage id="grab" /></Card>, note: "Una cita cobrada no se mueve: la mano abierta promete algo que no pasa." },
@@ -59,37 +45,22 @@ const RULES: readonly DosCase[] = [
 ];
 
 const DOES = [
-  "Parte del puntero del sistema; usa las tijeras solo donde un clic agenda una cita.",
+  "Usa siempre el puntero del sistema: la gente ya lo lee.",
   "Pon `cursor-grab` únicamente en lo que de verdad se arrastra, y `cursor-grabbing` mientras dura.",
   "Con `cursor-not-allowed`, di al lado por qué no se puede.",
+  "Pon `cursor-help` en el icono que solo explica. Si al pulsarlo abre algo, va la mano.",
+  "Pon `cursor-progress` sobre cifras que se están actualizando y siguen a la vista, con `aria-busy`.",
   "Si un botón cubre una tarjeta, ponle `cursor-inherit` para que no tape el puntero de la tarjeta.",
 ];
 const DONTS = [
   "No cambies la mano de los botones: guardar, cobrar y borrar van con la de siempre.",
   "No escondas el puntero con `cursor-none` en una pantalla de trabajo.",
-  "No uses el puntero para decir «cargando»: para eso están el skeleton y el estado del botón.",
-  "No pegues un `url(...)` en una pantalla: un puntero nuevo entra en `src/themes/cursors.ts`.",
+  "No uses el puntero como única señal de carga: para eso están el skeleton y el estado del botón.",
+  "No dibujes punteros propios con `url(...)`, tampoco los del oficio.",
 ];
 
-const CLASSES_CODE = `{/* Los del sistema operativo: las clases de Tailwind */}
-<li className="cursor-grab active:cursor-grabbing">…</li>
-
-{/* El de la barbería: se nombra por lo que pasa, no por el dibujo */}
-<button className="cursor-book">…</button>   {/* tijeras: agendar */}`;
-
-const AGENDA_CODE = `{/* La agenda ya los pone sola. Un hueco que abre cita lo dice con intent: */}
-const hueco: ScheduleEvent = { ...espacio, ghost: true, intent: "book" };`;
-
-const NEW_CODE = `// src/themes/cursors.ts
-book: {
-  hotspot: [5, 4],        // el punto que hace clic, en un dibujo de 32 × 32
-  fallback: "pointer",    // el del sistema, por si no se puede pintar
-  strokes: [ /* ink: tinta · paper: claro; sin el color del tema */ ],
-}`;
-
-const A11Y_CODE = `@media (prefers-contrast: more), (forced-colors: active) {
-  :root { --cursor-book: pointer !important; /* … */ }
-}`;
+const CLASSES_CODE = `<li className="cursor-grab active:cursor-grabbing">…</li>
+<button className="cursor-pointer">…</button>`;
 
 function ActionTable() {
   return (
@@ -128,8 +99,7 @@ const GROUPS: DosGroup[] = [
     id: "punteros",
     label: "Los punteros",
     sections: [
-      { id: "en-uso", title: "Los del sistema que usamos", lead: "Pasa el ratón por cada tarjeta para verlo. El dibujo es una guía: cada equipo pinta el suyo.", content: <UsedCursorTiles /> },
-      { id: "barberia", title: "El de la barbería", lead: "El único que dibuja Vaho, con la misma tinta y contorno que los demás.", content: <BookCursorTile /> },
+      { id: "en-uso", title: "Los que usamos", lead: "Pasa el ratón por cada tarjeta para verlo. El dibujo es una guía: cada equipo pinta el suyo.", content: <UsedCursorTiles /> },
       { id: "sin-uso", title: "Los que existen y no usamos", lead: "El navegador los ofrece. Aquí está qué dicen y qué va en su lugar.", content: <UnusedCursorList /> },
     ],
   },
@@ -160,15 +130,13 @@ const GROUPS: DosGroup[] = [
         content: (
           <Guidelines
             does={[
-              "Cada zona con puntero propio también tiene nombre para el lector de pantalla y foco visible.",
-              "El dibujo lleva tinta oscura y contorno claro: se lee en claro y en oscuro.",
-              "El punto que hace clic cae en la punta o en el centro del dibujo, donde la persona mira.",
+              "Cada zona que cambia el puntero también tiene nombre para el lector de pantalla y foco visible.",
+              "Quien agranda el puntero o le cambia el color en su equipo lo conserva: es el del sistema.",
             ]}
             donts={[]}
           />
         ),
       },
-      { id: "contraste", title: "Más contraste", lead: "Quien lo pide en su equipo se queda con los punteros de su sistema.", content: <CodeCard code={A11Y_CODE} language="css" file="src/styles/tokens.css" /> },
     ],
   },
   {
@@ -176,14 +144,12 @@ const GROUPS: DosGroup[] = [
     label: "Código",
     sections: [
       { id: "clases", title: "En clases", lead: "Una clase por acción.", content: <CodeCard code={CLASSES_CODE} /> },
-      { id: "agenda-codigo", title: "En la agenda", lead: "La rejilla y la tarjeta eligen el puntero; solo el hueco sugerido dice el suyo.", content: <CodeCard code={AGENDA_CODE} file="src/components/scheduling/scheduleTypes.ts" /> },
-      { id: "nuevo", title: "Uno nuevo", lead: "Solo si la acción es del oficio y ninguno de los de siempre la dice.", content: <CodeCard code={NEW_CODE} file="src/themes/cursors.ts" /> },
     ],
   },
 ];
 
 const AI_BRIEF =
-  "Punteros en Vaho: cursor-pointer activa, cursor-grab/grabbing solo en lo que se arrastra, cursor-text escribe, cursor-ns-resize, cursor-col-resize y cursor-row-resize estiran, cursor-crosshair marca un punto, cursor-zoom-in abre una foto, cursor-not-allowed siempre con el motivo al lado. Propio hay uno: cursor-book (tijeras), solo donde un clic agenda una cita. Los demás de CSS (wait, help, move, copy…) no se usan. El puntero no es la única señal. Uno nuevo entra en src/themes/cursors.ts.";
+  "Punteros en Vaho: cursor-pointer activa, cursor-grab/grabbing solo en lo que se arrastra, cursor-text escribe, cursor-ns-resize, cursor-col-resize y cursor-row-resize estiran, cursor-crosshair marca un punto, cursor-zoom-in abre una foto, cursor-help en el icono que solo explica, cursor-progress sobre cifras que se actualizan y siguen a la vista, cursor-not-allowed siempre con el motivo al lado. No hay punteros propios. Los demás de CSS (wait, move, copy…) no se usan. El puntero no es la única señal.";
 
 export function CursorsPage() {
   return (
@@ -192,8 +158,7 @@ export function CursorsPage() {
       lead="El puntero avisa qué va a pasar antes del clic."
       chips={
         <>
-          <DosChip icon={<ThemaIcon name="pointer" size="xs" />}>{USED_CURSOR_IDS.length} del sistema en uso</DosChip>
-          <DosChip icon={<ThemaIcon name="scissors" size="xs" />}>1 de la barbería</DosChip>
+          <DosChip icon={<ThemaIcon name="pointer" size="xs" />}>{USED_CURSOR_IDS.length} en uso</DosChip>
           <DosChip>{UNUSED_CURSOR_IDS.length} sin usar</DosChip>
         </>
       }

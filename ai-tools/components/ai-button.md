@@ -25,6 +25,15 @@ import { AIButton } from "@/components/ai-interaction"
 | `className` | `string` |  | Clases extra para el contenedor. |
 | `data-testid` | `string` |  | Identificador para pruebas (`data-testid`) del botón. |
 
+## Cuándo usarlo
+
+- La acción la hace la IA: redactar, resumir, sugerir.
+
+Es otra pieza si:
+
+- La acción no es de la IA → `button`
+- Es una sugerencia corta que se toca → `chip`
+
 ## Guías
 
 - Sí: Úsalo solo para acciones que invocan a la IA: generar, resumir, sugerir.

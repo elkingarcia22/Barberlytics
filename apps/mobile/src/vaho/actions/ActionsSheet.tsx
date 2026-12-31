@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -6,6 +6,7 @@ import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
 import { VahoPressable } from "~/vaho/primitives";
 import { Heading, Text } from "~/vaho/typography";
 import { cn } from "~/vaho/utils";
+import { goBack } from "~/vaho/navigation/goBack";
 
 import { actionGroups } from "./actionGroups";
 import { useActionsSheetEntry } from "./actionsSheetStore";
@@ -84,13 +85,13 @@ export function ActionsSheetPanel({ title, actions, onBeforeAction }: { title: s
   );
 }
 
-/** ActionsSheet: la hoja del «⋯» de una pantalla (ruta `/acciones/[id]`). */
+/** ActionsSheet: la hoja de «Más acciones» de una pantalla (ruta `/acciones/[id]`). */
 export function ActionsSheet() {
   const { id, rows } = useLocalSearchParams<{ id: string; rows?: string }>();
   const { bottom } = useSafeAreaInsets();
   const entry = useActionsSheetEntry(id);
   if (!entry) return null;
-  const panel = <ActionsSheetPanel title={entry.title} actions={entry.actions} onBeforeAction={() => router.back()} />;
+  const panel = <ActionsSheetPanel title={entry.title} actions={entry.actions} onBeforeAction={goBack} />;
   const paddingBottom = Math.max(bottom, MIN_BOTTOM);
   // La hoja que mide su contenido no puede llevar scroll dentro.
   if (Number(rows) <= SHORT_SHEET_ROWS) return <View className="bg-background" style={{ paddingBottom }}>{panel}</View>;

@@ -1,5 +1,7 @@
 import * as React from "react"
+import { useT } from "@/i18n"
 import { useCompactViewport } from "@/lib/viewport"
+import { useKeyboardScroll } from "@/hooks/useKeyboardScroll"
 import { cn } from "@/lib/utils"
 import { Card, CardHeader, CardDescription, CardContent } from "@/components/ui/card"
 import { Heading } from "@/components/typography"
@@ -69,10 +71,12 @@ export function TableShell({
   className,
   ...props
 }: TableShellProps) {
+  const t = useT()
   const hasHeader = Boolean(title || description || actions)
   const headerOnly = surface === "header"
   // Lo que carga se parece a lo que llega: en pantalla chica, filas de lista y no columnas.
   const compact = useCompactViewport()
+  const scroller = useKeyboardScroll()
   const listLoading = compact && headerOnly
 
   return (
@@ -92,7 +96,7 @@ export function TableShell({
           className={cn(
             "flex flex-row flex-wrap items-center justify-between gap-inline space-y-0 border-b border-border/60 pb-4",
             // En pantalla chica la cabecera no es otra caja encima del bloque de filas: el título queda a la
-            // altura del texto de las filas y los controles ocupan el ancho del bloque.
+            // altura del texto de las filas y los controles van a su lado, a la derecha; si no caben, bajan.
             headerOnly && (compact ? "gap-3 border-0 p-0 pb-3" : "bg-surface")
           )}
         >
@@ -102,7 +106,7 @@ export function TableShell({
             La descripción no cuenta para ese mínimo —se corta con «…»—. En el celular, si no cabe, el título se
             corta y las acciones bajan.
           */}
-          <div className={cn("flex max-w-full flex-1 basis-64 flex-col gap-1", headerOnly && compact && "basis-full px-card")}>
+          <div className={cn("flex max-w-full flex-1 basis-64 flex-col gap-1", headerOnly && compact && "basis-auto pl-card")}>
             {/*
               Encabezado de verdad, no una `CardTitle` (que es un `div`): el
               título de una lista es la cabecera de su sección, y quien navega
@@ -122,7 +126,7 @@ export function TableShell({
             )}
           </div>
           {/* Si no caben en una línea (un rango de fechas en móvil), bajan a la siguiente en vez de salirse del marco. */}
-          {actions && <div className={cn("flex min-w-0 flex-wrap items-center justify-end gap-inline", headerOnly && compact && "w-full")}>{actions}</div>}
+          {actions && <div className={cn("flex min-w-0 flex-wrap items-center justify-end gap-inline", compact && "has-[[data-slot=data-list-compact-header]]:contents", headerOnly && compact && "w-full")}>{actions}</div>}
         </CardHeader>
       )}
 
@@ -130,7 +134,7 @@ export function TableShell({
         {loading ? (
           <LoadingRegion>
             {listLoading ? (
-              <SkeletonList rows={loadingRows} avatar={loadingAvatar} leading={loadingAvatar} className="rounded-2xl border border-border/60 bg-surface [&>*]:px-card" />
+              <SkeletonList rows={loadingRows} avatar={loadingAvatar} leading={loadingAvatar} className="gap-2.5 [&>*]:rounded-2xl [&>*]:border [&>*]:border-border/60 [&>*]:bg-surface [&>*]:px-4 [&>*]:py-3.5" />
             ) : (
               <SkeletonTableRows rows={loadingRows} avatar={loadingAvatar} />
             )}
@@ -140,20 +144,21 @@ export function TableShell({
             {emptyState || (
               <EmptyState
                 icon="layers"
-                title="Sin información"
-                description="No se encontraron registros para mostrar en esta tabla."
+                title={t("table.noInfo")}
+                description={t("table.noInfoHint")}
                 className="border-none bg-transparent shadow-none"
               />
             )}
           </div>
         ) : (
           <div
+            ref={scroller}
             className={cn(
               "relative w-full overflow-x-auto",
               // El texto de los bordes se alinea con el título; la línea de
               // cada fila sigue cruzando la tarjeta completa.
               "[&_td:first-child]:pl-card [&_th:first-child]:pl-card [&_td:last-child]:pr-card [&_th:last-child]:pr-card",
-              stickyHeader && "[&_thead]:sticky [&_thead]:top-0 [&_thead]:z-10 [&_thead]:bg-surface"
+              stickyHeader && "[&_thead]:sticky [&_thead]:top-0 [&_thead]:z-raised [&_thead]:bg-surface"
             )}
           >
             {children}

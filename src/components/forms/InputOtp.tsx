@@ -1,5 +1,6 @@
 import * as React from "react"
 
+import { useT } from "@/i18n"
 import { cn } from "@/lib/utils"
 
 /**
@@ -69,9 +70,11 @@ export function InputOtp({
   type = "numeric",
   id,
   className,
-  "aria-label": ariaLabel = "Código de verificación",
+  "aria-label": ariaLabelProp,
   "aria-describedby": ariaDescribedBy,
 }: InputOtpProps) {
+  const t = useT()
+  const ariaLabel = ariaLabelProp ?? t("forms.otp")
   const isControlled = value !== undefined
   const [uncontrolled, setUncontrolled] = React.useState("")
   const current = sanitize(isControlled ? value : uncontrolled, type).slice(0, length)
@@ -173,13 +176,13 @@ export function InputOtp({
             disabled={disabled}
             maxLength={1}
             value={current[index] ?? ""}
-            aria-label={`Carácter ${index + 1} de ${length}`}
+            aria-label={t("forms.otpChar", { n: index + 1, total: length })}
             onChange={handleChange(index)}
             onKeyDown={handleKeyDown(index)}
             onPaste={handlePaste(index)}
             onFocus={(event) => event.currentTarget.select()}
             className={cn(
-              "h-11 w-10 rounded-md border border-input bg-surface text-center text-base font-medium text-text-primary transition-all dark:bg-muted",
+              "h-11 w-10 rounded-md border border-input bg-surface text-center text-base font-medium text-text-primary transition dark:bg-muted",
               "focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
               "disabled:cursor-not-allowed"
             )}

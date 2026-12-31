@@ -16,7 +16,7 @@ import { ListItem } from "@/components/data-display/ListItem";
 import { EmptyState } from "@/components/feedback";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { CustomerAvatar } from "@/features/customers/customersShared";
-import { shareOf } from "./bookModel";
+import { REASON_KEYS, shareOf } from "./bookModel";
 import { QueueDateFilter } from "./FollowUpQueueFilters";
 import { useResponseLabel, useResultsTable, useStatusDetail } from "./followUpResultsCells";
 import {
@@ -144,6 +144,7 @@ export function FollowUpResults({ data, showSummary, onOpen, blocked, viewProps 
     <section aria-label={t("book.res.title")} className="mb-section flex flex-col gap-stack" data-testid="follow-up-results">
       <DataListBlock
         tableId="clientes-2-resultados"
+        hostsScreenActions
         title={viewProps.tableTitle ?? t("book.fu.tableTitle")}
         {...viewProps}
         // En pantalla chica esas cifras ya van en la franja de arriba.
@@ -177,8 +178,10 @@ export function FollowUpResults({ data, showSummary, onOpen, blocked, viewProps 
                 </span>
               }
               {...rowOpen({ compact, selecting: Boolean(state.checkbox), name: item.name, open: () => onOpen(item.clientId) })}
-              description={[responseLabel(item), statusDetail(item)].filter(Boolean).join(" · ")}
+              // En la tarjeta el plazo va al pie, frente al estado; arriba, cómo se le contactó y qué dijo.
+              description={(compact ? [item.heldOut && item.reason ? t(REASON_KEYS[item.reason]) : t(item.heldOut ? "book.res.contact.heldOut" : item.channel === "call" ? "book.res.contact.call" : "book.res.contact.message", { by: item.by }), responseLabel(item)] : [responseLabel(item), statusDetail(item)]).filter(Boolean).join(" · ")}
               badge={<StatusBadge vocabulary={STATUS_VARIANT} status={status} label={t(STATUS_KEYS[status])} />}
+              footer={statusDetail(item)}
               actions={state.menu}
               selected={state.selected}
             />

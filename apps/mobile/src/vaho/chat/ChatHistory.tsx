@@ -1,13 +1,13 @@
-import { router } from "expo-router";
 import * as React from "react";
-import { ScrollView } from "react-native";
 
 import { groupConversations, type ConversationGroupKey } from "@/lib/chat/history";
 import type { Conversation } from "@/lib/chat/types";
 import { FORMAT_LOCALE } from "~/l10n/locale";
 import { EmptyState } from "~/vaho/feedback";
-import { confirm } from "~/vaho/overlays";
+import { confirm, ScreenScroll } from "~/vaho/overlays";
 import { ListItem, ListSection, SwipeRow } from "~/vaho/lists";
+import { useVahoTheme } from "~/vaho/theme";
+import { goBack } from "~/vaho/navigation/goBack";
 
 import { useChat, useChatState } from "./chatContext";
 
@@ -21,8 +21,9 @@ function statusOf(conversation: Conversation): string | undefined {
 }
 
 /** Las conversaciones anteriores, por día. Deslizar una fila la borra, con confirmación. */
-export function ChatHistory({ onOpen = () => router.back(), now }: { onOpen?: () => void; now?: number }) {
+export function ChatHistory({ onOpen = goBack, now }: { onOpen?: () => void; now?: number }) {
   const { actions } = useChat();
+  const { theme } = useVahoTheme();
   const { conversations } = useChatState();
   const groups = groupConversations(conversations, now);
   if (groups.length === 0) return <EmptyState icon="chat" title="Aún no hay conversaciones" description="Las que tengas con Clipper aparecerán aquí." />;
@@ -35,7 +36,7 @@ export function ChatHistory({ onOpen = () => router.back(), now }: { onOpen?: ()
     onOpen();
   };
   return (
-    <ScrollView className="flex-1 bg-background" contentInsetAdjustmentBehavior="automatic" contentContainerClassName="w-full max-w-[720px] gap-6 self-center p-page">
+    <ScreenScroll style={{ backgroundColor: theme.colors.background }} contentContainerStyle={{ width: "100%", maxWidth: 720, alignSelf: "center" }}>
       {groups.map((group) => (
         <ListSection key={group.key} title={GROUP[group.key]}>
             {group.items.map((conversation, index) => {
@@ -50,6 +51,6 @@ export function ChatHistory({ onOpen = () => router.back(), now }: { onOpen?: ()
             })}
         </ListSection>
       ))}
-    </ScrollView>
+    </ScreenScroll>
   );
 }

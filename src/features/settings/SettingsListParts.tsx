@@ -19,6 +19,8 @@ import type { FieldErrors } from "./SettingsFormParts";
 import { useSettingsList, useSettingsListMutations } from "./settingsQueries";
 import type { SettingsListId } from "./settingsTypes";
 import { FormDrawer, PageActions } from "@/components/blocks";
+import { SearchField } from "@/components/search";
+import { normalizeSearch } from "@/lib/search/personSearch";
 import { SettingsReadOnlyContext } from "./settingsReadOnly";
 
 /**
@@ -69,8 +71,26 @@ export interface SettingsListProps<T extends { id: string }, D> {
   toBody?: (draft: D) => unknown;
   renderForm: (context: ListFormContext<D>) => React.ReactNode;
   drawerSize?: "md" | "lg" | "xl";
+  /** El texto en el que se busca. Con él, la lista trae buscador en cuanto tiene varias filas. */
+  searchText?: (item: T) => string;
+  searchPlaceholder?: string;
+  /** Lo que acota la lista desde fuera (la sucursal de los datáfonos). */
+  filter?: { control: React.ReactNode; matches: (item: T) => boolean };
+  /** La ficha de una fila: se abre al tocarla y desde ahí se edita o se borra. */
+  renderDetail?: (context: ListDetailContext<T>) => React.ReactNode;
+  /** Borrar pide escribir esto tal cual: para lo que se lleva mucho por delante. */
+  removeConfirmation?: (item: T) => string;
 }
 
+export interface ListDetailContext<T> {
+  item: T;
+  onClose: () => void;
+  onEdit: () => void;
+  onRemove: () => void;
+}
+
+/** Desde cuántas filas vale la pena buscar. */
+const SEARCH_FROM = 3;
 const LIST_ROWS = [0, 1, 2, 3];
 
 /** Una lista de ajustes mientras llega: el recuento y el botón de alta arriba, y filas con icono, dos líneas y sus acciones. */
@@ -107,7 +127,7 @@ export function SettingsList<T extends { id: string }, D extends object>(props: 
   );
 }
 
-function ListBody<T extends { id: string }, D extends object>({ list, schema, icon, messages, labelOf, renderRow, emptyDraft, toDraft, validate, toBody, renderForm, drawerSize = "md", items }: SettingsListProps<T, D> & { items: readonly T[] }) {
+function ListBody<T extends { id: string }, D extends object>({ list, schema, icon, messages, labelOf, renderRow, emptyDraft, toDraft, validate, toBody, renderForm, drawerSize = "md", searchText, searchPlaceholder, filter, renderDetail, removeConfirmation, items }: SettingsListProps<T, D> & { items: readonly T[] }) {
   const compact = useCompactViewport();
   const readOnly = React.useContext(SettingsReadOnlyContext);
   const t = useAppT();
@@ -117,6 +137,11 @@ function ListBody<T extends { id: string }, D extends object>({ list, schema, ic
   const [draft, setDraft] = React.useState<D>(emptyDraft);
   const [errors, setErrors] = React.useState<FieldErrors>({});
   const [removing, setRemoving] = React.useState<T | null>(null);
+  const [viewingId, setViewingId] = React.useState<string | null>(null);
+  const viewing = items.find((item) => item.id === viewingId) ?? null;
+  const [search, setSearch] = React.useState("");
+  const needle = normalizeSearch(search.trim());
+  const shown = items.filter((item) => (!filter || filter.matches(item)) && (!needle || !searchText || normalizeSearch(searchText(item)).includes(needle)));
 
   const open = (item: T | "new") => {
     setEditing(item);
@@ -171,11 +196,15 @@ function ListBody<T extends { id: string }, D extends object>({ list, schema, ic
       ) : (
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <Text variant="muted">{messages.count(items.length)}</Text>
-            {!compact && addButton}
+            <Text variant="muted">{messages.count(shown.length)}</Text>
+            <div className="flex flex-wrap items-center gap-2 max-lg:w-full">
+              {searchText && items.length >= SEARCH_FROM && <SearchField className="lg:w-64" value={search} onChange={setSearch} placeholder={searchPlaceholder ?? t("cfg.search")} data-testid={`${list}-search`} />}
+              {filter?.control}
+              {!compact && addButton}
+            </div>
           </div>
-          <ListItemGroup plain data-testid={`${list}-list`}>
-            {items.map((item) => {
+          <ListItemGroup records plain data-testid={`${list}-list`}>
+            {shown.map((item) => {
               const row = renderRow(item);
               const label = labelOf(item);
               return (
@@ -190,14 +219,14 @@ function ListBody<T extends { id: string }, D extends object>({ list, schema, ic
                     compact && row.meta ? (
                       <>
                         {row.badge}
-                        <span className="text-xs tabular-nums text-text-muted">{row.meta}</span>
+                        <span className="text-ui tabular-nums text-text-muted">{row.meta}</span>
                       </>
                     ) : (
                       row.badge
                     )
                   }
                   // En el teléfono se edita tocando la fila: dos botones por renglón le quitaban sitio al nombre.
-                  onClick={compact ? () => open(item) : undefined}
+                  onClick={renderDetail ? () => setViewingId(item.id) : compact ? () => open(item) : undefined}
                   actions={
                     compact ? (
                       <Button variant="destructive" size="icon" aria-label={messages.removeAria(label)} onClick={() => setRemoving(item)}>
@@ -218,8 +247,23 @@ function ListBody<T extends { id: string }, D extends object>({ list, schema, ic
               );
             })}
           </ListItemGroup>
+          {shown.length === 0 && <EmptyState variant="inline" title={t("cfg.noResults")} />}
         </div>
       )}
+
+      {viewing &&
+        renderDetail?.({
+          item: viewing,
+          onClose: () => setViewingId(null),
+          onEdit: () => {
+            setViewingId(null);
+            open(viewing);
+          },
+          onRemove: () => {
+            setViewingId(null);
+            setRemoving(viewing);
+          },
+        })}
 
       <FormDrawer
         open={editing !== null}
@@ -242,6 +286,7 @@ function ListBody<T extends { id: string }, D extends object>({ list, schema, ic
         title={messages.removeTitle(removing ? labelOf(removing) : "")}
         description={messages.removeHint}
         confirmLabel={t("action.delete")}
+        confirmationText={removing ? removeConfirmation?.(removing) : undefined}
         loading={remove.isPending}
         onConfirm={() => {
           if (!removing) return;

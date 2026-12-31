@@ -42,7 +42,7 @@ export function SuppliersView({ branchId, ownerMemberId, canDelete, onSeeExpense
       </div>
       <QueryBoundary query={query} loading={<LoadingRegion label={t("expenses.view.suppliers")} data-testid="suppliers-loading"><SkeletonList rows={5} /></LoadingRegion>} empty={{ when: (data) => data.items.length === 0, render: <EmptyState icon="building" title={t("expenses.suppliers.emptyTitle")} description={t("expenses.suppliers.emptyHint")} /> }}>
         {(data) => (
-          <ListItemGroup>
+          <ListItemGroup records>
             {data.items.map((supplier) => (
               <SupplierRow key={supplier.id} supplier={supplier} onEdit={() => setEditing(supplier)} onRemove={canDelete ? () => setRemoving(supplier) : undefined} onSeeExpenses={() => onSeeExpenses(supplier.name)} />
             ))}
@@ -93,7 +93,7 @@ function SupplierRow({ supplier, onEdit, onRemove, onSeeExpenses }: { supplier: 
         supplier.perMonth > 0 ? (
           <span className="text-right">
             <span className="block font-semibold tabular-nums text-text-primary">{formatMoney(supplier.perMonth)}</span>
-            <span className="text-xs text-text-muted">{t("expenses.suppliers.perMonth")}</span>
+            <span className="text-ui text-text-muted">{t("expenses.suppliers.perMonth")}</span>
           </span>
         ) : undefined
       }
@@ -165,7 +165,7 @@ function SupplierDialog({ supplier, onClose }: { supplier: Supplier | "new" | nu
           <Textarea value={draft.notes} onChange={(event) => set("notes", event.target.value)} rows={2} maxLength={300} />
         </Field>
       </div>
-      <Text size="xs" tone="muted">
+      <Text size="ui" tone="muted">
         {t("expenses.suppliers.dialogHint")}
       </Text>
     </FormDrawer>

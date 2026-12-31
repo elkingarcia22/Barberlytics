@@ -18,6 +18,7 @@ import { branchCountry, branchSendPlace } from "../settings/branchRules";
 import type { MockCampaign, MockCustomerGroup, MockGroupFilters } from "../customers/seed";
 import type { MockOutboxMessage } from "../booking/state";
 import { daysOf, insightsOf, phaseOf, recipientsOf, resultsOf, storedCampaigns } from "./campaignResults";
+import { idempotent } from "../idempotency";
 import { mockLatency } from "../latency";
 
 export { resultsOf } from "./campaignResults";
@@ -250,7 +251,7 @@ export const campaignHandlers = [
   }),
 
   // Mandar: cada mensaje va a la cola en la franja legal de la sede de su cliente (o a la hora pedida, si es después).
-  http.post(`${BASE}/campaigns`, async ({ request }) => {
+  http.post(`${BASE}/campaigns`, idempotent(async ({ request }) => {
     await delay(LATENCY_MS);
     const session = sessionOf(request);
     if (!session) return unauthorized();
@@ -261,9 +262,11 @@ export const campaignHandlers = [
     if (name.length < 2) draft.fields.name = ["Ponle un nombre a la campaña."];
     const scheduleAt = text(input.scheduleAt) ? new Date(text(input.scheduleAt)) : null;
     if (scheduleAt && Number.isNaN(scheduleAt.getTime())) draft.fields.scheduleAt = ["Esa hora no es válida."];
-    if (Object.keys(draft.fields).length > 0) return error(422, "validation", "Revisa los campos marcados.", { fields: draft.fields });
     const now = new Date();
-    const from = scheduleAt && scheduleAt > now ? scheduleAt : now;
+    // Una hora vencida no se cambia por «ahora»: saldría de inmediato sin que nadie lo pidiera.
+    if (scheduleAt && scheduleAt <= now) draft.fields.scheduleAt = ["Esa hora ya pasó: elige una más tarde."];
+    if (Object.keys(draft.fields).length > 0) return error(422, "validation", "Revisa los campos marcados.", { fields: draft.fields });
+    const from = scheduleAt ?? now;
     const plan = planOf(draft, now);
     if (plan.eligible.length === 0) return error(409, "empty_audience", "Nadie del grupo puede recibir la campaña ahora (permiso, celular, tope, una queja sin resolver o su seguimiento).", { details: { excluded: plan.excluded } });
     const id = `cmp_${now.getTime().toString(36)}`;
@@ -286,7 +289,7 @@ export const campaignHandlers = [
     db.customers = { ...db.customers, campaigns: [campaign, ...storedCampaigns(now)] };
     db.persist();
     return HttpResponse.json(campaignView(campaign, now), { status: 201 });
-  }),
+  })),
 
   http.get(`${BASE}/campaigns`, async ({ request }) => {
     await delay(LATENCY_MS);

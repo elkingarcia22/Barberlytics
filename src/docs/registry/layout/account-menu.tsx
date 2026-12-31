@@ -192,6 +192,13 @@ export const accountMenuEntry = defineEntry({
     { name: "labels", type: "ShellWorkspaceLabels", default: "Empresa", description: "Cómo se lee el espacio: `entity`, `change` y `list`." },
     { name: "showUsage", type: "boolean", default: "true", description: "Los anillos de licencias y créditos. Apagado, el menú es identidad y cambios." },
   ],
+  choose: {
+    when: ["Se muestra en la cabecera quién eres, en qué sucursal estás y con qué rol."],
+    instead: [
+      { need: "Solo se cambia de empresa o de sucursal", use: "company-menu" },
+      { need: "Son los ajustes de la plataforma: tema, idioma, preferencias", use: "workspace-menu" },
+    ],
+  },
   guidelines: {
     do: [
       "Deja que AppHeader lo monte con `user`, `companies`, `roles` y `workspaceLabels` de ShellConfig: así la esquina dice lo mismo en toda la aplicación.",

@@ -24,6 +24,6 @@ export interface HeadingProps extends Omit<TextProps, "size" | "variant" | "weig
   tone?: TextTone;
 }
 
-export function Heading({ level, weight = level <= 2 ? "bold" : "semibold", className, ...props }: HeadingProps) {
-  return <Text role="heading" weight={weight} maxScale={LEVEL[level].maxScale} className={cn(LEVEL[level].className, className)} {...props} />;
+export function Heading({ level, weight, className, ...props }: HeadingProps) {
+  return <Text role="heading" weight={weight ?? (level <= 2 ? "bold" : "semibold")} maxScale={LEVEL[level].maxScale} className={cn(LEVEL[level].className, className)} {...props} />;
 }

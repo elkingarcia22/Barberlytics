@@ -1,3 +1,4 @@
+import { waitlistWhen, WINDOW_KEYS } from "@/features/calendar/waitlistModel";
 import * as React from "react";
 import { BellOff } from "@/icons/glyphs/BellOff";
 import { BellRing } from "@/icons/glyphs/BellRing";
@@ -19,7 +20,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { LoadingRegion, SkeletonList } from "@/components/feedback";
 import { Text } from "@/components/typography";
-import { MESSAGE_KIND_KEYS } from "@/features/calendar/messages";
+import { MESSAGE_KIND_KEYS, messageStatusKey } from "@/features/calendar/messages";
 import { InfoRow } from "@/features/team/teamShared";
 import { branchName } from "./customersUtils";
 import { useCustomerRelationship, useResendGiftCard, useSetMarketingConsent, type CustomerRelationship } from "./relationship";
@@ -187,8 +188,8 @@ export function CustomerContactLog({ customerId, withConsent = true }: { custome
                     <MessageCircle className="size-3.5 shrink-0 text-text-muted" aria-hidden />
                     {t(MESSAGE_KIND_KEYS[message.kind])}
                   </span>
-                  <span className={message.status === "failed" ? "text-xs text-status-warning" : "text-xs text-text-muted"} title={message.error ?? undefined}>
-                    {t(message.status === "failed" ? "calendar.messages.status.failed" : message.simulated ? "calendar.messages.status.simulated" : "calendar.messages.status.sent")} · {formatDate(new Date(message.at), DAY_TIME)}
+                  <span className={message.status === "failed" ? "text-xs text-status-warning" : "text-ui text-text-muted"} title={message.error ?? undefined}>
+                    {t(messageStatusKey(message))} · {formatDate(new Date(message.at), DAY_TIME)}
                   </span>
                 </li>
               ))}
@@ -201,7 +202,7 @@ export function CustomerContactLog({ customerId, withConsent = true }: { custome
             <Text variant="label">{t("customers.rel.waitlist")}</Text>
             {data.waitlist.map((entry) => (
               <InfoRow key={entry.id} icon={<Hourglass />} label={`${entry.service} · ${entry.barber ?? t("customers.noPreference")}`}>
-                {branchName(entry.branchId)} · {entry.slots.map((slot) => `${formatDate(new Date(`${slot.date}T12:00:00`), DAY)} ${slot.time}`).join(", ")}
+                {branchName(entry.branchId)} · {waitlistWhen(entry.slots, (day) => formatDate(new Date(`${day}T12:00:00`), DAY), (window) => t(WINDOW_KEYS[window]).toLowerCase(), t("calendar.waitlist.or"))}
               </InfoRow>
             ))}
           </section>

@@ -33,7 +33,7 @@ export function CohortCards({ title, description, groupLabel, actions, columns, 
         <thead>
           <tr>
             {columns.map((column) => (
-              <th key={column.id} scope="col" className="pb-1 align-bottom text-xs font-medium leading-tight text-text-muted">
+              <th key={column.id} scope="col" className="pb-1 align-bottom text-ui font-medium leading-tight text-text-muted">
                 {column.label}
               </th>
             ))}
@@ -45,7 +45,7 @@ export function CohortCards({ title, description, groupLabel, actions, columns, 
               <th scope="rowgroup" colSpan={columns.length} className="pb-1 pt-3 text-left font-normal">
                 <span className="flex flex-wrap items-baseline justify-between gap-x-3">
                   <span className="text-sm font-semibold text-text-primary">{row.label}</span>
-                  <span className="text-xs tabular-nums text-text-muted">
+                  <span className="text-ui tabular-nums text-text-muted">
                     {row.total ? [t("book.ret.cohorts.rowCount", { count: row.total, n: formatNumber(row.total) }), row.caption].filter(Boolean).join(" · ") : row.caption}
                   </span>
                 </span>
@@ -63,7 +63,7 @@ export function CohortCards({ title, description, groupLabel, actions, columns, 
       </table>
       <div className="flex flex-col gap-2">
         <HeatmapLegend bands={bands} />
-        <p className="text-xs text-text-muted">{t("book.ret.cohorts.description")}</p>
+        <p className="text-ui text-text-muted lg:line-clamp-1">{t("book.ret.cohorts.description")}</p>
       </div>
     </InfoCard>
   );

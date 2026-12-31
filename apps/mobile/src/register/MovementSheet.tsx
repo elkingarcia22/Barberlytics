@@ -64,7 +64,7 @@ export function MovementSheet({ date }: { date: string }) {
       disabled={isSaved || !isValid || Boolean(offline)}
       submitOnReturn={false}
     >
-      <SegmentedControl options={DIRECTIONS} value={type} onChange={(value) => setType(value as Direction)} accessibilityLabel="¿Entra o sale?" />
+      <SegmentedControl options={DIRECTIONS} value={type} onValueChange={(value) => setType(value as Direction)} aria-label="¿Entra o sale?" />
       <Field label={t("transactions.register.movementAmount")} required>
         <NumberField value={amount} onValueChange={setAmount} min={0} {...moneyField} stepper="none" />
       </Field>

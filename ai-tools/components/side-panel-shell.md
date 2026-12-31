@@ -1,6 +1,6 @@
 # SidePanelShell (beta)
 
-Un panel de trabajo que se abre al lado del contenido en vez de encima. Entra por la derecha y empuja la página, que se estrecha y sigue usable. Es el gesto del panel del Agente IA, para tareas que se hacen mirando lo de atrás. Por ejemplo, el detalle de una cita con la agenda al lado, un cobro o un bloqueo. Tiene la misma anatomía y props que DrawerShell. Cae sola a una hoja que sube desde abajo cuando no hay sitio para dos columnas (celular y tablet). También cuando no hay shell alrededor, como en las ventanas de la reserva en línea.
+Un panel de trabajo que se abre al lado del contenido en vez de encima. Entra por la derecha y empuja la página, que se estrecha y sigue usable. Es el gesto del panel de Clipper, para tareas que se hacen mirando lo de atrás. Por ejemplo, el detalle de una cita con la agenda al lado, un cobro o un bloqueo. Tiene la misma anatomía y props que DrawerShell. Cae sola a una hoja que sube desde abajo cuando no hay sitio para dos columnas (celular y tablet). También cuando no hay shell alrededor, como en las ventanas de la reserva en línea.
 
 Familia: Overlays · Doc: `/docs#/components/side-panel-shell` · Fuente: `src/components/overlays/SidePanelShell.tsx`
 
@@ -23,6 +23,7 @@ import { SidePanelShell } from "@/components/overlays"
 | `title / description` | `string` |  | Cabecera; el título es también el nombre accesible del panel. |
 | `leading` | `React.ReactNode` |  | Avatar o icono a la izquierda del título: quién o qué se abrió (el cliente de una cita, por ejemplo). |
 | `headerActions` | `React.ReactNode` |  | Botones de icono en la cabecera, antes del cierre: terciarios (`ghost`, `icon-sm`) y con su tooltip. El panel de una cita pone aquí la actividad y Clipper. |
+| `tabs` | `React.ReactNode` |  | Pestañas fijas bajo el título. No bajan con el contenido: siempre se puede cambiar. |
 | `children` | `React.ReactNode` |  | Cuerpo con scroll propio. Solo se monta mientras está abierto. |
 | `actions` | `React.ReactNode` |  | Botones del pie, alineados a la derecha. |
 | `footer` | `React.ReactNode` |  | Pie completamente personalizado; reemplaza a `actions`. |
@@ -62,7 +63,7 @@ Trampas:
 ## Guías
 
 - Sí: Úsalo cuando la tarea necesita ver la página de atrás: una agenda, una lista, un tablero.
-- Sí: Mantén un solo panel abierto a la vez: abrir otro cierra el anterior y el hueco no salta.
+- Sí: No cierres tú el panel anterior: abrir otro lo cierra solo, en toda la app.
 - Sí: Compón el cuerpo con `DrawerSection`, igual que en un drawer.
 - Sí: Envuelve la acción principal en `PanelFooter`: queda fija abajo, como pie, aunque viva dentro de una página del cuerpo.
 - No: No pongas dentro confirmaciones destructivas: abre un `ConfirmDialog` encima.

@@ -139,6 +139,14 @@ export const donutChartEntry = defineEntry({
     ...PRESET_HEADER_PROPS,
     ...PRESET_STATE_PROPS,
   ],
+  choose: {
+    when: ["Se analiza un reparto de dos a ocho partes, con detalle al pasar por encima."],
+    instead: [
+      { need: "Es un resumen de tablero", use: "composition-donut" },
+      { need: "Son muchas categorías", use: "bar-list" },
+      { need: "Cambia en el tiempo", use: "line-chart" },
+    ],
+  },
   guidelines: {
     do: [
       "Limita la composición a ocho categorías; agrupa el resto en «Otros».",

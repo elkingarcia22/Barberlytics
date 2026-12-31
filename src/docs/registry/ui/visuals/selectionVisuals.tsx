@@ -175,6 +175,7 @@ function TipScene() {
 
 export const sliderVisual: DocVisual = {
   ...sliderMolde,
+  history: [{ date: "24 dic 2026", title: "El nombre es obligatorio", body: "TypeScript pide `aria-label`, `aria-labelledby` o `thumbLabels`: sin nombre, el tirador se anunciaba solo con su número.", breaking: "Agrega `aria-label` al control, o `thumbLabels` con un nombre por tirador en un rango." }, ...(sliderMolde.history ?? [])],
   variants: {
     layout: "wide",
     title: "Tipos",

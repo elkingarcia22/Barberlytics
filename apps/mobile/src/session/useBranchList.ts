@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 
+import { ApiError } from "@/lib/api/errors";
 import { api } from "~/data/api";
 
 /** De la sucursal, lo que la app enseña. El contrato entero está en `settingsTypes` de la web. */
@@ -16,6 +17,9 @@ export interface Branch {
   /** El país, para saber por dónde se transfiere («CO»). */
   country?: string | null;
 }
+
+/** La lista llegó bien, pero ninguna sucursal está activa: tampoco hay agenda ni caja que pedir. */
+export const NO_ACTIVE_BRANCH = new ApiError({ status: 404, code: "not_found", message: "Tu negocio no tiene ninguna sucursal activa. Quien lo administra puede activarla en la web, en Configuración." });
 
 /** Las sucursales activas del negocio, para quien tiene la sesión. */
 export function useBranchList(userId: string | null) {

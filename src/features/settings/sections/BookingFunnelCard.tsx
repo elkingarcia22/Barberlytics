@@ -30,7 +30,7 @@ function FunnelSkeleton() {
       <div className="grid grid-cols-3 gap-3">
         {stats.map((label) => (
           <div key={label} className="flex flex-col gap-1.5 rounded-xl bg-surface-subtle p-3">
-            <Text size="xs" tone="muted">
+            <Text size="ui" tone="muted">
               {label}
             </Text>
             <Skeleton className="h-6 w-14" />
@@ -83,7 +83,7 @@ export function BookingFunnelCard() {
               { label: t("cfg.booking.funnel.conversion"), value: pct(data.conversion) },
             ].map((item) => (
               <div key={item.label} className="flex flex-col gap-0.5 rounded-xl bg-surface-subtle p-3">
-                <Text size="xs" tone="muted">
+                <Text size="ui" tone="muted">
                   {item.label}
                 </Text>
                 <Text size="lg" weight="semibold" tabular>

@@ -75,7 +75,7 @@ function PaginationPrevious({
   const t = useT()
   return (
     <PaginationLink
-      aria-label={t("pagination.previous")}
+      aria-label={text ?? t("pagination.previous")}
       size="default"
       className={cn("pl-1.5", className)}
       {...props}
@@ -94,7 +94,7 @@ function PaginationNext({
   const t = useT()
   return (
     <PaginationLink
-      aria-label={t("pagination.next")}
+      aria-label={text ?? t("pagination.next")}
       size="default"
       className={cn("pr-1.5", className)}
       {...props}

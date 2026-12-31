@@ -99,11 +99,26 @@ export const aiInsightCardEntry = defineEntry({
         </div>
       ),
     },
+    {
+      id: "category",
+      title: "Con categoría",
+      description: "Cuando hay varias sugerencias seguidas, `category` dice de qué trata cada una sin leerla.",
+      layout: "stretch",
+      code: `<AIInsightCard type="risk" category="Retención" title="18 clientes frecuentes se pasaron de su fecha" />
+<AIInsightCard type="insight" category="Capacidad" title="Los sábados se llenan antes de las 11" />`,
+      render: () => (
+        <div className="grid gap-4 md:grid-cols-2">
+          <AIInsightCard type="risk" category="Retención" title="18 clientes frecuentes se pasaron de su fecha" />
+          <AIInsightCard type="insight" category="Capacidad" title="Los sábados se llenan antes de las 11" />
+        </div>
+      ),
+    },
   ],
   props: [
     { name: "title", type: "string", description: "Titular del hallazgo. Obligatorio." },
     { name: "description", type: "string", description: "Explicación breve bajo el título." },
     { name: "type", type: '"insight" | "risk" | "recommendation" | "opportunity"', default: '"insight"', description: "Naturaleza del hallazgo; define icono, etiqueta y color." },
+    { name: "category", type: "string", description: "De qué trata, en una o dos palabras («Retención»). Va como badge en la esquina." },
     { name: "confidence", type: '"low" | "medium" | "high" | null', default: "null", description: "Nivel de confianza mostrado como badge en la esquina. Sin valor no se muestra: pásalo solo cuando un modelo dé una confianza real, nunca sobre una regla." },
     { name: "evidence", type: "string", description: "Dato que sustenta el hallazgo." },
     { name: "impact", type: "string", description: "Consecuencia esperada." },
@@ -111,6 +126,14 @@ export const aiInsightCardEntry = defineEntry({
     { name: "onAction", type: "() => void", description: "Callback de la acción del pie." },
     { name: "className", type: "string", description: "Clases extra para la Card." },
   ],
+  choose: {
+    when: ["La IA encontró algo y se explica con su evidencia y su impacto."],
+    instead: [
+      { need: "Son varios hallazgos juntos", use: "ai-panel" },
+      { need: "Propone un cambio que se puede aplicar", use: "chat-action-card" },
+      { need: "La información no es de la IA", use: "info-card" },
+    ],
+  },
   guidelines: {
     do: ["Muestra siempre la confianza: quien lee decide cuánto fiarse.", "Rellena evidencia e impacto cuando existan; es lo que hace accionable el hallazgo.", "Usa `risk` solo para lo que requiere atención, no para cualquier dato negativo."],
     dont: ["No mezcles varios hallazgos en una tarjeta; una tarjeta, un insight.", "No uses la tarjeta para contenido que no generó la IA: la identidad de IA marca procedencia."],

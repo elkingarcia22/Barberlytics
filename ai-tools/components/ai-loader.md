@@ -19,6 +19,15 @@ import { AILoader } from "@/components/ai-interaction"
 | `progress` | `number` |  | 0–100. Solo en `card`: cambia el esqueleto por una barra de progreso. |
 | `className` | `string` |  | Clases extra para el contenedor. |
 
+## Cuándo usarlo
+
+- Una tarjeta o una línea espera una respuesta de la IA.
+
+Es otra pieza si:
+
+- El análisis ocupa toda la zona → `ai-analyzing-state`
+- Carga algo que no es de la IA → `spinner`
+
 ## Guías
 
 - Sí: Elige la variante según el hueco que ocupa el resultado: línea, párrafo o tarjeta.

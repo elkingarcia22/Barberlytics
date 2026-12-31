@@ -3,7 +3,7 @@ import { railScreenTiers } from "@/components/action-rail/railTiers";
 
 import type { ActionGroupId, RailAction } from "./actionTypes";
 
-/** Un bloque de la hoja del «⋯». */
+/** Un bloque de la hoja de «Más acciones». */
 export interface ActionGroup {
   id: ActionGroupId | "danger";
   /** Sin título cuando la hoja tiene un solo bloque, y en lo peligroso. */
@@ -13,7 +13,7 @@ export interface ActionGroup {
 
 const TITLES: Readonly<Record<ActionGroupId, string>> = { view: "Ver", do: "Acciones", settings: "Ajustes" };
 
-/** La principal de la pantalla: va en el botón redondo de abajo, nunca en la cabecera. */
+/** La principal de la pantalla: abre la fila de acciones; en la agenda es el botón redondo. */
 export const primaryActionOf = (actions: readonly RailAction[]): RailAction | undefined => railScreenTiers(actions).primary;
 
 /** Lo demás de la pantalla, por grupos y en el mismo orden que la web chica. */

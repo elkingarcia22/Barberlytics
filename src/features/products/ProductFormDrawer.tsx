@@ -1,7 +1,10 @@
 import * as React from "react";
 import { ChevronDown } from "@/icons/glyphs/ChevronDown";
 import { Package } from "@/icons/glyphs/Package";
+import { BranchAvailabilityField } from "@/features/catalog/BranchAvailability";
+import { CatalogGalleryField } from "@/features/catalog/CatalogGalleryField";
 import { CatalogPhotoField } from "@/features/catalog/CatalogPhotoField";
+import { TaxGroupField } from "@/features/catalog/TaxGroupField";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
@@ -18,7 +21,8 @@ import { Text } from "@/components/typography";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { marginOf } from "@/features/services/servicesUtils";
 import { profitOf } from "./productsHome";
-import { useCreateProduct, useUpdateProduct } from "./queries";
+import { SuggestedNameField } from "./SuggestedNameField";
+import { useCreateProduct, useProductsQuery, useUpdateProduct } from "./queries";
 import { UNCATEGORIZED_PRODUCT_ID, emptyProductInput, inputFromProduct, productInputSchema, type CatalogProduct, type ProductCategory, type ProductInput } from "./types";
 import { useCurrencyInput } from "@/features/branches";
 import { FormDrawer } from "@/components/blocks";
@@ -77,7 +81,7 @@ interface ProductFormBodyProps {
 }
 
 type Errors = Partial<Record<keyof ProductInput, string>>;
-const OPTIONAL_FIELDS: readonly (keyof ProductInput)[] = ["taxRate", "brand", "distributor"];
+const OPTIONAL_FIELDS: readonly (keyof ProductInput)[] = ["taxGroupId", "brand", "distributor"];
 
 function ProductFormBody({ product, categories, branchId, defaultCategoryId, onSubmittingChange, onDone, onCreated }: ProductFormBodyProps) {
   const { symbol: currencySymbol } = useCurrencyInput();
@@ -85,16 +89,17 @@ function ProductFormBody({ product, categories, branchId, defaultCategoryId, onS
   const formatMoney = useMoney();
   const create = useCreateProduct(branchId);
   const update = useUpdateProduct(branchId);
+  const existing = useProductsQuery(branchId).data?.items ?? [];
 
   const [draft, setDraft] = React.useState<ProductInput>(() => {
     if (product) return inputFromProduct(product);
     const fallback = categories.find((category) => category.id !== UNCATEGORIZED_PRODUCT_ID)?.id ?? UNCATEGORIZED_PRODUCT_ID;
-    return emptyProductInput(categories.some((category) => category.id === defaultCategoryId) ? (defaultCategoryId as string) : fallback);
+    return emptyProductInput(categories.some((category) => category.id === defaultCategoryId) ? (defaultCategoryId as string) : fallback, branchId);
   });
   const [errors, setErrors] = React.useState<Errors>({});
   const [formError, setFormError] = React.useState<string | null>(null);
   /* Al editar, lo opcional se abre si ya tiene algo fuera de lo habitual. */
-  const [showMore, setShowMore] = React.useState(() => Boolean(product && (product.brand || product.distributor || product.taxRate !== null || !product.sellable || product.visibility === "private")));
+  const [showMore, setShowMore] = React.useState(() => Boolean(product && (product.brand || product.distributor || product.taxGroupId || !product.sellable || product.visibility === "private")));
 
   const set = <K extends keyof ProductInput>(key: K, value: ProductInput[K]) => {
     setDraft((current) => ({ ...current, [key]: value }));
@@ -159,6 +164,8 @@ function ProductFormBody({ product, categories, branchId, defaultCategoryId, onS
 
       <CatalogPhotoField value={draft.imageUrl} onChange={(value) => set("imageUrl", value)} icon={<Package />} error={message(errors.imageUrl)} testId="product-form-photo" />
 
+      <CatalogGalleryField value={draft.gallery} onChange={(value) => set("gallery", value)} error={message(errors.gallery)} testId="product-form-gallery" />
+
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={t("products.form.category")} required error={message(errors.categoryId)}>
           <Select value={draft.categoryId} onValueChange={(value) => set("categoryId", value)}>
@@ -195,6 +202,8 @@ function ProductFormBody({ product, categories, branchId, defaultCategoryId, onS
         <Textarea value={draft.description} onChange={(event) => set("description", event.target.value)} rows={3} />
       </Field>
 
+      <BranchAvailabilityField value={draft.activeBranchIds} onChange={(value) => set("activeBranchIds", value)} testId="product-form-branches" />
+
       <Collapsible open={showMore} onOpenChange={setShowMore} className="rounded-xl border border-border/60">
         <CollapsibleTrigger className="flex w-full items-center justify-between gap-3 rounded-xl px-4 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50" data-testid="product-form-more">
           <span className="flex flex-col gap-0.5">
@@ -209,16 +218,10 @@ function ProductFormBody({ product, categories, branchId, defaultCategoryId, onS
         </CollapsibleTrigger>
         <CollapsibleContent className="space-y-4 border-t border-border/60 px-4 py-4">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={t("products.form.brand")}>
-              <Input value={draft.brand} onChange={(event) => set("brand", event.target.value)} autoComplete="off" />
-            </Field>
-            <Field label={t("products.form.distributor")}>
-              <Input value={draft.distributor} onChange={(event) => set("distributor", event.target.value)} autoComplete="off" />
-            </Field>
+            <SuggestedNameField label={t("products.form.brand")} value={draft.brand} onChange={(value) => set("brand", value)} names={existing.map((item) => item.brand)} placeholder={t("products.form.brandPick")} noneLabel={t("products.form.brandNone")} emptyMessage={t("products.form.brandEmpty")} />
+            <SuggestedNameField label={t("products.form.distributor")} value={draft.distributor} onChange={(value) => set("distributor", value)} names={existing.map((item) => item.distributor)} placeholder={t("products.form.distributorPick")} noneLabel={t("products.form.distributorNone")} emptyMessage={t("products.form.distributorEmpty")} />
           </div>
-          <Field label={t("products.form.tax")} error={message(errors.taxRate)} description={t("products.form.taxHint")}>
-            <NumberField value={draft.taxRate} onValueChange={(value) => set("taxRate", value)} min={0} max={100} precision={2} suffix="%" />
-          </Field>
+          <TaxGroupField value={draft.taxGroupId} onChange={(value) => set("taxGroupId", value)} error={message(errors.taxGroupId)} testId="product-form-tax" />
           <SwitchRow label={t("products.form.sellable")} hint={t("products.form.sellableHint")} checked={draft.sellable} onCheckedChange={(checked) => set("sellable", checked)} testId="product-form-sellable" />
           <SwitchRow label={t("products.form.public")} hint={t("products.form.publicHint")} checked={draft.visibility === "public"} onCheckedChange={(checked) => set("visibility", checked ? "public" : "private")} />
         </CollapsibleContent>

@@ -16,7 +16,7 @@ import { CUSTOM_THEME_ID, CustomColorsEditor, DEFAULT_CUSTOM_COLORS, THEME_PRESE
 import { SettingsCard, SwitchRow } from "../SettingsFormParts";
 
 const SWATCH =
-  "relative flex size-7 shrink-0 items-center justify-center rounded-full p-0.5 ring-2 ring-transparent transition-all hover:scale-110 focus-visible:outline-none focus-visible:ring-primary/60";
+  "relative flex size-7 shrink-0 items-center justify-center rounded-full p-0.5 ring-2 ring-transparent transition hover:scale-110 focus-visible:outline-none focus-visible:ring-primary/60";
 
 interface BookingAppearanceCardProps {
   value: BookingAppearance;
@@ -89,7 +89,7 @@ function OwnAppearance({ value, onChange }: BookingAppearanceCardProps) {
       </Button>
 
       <div className="min-w-0 space-y-2">
-        <Text id={themeLabelId} size="xs" weight="semibold" tone="muted" className="uppercase tracking-widest">
+        <Text id={themeLabelId} size="ui" weight="semibold" tone="muted" className="uppercase tracking-widest">
           {t("cfg.booking.appearance.theme")}
         </Text>
         <div role="radiogroup" aria-labelledby={themeLabelId} className="flex flex-wrap gap-2">

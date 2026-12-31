@@ -47,7 +47,7 @@ export function Sortable<T>({ items, getId, getLabel, renderItem, onReorder, edi
   const positions = useSharedValue<Positions>(toPositions(ids));
   const idsKey = ids.join("|");
   React.useEffect(() => {
-    positions.value = toPositions(idsKey ? idsKey.split("|") : []);
+    positions.set(toPositions(idsKey ? idsKey.split("|") : []));
   }, [idsKey, positions]);
 
   const byId = new Map(items.map((item) => [getId(item), item]));
@@ -58,7 +58,7 @@ export function Sortable<T>({ items, getId, getLabel, renderItem, onReorder, edi
     const result = onReorder(ordered.map((id) => byId.get(id) as T));
     if (result instanceof Promise) {
       result.catch(() => {
-        positions.value = previous;
+        positions.set(previous);
         toast.error("No se guardó el orden. Volvió al de antes.");
       });
     }
@@ -68,11 +68,11 @@ export function Sortable<T>({ items, getId, getLabel, renderItem, onReorder, edi
     if (item) AccessibilityInfo.announceForAccessibility(`${getLabel(item)}, posición ${index + 1} de ${ids.length}`);
   };
   const move = (id: string, delta: -1 | 1) => {
-    const from = positions.value[id] ?? 0;
+    const from = positions.get()[id] ?? 0;
     const to = from + delta;
     if (to < 0 || to >= ids.length) return;
-    const next = moveTo(positions.value, id, to);
-    positions.value = next;
+    const next = moveTo(positions.get(), id, to);
+    positions.set(next);
     haptic("selection");
     announce(id, to);
     commit(next);
@@ -128,32 +128,32 @@ function SortableRow({ id, index, label, count, positions, itemHeight, editing, 
   const pan = usePanGesture({
     enabled: editing,
     onActivate: () => {
-      active.value = true;
-      startTop.value = (positions.value[id] ?? 0) * itemHeight;
-      dragTop.value = startTop.value;
+      active.set(true);
+      startTop.set((positions.get()[id] ?? 0) * itemHeight);
+      dragTop.set(startTop.get());
       scheduleOnRN(haptic, "press");
     },
     onUpdate: (event) => {
-      dragTop.value = clamp(startTop.value + event.translationY, 0, (count - 1) * itemHeight);
-      const from = positions.value[id] ?? 0;
-      const to = clamp(Math.round(dragTop.value / itemHeight), 0, count - 1);
+      dragTop.set(clamp(startTop.get() + event.translationY, 0, (count - 1) * itemHeight));
+      const from = positions.get()[id] ?? 0;
+      const to = clamp(Math.round(dragTop.get() / itemHeight), 0, count - 1);
       if (to === from) return;
-      positions.value = moveTo(positions.value, id, to);
+      positions.set(moveTo(positions.get(), id, to));
       scheduleOnRN(haptic, "selection");
     },
     onDeactivate: () => {
-      active.value = false;
-      scheduleOnRN(onDrop, positions.value, positions.value[id] ?? 0);
+      active.set(false);
+      scheduleOnRN(onDrop, positions.get(), positions.get()[id] ?? 0);
     },
   });
 
   const style = useAnimatedStyle(() => {
-    const top = (positions.value[id] ?? 0) * itemHeight;
+    const top = (positions.get()[id] ?? 0) * itemHeight;
     return {
-      top: active.value ? dragTop.value : withSpring(top, SPRING),
-      zIndex: active.value ? 10 : 0,
-      transform: [{ scale: withSpring(active.value ? LIFT_SCALE : 1, SPRING) }],
-      shadowOpacity: withSpring(active.value ? 0.18 : 0, SPRING),
+      top: active.get() ? dragTop.get() : withSpring(top, SPRING),
+      zIndex: active.get() ? 10 : 0,
+      transform: [{ scale: withSpring(active.get() ? LIFT_SCALE : 1, SPRING) }],
+      shadowOpacity: withSpring(active.get() ? 0.18 : 0, SPRING),
     };
   });
 

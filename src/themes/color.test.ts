@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { apcaContrast, contrastRatio, hexToChannels, hexToHsl, hexToRgb, hslToHex, mix, readableForeground, rgbToHex, shiftLightness } from "./color";
+import { apcaContrast, contrastRatio, hexToChannels, hexToHsl, hexToRgb, hslToHex, luminous, mix, readableForeground, rgbToHex, shiftLightness } from "./color";
 
 describe("hexToRgb / rgbToHex", () => {
   test("parses a 6-digit hex", () => {
@@ -21,7 +21,7 @@ describe("hexToRgb / rgbToHex", () => {
 
 describe("hexToHsl / hslToHex", () => {
   test("converts the Thema brand blue to its documented channels", () => {
-    // tokens.css documents --color-brand-hsl as 219 90% 49%
+    // el azul de marca hasta diciembre de 2026
     expect(hexToChannels("#0C5BEF")).toBe("219 90.4% 49.2%");
   });
 
@@ -79,5 +79,18 @@ describe("apcaContrast", () => {
   test("is zero for the same color and grows with distance", () => {
     expect(apcaContrast("#777777", "#777777")).toBe(0);
     expect(Math.abs(apcaContrast("#ffffff", "#2d5cf7"))).toBeGreaterThan(Math.abs(apcaContrast("#111827", "#2d5cf7")));
+  });
+});
+
+describe("luminous", () => {
+  test("enciende un marrón sin cambiarle el matiz", () => {
+    const [before, after] = [hexToHsl("#855F1E"), hexToHsl(luminous("#855F1E"))];
+    expect(Math.abs(after.h - before.h)).toBeLessThanOrEqual(1);
+    expect(after.l).toBeGreaterThan(before.l + 15);
+  });
+
+  test("deja igual un gris y el negro", () => {
+    expect(luminous("#777777").toLowerCase()).toBe("#777777");
+    expect(luminous("#000000")).toBe("#000000");
   });
 });

@@ -151,7 +151,7 @@ export const actionTileVisual: DocVisual = {
     { id: "disabled", title: "Apagada, con motivo", detail: "Si no se puede ahora, dilo en la descripción.", code: 'description="El cliente no tiene correo"' },
     { id: "contrast", title: "Contraste de 4,5:1 o más", detail: "La descripción va en tono muted: mídelo arriba.", code: "AA · texto normal" },
   ],
-  history: [BASE_HISTORY, { date: "15 oct 2026", title: "Nace ActionTile", body: "Las tarjetas de acción de la reserva pasan al sistema de diseño." }],
+  history: [{ date: "30 dic 2026", title: "La descripción se lee mejor", body: "Pasa de 12 a 13 px, como el resto del texto secundario." }, BASE_HISTORY, { date: "15 oct 2026", title: "Nace ActionTile", body: "Las tarjetas de acción de la reserva pasan al sistema de diseño." }],
 };
 
 /* ── IconTile ──────────────────────────────────────────────────────────────────────────── */

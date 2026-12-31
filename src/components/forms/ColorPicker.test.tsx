@@ -42,6 +42,21 @@ describe("ColorPicker", () => {
     expect(onChange).toHaveBeenCalledWith("#0B3D91")
   })
 
+  test("sin espectro solo quedan las muestras y se puede no tener ninguna elegida", async () => {
+    const onChange = vi.fn()
+    const swatches = [{ color: "#7cb688", label: "Verde" }, { color: "#000000", label: "Negro" }]
+    const { rerender } = render(<ColorPicker spectrum={false} value="" onChange={onChange} swatches={swatches} />)
+    expect(screen.queryByRole("slider")).not.toBeInTheDocument()
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Negro" })).toHaveAttribute("aria-pressed", "false")
+    await userEvent.click(screen.getByRole("button", { name: "Verde" }))
+    rerender(<ColorPicker spectrum={false} value="#7CB688" onChange={onChange} swatches={swatches} />)
+    expect(screen.getByRole("button", { name: "Verde" })).toHaveAttribute("aria-pressed", "true")
+    rerender(<ColorPicker spectrum={false} value="" onChange={onChange} swatches={swatches} />)
+    await userEvent.click(screen.getByRole("button", { name: "Verde" }))
+    expect(onChange.mock.calls).toEqual([["#7CB688"], ["#7CB688"]])
+  })
+
   test("un value nuevo desde fuera reemplaza el que se muestra", () => {
     function Harness() {
       const [color, setColor] = React.useState("#C8102E")

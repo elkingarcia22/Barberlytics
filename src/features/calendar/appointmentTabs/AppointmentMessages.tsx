@@ -3,7 +3,7 @@ import { ChevronDown } from "@/icons/glyphs/ChevronDown";
 import { Info } from "@/icons/glyphs/Info";
 import { MessageSquareText } from "@/icons/glyphs/MessageSquareText";
 import { Reply } from "@/icons/glyphs/Reply";
-import { useAppT, type AppMessageKey } from "@/app/i18n";
+import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -11,7 +11,7 @@ import { env } from "@/lib/api";
 import { Text } from "@/components/typography";
 import { LoadingRegion, SkeletonText } from "@/components/feedback";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { MESSAGE_KIND_KEYS, REPLY_INTENT_KEYS, replyIntentSchema, useAppointmentMessages, useSimulateReply, type AppointmentMessage } from "../messages";
+import { MESSAGE_KIND_KEYS, messageStatusKey, REPLY_INTENT_KEYS, replyIntentSchema, useAppointmentMessages, useSimulateReply } from "../messages";
 import type { Appointment } from "../types";
 import { PanelBox } from "@/components/panel";
 
@@ -20,10 +20,6 @@ export interface AppointmentMessagesProps {
 }
 
 const WHEN: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" };
-
-const statusKey = (message: AppointmentMessage): AppMessageKey =>
-  message.status === "failed" ? "calendar.messages.status.failed" : message.status === "cancelled" ? "calendar.messages.status.cancelled" : message.status === "scheduled" ? "calendar.messages.status.scheduled" : message.simulated ? "calendar.messages.status.simulated" : "calendar.messages.status.sent";
-
 
 /**
  * Lo que se habló con el cliente sobre la cita, como una tarjeta más: lo que
@@ -58,7 +54,7 @@ export function AppointmentMessages({ appointment }: AppointmentMessagesProps) {
     <PanelBox as="section" divided aria-label={t("calendar.messages.title")} data-testid="appointment-messages">
       {replies.length > 0 && (
         <div data-testid="appointment-replies">
-          <Text as="p" size="xs" weight="medium" tone="muted" className="flex items-center gap-1.5 py-1">
+          <Text as="p" size="ui" weight="medium" tone="muted" className="flex items-center gap-1.5 py-1">
             <Reply className="size-3.5" aria-hidden />
             {t("calendar.messages.replies", { count: replies.length })}
           </Text>
@@ -67,7 +63,7 @@ export function AppointmentMessages({ appointment }: AppointmentMessagesProps) {
               <li key={reply.id} className="flex flex-col">
                 <span className="flex items-baseline justify-between gap-3">
                   <span className="font-medium text-text-primary">{t(REPLY_INTENT_KEYS[reply.intent])}</span>
-                  <span className="shrink-0 text-xs text-text-muted">{formatDate(new Date(reply.at), WHEN)}</span>
+                  <span className="shrink-0 text-ui text-text-muted">{formatDate(new Date(reply.at), WHEN)}</span>
                 </span>
                 {reply.text && <span className="text-text-secondary">«{reply.text}»</span>}
               </li>
@@ -82,7 +78,7 @@ export function AppointmentMessages({ appointment }: AppointmentMessagesProps) {
               type="button"
               aria-expanded={showMessages}
               onClick={() => setShowMessages((current) => !current)}
-              className="group flex flex-1 items-center gap-2 rounded-md py-1 text-left text-xs font-medium text-text-secondary outline-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-ring/50"
+              className="group flex flex-1 items-center gap-2 rounded-md py-1 text-left text-ui font-medium text-text-secondary outline-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-ring/50"
               data-testid="appointment-messages-toggle"
             >
               <MessageSquareText className="size-3.5" aria-hidden />
@@ -92,7 +88,7 @@ export function AppointmentMessages({ appointment }: AppointmentMessagesProps) {
             {items.some((message) => message.simulated) && (
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <button type="button" className="tap-target rounded-full text-text-muted outline-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-ring/50" aria-label={t("calendar.messages.simulatedHint")} data-testid="appointment-messages-simulated">
+                  <button type="button" className="tap-target cursor-help rounded-full text-text-muted outline-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-ring/50" aria-label={t("calendar.messages.simulatedHint")} data-testid="appointment-messages-simulated">
                     <Info className="size-3.5" aria-hidden />
                   </button>
                 </TooltipTrigger>
@@ -105,8 +101,8 @@ export function AppointmentMessages({ appointment }: AppointmentMessagesProps) {
               {items.map((message) => (
                 <li key={message.id} className="flex items-baseline justify-between gap-3">
                   <span className="text-text-secondary">{t(MESSAGE_KIND_KEYS[message.kind])}</span>
-                  <span className={message.status === "failed" ? "text-xs text-status-warning" : "text-xs text-text-muted"} title={message.error ?? undefined}>
-                    {t(statusKey(message))} · {formatDate(new Date(message.sentAt ?? message.sendAt), WHEN)}
+                  <span className={message.status === "failed" ? "text-xs text-status-warning" : "text-ui text-text-muted"} title={message.error ?? undefined}>
+                    {t(messageStatusKey(message))} · {formatDate(new Date(message.sentAt ?? message.sendAt), WHEN)}
                   </span>
                 </li>
               ))}

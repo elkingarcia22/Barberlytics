@@ -27,7 +27,7 @@ export interface ThemaTabsProps {
   activeTabId: string;
   onTabChange: (id: string) => void;
   hideEmpty?: boolean;
-  accessibilityLabel?: string;
+  "aria-label"?: string;
   className?: string;
 }
 
@@ -48,7 +48,7 @@ function fitsSegmented(tabs: readonly MobileTabItem[], fontScale: number, screen
   return tabs.every((tab) => segmentLength(tab) <= perSegment);
 }
 
-export function ThemaTabs({ tabs, activeTabId, onTabChange, hideEmpty = false, accessibilityLabel, className }: ThemaTabsProps) {
+export function ThemaTabs({ tabs, activeTabId, onTabChange, hideEmpty = false, "aria-label": accessibilityLabel, className }: ThemaTabsProps) {
   const fontScale = useFontScale();
   const { width } = useWindowDimensions();
   const visible = hideEmpty ? tabs.filter((tab) => tab.count !== 0) : tabs;
@@ -59,18 +59,18 @@ export function ThemaTabs({ tabs, activeTabId, onTabChange, hideEmpty = false, a
     return (
       <View className={className}>
         <SegmentedControl
-          accessibilityLabel={accessibilityLabel}
+          aria-label={accessibilityLabel}
           options={visible.map((tab) => ({ value: tab.id, label: tab.label, count: tab.count }))}
           value={activeTabId}
-          onChange={onTabChange}
+          onValueChange={onTabChange}
         />
       </View>
     );
   }
-  return <ScrollingTabs tabs={visible} activeTabId={activeTabId} onTabChange={onTabChange} accessibilityLabel={accessibilityLabel} className={className} />;
+  return <ScrollingTabs tabs={visible} activeTabId={activeTabId} onTabChange={onTabChange} aria-label={accessibilityLabel} className={className} />;
 }
 
-function ScrollingTabs({ tabs, activeTabId, onTabChange, accessibilityLabel, className }: Omit<ThemaTabsProps, "hideEmpty">) {
+function ScrollingTabs({ tabs, activeTabId, onTabChange, "aria-label": accessibilityLabel, className }: Omit<ThemaTabsProps, "hideEmpty">) {
   return (
     <View className={cn("border-b border-border", className)}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} role="tablist" accessibilityLabel={accessibilityLabel} contentContainerClassName="gap-1 px-1">

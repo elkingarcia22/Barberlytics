@@ -138,7 +138,7 @@ function OrderEditor({ catalog, branchId }: { catalog: ServicesCatalog; branchId
               <span className="w-6 text-center text-sm font-semibold tabular-nums text-text-secondary">{state.index + 1}</span>
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-sm font-semibold text-text-primary">{item.name}</span>
-                {item.description && <span className="truncate text-xs text-text-muted max-lg:hidden">{item.description}</span>}
+                {item.description && <span className="truncate text-ui text-text-muted max-lg:hidden">{item.description}</span>}
               </span>
               <Badge variant="neutral">{t("services.category.count", { count: itemList.filter((service) => service.categoryId === item.id).length })}</Badge>
             </>
@@ -176,7 +176,7 @@ function OrderEditor({ catalog, branchId }: { catalog: ServicesCatalog; branchId
                 <ServiceGlyph kind={item.kind} size="sm" imageUrl={item.imageUrl} />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate text-sm font-semibold text-text-primary">{item.name}</span>
-                  <span className="text-xs text-text-muted">
+                  <span className="text-ui text-text-muted">
                     {formatDuration(item.durationMin)} · {formatMoney(item.price)}
                   </span>
                 </span>

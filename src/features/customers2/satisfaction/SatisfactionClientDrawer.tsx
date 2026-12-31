@@ -52,7 +52,7 @@ export function ClientBody({ row, onOpenResponse, respondHours }: { row: ClientS
         lead={t("book.sat.client.weightedHint")}
         trend={
           <span className="flex flex-col items-end gap-1">
-            <Text as="span" size="xs" tone="muted">
+            <Text as="span" size="ui" tone="muted">
               {t("book.sat.clients.column.trend")}
             </Text>
             <TrendBadge trend={row.trend} delta={row.delta} level={row.weighted} />

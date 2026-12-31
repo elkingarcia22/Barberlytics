@@ -35,6 +35,7 @@ interface Part {
   /** El código: se encuentra pegándolo. */
   verbatim?: string;
   weight?: number;
+  recommends?: string;
 }
 
 /** Una ficha entera, partida en lo que se puede preguntar de ella. */
@@ -59,6 +60,7 @@ export function componentDocs(entry: DocEntry, tr: (value: Localized) => string,
       route: { kind: "component", id: entry.id, section: part.section },
       passages,
       weight: part.weight,
+      recommends: part.recommends,
     };
   };
   return [
@@ -89,7 +91,7 @@ function chooseParts(entry: DocEntry, tr: (value: Localized) => string): Part[] 
     { ...base, key: "cuando", facet: "cuando", title: `Cuándo usar ${entry.name}`, passages: choose.when },
     ...choose.instead.map((item, index): Part => {
       const other = findEntry(item.use);
-      return { ...base, key: `en-vez-${index}`, facet: "cuando", title: item.need, passages: [other && `Para eso, ${other.name}: ${tr(other.description)}`], weight: 0.9 };
+      return { ...base, key: `en-vez-${index}`, facet: "cuando", title: item.need, passages: [other && `Para eso, ${other.name}: ${tr(other.description)}`], weight: 0.9, recommends: other?.id };
     }),
     ...(choose.pitfalls ?? []).map((text, index): Part => ({ ...base, key: `ojo-${index}`, facet: "trampa", title: `Ojo con ${entry.name}`, passages: [text] })),
   ];

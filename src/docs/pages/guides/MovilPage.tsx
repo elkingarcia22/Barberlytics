@@ -4,7 +4,7 @@ import { A11yChecklist } from "../dos/contrastKit";
 import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "../dos/DosDocLayout";
 import { RoleTabs } from "../mobile/RoleTabs";
 import { AgendaSplit, NotOnPhone } from "./movil/MovilBits";
-import { ACTION_PATTERNS, DATA_PATTERNS, FATES, HEADER_PATTERNS, MOVIL_SUMMARY, READY_CHECKS, SHEET_PATTERNS, SPACE_PATTERNS } from "./movil/movilData";
+import { ACTION_PATTERNS, DATA_PATTERNS, FATES, HEADER_PATTERNS, MOVE_PATTERNS, MOVIL_SUMMARY, PIECE_CONTRACT, READY_CHECKS, SHEET_PATTERNS, SPACE_PATTERNS } from "./movil/movilData";
 
 /**
  * Patrones › De la web al teléfono: qué se decide al llevar una pantalla al teléfono. Cómo se usa la app (dedo,
@@ -52,7 +52,7 @@ const GROUPS: DosGroup[] = [
     id: "menu",
     label: "Menú y acción",
     sections: [
-      { id: "clipper", aliases: ["pestanas"], title: "Clipper, en el centro del menú", lead: "Siempre a la vista, donde llega el pulgar y sin tapar nada. Elige un rol y mira sus pestañas.", content: <RoleTabs /> },
+      { id: "clipper", aliases: ["pestanas"], title: "Clipper, en el centro del menú", lead: "Siempre a la vista, donde llega el pulgar y sin tapar nada. Elige un rol y mira sus pestañas. En la app instalada aún no sale: falta conectarlo.", content: <RoleTabs /> },
       { id: "accion", title: "Dónde va la acción principal", lead: ACTION_PATTERNS.lead, content: <MobileNotesSection notes={ACTION_PATTERNS} /> },
       {
         id: "reglas-menu",
@@ -62,12 +62,12 @@ const GROUPS: DosGroup[] = [
             does={[
               "Abre Clipper sabiendo de qué pantalla viene la persona. Al volver, déjala donde estaba.",
               "Marca con un punto que Clipper respondió y no se ha leído.",
-              "Esconde el botón redondo con el teclado abierto, con una hoja y al elegir filas.",
+              "Pon las acciones en una fila, dentro de la pantalla: buscar, filtros, «⋮» y la principal a la derecha.",
             ]}
             donts={[
               "No pongas a Clipper en la cabecera ni en un botón flotante.",
               "No pases de cinco pestañas: lo demás va en «Más».",
-              "No uses el botón redondo para abrir un menú. Hace una sola cosa.",
+              "No uses el botón redondo fuera de la agenda, ni para abrir un menú.",
             ]}
           />
         ),
@@ -79,6 +79,7 @@ const GROUPS: DosGroup[] = [
     label: "Hojas",
     sections: [
       { id: "que-se-abre", title: "Qué se abre", lead: SHEET_PATTERNS.lead, content: <MobileNotesSection notes={SHEET_PATTERNS} /> },
+      { id: "como-entra", aliases: ["navegacion", "descartar"], title: "Cómo entra", lead: MOVE_PATTERNS.lead, content: <MobileNotesSection notes={MOVE_PATTERNS} /> },
       {
         id: "reglas-hojas",
         title: "Haz y evita",
@@ -90,13 +91,15 @@ const GROUPS: DosGroup[] = [
               "Reemplaza el primer paso por el segundo, con «Atrás».",
               "Pon el aviso en el cuerpo de la hoja, no entre los botones del pie.",
               "Enseña todas las opciones de un formulario, en varias líneas si hace falta.",
-              "Deja cerrar deslizando. Con cambios sin guardar, pregunta antes.",
+              "Deja cerrar deslizando. Con cambios sin guardar, la misma hoja pregunta antes.",
               "Sube un paso con cada «atrás» del teléfono: del cobro a la cita, y de la cita a la agenda.",
               "Conserva las filas marcadas si la persona cancela.",
               "Pon «Cancelar» a la izquierda en la app y a la derecha en la web, donde la izquierda es de «Volver».",
             ]}
             donts={[
-              "No abras una hoja sobre otra. Solo la hoja de acciones y la alerta salen encima: duran un toque.",
+              "No abras una hoja sobre otra. Solo la hoja de acciones sale encima: dura un toque.",
+              "No pongas una alerta encima de una hoja: pregunta en su pie.",
+              "No subas desde abajo lo que es bajar un nivel, ni metas de lado una tarea nueva.",
               "No pidas arrastrar con precisión: una cantidad se pone con − y +, o con tramos ya hechos.",
               "No escondas opciones de un formulario en una tira que se desliza.",
               "No dejes que «atrás» cierre una ventana mientras guarda.",
@@ -122,6 +125,11 @@ const GROUPS: DosGroup[] = [
         ),
       },
     ],
+  },
+  {
+    id: "escribir",
+    label: "Escribir una pieza",
+    sections: [{ id: "contrato", title: "Cómo se escribe una pieza", lead: "Lo mismo se llama igual en todas: quien aprende una, sabe usar las demás.", content: <A11yChecklist checks={PIECE_CONTRACT} readyNote="La pieza se usa como las demás." /> }],
   },
   {
     id: "entregar",

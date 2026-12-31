@@ -173,10 +173,10 @@ export function RequestItem({ request, canClose, showClient = false }: { request
           {showClient && `${request.clientName} · `}
           {t(PRIVACY_TYPE_KEYS[request.type])}
         </p>
-        <p className="text-xs text-text-muted">
+        <p className="text-ui text-text-muted">
           {t(PRIVACY_CHANNEL_KEYS[request.channel])} · {formatDate(new Date(request.requestedAt), DAY)} · {request.by}
         </p>
-        {request.note && <p className="text-xs text-text-secondary">{request.note}</p>}
+        {request.note && <p className="text-ui text-text-secondary">{request.note}</p>}
       </div>
       <div className="flex items-center gap-2">
         {request.overdue ? <Badge variant="destructive">{t("customers.privacy.overdue")}</Badge> : <Badge variant={open ? "outline" : "secondary"}>{when}</Badge>}

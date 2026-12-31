@@ -39,8 +39,8 @@ export function ProfileTabbedCard({ title, tabs, testId }: { title: string; tabs
       {tabs.map((tab) => tab.section && <span key={tab.id} id={tab.section} aria-hidden className="absolute top-0 block scroll-mt-24" />)}
       <InfoCard title={title}>
         {/* En pantallas angostas la tira se desliza de lado en vez de cortarse. */}
-        <div className="-mx-1 mb-5 overflow-x-auto px-1 pb-1">
-          <ThemaTabs className="mb-0 w-max min-w-full" fitContent tabs={tabs.map(({ id, label, badge }) => ({ id, label, badge }))} activeTabId={current?.id ?? ""} onTabChange={setActive} />
+        <div className="mb-6">
+          <ThemaTabs className="mb-0" fitContent tabs={tabs.map(({ id, label, badge }) => ({ id, label, badge }))} activeTabId={current?.id ?? ""} onTabChange={setActive} />
         </div>
         {current?.content}
       </InfoCard>
@@ -63,7 +63,7 @@ export function ProfileBlockFrame({ embedded, title, description, actions, child
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Text size="sm" tone="muted">
+        <Text size="sm" tone="muted" className="lg:line-clamp-1">
           {description}
         </Text>
         {actions}

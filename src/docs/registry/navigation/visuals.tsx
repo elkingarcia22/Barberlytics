@@ -320,6 +320,13 @@ export const globalSearchVisual: DocVisual = {
     { id: "title", title: "El diálogo tiene título", detail: "Ya trae un DialogTitle oculto: no lo quites al personalizar.", code: '<DialogTitle className="sr-only">' },
   ],
   history: [
+    { date: "28 dic 2026", title: "También en la página", body: "Con `variant=\"inline\"` se escribe en un campo grande y los resultados salen debajo, sin ventana. La estrena el Inicio de la documentación." },
+    { date: "28 dic 2026", title: "La aplicación busca con motor propio", body: "Encuentra también clientes, equipo, servicios y productos, solo los que tu rol puede ver. Entiende sinónimos y errores al escribir. Las pantallas van primero y la ayuda, al final." },
+    { date: "28 dic 2026", title: "Enter abre lo primero", body: "Con un motor queda marcado siempre el primer resultado. Preguntar a Clipper va al final, salvo que lo escrito sea una pregunta. Una persona puede llevar su foto con `media`." },
+    { date: "24 dic 2026", title: "Sin su botón", body: "Con `hideTrigger` la abre un botón propio de la pantalla, con `openGlobalSearch()`." },
+    { date: "24 dic 2026", title: "Se puede decir que no sirvió", body: "Con un motor que recibe avisos, bajo la respuesta sale «No me sirvió». Lo que no tuvo respuesta también le llega." },
+    { date: "24 dic 2026", title: "La ventana también está en inglés", body: "Pestañas, avisos y botones salen en el idioma de la app. Antes solo cambiaba el campo." },
+    { date: "24 dic 2026", title: "La respuesta trae su código", body: "Con `engine`, una respuesta puede llevar `code`: se ve debajo del texto y «Copiar código» lo copia sin cerrar la búsqueda." },
     { date: "23 dic 2026", title: "Una respuesta sola también se enseña", body: "Con `engine`, si lo único que hay es la respuesta directa, sale en su tarjeta y cuenta como resultado. Antes decía «Nada»." },
     { date: "22 dic 2026", title: "Admite un motor propio y llena la pantalla en el teléfono", body: "Con `engine`, la búsqueda responde preguntas, enseña la frase donde aparece lo buscado y corrige lo mal escrito. Por debajo de 1024 px ocupa la pantalla entera y se cierra con «Cancelar»." },
     HISTORY_MOLD,
@@ -452,7 +459,7 @@ function ScrollspyScene() {
   return (
     <div className={cn(CARD, "flex max-w-lg gap-4")}>
       <Scrollspy sections={sections} scrollContainer={container} updateHash={false} title="Configuración" className="w-36 shrink-0" />
-      <div ref={container} className="h-56 flex-1 overflow-y-auto pr-1">
+      <div ref={container} tabIndex={0} className="h-56 flex-1 overflow-y-auto pr-1">
         {sections.map((section) => (
           <section key={section.id} id={section.id} className="flex min-h-40 flex-col gap-1 border-b border-border/60 py-3">
             <h3 className="text-sm font-semibold text-text-primary">{section.label}</h3>
@@ -696,8 +703,8 @@ export const tabsNavVisual: DocVisual = {
     },
     {
       title: "Para filtros, no para la página",
-      bad: { note: "Las secciones de la pantalla en pastillas sueltas: parece un filtro.", render: () => <div className="flex w-[300px] flex-col gap-2"><p className="font-heading text-lg font-bold text-text-primary">Fidelización</p><Tabs tabs={LOYALTY_TABS.slice(0, 3)} initial="satisfaction" /></div> },
-      good: { note: "ThemaTabs page para las secciones; TabsNav para el periodo dentro.", render: () => <div className="flex w-[300px] flex-col gap-2"><ThemaTabs tabs={LOYALTY_TABS.slice(0, 3)} activeTabId="satisfaction" onTabChange={NOOP} variant="page" className="mb-0" /><Tabs tabs={[{ id: "day", label: "Hoy" }, { id: "week", label: "Semana" }]} initial="week" /></div> },
+      bad: { note: "Las secciones de la pantalla en pastillas sueltas: parece un filtro.", render: () => <div className="flex w-[360px] flex-col gap-2"><p className="font-heading text-lg font-bold text-text-primary">Fidelización</p><Tabs tabs={LOYALTY_TABS.slice(0, 3)} initial="satisfaction" /></div> },
+      good: { note: "ThemaTabs page para las secciones; TabsNav para el periodo dentro.", render: () => <div className="flex w-[360px] flex-col gap-2"><ThemaTabs tabs={LOYALTY_TABS.slice(0, 3)} activeTabId="satisfaction" onTabChange={NOOP} variant="page" className="mb-0" /><Tabs tabs={[{ id: "day", label: "Hoy" }, { id: "week", label: "Semana" }]} initial="week" /></div> },
     },
   ],
   inAction: { lead: "La ficha de Santiago: Resumen, Visitas y Pagos cambian lo de abajo sin salir de la pantalla.", hint: "Cambia de sección", render: () => <ClientTabsScene /> },
@@ -1000,13 +1007,13 @@ export const themaTabsVisual: DocVisual = {
   rules: [
     {
       title: "Una sola tira page",
-      bad: { note: "Dos pastillas llenas apiladas: compiten por ser lo principal.", render: () => <div className="flex w-[300px] flex-col gap-2"><ThemaTabs tabs={LOYALTY_TABS.slice(0, 3)} activeTabId="moments" onTabChange={NOOP} variant="page" className="mb-0" /><ThemaTabs tabs={[{ id: "week", label: "Semana" }, { id: "month", label: "Mes" }]} activeTabId="week" onTabChange={NOOP} variant="page" className="mb-0" /></div> },
-      good: { note: "page arriba para la pantalla; view dentro para el panel.", render: () => <div className="flex w-[300px] flex-col gap-2"><ThemaTabs tabs={LOYALTY_TABS.slice(0, 3)} activeTabId="moments" onTabChange={NOOP} variant="page" className="mb-0" /><ThemaTabs tabs={[{ id: "week", label: "Semana" }, { id: "month", label: "Mes" }]} activeTabId="week" onTabChange={NOOP} className="mb-0" /></div> },
+      bad: { note: "Dos pastillas llenas apiladas: compiten por ser lo principal.", render: () => <div className="flex w-[360px] flex-col gap-2"><ThemaTabs tabs={LOYALTY_TABS.slice(0, 3)} activeTabId="moments" onTabChange={NOOP} variant="page" className="mb-0" /><ThemaTabs tabs={[{ id: "week", label: "Semana" }, { id: "month", label: "Mes" }]} activeTabId="week" onTabChange={NOOP} variant="page" className="mb-0" /></div> },
+      good: { note: "page arriba para la pantalla; view dentro para el panel.", render: () => <div className="flex w-[360px] flex-col gap-2"><ThemaTabs tabs={LOYALTY_TABS.slice(0, 3)} activeTabId="moments" onTabChange={NOOP} variant="page" className="mb-0" /><ThemaTabs tabs={[{ id: "week", label: "Semana" }, { id: "month", label: "Mes" }]} activeTabId="week" onTabChange={NOOP} className="mb-0" /></div> },
     },
     {
       title: "Tono solo si son estados",
-      bad: { note: "Colores en contadores normales: parece que algo va mal.", render: () => <ThemaTabs tabs={[{ id: "a", label: "Satisfacción", badge: 12, badgeTone: "positive" }, { id: "b", label: "Momentos", badge: 4, badgeTone: "negative" }, { id: "c", label: "Campañas", badge: 2, badgeTone: "warning" }]} activeTabId="a" onTabChange={NOOP} className="mb-0 w-[300px]" /> },
-      good: { note: "Cantidades en neutro; el tono, cuando la pestaña es un estado.", render: () => <ThemaTabs tabs={[{ id: "a", label: "Satisfacción", badge: 12 }, { id: "b", label: "Momentos", badge: 4 }, { id: "c", label: "Campañas", badge: 2 }]} activeTabId="a" onTabChange={NOOP} className="mb-0 w-[300px]" /> },
+      bad: { note: "Colores en contadores normales: parece que algo va mal.", render: () => <ThemaTabs tabs={[{ id: "a", label: "Satisfacción", badge: 12, badgeTone: "positive" }, { id: "b", label: "Momentos", badge: 4, badgeTone: "negative" }, { id: "c", label: "Campañas", badge: 2, badgeTone: "warning" }]} activeTabId="a" onTabChange={NOOP} className="mb-0 w-[360px]" /> },
+      good: { note: "Cantidades en neutro; el tono, cuando la pestaña es un estado.", render: () => <ThemaTabs tabs={[{ id: "a", label: "Satisfacción", badge: 12 }, { id: "b", label: "Momentos", badge: 4 }, { id: "c", label: "Campañas", badge: 2 }]} activeTabId="a" onTabChange={NOOP} className="mb-0 w-[360px]" /> },
     },
     {
       title: "Con dos o tres, fitContent",
@@ -1025,7 +1032,10 @@ export const themaTabsVisual: DocVisual = {
     { id: "tone", title: "Tono solo si son estados", detail: "Un contador normal es una cantidad: sin badgeTone.", code: 'badgeTone="warning"' },
     { id: "url", title: "La activa en la URL", detail: "Al recargar o compartir, se vuelve a la misma pestaña.", code: "?seccion=momentos" },
   ],
-  history: [{ date: "23 dic 2026", title: "En pantalla chica la tira se desliza", body: "Con contadores, los nombres se montaban unos sobre otros." },
+  history: [
+    { date: "24 dic 2026", title: "Se nota que hay más pestañas", body: "Cuando la tira no cabe, se desvanece por el lado en que sigue." },
+    { date: "24 dic 2026", title: "Los nombres ya no se montan", body: "En una caja angosta, cada pestaña conserva el ancho de su nombre y la tira se desliza. Antes pasaba solo en pantalla chica." },
+    { date: "23 dic 2026", title: "En pantalla chica la tira se desliza", body: "Con contadores, los nombres se montaban unos sobre otros." },
     { date: "18 dic 2026", title: "Cabe en un teléfono", body: "Con `fitContent`, si las pestañas no caben la tira se desplaza por dentro en vez de empujar la página." },
     HISTORY_MOLD,
   ],

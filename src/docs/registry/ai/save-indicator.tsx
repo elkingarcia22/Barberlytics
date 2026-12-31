@@ -134,6 +134,13 @@ setSavedAt(new Date().toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-
     { name: "compact", type: "boolean", default: "false", description: "Oculta el texto y deja solo el icono." },
     { name: "className", type: "string", description: "Clases extra para el contenedor." },
   ],
+  choose: {
+    when: ["Los cambios se guardan solos y la persona necesita saberlo."],
+    instead: [
+      { need: "Pulsó «Guardar» y hay que confirmarlo", use: "thema-toaster" },
+      { need: "Hay un error que debe resolver", use: "alert" },
+    ],
+  },
   guidelines: {
     do: ["Colócalo cerca de lo que se guarda: en la cabecera del formulario o del editor.", "Pasa `timestamp` ya formateado en el idioma de quien lo lee.", "Mantén el estado `saved` visible; no lo escondas al segundo."],
     dont: ["No lo uses como confirmación de acciones explícitas (para eso está el toast).", "No muestres `error` sin ofrecer una vía de reintento cerca."],

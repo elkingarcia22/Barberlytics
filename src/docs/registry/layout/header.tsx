@@ -114,6 +114,14 @@ export const headerEntry = defineEntry({
     { name: "className", type: "string", description: "Se mezcla con el `<header>` (`h-20 border-b bg-surface px-8`)." },
     { name: "...props", type: 'React.HTMLAttributes<HTMLElement>', description: "Atributos nativos del `<header>`. Reenvía `ref`." },
   ],
+  choose: {
+    when: ["Una página fuera del AdminShell necesita su franja superior con migas y buscador."],
+    instead: [
+      { need: "La aplicación ya usa el AdminShell", use: "app-header" },
+      { need: "Es el título de la pantalla", use: "page-header" },
+      { need: "Es el título de una sección", use: "section-header" },
+    ],
+  },
   guidelines: {
     do: [
       "Deriva `title`, `description` y `breadcrumbs` de navigationConfig, no los escribas dos veces.",

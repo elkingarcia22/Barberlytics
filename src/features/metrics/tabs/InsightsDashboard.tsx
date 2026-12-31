@@ -15,13 +15,20 @@ import { useAppT } from "@/app/i18n";
 import { useCompactViewport } from "@/lib/viewport";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { useMetricsFormatters } from "../metricsFormat";
-import type { MetricsInsights, SuggestionGroup } from "../types";
+import type { MetricsInsights, SuggestionCategory, SuggestionGroup } from "../types";
 
 const GROUPS: readonly { id: SuggestionGroup; labelKey: AppMessageKey; icon: GlyphIcon }[] = [
   { id: "clients", labelKey: "metrics.insights.group.clients", icon: Users },
   { id: "growth", labelKey: "metrics.insights.group.growth", icon: TrendingUp },
   { id: "operations", labelKey: "metrics.insights.group.operations", icon: Wrench },
 ];
+
+const CATEGORY_KEYS: Readonly<Record<SuggestionCategory, AppMessageKey>> = {
+  retention: "metrics.insights.category.retention",
+  capacity: "metrics.insights.category.capacity",
+  revenue: "metrics.insights.category.revenue",
+  marketing: "metrics.insights.category.marketing",
+};
 
 /**
  * Cada riesgo abre esa misma lista en Clientes 2: las cifras salen de su motor (etapa, ritmo y condición), así que la
@@ -138,7 +145,7 @@ export function InsightsDashboard({ data }: { data: MetricsInsights }) {
           <h2 id="metrics-suggestions" className="text-base font-semibold text-text-primary">
             {t("metrics.insights.suggestions")}
           </h2>
-          <p className="basis-full text-sm text-text-secondary">{t("metrics.insights.suggestionsHint")}</p>
+          <p className="basis-full text-sm text-text-secondary lg:line-clamp-1">{t("metrics.insights.suggestionsHint")}</p>
         </div>
         {GROUPS.map((group) => {
           const items = data.suggestions.filter((item) => item.group === group.id);
@@ -159,7 +166,7 @@ export function InsightsDashboard({ data }: { data: MetricsInsights }) {
                     title={item.title}
                     description={item.description}
                     evidence={item.evidence}
-                    impact={item.tag}
+                    category={t(CATEGORY_KEYS[item.category])}
                     // Son reglas sobre tus datos, no un modelo: sin confianza inventada. El botón solo
                     // aparece si lleva a la pantalla donde se hace eso.
                     confidence={null}

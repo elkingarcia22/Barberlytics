@@ -72,6 +72,13 @@ export const commentsToggleEntry = defineEntry({
     { name: "iconOnly", type: "boolean", default: "false", description: "Muestra únicamente el icono de chat con el badge flotante." },
     { name: "className", type: "string", description: "Clases adicionales para el botón." },
   ],
+  choose: {
+    when: ["La cabecera necesita el botón que abre los comentarios y dice cuántos faltan por leer."],
+    instead: [
+      { need: "Es el panel que se abre", use: "comments-panel" },
+      { need: "Es un botón que se queda marcado para otra cosa", use: "toggle" },
+    ],
+  },
   guidelines: {
     do: ["Ubícalo en el header o barra de acciones de la página para que siempre esté accesible."],
     dont: ["No coloques un badge duplicado por fuera; el componente gestiona el contador automáticamente."],

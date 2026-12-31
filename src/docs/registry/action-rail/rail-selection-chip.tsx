@@ -108,6 +108,13 @@ export const railSelectionChipEntry = defineEntry({
     { name: "gender", type: '"f" | "m"', default: '"f"', description: "Género del sustantivo contado, para que el participio concuerde." },
     { name: "className", type: "string", description: "Clases extra del contenedor." },
   ],
+  choose: {
+    when: ["Hay filas marcadas y la barra dice cuántas y cómo soltarlas."],
+    instead: [
+      { need: "Es un filtro activo", use: "tag" },
+      { need: "Es un conteo sin selección", use: "badge" },
+    ],
+  },
   guidelines: {
     do: [
       "Ponlo siempre el primero del grupo contextual: el número explica a qué afectan los botones que le siguen.",

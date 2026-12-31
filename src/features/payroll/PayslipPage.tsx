@@ -114,7 +114,7 @@ function Payslip({ data, member, branchId }: { data: PayrollResponse; member: Pa
               {t(PAYOUT_KEYS[member.payout])} · {t("payroll.payslip.services", { count: member.services })}
             </Text>
             {branch?.legalName && (
-              <Text size="xs" tone="muted">
+              <Text size="ui" tone="muted">
                 {[branch.legalName, branch.taxId].filter(Boolean).join(" · ")}
               </Text>
             )}
@@ -148,7 +148,7 @@ function Payslip({ data, member, branchId }: { data: PayrollResponse; member: Pa
             {status}
             {run?.status === "paid" && run.method ? ` · ${run.method}` : ""}
           </Text>
-          <Text size="xs" tone="muted">
+          <Text size="ui" tone="muted">
             {t("payroll.payslip.note")}
           </Text>
         </footer>

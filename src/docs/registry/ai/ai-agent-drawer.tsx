@@ -2,6 +2,7 @@ import * as React from "react";
 import { AiAgentDrawer, type AiAgentContext } from "@/components/ai/AiAgentDrawer";
 import { AGENT_PANEL_DURATION_MS, AGENT_PANEL_EASING, AGENT_PANEL_GUTTER, AGENT_PANEL_SHELL_FRAME, AGENT_PANEL_WIDTH, OVERLAY_INSET } from "@/components/ai/agentPanelMotion";
 import { ShellAgentPanelSlotProvider } from "@/components/app-shell/shellAgentPanelSlot";
+import { PanelScope } from "@/components/overlays/exclusivePanel";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
 import { PANEL_IN_FRAME } from "./chatDocsHost";
@@ -19,10 +20,11 @@ function DrawerHost({ context, customPanel }: { context: AiAgentContext; customP
   const [host, setHost] = React.useState<HTMLDivElement | null>(null);
   return (
     <div style={PANEL_IN_FRAME} className="flex h-[480px] w-full gap-2 overflow-hidden rounded-2xl border border-border/60 bg-background p-2 [container-type:inline-size]">
+      <PanelScope>
       <ShellAgentPanelSlotProvider value={host}>
         <div className="flex min-w-0 flex-1 flex-col gap-3 overflow-hidden rounded-2xl border border-border/60 bg-surface p-4 shadow-card">
           <Button className="self-start" variant={open ? "outline" : "default"} onClick={() => setOpen((value) => !value)}>
-            {open ? "Cerrar Agente IA" : "Abrir Agente IA"}
+            {open ? "Cerrar Clipper" : "Abrir Clipper"}
           </Button>
           <p className="text-sm text-text-secondary">
             Esta columna es el contenido de la pantalla. Al abrir el panel se estrecha para hacerle sitio: no queda tapada.
@@ -35,6 +37,7 @@ function DrawerHost({ context, customPanel }: { context: AiAgentContext; customP
         </div>
         <AiAgentDrawer open={open} onOpenChange={setOpen} context={context} customPanel={customPanel} />
       </ShellAgentPanelSlotProvider>
+      </PanelScope>
       <div ref={setHost} className="relative flex h-full shrink-0" />
     </div>
   );
@@ -66,7 +69,7 @@ export const aiAgentDrawerEntry = defineEntry({
   name: "AiAgentDrawer",
   group: "ai",
   description:
-    "El panel lateral del Agente IA. Se porta al ancla que AdminShell reserva junto a la columna de contenido (ShellAgentPanelSlot), así abrirlo estrecha la pantalla en vez de taparla; el contexto define título, placeholder y sugerencias, o se entrega un panel a medida.",
+    "El panel lateral de Clipper. Se porta al ancla que AdminShell reserva junto a la columna de contenido (ShellAgentPanelSlot), así abrirlo estrecha la pantalla en vez de taparla; el contexto define título, placeholder y sugerencias, o se entrega un panel a medida.",
   importPath: 'import { AiAgentDrawer } from "@/components/ai/AiAgentDrawer"',
   sourcePath: "src/components/ai/AiAgentDrawer.tsx",
   status: "stable",
@@ -82,7 +85,7 @@ export const aiAgentDrawerEntry = defineEntry({
     code: ({ context }) => `const [open, setOpen] = React.useState(false);
 
 // Dentro de <AdminShell>, que provee el ancla del panel:
-<Button onClick={() => setOpen(true)}>Abrir Agente IA</Button>
+<Button onClick={() => setOpen(true)}>Abrir Clipper</Button>
 <AiAgentDrawer open={open} onOpenChange={setOpen} context="${context}"${context === "custom" ? " customPanel={<MiPanel />}" : ""} />`,
   }),
   examples: [
@@ -97,7 +100,7 @@ const [host, setHost] = React.useState<HTMLDivElement | null>(null);
 <div className="flex h-[480px] gap-2 overflow-hidden p-2">
   <ShellAgentPanelSlotProvider value={host}>
     <div className="flex min-w-0 flex-1 flex-col">
-      <Button onClick={() => setOpen((v) => !v)}>Abrir Agente IA</Button>
+      <Button onClick={() => setOpen((v) => !v)}>Abrir Clipper</Button>
       {/* contenido de la pantalla */}
     </div>
     <AiAgentDrawer open={open} onOpenChange={setOpen} context="results" />
@@ -133,15 +136,15 @@ const shift = agentPanelShift(agentOpen);
 // o para una propiedad suelta:
 style={{ width: open ? AGENT_PANEL_WIDTH : 0, transition: agentPanelTransition("width") }}`,
       render: () => (
-        <dl className="grid gap-2 text-sm">
+        <ul className="grid gap-2 text-sm">
           {MOTION_TOKENS.map((token) => (
-            <div key={token.name} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-0.5 rounded-lg border border-border/60 bg-surface px-3 py-2 md:grid-cols-[220px_minmax(0,1fr)_auto]">
+            <li key={token.name} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-0.5 rounded-lg border border-border/60 bg-surface px-3 py-2 md:grid-cols-[220px_minmax(0,1fr)_auto]">
               <code className="font-mono text-xs text-text-primary">{token.name}</code>
               <span className="hidden text-[13px] text-text-secondary md:block">{token.note}</span>
               <code className="font-mono text-xs text-primary">{token.value}</code>
-            </div>
+            </li>
           ))}
-        </dl>
+        </ul>
       ),
     },
   ],
@@ -151,6 +154,13 @@ style={{ width: open ? AGENT_PANEL_WIDTH : 0, transition: agentPanelTransition("
     { name: "context", type: '"dashboard" | "builder" | "results" | "demographics" | "custom"', default: '"dashboard"', description: "Define título, placeholder y sugerencias. `custom` desactiva la conversación genérica." },
     { name: "customPanel", type: "React.ReactNode", description: "UI a medida que reemplaza la conversación. Solo se usa con `context=\"custom\"`." },
   ],
+  choose: {
+    when: ["Clipper ayuda desde un lado con sugerencias propias de esa pantalla."],
+    instead: [
+      { need: "Es la conversación completa, con su hilo", use: "chat-panel" },
+      { need: "Solo se muestran hallazgos", use: "ai-panel" },
+    ],
+  },
   guidelines: {
     do: ["Renderízalo dentro de AdminShell (o provee el ancla como en el ejemplo) para que estreche la columna en vez de taparla.", "Usa `agentPanelShift` en los Sheets que convivan con el panel abierto.", "Elige el `context` de la pantalla para que las sugerencias tengan sentido."],
     dont: ["No lo montes como overlay fijo: perdería el gesto de «hacer sitio» que comparte con el cajón.", "No reutilices el degradado ni el fondo `ai-mesh-agent` en paneles que no son de IA.", "No animes con clases `duration-*`: las transiciones van en línea para que ganen a las del Sheet."],

@@ -1,15 +1,15 @@
 import * as React from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useLocation, useNavigate } from "react-router";
 import { AlertCircle } from "@/icons/glyphs/AlertCircle";
 import { Loader2 } from "@/icons/glyphs/Loader2";
 import { Mail } from "@/icons/glyphs/Mail";
 import { useAppT } from "@/app/i18n";
-import { InputOtp, PhoneInput } from "@/components/forms";
+import { Field, InputOtp, PhoneInput } from "@/components/forms";
 import { Heading, Text } from "@/components/typography";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { ThemaIcon } from "@/icons";
@@ -17,14 +17,12 @@ import { describeError } from "@/lib/api";
 import { useAuth } from "./useAuth";
 import { describePhone } from "./phoneLabel";
 import { attemptsLeftFrom, isLockedError, retryAfterFrom } from "./authErrors";
+import { readLoginMethod, rememberLoginMethod, type LoginMethod } from "./loginMethod";
+import { PasswordStep } from "./PasswordStep";
 import { useCountdown } from "./useCountdown";
-import { OTP_LENGTH, otpRequestSchema, type AuthProvider, type OtpChannel, type OtpRequest } from "./types";
+import { OTP_LENGTH, otpRequestSchema, recoveryRequestSchema, type AuthProvider, type OtpChannel, type OtpRequest, type RecoveryRequest } from "./types";
 
-interface LocationState {
-  from?: string;
-}
-
-type Step = "phone" | "code";
+type Step = "phone" | "code" | "password";
 
 interface ServerError {
   title: string;
@@ -37,6 +35,8 @@ const PROVIDERS: readonly { id: AuthProvider; label: "auth.google" | "auth.micro
 ];
 
 export interface LoginFormProps {
+  /** Un celular al que ya se le envió el código (viene de cambiar de número): empieza pidiéndolo. */
+  codeSentTo?: string;
   onForgotNumber: () => void;
   onCreateAccount: () => void;
   /** El backend bloqueó el celular tras varios intentos fallidos seguidos. */
@@ -48,7 +48,8 @@ export interface LoginFormProps {
 
 /**
  * Entrar en dos pasos: el celular pide el código por SMS y el código abre
- * la sesión. Google y Outlook entran directo. Sin contraseña.
+ * la sesión. También se puede empezar con el correo (el navegador recuerda cuál se usó) y recepción, si se la
+ * activaron, entra con contraseña. Google y Outlook entran directo.
  *
  * Si el SMS no llega, el mismo código se puede pedir al correo de respaldo
  * que la persona verificó en Configuración › Inicio de sesión. El backend no
@@ -58,15 +59,15 @@ export interface LoginFormProps {
 /** Segundos antes de poder pedir otro código. */
 const RESEND_AFTER_SECONDS = 30;
 
-export function LoginForm({ onForgotNumber, onCreateAccount, onLocked, onContactSupport }: LoginFormProps) {
+export function LoginForm({ codeSentTo = "", onForgotNumber, onCreateAccount, onLocked, onContactSupport }: LoginFormProps) {
   const t = useAppT();
-  const { requestCode, verifyCode, loginWithProvider } = useAuth();
-  const navigate = useNavigate();
-  const location = useLocation();
-  const from = (location.state as LocationState | null)?.from ?? "/metricas";
+  // Con la sesión abierta, `LoginPage` lleva a donde se iba (o a elegir la barbería).
+  const { requestCode, verifyCode, loginWithPassword, loginWithProvider } = useAuth();
 
-  const [step, setStep] = React.useState<Step>("phone");
-  const [phone, setPhone] = React.useState("");
+  const [step, setStep] = React.useState<Step>(codeSentTo ? "code" : "phone");
+  const [method, setMethod] = React.useState<LoginMethod>(() => (codeSentTo ? "phone" : readLoginMethod()));
+  const [phone, setPhone] = React.useState(codeSentTo);
+  const [email, setEmail] = React.useState("");
   const [channel, setChannel] = React.useState<OtpChannel>("sms");
   const [code, setCode] = React.useState("");
   const [isVerifying, setIsVerifying] = React.useState(false);
@@ -77,10 +78,10 @@ export function LoginForm({ onForgotNumber, onCreateAccount, onLocked, onContact
   const [pendingProvider, setPendingProvider] = React.useState<AuthProvider | null>(null);
 
   const form = useForm<OtpRequest>({ resolver: zodResolver(otpRequestSchema), defaultValues: { phone: "" } });
-  const { errors, isSubmitting } = form.formState;
+  const { errors, isSubmitting: isSendingSms } = form.formState;
+  const emailForm = useForm<RecoveryRequest>({ resolver: zodResolver(recoveryRequestSchema), defaultValues: { email: "" } });
+  const isSubmitting = isSendingSms || emailForm.formState.isSubmitting;
   const isBusy = isSubmitting || isVerifying || pendingProvider !== null;
-
-  const enter = () => navigate(from, { replace: true });
 
   const sendCode = form.handleSubmit(async (values) => {
     setServerError(null);
@@ -98,37 +99,62 @@ export function LoginForm({ onForgotNumber, onCreateAccount, onLocked, onContact
     }
   });
 
+  const sendEmailCode = emailForm.handleSubmit(async (values) => {
+    setServerError(null);
+    try {
+      await requestCode(values);
+      setEmail(values.email);
+      setCode("");
+      setWasResent(false);
+      resendWait.start(RESEND_AFTER_SECONDS);
+      setStep("code");
+    } catch (error) {
+      setServerError({ title: t("auth.errorTitle"), description: describeError(error).description });
+    }
+  });
+
+  const pickMethod = (next: LoginMethod) => {
+    rememberLoginMethod(next);
+    setServerError(null);
+    setMethod(next);
+  };
+
   /** Pide otro código; con `next` cambia además por dónde llega (SMS ↔ correo). */
   const resendCode = async (next: OtpChannel = channel) => {
     setServerError(null);
     setIsVerifying(true);
     try {
-      await requestCode({ phone, channel: next });
+      await requestCode(method === "email" ? { email } : { phone, channel: next });
       setCode("");
       setWasResent(next === channel);
       setChannel(next);
       resendWait.start(RESEND_AFTER_SECONDS);
     } catch (error) {
-      if (isLockedError(error)) return onLocked(phone, retryAfterFrom(error));
+      if (method === "phone" && isLockedError(error)) return onLocked(phone, retryAfterFrom(error));
       setServerError({ title: t("auth.errorTitle"), description: describeError(error).description });
     } finally {
       setIsVerifying(false);
     }
   };
 
+  const submitPassword = (password: string) => open(() => loginWithPassword({ phone, password }));
   const submitCode = async (value: string) => {
     if (value.length !== OTP_LENGTH) return;
+    await open(() => verifyCode(method === "email" ? { email, code: value } : { phone, code: value }));
+  };
+
+  /** Abre la sesión; si falla, dice cuántos intentos quedan (o que se bloqueó). */
+  const open = async (signIn: () => Promise<unknown>) => {
     setServerError(null);
     setIsVerifying(true);
     try {
-      await verifyCode({ phone, code: value });
-      enter();
+      await signIn();
     } catch (error) {
-      if (isLockedError(error)) return onLocked(phone, retryAfterFrom(error));
+      if (method === "phone" && isLockedError(error)) return onLocked(phone, retryAfterFrom(error));
       const attemptsLeft = attemptsLeftFrom(error);
       const warning =
         attemptsLeft === null ? "" : attemptsLeft === 1 ? t("auth.code.lastAttempt") : t("auth.code.attemptsLeft", { count: attemptsLeft });
-      setServerError({ title: t("auth.code.errorTitle"), description: [describeError(error).description, warning].filter(Boolean).join(" ") });
+      setServerError({ title: t(step === "password" ? "auth.errorTitle" : "auth.code.errorTitle"), description: [describeError(error).description, warning].filter(Boolean).join(" ") });
       setCode("");
       setIsVerifying(false);
     }
@@ -139,7 +165,6 @@ export function LoginForm({ onForgotNumber, onCreateAccount, onLocked, onContact
     setPendingProvider(provider);
     try {
       await loginWithProvider(provider);
-      enter();
     } catch (error) {
       const providerName = t(provider === "google" ? "auth.google" : "auth.microsoft");
       setServerError({ title: t("auth.providerErrorTitle", { provider: providerName }), description: describeError(error).description });
@@ -160,19 +185,35 @@ export function LoginForm({ onForgotNumber, onCreateAccount, onLocked, onContact
     </Alert>
   );
 
+  if (step === "password") {
+    return (
+      <PasswordStep
+        phone={phone}
+        isBusy={isBusy}
+        error={errorAlert}
+        onSubmit={(password) => void submitPassword(password)}
+        onUseCode={() => {
+          setServerError(null);
+          setStep("code");
+        }}
+      />
+    );
+  }
+
   if (step === "code") {
-    const byEmail = channel === "email";
+    const startedByEmail = method === "email";
+    const byEmail = startedByEmail || channel === "email";
     return (
       <>
         <Button type="button" variant="ghost" size="sm" className="-ml-2 mb-4" disabled={isBusy} onClick={changePhone}>
           <ThemaIcon name="arrowLeft" size="sm" />
-          {t("auth.code.changePhone")}
+          {t(startedByEmail ? "auth.code.changeEmail" : "auth.code.changePhone")}
         </Button>
         <Heading level={3} id="login-heading">
           {byEmail ? t("auth.code.titleEmail") : t("auth.code.title")}
         </Heading>
         <Text tone="secondary" className="mt-1.5" data-testid="login-code-description">
-          {byEmail ? t("auth.code.descriptionEmail") : t("auth.code.description", { phone: describePhone(phone) })}
+          {startedByEmail ? t("auth.code.sentToEmail", { email }) : byEmail ? t("auth.code.descriptionEmail") : t("auth.code.description", { phone: describePhone(phone) })}
         </Text>
 
         <form
@@ -224,12 +265,13 @@ export function LoginForm({ onForgotNumber, onCreateAccount, onLocked, onContact
                   {t("auth.code.contactSupport")}
                 </Button>
               </Text>
-              <Button type="button" variant="link" size="sm" className="h-auto px-0" disabled={isBusy} onClick={() => void resendCode("sms")} data-testid="login-use-sms">
+              {!startedByEmail && <Button type="button" variant="link" size="sm" className="h-auto px-0" disabled={isBusy} onClick={() => void resendCode("sms")} data-testid="login-use-sms">
                 <ThemaIcon name="smsCode" size="xs" />
                 {t("auth.code.useSms")}
-              </Button>
+              </Button>}
             </>
           ) : (
+            <>
             <Text size="sm" tone="secondary">
               {t("auth.code.noSms")}{" "}
               <Button type="button" variant="link" size="sm" className="h-auto px-0" disabled={isBusy} onClick={() => void resendCode("email")} data-testid="login-use-email">
@@ -237,6 +279,22 @@ export function LoginForm({ onForgotNumber, onCreateAccount, onLocked, onContact
                 {t("auth.code.useEmail")}
               </Button>
             </Text>
+            <Button
+              type="button"
+              variant="link"
+              size="sm"
+              className="h-auto px-0"
+              disabled={isBusy}
+              onClick={() => {
+                setServerError(null);
+                setStep("password");
+              }}
+              data-testid="login-use-password"
+            >
+              <ThemaIcon name="lock" size="xs" />
+              {t("auth.password.use")}
+            </Button>
+            </>
           )}
         </div>
       </>
@@ -249,9 +307,21 @@ export function LoginForm({ onForgotNumber, onCreateAccount, onLocked, onContact
         {t("auth.title")}
       </Heading>
       <Text tone="secondary" className="mt-1.5">
-        {t("auth.description")}
+        {t(method === "email" ? "auth.descriptionEmail" : "auth.description")}
       </Text>
 
+      {method === "email" ? (
+        <form onSubmit={sendEmailCode} noValidate className="mt-7 space-y-5">
+          {errorAlert}
+          <Field label={t("auth.email")} error={emailForm.formState.errors.email?.message}>
+            <Input type="email" autoComplete="email" autoFocus disabled={isBusy} data-testid="login-email" {...emailForm.register("email")} />
+          </Field>
+          <Button type="submit" size="lg" className="w-full" disabled={isBusy} data-testid="login-email-submit">
+            {isSubmitting ? <Loader2 className="animate-spin" /> : <Mail />}
+            {t("auth.emailSubmit")}
+          </Button>
+        </form>
+      ) : (
       <form onSubmit={sendCode} noValidate className="mt-7 space-y-5">
         {errorAlert}
         <div className="space-y-1.5">
@@ -291,6 +361,11 @@ export function LoginForm({ onForgotNumber, onCreateAccount, onLocked, onContact
           {t("auth.submit")}
         </Button>
       </form>
+      )}
+      <Button type="button" variant="link" size="sm" className="mt-3 h-auto px-0" disabled={isBusy} onClick={() => pickMethod(method === "email" ? "phone" : "email")} data-testid="login-method">
+        {method === "email" ? <ThemaIcon name="smsCode" size="xs" /> : <Mail className="size-3.5" aria-hidden />}
+        {t(method === "email" ? "auth.byPhone" : "auth.byEmail")}
+      </Button>
 
       <div className="mt-6 flex items-center gap-3">
         <Separator className="flex-1" />

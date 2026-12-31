@@ -78,7 +78,7 @@ export function SlotStage(props: StageProps) {
   const isApp = props.side === "app";
   const [booked, setBooked] = React.useState<string>();
   return (
-    <StageFrame {...props} footer={<p className="text-sm text-text-secondary">{isApp ? "Toca una hora libre." : "Pasa por un hueco: salen las tijeras."}</p>}>
+    <StageFrame {...props} footer={<p className="text-sm text-text-secondary">{isApp ? "Toca una hora libre." : "Pasa por un hueco: sale la mano y se ilumina."}</p>}>
       <MorphDevice side={props.side}>
         <div className="grid flex-1 grid-rows-4 gap-1.5 p-3">
           {HOURS.map((hour) => {

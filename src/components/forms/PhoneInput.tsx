@@ -1,5 +1,6 @@
 import * as React from "react"
 
+import { useT } from "@/i18n"
 import { cn } from "@/lib/utils"
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select"
 import {
@@ -47,6 +48,7 @@ export function PhoneInput({
   id,
   ...props
 }: PhoneInputProps) {
+  const t = useT()
   const isControlled = value !== undefined
   const [countryCode, setCountryCode] = React.useState<CountryCode>(defaultCountry)
   const [uncontrolledDigits, setUncontrolledDigits] = React.useState("")
@@ -74,7 +76,7 @@ export function PhoneInput({
   return (
     <div data-slot="phone-input" className={cn("flex w-full items-center gap-2", className)}>
       <Select value={country.code} onValueChange={handleCountryChange} disabled={disabled}>
-        <SelectTrigger aria-label="Prefijo de país" className="w-[112px] shrink-0">
+        <SelectTrigger aria-label={t("forms.countryCode")} className="w-[112px] shrink-0">
           <span className="flex items-center gap-1.5">
             <span aria-hidden="true">{country.flag}</span>
             <span className="tabular-nums">{country.dialCode}</span>
@@ -105,7 +107,7 @@ export function PhoneInput({
         onChange={handleDigitsChange}
         placeholder={placeholder ?? formatNational("0".repeat(country.length), country.groups)}
         className={cn(
-          "h-10 w-full min-w-0 flex-1 rounded-md border border-input bg-surface px-3.5 text-[16px] lg:text-sm text-text-primary tabular-nums transition-all dark:bg-muted",
+          "h-10 w-full min-w-0 flex-1 rounded-md border border-input bg-surface px-3.5 text-field lg:text-sm text-text-primary tabular-nums transition dark:bg-muted",
           "placeholder:text-text-muted",
           "focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
           "disabled:cursor-not-allowed disabled:opacity-50",

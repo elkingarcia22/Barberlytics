@@ -48,7 +48,7 @@ const RULES = {
   /** El ciclo de pago: lo fija el dueño; quien ve la nómina lo consulta. */
   payroll: (access) => (isOwner(access) ? "edit" : access.can("payroll") ? "view" : null),
   /** Los permisos de fábrica de cada rol; por ahora de consulta (se cambian por persona en Equipo). */
-  permissions: (access) => (access.can("permissions") ? "view" : null),
+  permissions: (access) => (access.can("permissions", "edit") ? "edit" : access.can("permissions") ? "view" : null),
   /** Lo de cada quien: sus preferencias y su usuario. */
   personal: (access) => (access.can("account-settings") ? "edit" : null),
 } satisfies Record<string, SettingsRule>;
@@ -99,6 +99,7 @@ const SETTINGS_TEMPLATE: readonly SettingsGroupTemplate[] = [
       { id: "cierres", labelKey: "settings.closures", hintKey: "settings.closuresHint", rule: RULES.closures },
       { id: "agendamiento", labelKey: "settings.booking", hintKey: "settings.bookingHint", rule: RULES.operativeShared },
       { id: "centro-notificaciones", labelKey: "settings.notificationCenter", hintKey: "settings.notificationCenterHint", rule: RULES.operative },
+      { id: "mensajes", labelKey: "settings.messages", hintKey: "settings.messagesHint", rule: RULES.operative },
       { id: "empresa", labelKey: "settings.company", hintKey: "settings.companyHint", rule: RULES.ownerEdits },
     ],
   },

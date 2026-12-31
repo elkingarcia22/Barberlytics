@@ -1,27 +1,12 @@
 import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
-import { z } from "zod";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { api } from "@/lib/api";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { NarrativeCard } from "@/features/narrative/NarrativeCard";
 import type { Facts } from "@/features/narrative/narrative";
-
-const weekSchema = z.object({
-  from: z.string(),
-  to: z.string(),
-  revenue: z.number(),
-  revenuePrev: z.number(),
-  services: z.number(),
-  servicesPrev: z.number(),
-  occupancy: z.number(),
-  noShows: z.number(),
-  products: z.number(),
-  topBarber: z.object({ name: z.string(), revenue: z.number() }).nullable(),
-  bestDay: z.object({ day: z.string(), revenue: z.number() }).nullable(),
-  atRisk: z.number(),
-});
+import { weekReportSchema } from "./weekModel";
 
 const DAY: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "short" };
 
@@ -33,7 +18,7 @@ export function WeekNarrative({ branchId }: { branchId: string }) {
   const t = useAppT();
   const { formatNumber, formatDate } = useLocale();
   const formatMoney = useMoney();
-  const query = useQuery({ queryKey: ["reports", "week", branchId], queryFn: ({ signal }) => api.get("/reports/week", { query: { branchId }, schema: weekSchema, signal }) });
+  const query = useQuery({ queryKey: ["reports", "week", branchId], queryFn: ({ signal }) => api.get("/reports/week", { query: { branchId }, schema: weekReportSchema, signal }) });
   const data = query.data;
 
   const facts = React.useMemo<Facts | null>(() => {

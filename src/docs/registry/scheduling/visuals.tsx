@@ -133,7 +133,7 @@ export const dayStripVisual: DocVisual = {
     { id: "arrows", title: "Un Tab y luego flechas", detail: "Tab entra por el día elegido; ← → recorren los demás y la elección sigue al foco.", code: "onKeyDown={moveInRadioGroup}" },
     { id: "nested", title: "Sin scroll dentro de scroll", detail: "No la metas en otra tira horizontal.", code: "<DayStrip /> suelta en su fila" },
   ],
-  history: [MOLD_HISTORY, { date: "15 oct 2026", title: "Pasa al sistema", body: "La tira de días de la reserva se vuelve pieza genérica de agenda." }],
+  history: [MOLD_HISTORY, { date: "24 dic 2026", title: "Un solo estado para el lector", body: "Cada día dice si está elegido con `aria-checked`; antes repetía `aria-pressed`, que una opción no admite." }, { date: "15 oct 2026", title: "Pasa al sistema", body: "La tira de días de la reserva se vuelve pieza genérica de agenda." }],
 };
 
 const HOURS_BY_DAY: Record<number, TimeSlotGroup[]> = {
@@ -530,6 +530,8 @@ export const monthOccupancyGridVisual: DocVisual = {
     { id: "open", title: "Abrir el día", detail: "Al tocar, pasa a la vista Día en esa fecha.", code: "onSelectDay={(d) => abrirDia(d)}" },
   ],
   history: [
+    { date: "29 dic 2026", title: "Llena la pantalla y cuenta lo filtrado", body: "`fill` reparte el alto entre las semanas y `edgeToEdge` quita la caja. Solo salen las semanas que tocan el mes. Con `figure`, cada día dice cuántas citas cumplen un filtro en lugar del porcentaje. En una celda estrecha los datos van en una ficha separada de las líneas, más intensa cuanto más lleno está el día." },
+    { date: "28 dic 2026", title: "Días en alerta", body: "`alert` pone el porcentaje en rojo con su icono cuando el día pide atención; lo decide quien trae los datos." },
     MOLD_HISTORY,
     { date: "23 dic 2026", title: "Cabe a 320 px", body: "En una celda estrecha quedan el día y cuánto está lleno. Las citas van en el panel del día y en el nombre del botón." },
     { date: "18 dic 2026", title: "Cabe en un teléfono", body: "Por debajo de 480 px de ancho la celda aprovecha todo su espacio y centra las cifras: «No trabaja» ya no se sale del borde." },
@@ -666,8 +668,15 @@ export const resourceDayGridVisual: DocVisual = {
     { id: "hidden", title: "Nadie desaparece", detail: "Muestra sombreado a quien no trabaja en vez de ocultarlo.", code: "workingHours: []" },
   ],
   history: [
+    { date: "30 dic 2026", title: "Un color propio", body: "El `color` de una cita o de un tramo admite `#RRGGBB`, además del índice de la paleta. Así se pinta el color que se le puso a cada servicio." },
+    { date: "29 dic 2026", title: "Todo, también con el dedo", body: "Dejar pulsada una tarjeta abre las acciones del clic derecho, con «Cambiar duración» para sacar las asas; las cobradas también las abren. En la app se mueven los bloqueos, se pasa de columna arrastrando de lado, se estira con `onEventResize`, la agenda corre sola en los bordes, `resourceActions` da acciones a cada persona y `offHours` deja agendar fuera de la jornada." },
+    { date: "29 dic 2026", title: "Todo el equipo en el teléfono", body: "`minColumnWidth` angosta las columnas para ver a más de una persona y recorrerlas de lado. En la app, `sideBySide` hace lo mismo y `presets` suma «Trabajando» y «Todo el equipo» a la tira." },
+    { date: "28 dic 2026", title: "La cabecera se toca", body: "`onResourceClick` abre lo que representa una columna sin menú: en la semana de una persona, ese día." },
+    { date: "28 dic 2026", title: "Recibe lo que viene de fuera", body: "Con `useScheduleCarry` se lleva a alguien de una lista hasta un hueco (`onEventDropIn`, `dropInRef`); y la zona de fuera se marca con `data-schedule-over` mientras se le lleva una tarjeta encima." },
+    { date: "28 dic 2026", title: "De a 15 minutos y con el dedo", body: "Las tarjetas se mueven y se estiran de a 15 minutos (`dragMinutes`), también desde arriba y con el dedo. Los bloqueos se arrastran igual, `onEventDropOut` avisa si se sueltan fuera y hay marcas para quien no eligió barbero, la actitud y el bloqueo." },
     MOLD_HISTORY,
     { date: "23 dic 2026", title: "De borde a borde en el teléfono", body: "edgeToEdge quita la caja, estrecha la columna de horas y deja el alto del botón redondo. En la app, deslizar pasa de día (onDayStep) y la persona se elige en la tira. Con la letra del sistema más grande, la franja crece con ella." },
+    { date: "24 dic 2026", title: "El puntero de siempre", body: "En un espacio libre sale la mano del sistema: las tijeras se retiran.", breaking: "`intent` y la clase `cursor-book` ya no existen: quítalos." },
     { date: "18 dic 2026", title: "El puntero avisa", body: "Tijeras en el espacio libre, mano abierta solo en lo que se mueve, prohibido donde no cabe; una propuesta que abre cita lleva las tijeras con `intent`." },
     { date: "22 oct 2026", title: "Semana de un barbero", body: "resource.date: cada columna un día; se arrastra y estira igual." },
     { date: "20 oct 2026", title: "La última columna se estira", body: "Cuando todas las columnas tienen ancho fijo, la última ocupa lo que sobra." },

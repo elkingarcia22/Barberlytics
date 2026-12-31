@@ -1,6 +1,7 @@
 import { db } from "../db";
 import type { MockAppointment, MockAppointmentSource, MockClient, MockPayment, MockPaymentMethod } from "../calendar/seed";
 import type { EngineVisit } from "@/features/customers/engine";
+import { importedVisitsOf } from "../transactions/importedSales";
 import { hashOf, ticketOf } from "./seed";
 
 /**
@@ -27,6 +28,8 @@ export interface LedgerVisit extends EngineVisit {
   paidWith?: { means: PaidMeans; amount: number }[];
   /** La sede donde fue. Sin él, la del cliente (la de su barbero preferido o su ficha). */
   branchId?: string;
+  /** Vino de una venta importada de otro sistema: nadie le mandó encuesta ni la agendó aquí. */
+  imported?: boolean;
 }
 
 export type PaidMeans = "cash" | "card" | "link" | "transfer" | "gift" | "credit" | "package" | "courtesy" | "online";
@@ -59,7 +62,7 @@ type SeedVisit = Omit<LedgerVisit, "source" | "method" | "bookedAt">;
 
 const DAY_MS = 86_400_000;
 /** Las citas que genera la semilla llevan la fecha en el id; las creadas en la app, no. */
-const SEEDED_ID = /^apt_\d{8}_/;
+export const SEEDED_ID = /^apt_\d{8}_/;
 const SERVICES = ["Corte clásico", "Corte y barba", "Fade", "Corte clásico", "Diseño de barba"] as const;
 /** Veces su ritmo desde la última visita, por caso: la mayoría al día, y alguno de cada condición. */
 const RATIO_BY_BUCKET = [0.3, 0.55, 0.8, 0.9, 1.15, 1.6, 2.4, 3.8, 0.45, 1.5] as const;
@@ -144,7 +147,7 @@ function appVisitsOf(client: MockClient, now: Date): LedgerVisit[] {
     .filter((item: MockAppointment) => item.clientId === client.id && (!SEEDED_ID.test(item.id) || (item.status === "paid" && item.history.some((step) => step.event.startsWith("paid:")))))
     .flatMap((item): LedgerVisit[] => {
       const future = new Date(item.start).getTime() > now.getTime();
-      const status = item.status === "paid" ? "completed" : item.status === "cancelled" ? "cancelled" : item.status === "no_show" ? "noShow" : future ? "booked" : null;
+      const status = item.status === "paid" ? "completed" : item.status === "cancelled" ? "cancelled" : item.status === "no_show" || item.status === "missed" ? "noShow" : future ? "booked" : null;
       if (!status) return [];
       return [{ id: item.id, start: item.start, status, preference: item.requestedBarberId ? "requested" : "none", requestedBarberId: item.requestedBarberId, barberId: item.barberId, walkIn: item.walkIn, service: SERVICES[0], total: ticketOf(client), source: item.walkIn ? "walkin" : item.source, method: status === "completed" ? (item.payment?.method ?? null) : null, bookedAt: item.createdAt, branchId: item.branchId, ...(status === "completed" && item.payment ? { paidWith: paidWithOf(item.payment) } : {}) }];
     });
@@ -187,7 +190,7 @@ export function visitLedgerOf(client: MockClient, branchId: string, now: Date = 
   // Quien no ha venido solo tiene las citas que de verdad se le agenden (`appVisitsOf`).
   const condition = count >= 3 ? lastAgo / every : lastAgo / 45;
   const seeded = [...visits, ...extra, ...(count > 0 ? bookedOf(client, now, wonBack ? 0.4 : condition, barbers) : [])].sort(byStart);
-  return [...withDetails(client, seeded, now), ...appVisitsOf(client, now)].map((visit) => (visit.branchId ? visit : { ...visit, branchId })).sort(byStart);
+  return [...withDetails(client, seeded, now), ...appVisitsOf(client, now), ...importedVisitsOf(client.id)].map((visit) => (visit.branchId ? visit : { ...visit, branchId })).sort(byStart);
 }
 
 /** Uno de cada cuatro clientes con varias visitas ha ido alguna vez a otra sede; de sus visitas, unas tres de cada diez. */

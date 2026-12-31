@@ -79,8 +79,8 @@ export function BarberlyticsLogo({
       viewBox={isMark ? MARK_VIEWBOX : WORDMARK_VIEWBOX}
       width={Math.round(height * ratio)}
       height={height}
-      role="img"
-      aria-label={title}
+      // Sin título es decorativo: el nombre ya está al lado.
+      {...(title ? { role: "img", "aria-label": title } : { "aria-hidden": true })}
       className={cn("shrink-0", className)}
       {...props}
     >

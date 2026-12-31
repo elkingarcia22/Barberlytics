@@ -47,6 +47,15 @@ import { ChatComposer } from "@/components/chat"
 | `compact` | `boolean` | `false` | Una fila, para el pie de un hilo. |
 | `disclaimer` | `boolean` | `true` | Muestra bajo el campo el aviso de que el agente puede cometer errores. |
 
+## Cuándo usarlo
+
+- La persona escribe al agente, adjunta archivos o dicta.
+
+Es otra pieza si:
+
+- Es un campo de texto normal → `textarea`
+- Hace falta el chat entero → `chat-panel`
+
 ## Guías
 
 - Sí: Una sola caja por pantalla: es la misma en el panel, en pantalla completa y al volver de la voz.

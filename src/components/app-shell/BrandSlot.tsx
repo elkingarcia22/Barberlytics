@@ -106,7 +106,7 @@ export function BrandSlot({ logo, name, tagline, display = "isologo", wordmarkSi
       <span className={cn("flex min-w-0 flex-col justify-center", className)}>
         <BrandMark variant="wordmark" size={wordmarkSize} mode={mode} />
         {tagline && (
-          <span className="block truncate text-[11px] leading-tight text-text-muted" style={placement}>
+          <span className="block truncate text-caption leading-tight text-text-muted" style={placement}>
             {tagline}
           </span>
         )}
@@ -119,7 +119,7 @@ export function BrandSlot({ logo, name, tagline, display = "isologo", wordmarkSi
       <BrandIcon logo={logo} name={name} mode={mode} />
       <span className="min-w-0 flex-1 text-left">
         <span className="block truncate text-sm font-semibold leading-tight text-text-primary">{name}</span>
-        {tagline && <span className="block truncate text-[11px] leading-tight text-text-muted">{tagline}</span>}
+        {tagline && <span className="block truncate text-caption leading-tight text-text-muted">{tagline}</span>}
       </span>
     </span>
   );

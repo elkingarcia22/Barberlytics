@@ -40,3 +40,25 @@ test("abrir una fila cierra la anterior", async ({ page }) => {
   await expect.poll(() => left(page, "Carlos Pérez")).toBe(closed);
   await expect.poll(() => left(page, "Mateo Vargas")).toBeLessThan(closed - 100);
 });
+
+test("una fila deslizada no aparece abierta en otro registro al desplazarse", async ({ page }) => {
+  await page.goto("/piezas/data-list-block");
+  const labels = page.getByRole("button", { name: /hace \d+ días/ });
+  await expect(labels.first()).toBeVisible({ timeout: 30_000 });
+  const xs = async () => (await labels.all()).reduce<Promise<number[]>>(async (all, row) => [...(await all), Math.round((await row.boundingBox())?.x ?? 0)], Promise.resolve([]));
+  const [closed] = await xs();
+  const box = await labels.nth(1).boundingBox();
+  if (!box) throw new Error("No se ve la segunda fila");
+  const y = box.y + box.height / 2;
+  await page.mouse.move(300, y);
+  await page.mouse.down();
+  await page.mouse.move(190, y, { steps: 20 });
+  await page.waitForTimeout(80);
+  await page.mouse.up();
+  await expect.poll(async () => Math.min(...(await xs()))).toBeLessThan(closed - 50);
+  for (let step = 0; step < 6; step += 1) {
+    await page.mouse.wheel(0, 500);
+    await page.waitForTimeout(150);
+  }
+  await expect.poll(async () => new Set(await xs())).toEqual(new Set([closed]));
+});

@@ -1,7 +1,7 @@
 import * as React from "react";
 import { View } from "react-native";
 
-import { changeDue, FALLBACK_TIPS, surchargeAmount, tipAmount } from "@/features/calendar/checkoutMath";
+import { changeDue, FALLBACK_TIPS, surchargeAmount, tipAmount, tipView, type TipKind } from "@/features/calendar/checkoutMath";
 import { findBarber, findClient, type ModelContext } from "@/features/calendar/calendarModel";
 import type { Appointment, CheckoutInput } from "@/features/calendar/types";
 import { transferAppsFor, transferBrand } from "@/features/payments/transferApps";
@@ -16,6 +16,7 @@ import { Field, FormSheet, Input, NumberField } from "~/vaho/forms";
 import { InfoCard } from "~/vaho/layout";
 import { goBack } from "~/vaho/navigation";
 import { PanelQuestion } from "~/vaho/panel";
+import { SegmentedControl } from "~/vaho/selection";
 import { Text } from "~/vaho/typography";
 
 import { agendaNotice } from "./agendaNotice";
@@ -34,10 +35,12 @@ const cents = (value: number): number => Math.round(value * 100) / 100;
 /** El cobro del día a día: una cita, con propina y una forma de pago. Lo que mezcla formas o usa cupones va en la web. */
 export function CheckoutSheet({ appointment, ctx }: { appointment: Appointment; ctx: ModelContext }) {
   const { branch } = useSession();
-  const { tips, cardFee } = useCheckoutSettings();
+  const { tips, cardFee } = useCheckoutSettings(appointment.branchId);
   const checkout = useCheckout();
   const offline = useOfflineBlock("Cobrar");
-  const [tipChoice, setTipChoice] = React.useState(NO_TIP);
+  /** Sin tocar nada manda la de Configuración, que llega después de abrir. */
+  const [pickedTip, setTipChoice] = React.useState<string | null>(null);
+  const [pickedTab, setPickedTab] = React.useState<TipKind | null>(null);
   const [customTip, setCustomTip] = React.useState<number | null>(null);
   const [method, setMethod] = React.useState<Method>("cash");
   const [received, setReceived] = React.useState<number | null>(null);
@@ -53,6 +56,9 @@ export function CheckoutSheet({ appointment, ctx }: { appointment: Appointment; 
   if (!isSaved && appointment.status === "paid") return <EmptyState icon="success" title="Esta cita ya está cobrada" description={clientName} />;
 
   const tipOptions = tips.data?.options.length ? tips.data.options : FALLBACK_TIPS;
+  const { tabs: tipTabs, firstTab, selected } = tipView(tipOptions, tips.data);
+  const tipTab = pickedTab ?? firstTab;
+  const tipChoice = pickedTip ?? (tipTab === firstTab ? selected : null) ?? NO_TIP;
   const bill = billOf(appointment, ctx);
   const chosen = tipOptions.find(({ id }) => id === tipChoice);
   const tip = tipChoice === CUSTOM_TIP ? Math.max(0, customTip ?? 0) : chosen ? tipAmount(chosen, bill.subtotal) : 0;
@@ -90,7 +96,7 @@ export function CheckoutSheet({ appointment, ctx }: { appointment: Appointment; 
   };
 
   return (
-    <FormSheet title={t("calendar.checkout.title")} description={clientName} submitLabel={t("calendar.checkout.payAmount", { total: formatMoney(total) })} onSubmit={pay} dirty={!isSaved && (tipChoice !== NO_TIP || received !== null || via !== null || reference !== "")} pending={checkout.isPending && !isSaved} disabled={isBlocked} submitOnReturn={false}>
+    <FormSheet title={t("calendar.checkout.title")} description={clientName} submitLabel={t("calendar.checkout.payAmount", { total: formatMoney(total) })} onSubmit={pay} dirty={!isSaved && (pickedTip !== null || received !== null || via !== null || reference !== "")} pending={checkout.isPending && !isSaved} disabled={isBlocked} submitOnReturn={false}>
       <InfoCard title="La cuenta">
         <View>
           <BillLines appointment={appointment} ctx={ctx} showTotal={false} />
@@ -102,11 +108,22 @@ export function CheckoutSheet({ appointment, ctx }: { appointment: Appointment; 
       </InfoCard>
 
       <PanelQuestion title={t("calendar.checkout.tipFor", { name: barberName })}>
+        {tipTabs.length > 1 ? (
+          <SegmentedControl
+            aria-label={t("calendar.checkout.tipKind")}
+            value={tipTab}
+            onValueChange={(next) => {
+              setPickedTab(next as TipKind);
+              if (tipChoice !== CUSTOM_TIP) setTipChoice(null);
+            }}
+            options={tipTabs.map((kind) => ({ value: kind, label: t(kind === "percent" ? "cfg.percent" : "cfg.fixedAmount") }))}
+          />
+        ) : null}
         <View className="flex-row flex-wrap gap-2" accessibilityRole="radiogroup" accessibilityLabel={t("calendar.checkout.tip")}>
           <Chip role="radio" selected={tipChoice === NO_TIP} onPress={() => setTipChoice(NO_TIP)}>
             Sin propina
           </Chip>
-          {tipOptions.map((option) => (
+          {tipOptions.filter((option) => option.type === tipTab).map((option) => (
             <Chip key={option.id} role="radio" selected={tipChoice === option.id} onPress={() => setTipChoice(option.id)}>
               {option.type === "percent" ? `${option.value} % · ${formatMoney(tipAmount(option, bill.subtotal))}` : formatMoney(option.value)}
             </Chip>

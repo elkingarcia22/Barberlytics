@@ -18,6 +18,16 @@ import { Button } from "@/components/ui/button"
 | `disabled` | `boolean` | `false` | Desactiva el botón y baja la opacidad al 50%. |
 | `...props` | `React.ComponentProps<"button">` |  | Cualquier atributo nativo de <button>. |
 
+## Cuándo usarlo
+
+- La persona hace algo: guardar, crear, cancelar.
+
+Es otra pieza si:
+
+- La acción la hace la IA → `ai-button`
+- Se prende o se apaga una opción → `toggle`
+- La acción pide su propio espacio, con una explicación → `action-tile`
+
 ## Guías
 
 - Sí: Una sola acción primaria por vista o por drawer.

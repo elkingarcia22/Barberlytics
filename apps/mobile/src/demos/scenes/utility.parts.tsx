@@ -96,11 +96,11 @@ export const UTILITY_PARTS = defineScenes({
     anatomia: {
       pieza: {
         full: true,
-        lead: "En la cabecera del sistema, el título y un solo botón; lo demás, debajo. No hay migas: de dónde vienes lo dice «Atrás».",
+        lead: "En la cabecera del sistema, solo el título; lo demás, debajo. No hay migas: de dónde vienes lo dice «Atrás».",
         parts: [
           { mark: "title: solo texto, en la cabecera del sistema. En iOS va grande y se encoge al bajar.", at: "Corte y barba" },
-          { mark: "El «⋯»: abre una hoja con todo lo que se hace aquí, por grupos.", at: "Más acciones" },
-          { mark: "La acción principal: un botón redondo abajo, donde llega el pulgar.", at: "css:[aria-label=Publicar]" },
+          { mark: "«⋮»: abre una hoja con las demás acciones, por grupos.", at: "Más acciones" },
+          { mark: "La acción principal, con su nombre y a lo ancho.", at: "css:[aria-label=Publicar]" },
           { mark: "description: una frase bajo la cabecera. Si no cabe, sigue en otra línea.", at: "45 min · $ 45.000. Lo hacen Daniela y Andrés." },
           { mark: "meta: datos cortos y el estado, que no cabe en el título.", at: "Borrador ^2" },
         ],

@@ -48,7 +48,7 @@ export function OrderSummary({ totals, money, lines, promoCode, covered, restLab
                   {line.label}
                 </Text>
                 {line.detail && (
-                  <Text size="xs" tone="muted" truncate>
+                  <Text size="ui" tone="muted" truncate>
                     {line.detail}
                   </Text>
                 )}

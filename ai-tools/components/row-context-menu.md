@@ -1,6 +1,6 @@
 # RowContextMenu
 
-El clic derecho sobre un registro, sea una fila de tabla o una tarjeta de la agenda. Abre el mismo menú de acciones que el botón «⋮», sin tener que apuntarle. Lo destructivo va al final y separado, y lo bloqueado sale apagado con su motivo. Es un atajo: lo que ofrece tiene que existir también a la vista.
+El clic derecho sobre un registro, sea una fila de tabla o una tarjeta de la agenda. Abre el mismo menú de acciones que el botón «⋮», sin tener que apuntarle. Lo destructivo va al final y separado, y lo bloqueado sale apagado con su motivo. En pantalla chica se abre al mantener el dedo, en la hoja de abajo. Es un atajo: lo que ofrece tiene que existir también a la vista.
 
 Familia: Datos · Doc: `/docs#/components/row-context-menu` · Fuente: `src/components/data-display/RowContextMenu.tsx`
 
@@ -15,6 +15,8 @@ import { RowContextMenu } from "@/components/data-display"
 | `actions` | `RowAction[]` |  | Las mismas acciones que `RowActionsMenu`. Con la lista vacía no envuelve nada y el clic derecho vuelve a ser el del navegador. |
 | `rowLabel` | `string` |  | Qué se opera; encabeza el menú para saber sobre qué se hizo clic. |
 | `onOpenChange` | `(open: boolean) => void` |  | Al abrir, quien lo usa suele marcar la fila: las acciones de una lista operan sobre lo marcado (así lo hace DataListBlock). |
+| `disabled` | `boolean` | `false` | El menú no se abre, pero la fila sigue siendo la misma. Para mientras se arrastra. |
+| `holdToOpen` | `boolean` | `true` | En pantalla chica, dejar el dedo quieto abre las acciones. Apágalo si la pieza ya tiene su propio gesto de mantener y avisa ella con un `contextmenu`, como la tarjeta de la agenda. |
 | `children` | `ReactElement` |  | La fila o tarjeta. Tiene que aceptar ref y props; si no, envuélvela en un `<div className="contents">`. |
 
 ## Cuándo usarlo
@@ -27,7 +29,7 @@ Es otra pieza si:
 
 Trampas:
 
-- En táctil y con teclado no se descubre: lo que ofrece tiene que existir también a la vista.
+- Mantener el dedo o hacer clic derecho no se descubre: lo que ofrece tiene que existir también a la vista.
 
 ## Guías
 
@@ -42,7 +44,7 @@ Relacionados: row-actions-menu, data-list-block, resource-day-grid, context-menu
 
 ### Clic derecho en una fila
 
-Haz clic derecho en cualquier fila: sale el nombre de la fila arriba y sus acciones, con «Cancelar cita» separada al final. El botón «⋮» sigue ahí para táctil y teclado.
+Haz clic derecho en cualquier fila: sale el nombre de la fila arriba y sus acciones, con «Cancelar cita» separada al final. En el celular, mantén el dedo sobre la fila. El botón «⋮» sigue ahí para quien no conoce el gesto.
 
 ```tsx
 <RowContextMenu rowLabel={row.name} actions={acciones}>

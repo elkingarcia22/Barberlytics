@@ -2,7 +2,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 
 import type { NoteInput } from "@/features/calendar/types";
-import { customerDetailSchema, type CustomerDetail, type CustomerInput } from "@/features/customers/types";
+import { holdingsSchema, type RelationshipHoldings } from "@/features/customers/relationshipHoldings";
+import { customerDetailSchema, type BlockChange, type CustomerDetail, type CustomerInput } from "@/features/customers/types";
+import { clientTouchesSchema, type ClientTouches } from "@/features/customers2/touches";
 import { bookDetailSchema, bookResponseSchema, type BookDetail, type BookResponse, type BookRow } from "@/features/customers2/types";
 import { useSession } from "~/session/SessionProvider";
 
@@ -18,6 +20,8 @@ const keys = {
   book: (scope: string, id: string) => ["customers", scope, "book", id] as const,
   file: (scope: string, id: string) => ["customers", scope, "file", id] as const,
   consent: (scope: string, id: string) => ["customers", scope, "consent", id] as const,
+  holdings: (scope: string, id: string) => ["customers", scope, "holdings", id] as const,
+  touches: (scope: string, id: string) => ["customers", scope, "touches", id] as const,
 };
 
 const isMine = (row: BookRow, memberId: string | undefined) => Boolean(memberId) && (row.preferredBarberId === memberId || row.state.relationship.barberId === memberId);
@@ -34,12 +38,12 @@ export function useCanSeeCustomer(): (row: BookRow) => boolean {
 }
 
 /** Los clientes de quien mira, y los barberos para decir sus nombres. */
-export function useCustomers() {
+export function useCustomers(wanted = true) {
   const { status, scopeKey } = useSession();
   const canSee = useCanSeeCustomer();
   return useQuery({
     queryKey: keys.list(scopeKey),
-    enabled: status === "authenticated",
+    enabled: wanted && status === "authenticated",
     queryFn: ({ signal }) => api.get<BookResponse>("/customers-v2", { schema: bookResponseSchema, signal }),
     select: ({ items, barbers }) => ({ items: items.filter(canSee) as readonly BookRow[], barbers }),
   });
@@ -78,6 +82,26 @@ export function useHealthConsent(id: string) {
   });
 }
 
+/** Lo que tiene con la barbería y puede usar: membresía, saldo, paquetes, cupones y tarjetas de regalo. */
+export function useCustomerHoldings(id: string, wanted = true) {
+  const { status, scopeKey } = useSession();
+  return useQuery({
+    queryKey: keys.holdings(scopeKey, id),
+    enabled: wanted && status === "authenticated" && id !== "",
+    queryFn: ({ signal }) => api.get<RelationshipHoldings>(`/customers/${encodeURIComponent(id)}/relationship`, { schema: holdingsSchema, signal }),
+  });
+}
+
+/** Cada mensaje que le llegó: momentos, campañas y seguimientos. */
+export function useCustomerTouches(id: string, wanted = true) {
+  const { status, scopeKey } = useSession();
+  return useQuery({
+    queryKey: keys.touches(scopeKey, id),
+    enabled: wanted && status === "authenticated" && id !== "",
+    queryFn: ({ signal }) => api.get<ClientTouches>(`/customers-v2/${encodeURIComponent(id)}/touches`, { schema: clientTouchesSchema, signal }),
+  });
+}
+
 /** Lo que cambia un cliente cambia también la lista, su ficha y la agenda (su nombre, sus alergias): se piden de nuevo. */
 function useRefreshCustomers() {
   const queryClient = useQueryClient();
@@ -103,7 +127,7 @@ export function useSaveCustomer() {
 export function useSetCustomerBlocked() {
   const refresh = useRefreshCustomers();
   return useMutation({
-    mutationFn: ({ id, blocked }: { id: string; blocked: boolean }) => api.patch<CustomerDetail>(`/customers/${encodeURIComponent(id)}`, { blocked }, { schema: customerDetailSchema }),
+    mutationFn: ({ id, change }: { id: string; change: BlockChange }) => api.patch<CustomerDetail>(`/customers/${encodeURIComponent(id)}`, change, { schema: customerDetailSchema }),
     onSuccess: refresh,
   });
 }

@@ -14,7 +14,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { DrawerShell } from "@/components/overlays";
 import { useCompactViewport } from "@/lib/viewport";
 import { cn } from "@/lib/utils";
-import { appointmentStart, findBarber, findClient, servicesOf, type ModelContext } from "./calendarModel";
+import { attendeeName, appointmentStart, findBarber, findClient, servicesOf, type ModelContext } from "./calendarModel";
 import { AppointmentStatusBadge, ClientAvatar } from "./calendarShared";
 import { buildSearchIndex, searchAppointments } from "./searchModel";
 import { useRangeQuery } from "./queries";
@@ -113,7 +113,7 @@ export function CalendarSearch({ open, onOpenChange, branchId, ctx, ownBarberId,
   const results = (
     <>
         <div className="flex items-center justify-between gap-3 border-b border-border px-3 py-2">
-          <Text size="xs" tone="muted">
+          <Text size="ui" tone="muted">
             {!hasQuery
               ? t("calendar.search.hint")
               : range.isLoading
@@ -122,7 +122,7 @@ export function CalendarSearch({ open, onOpenChange, branchId, ctx, ownBarberId,
                   ? t("calendar.search.countMore", { shown: result.items.length, total: result.total })
                   : t("calendar.search.count", { count: result.total })}
           </Text>
-          <Text size="xs" tone="muted" className="shrink-0">
+          <Text size="ui" tone="muted" className="shrink-0">
             {t("calendar.search.range", { from: format(addDays(now, -DAYS_BACK), "d MMM", { locale: dateLocale }), to: format(addDays(now, DAYS_AHEAD), "d MMM", { locale: dateLocale }) })}
           </Text>
         </div>
@@ -217,6 +217,7 @@ function SearchRow({ appointment, ctx, active, onPick, onHover, dateLocale }: { 
   const t = useAppT();
   const client = findClient(ctx.catalog, appointment.clientId);
   const barber = findBarber(ctx.catalog, appointment.barberId);
+  const name = attendeeName(ctx.catalog, appointment) ?? t("calendar.clientType.walkin");
   const start = appointmentStart(appointment);
   const day = format(start, "EEE d MMM", { locale: dateLocale });
   const services = servicesOf(ctx.catalog, appointment)
@@ -230,18 +231,18 @@ function SearchRow({ appointment, ctx, active, onPick, onHover, dateLocale }: { 
       className={cn("flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left outline-none transition-colors", active ? "bg-surface-subtle" : "hover:bg-surface-subtle")}
       data-testid="calendar-search-result"
     >
-      <ClientAvatar client={client} name={client?.name ?? t("calendar.clientType.walkin")} size="sm" />
+      <ClientAvatar client={appointment.guestName ? undefined : client} name={name} size="sm" />
       <span className="flex min-w-0 flex-1 flex-col">
         <Text as="span" size="sm" weight="medium" truncate>
-          {client?.name ?? t("calendar.clientType.walkin")}
+          {name}
           {client?.phone && (
-            <Text as="span" size="xs" tone="muted">
+            <Text as="span" size="ui" tone="muted">
               {` · ${client.phone}`}
             </Text>
           )}
         </Text>
-        <Text as="span" size="xs" tone="muted" truncate className="first-letter:uppercase">
-          {[`${day} · ${formatClock(start, ctx.intl)}`, services, barber?.name.split(" ")[0]].filter(Boolean).join(" · ")}
+        <Text as="span" size="ui" tone="muted" truncate className="first-letter:uppercase">
+          {[`${day} · ${formatClock(start, ctx.intl)}`, appointment.guestName ? t("calendar.guest.of", { name: client?.name ?? "" }) : null, services, barber?.name.split(" ")[0]].filter(Boolean).join(" · ")}
         </Text>
       </span>
       <AppointmentStatusBadge status={appointment.status} />

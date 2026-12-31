@@ -154,6 +154,14 @@ export const rangeSliderEntry = defineEntry({
     { name: "disabled", type: "boolean", default: "false", description: "Desactiva el slider." },
     { name: "className", type: "string", description: "Clases extra para el contenedor." },
   ],
+  choose: {
+    when: ["Se acota un rango de números, como un precio entre dos valores, y ver el recorrido ayuda."],
+    instead: [
+      { need: "Es un solo valor", use: "slider" },
+      { need: "La cifra tiene que ser exacta", use: "number-field" },
+      { need: "Son fechas", use: "date-range-picker" },
+    ],
+  },
   guidelines: {
     do: ["Úsalo para acotar filtros numéricos continuos (precio, duración, ocupación).", "Formatea con unidad o moneda para que el rango se lea sin contexto adicional.", "Mantén `value` dentro de `[min, max]` al cambiar los límites desde fuera."],
     dont: ["No lo uses para fechas: existen los pickers de rango.", "No lo uses en el teléfono: dos manijas juntas no se aciertan con el pulgar. Ofrece tramos ya hechos.", "No lo uses cuando el usuario necesita escribir un valor exacto; ofrece inputs numéricos junto al slider."],

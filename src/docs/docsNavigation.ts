@@ -7,6 +7,7 @@
  * y un id con prefijo para poder ir y volver entre ruta y nodo.
  */
 
+import type { ReactNode } from "react";
 import type { GlyphIcon } from "@/icons/glyphs";
 import { Blocks } from "@/icons/glyphs/Blocks";
 import { BookOpen } from "@/icons/glyphs/BookOpen";
@@ -31,12 +32,11 @@ import { Table2 } from "@/icons/glyphs/Table2";
 import { TextCursorInput } from "@/icons/glyphs/TextCursorInput";
 import { Type } from "@/icons/glyphs/Type";
 import { Wrench } from "@/icons/glyphs/Wrench";
-import { Smartphone } from "@/icons/glyphs/Smartphone";
 import { CalendarClock } from "@/icons/glyphs/CalendarClock";
 import type { NavChild, NavEntry } from "@/components/app-shell";
 import { SOURCE_LOCALE, resolveLocalized, type LocaleId, type Localized } from "@/i18n";
-import { DOC_GROUPS, entriesByGroup, findEntry } from "./registry";
-import { MOBILE_ONLY_GROUP, MOBILE_ONLY_PIECES } from "./mobileOnly";
+import { PLATFORM_ICON, PLATFORM_LABEL, piecesOfGroup, platformOf, type ComponentFilter } from "./componentFilter";
+import { DOC_GROUPS, findEntry } from "./registry";
 import { FOUNDATION_PAGES } from "./foundationPages";
 import { GUIDE_SECTIONS, guidesBySection } from "./guidePages";
 import { routeToHash, type DocsRoute } from "./router";
@@ -120,6 +120,15 @@ const GROUP_SUBCATEGORIES: Readonly<Record<string, ReadonlyArray<{ label: Locali
 };
 
 /**
+ * Dónde existe cada componente, con cualquier filtro. Lleva el mismo icono que el filtro: el celular
+ * («Solo app»), la pantalla («Solo web») o los dos juntos («App y web»). Sale al pasar por la fila, igual en todos.
+ */
+function platformBadge(id: string, locale: LocaleId): Pick<NavChild, "badge" | "badgeIcon"> {
+  const platform = platformOf(id);
+  return { badge: resolveLocalized(PLATFORM_LABEL[platform], locale), badgeIcon: PLATFORM_ICON[platform] };
+}
+
+/**
  * Reparte los componentes de una familia entre sus subcategorías. Un
  * componente que no esté clasificado —de la lista de arriba o uno que se
  * sume mañana— no desaparece del árbol: cae en un cajón "Otros" en vez de
@@ -141,6 +150,7 @@ function buildSubcategoryChildren(
         id: `component:${entry.id}`,
         label: entry.name,
         path: routeToHash({ kind: "component", id: entry.id }),
+        ...platformBadge(entry.id, locale),
       }));
 
   const groups = subcategories.map((sub, index) => ({
@@ -152,10 +162,12 @@ function buildSubcategoryChildren(
     children: bucket(sub.entryIds),
   }));
 
+  // Con el filtro puesto, una subcategoría puede quedarse sin nada que abrir.
+  const filled = groups.filter((group) => group.children.length > 0);
   const leftover = entries.filter((entry) => !classified.has(entry.id)).map((entry) => entry.id);
-  if (leftover.length === 0) return groups;
+  if (leftover.length === 0) return filled;
   return [
-    ...groups,
+    ...filled,
     {
       id: `subgroup:${groupId}:other`,
       label: tr(NAV_LABELS.other),
@@ -273,13 +285,22 @@ function buildShowcaseNavigation(locale: LocaleId): readonly NavEntry[] {
   ];
 }
 
+export interface DocsNavigationOptions {
+  showcase?: boolean;
+  /** Qué componentes salen; una familia que se queda sin ninguno no se pinta. */
+  filter?: ComponentFilter;
+  /** El control que va junto al rótulo «Componentes». */
+  componentsAction?: ReactNode;
+}
+
 /**
  * El árbol: Inicio, las guías de arranque, los fundamentos agrupados en un
  * acordeón, los patrones y cada familia de componentes en el suyo. El primer hijo de cada familia abre su página de
  * resumen, que de otro modo quedaría sin puerta de entrada: en este modelo
  * una raíz con hijos despliega en vez de navegar.
  */
-export function buildDocsNavigation(locale: LocaleId, options: { showcase?: boolean } = {}): readonly NavEntry[] {
+export function buildDocsNavigation(locale: LocaleId, options: DocsNavigationOptions = {}): readonly NavEntry[] {
+  const { filter = "all", componentsAction } = options;
   if (options.showcase) return buildShowcaseNavigation(locale);
   const tr = <T,>(value: Parameters<typeof resolveLocalized<T>>[0]) => resolveLocalized(value, locale);
   return [
@@ -302,9 +323,9 @@ export function buildDocsNavigation(locale: LocaleId, options: { showcase?: bool
 
     guideSectionEntry("patterns", locale),
 
-    { kind: "group", label: tr(NAV_LABELS.components) },
+    { kind: "group", label: tr(NAV_LABELS.components), action: componentsAction },
     ...DOC_GROUPS.flatMap<NavEntry>((group) => {
-      const entries = entriesByGroup(group.id);
+      const entries = piecesOfGroup(group.id, filter);
       if (entries.length === 0) return [];
 
       const subcategories = GROUP_SUBCATEGORIES[group.id];
@@ -315,6 +336,7 @@ export function buildDocsNavigation(locale: LocaleId, options: { showcase?: bool
             label: entry.name,
             description: tr(entry.description),
             path: routeToHash({ kind: "component", id: entry.id }),
+            ...platformBadge(entry.id, locale),
           }));
 
       return [
@@ -328,19 +350,6 @@ export function buildDocsNavigation(locale: LocaleId, options: { showcase?: bool
         },
       ];
     }),
-
-    {
-      kind: "item",
-      id: `section:${MOBILE_ONLY_GROUP.id}`,
-      label: tr(MOBILE_ONLY_GROUP.label),
-      icon: Smartphone,
-      children: MOBILE_ONLY_PIECES.map((piece) => ({
-        id: `component:${piece.id}`,
-        label: piece.name,
-        description: tr(piece.description),
-        path: routeToHash({ kind: "component", id: piece.id }),
-      })),
-    },
   ];
 }
 

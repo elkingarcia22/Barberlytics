@@ -37,7 +37,7 @@ export function VariantsShowcase({ items, label, stage }: { items: DocVisualItem
                   isActive ? "bg-primary text-primary-foreground" : "text-text-secondary hover:bg-muted hover:text-text-primary"
                 )}
               >
-                <span className={cn("font-mono text-[11px]", isActive ? "text-primary-foreground/80" : "text-text-muted")}>0{position + 1}</span>
+                <span className={cn("font-mono text-[11px]", isActive ? "text-primary-foreground" : "text-text-muted")}>0{position + 1}</span>
                 {item.label}
               </button>
             );

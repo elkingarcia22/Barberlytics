@@ -22,29 +22,15 @@ interface GuideDeckProps {
   onActive?: (id: string) => void;
   assembled?: boolean;
   result?: React.ReactNode;
-  view?: keyof typeof VIEWS;
 }
 
-/**
- * Desde dónde se mira la pila. `front`: casi de frente, las láminas avanzan hacia la izquierda.
- * `file`: desde arriba y el otro lado, como un fichero abierto que avanza hacia la derecha.
- * `step` es cuánto baja y cuánto se acerca cada lámina; `--deck-open`, lo que se separan por delante de la activa.
- */
-const VIEWS = {
-  front: {
-    transform: "translateY(-18px) rotateX(-10deg) rotateY(-24deg)",
-    step: "[--deck-y:38px] [--deck-z:44px] [--deck-open:8px] sm:[--deck-y:43px] sm:[--deck-z:70px] sm:[--deck-open:12px]",
-  },
-  file: {
-    transform: "translate(-10px, -12px) scale(0.92) rotateX(-22deg) rotateY(36deg)",
-    step: "[--deck-y:32px] [--deck-z:34px] [--deck-open:8px] sm:[--deck-y:28px] sm:[--deck-z:60px] sm:[--deck-open:12px]",
-  },
-} as const;
-
+/** Cuánto baja y cuánto se acerca cada lámina; `--deck-open` es lo que se separan por delante de la activa. */
+const STEP_VARS = "[--deck-y:38px] [--deck-z:44px] [--deck-open:8px] sm:[--deck-y:43px] sm:[--deck-z:70px] sm:[--deck-open:12px]";
+const VIEW = "translateY(-18px) rotateX(-10deg) rotateY(-24deg)";
 const ASSEMBLED_Z = 3;
 const STAGGER_MS = 40;
 
-export function GuideDeck({ layers, active, onActive, assembled = false, result, view = "front" }: GuideDeckProps) {
+export function GuideDeck({ layers, active, onActive, assembled = false, result }: GuideDeckProps) {
   const reduced = useReducedMotion();
   const activeIndex = layers.findIndex((layer) => layer.id === active);
   const middle = (layers.length - 1) / 2;
@@ -56,11 +42,11 @@ export function GuideDeck({ layers, active, onActive, assembled = false, result,
   };
 
   return (
-    <div className={cn("relative flex h-[500px] items-center justify-center overflow-hidden rounded-[2rem] border border-border/60 bg-surface [perspective:1400px] max-sm:h-[440px]", VIEWS[view].step)}>
+    <div className={cn("relative flex h-[500px] items-center justify-center overflow-hidden rounded-[2rem] border border-border/60 bg-surface [perspective:1400px] max-sm:h-[440px]", STEP_VARS)}>
       <span aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_40%_70%,hsl(var(--primary)/0.14),transparent_60%)]" />
       <div
         className={cn("relative h-[136px] w-[220px] [transform-style:preserve-3d] transition-transform duration-700 ease-out-expo sm:h-[144px] sm:w-[320px]", reduced && "transition-none")}
-        style={{ transform: assembled ? "scale(1.15)" : VIEWS[view].transform }}
+        style={{ transform: assembled ? "scale(1.15)" : VIEW }}
       >
         {layers.map((layer, index) => {
           const isActive = index === activeIndex && !assembled;

@@ -24,18 +24,22 @@ export function writePersonalTimeFormat(value: PersonalTimeFormat): boolean {
   try {
     if (value === "business") window.localStorage.removeItem(STORAGE_KEY);
     else window.localStorage.setItem(STORAGE_KEY, value);
+    listeners.forEach((listener) => listener());
     return true;
   } catch {
     return false;
   }
 }
 
+/** Quien muestra horas se entera del cambio sin recargar. */
+const listeners = new Set<() => void>();
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => void listeners.delete(listener);
+}
+
 /** El formato propio y cómo cambiarlo; el cambio se recuerda entre visitas. */
 export function usePersonalTimeFormat(): [PersonalTimeFormat, (value: PersonalTimeFormat) => boolean] {
-  const [value, setValue] = React.useState<PersonalTimeFormat>(readPersonalTimeFormat);
-  const update = React.useCallback((next: PersonalTimeFormat) => {
-    setValue(next);
-    return writePersonalTimeFormat(next);
-  }, []);
-  return [value, update];
+  const value = React.useSyncExternalStore(subscribe, readPersonalTimeFormat, readPersonalTimeFormat);
+  return [value, writePersonalTimeFormat];
 }

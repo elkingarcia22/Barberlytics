@@ -36,12 +36,14 @@ export interface TaskCardProps {
   summary?: { label: string; value: string; quiet?: boolean; testId?: string } | null
   /** El único botón principal. Sin él, el panel solo se lee. */
   action?: TaskAction | null
+  /** Otra forma de terminar lo mismo («Agendar y cobrar»), debajo del principal y con menos peso. */
+  secondary?: Omit<TaskAction, "variant"> | null
   testId?: string
   children?: React.ReactNode
 }
 
 /** La tarea sin su panel: la tarjeta con lo que va quedando, las preguntas y el botón fijo al pie. Para un panel que ya existe. */
-export function TaskCard({ head, tone, summary, action, testId, children }: TaskCardProps) {
+export function TaskCard({ head, tone, summary, action, secondary, testId, children }: TaskCardProps) {
   return (
     <PanelCard tone={tone} testId={testId}>
       <PanelCardHead eyebrow={head.eyebrow} title={head.title} lead={head.lead} aside={head.aside} />
@@ -62,6 +64,12 @@ export function TaskCard({ head, tone, summary, action, testId, children }: Task
             <Button type="button" size="lg" variant={action.variant} className="w-full max-lg:h-auto max-lg:min-h-12 max-lg:whitespace-normal max-lg:py-2" onClick={action.onClick} disabled={action.disabled || action.pending} data-testid={action.testId}>
               {action.pending ? <Spinner /> : action.icon}
               {action.label}
+            </Button>
+          )}
+          {secondary && (
+            <Button type="button" size="lg" variant="outline" className="w-full max-lg:h-auto max-lg:min-h-12 max-lg:whitespace-normal max-lg:py-2" onClick={secondary.onClick} disabled={secondary.disabled || secondary.pending} data-testid={secondary.testId}>
+              {secondary.pending ? <Spinner /> : secondary.icon}
+              {secondary.label}
             </Button>
           )}
         </PanelFooter>

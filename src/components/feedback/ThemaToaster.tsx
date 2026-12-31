@@ -9,6 +9,14 @@ import { useCompactViewport } from "@/lib/viewport"
  */
 const DEFAULT_TOP_OFFSET_PX = 76
 
+/** El modo lo pone una clase en `<html>`: se lee de ahí y se sigue cuando otro la cambia. */
+const currentTheme = (): "light" | "dark" => (document.documentElement.classList.contains("dark") ? "dark" : "light")
+const subscribeToTheme = (onChange: () => void) => {
+  const observer = new MutationObserver(onChange)
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] })
+  return () => observer.disconnect()
+}
+
 /**
  * ThemaToaster
  *
@@ -42,34 +50,11 @@ export function ThemaToaster({
    * clear the app header. */
   topOffset?: number
 }) {
-  const [theme, setTheme] = React.useState<"light" | "dark">("light")
+  const theme = React.useSyncExternalStore(subscribeToTheme, currentTheme, () => "light" as const)
   // Below 1024 px the web follows the app: centered on top and dismissed upwards, clear of the
   // bottom tab bar and the thumb.
   const compact = useCompactViewport()
   const resolvedPosition = position ?? (compact ? "top-center" : "top-right")
-
-  React.useEffect(() => {
-    // Initial check
-    const isDark = document.documentElement.classList.contains("dark")
-    setTheme(isDark ? "dark" : "light")
-
-    // Observer to react to manual theme changes elsewhere in the shell
-    const observer = new MutationObserver((mutations) => {
-      mutations.forEach((mutation) => {
-        if (mutation.type === "attributes" && mutation.attributeName === "class") {
-          const isDarkNow = document.documentElement.classList.contains("dark")
-          setTheme(isDarkNow ? "dark" : "light")
-        }
-      })
-    })
-
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["class"]
-    })
-
-    return () => observer.disconnect()
-  }, [])
 
   return (
     <SonnerToaster

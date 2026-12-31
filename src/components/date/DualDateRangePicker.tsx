@@ -1,4 +1,5 @@
 import * as React from "react";
+import { Popover as PopoverPrimitive } from "radix-ui";
 import { CalendarIcon } from "@/icons/glyphs/CalendarIcon";
 import { ArrowRight } from "@/icons/glyphs/ArrowRight";
 
@@ -11,7 +12,6 @@ import { Calendar } from "@/components/ui/calendar";
 import {
   Popover,
   PopoverContent,
-  PopoverTrigger,
 } from "@/components/ui/popover";
 import { isValidDate } from "./dateUtils";
 
@@ -240,6 +240,8 @@ export const DualDateRangePicker = React.forwardRef<
 
   const hasStart = !!tempFrom;
   const hasEnd = !!tempTo;
+  const startText = tempFrom ? formatFlightDate(tempFrom, intlLocale) : (startPlaceholder ?? t("date.select"));
+  const endText = tempTo ? formatFlightDate(tempTo, intlLocale) : (endPlaceholder ?? t("date.select"));
   const canApply = hasStart && hasEnd;
 
   const [transitionEnabled, setTransitionEnabled] = React.useState(false);
@@ -266,20 +268,24 @@ export const DualDateRangePicker = React.forwardRef<
   return (
     <div ref={ref} className={cn("flex flex-col gap-1.5 w-full", className)}>
       <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
+        {/* Cada fecha tiene su botón: el conjunto solo ancla el globo. Es el ancla de Radix y no `PopoverAnchor`,
+            que dejaría de abrirse como hoja en pantalla chica. */}
+        <PopoverPrimitive.Anchor asChild>
           <div className="grid gap-4 sm:grid-cols-2 w-full">
             {/* Input Fecha de Inicio */}
             <div className="flex flex-col gap-1.5">
-              <span className="text-[13px] font-semibold text-text-primary">
+              <span className="text-ui font-semibold text-text-primary">
                 {startLabel ?? t("date.start")}
               </span>
               <button
                 type="button"
                 onClick={handleOpenStart}
                 disabled={disabled}
-                aria-label={startLabel ?? t("date.start")}
+                aria-label={`${startLabel ?? t("date.start")}: ${startText}`}
+                aria-haspopup="dialog"
+                aria-expanded={open && activeStep === "start"}
                 className={cn(
-                  "relative flex h-10 w-full items-center gap-2.5 rounded-lg border bg-surface px-3.5 text-left text-[13px] transition-all",
+                  "relative flex h-10 w-full items-center gap-2.5 rounded-lg border bg-surface px-3.5 text-left text-ui transition",
                   open && activeStep === "start"
                     ? "border-primary ring-2 ring-primary/20 bg-primary/[0.03] shadow-card"
                     : "border-border hover:border-primary/30",
@@ -296,11 +302,11 @@ export const DualDateRangePicker = React.forwardRef<
                 />
                 <span
                   className={cn(
-                    "truncate font-medium text-[13px]",
-                    hasStart ? "text-text-primary" : "text-muted-foreground/70"
+                    "truncate font-medium text-ui",
+                    hasStart ? "text-text-primary" : "text-muted-foreground"
                   )}
                 >
-                  {hasStart ? formatFlightDate(tempFrom, intlLocale) : (startPlaceholder ?? t("date.select"))}
+                  {startText}
                 </span>
 
                 {/* Subtle active indicator dot */}
@@ -309,22 +315,24 @@ export const DualDateRangePicker = React.forwardRef<
                 )}
               </button>
               {startError && (
-                <span className="text-[12px] text-destructive">{startError}</span>
+                <span className="text-label text-destructive">{startError}</span>
               )}
             </div>
 
             {/* Input Fecha de Cierre */}
             <div className="flex flex-col gap-1.5">
-              <span className="text-[13px] font-semibold text-text-primary">
+              <span className="text-ui font-semibold text-text-primary">
                 {endLabel ?? t("date.end")}
               </span>
               <button
                 type="button"
                 onClick={handleOpenEnd}
                 disabled={disabled}
-                aria-label={endLabel ?? t("date.end")}
+                aria-label={`${endLabel ?? t("date.end")}: ${endText}`}
+                aria-haspopup="dialog"
+                aria-expanded={open && activeStep === "end"}
                 className={cn(
-                  "relative flex h-10 w-full items-center gap-2.5 rounded-lg border bg-surface px-3.5 text-left text-[13px] transition-all",
+                  "relative flex h-10 w-full items-center gap-2.5 rounded-lg border bg-surface px-3.5 text-left text-ui transition",
                   open && activeStep === "end"
                     ? "border-primary ring-2 ring-primary/20 bg-primary/[0.03] shadow-card"
                     : "border-border hover:border-primary/30",
@@ -341,11 +349,11 @@ export const DualDateRangePicker = React.forwardRef<
                 />
                 <span
                   className={cn(
-                    "truncate font-medium text-[13px]",
-                    hasEnd ? "text-text-primary" : "text-muted-foreground/70"
+                    "truncate font-medium text-ui",
+                    hasEnd ? "text-text-primary" : "text-muted-foreground"
                   )}
                 >
-                  {hasEnd ? formatFlightDate(tempTo, intlLocale) : (endPlaceholder ?? t("date.select"))}
+                  {endText}
                 </span>
 
                 {/* Subtle active indicator dot */}
@@ -354,14 +362,15 @@ export const DualDateRangePicker = React.forwardRef<
                 )}
               </button>
               {endError && (
-                <span className="text-[12px] text-destructive">{endError}</span>
+                <span className="text-label text-destructive">{endError}</span>
               )}
             </div>
           </div>
-        </PopoverTrigger>
+        </PopoverPrimitive.Anchor>
 
         <PopoverContent
-          className="w-[var(--radix-popover-trigger-width)] p-0 bg-transparent border-none shadow-none z-50 data-open:animate-in data-open:fade-in data-open:slide-in-from-top-2 data-open:zoom-in-100 data-open:duration-200 data-open:[animation-timing-function:ease-out]"
+          sheetTitle={activeStep === "start" ? (startLabel ?? t("date.start")) : (endLabel ?? t("date.end"))}
+          className="w-[var(--radix-popover-trigger-width)] p-0 bg-transparent border-none shadow-none z-popover data-open:animate-in data-open:fade-in data-open:slide-in-from-top-2 data-open:zoom-in-100 data-open:duration-moderate data-open:[animation-timing-function:ease-out]"
           align="start"
           sideOffset={8}
           onPointerDownOutside={(e) => {
@@ -378,7 +387,7 @@ export const DualDateRangePicker = React.forwardRef<
           <div
             className={cn(
               "w-max rounded-2xl border border-border bg-popover shadow-[0_12px_40px_rgb(0,0,0,0.18)] overflow-hidden origin-top flex flex-col max-h-[var(--radix-popover-content-available-height)]",
-              transitionEnabled && "transition-transform duration-500 ease-in-out"
+              transitionEnabled && "transition-transform duration-slow ease-in-out"
             )}
             style={{
               transform: renderedStep === "start" ? "translateX(0)" : "translateX(calc(var(--radix-popover-trigger-width) - 100%))"
@@ -391,14 +400,14 @@ export const DualDateRangePicker = React.forwardRef<
                   type="button"
                   onClick={() => setActiveStep("start")}
                   className={cn(
-                    "flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition-all cursor-pointer",
+                    "flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition cursor-pointer",
                     activeStep === "start"
                       ? "bg-surface text-primary shadow-card ring-1 ring-border font-bold"
                       : "text-muted-foreground hover:text-text-primary hover:bg-surface"
                   )}
                 >
                   <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-                  <span>Inicio:</span>
+                  <span>{t("date.startShort")}</span>
                   <span className={cn(hasStart ? "text-text-primary" : "text-muted-foreground italic")}>
                     {hasStart ? formatFlightDate(tempFrom, intlLocale) : t("date.undefined")}
                   </span>
@@ -410,21 +419,21 @@ export const DualDateRangePicker = React.forwardRef<
                   type="button"
                   onClick={() => setActiveStep("end")}
                   className={cn(
-                    "flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition-all cursor-pointer",
+                    "flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition cursor-pointer",
                     activeStep === "end"
                       ? "bg-surface text-primary shadow-card ring-1 ring-border font-bold"
                       : "text-muted-foreground hover:text-text-primary hover:bg-surface"
                   )}
                 >
                   <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-                  <span>Cierre:</span>
+                  <span>{t("date.endShort")}</span>
                   <span className={cn(hasEnd ? "text-text-primary" : "text-muted-foreground italic")}>
                     {hasEnd ? formatFlightDate(tempTo, intlLocale) : t("date.undefined")}
                   </span>
                 </button>
               </div>
 
-              <div className="ml-auto text-[11px] font-medium text-muted-foreground pl-6 pr-2">
+              <div className="ml-auto text-caption font-medium text-muted-foreground pl-6 pr-2">
                 {activeStep === "start" ? t("date.selectStart") : (hasEnd ? "" : t("date.selectEnd"))}
               </div>
             </div>
@@ -455,7 +464,7 @@ export const DualDateRangePicker = React.forwardRef<
                   setHoverDate(day);
                 }
               }}
-              disabled={(date: any) => {
+              disabled={(date: Date) => {
                 if (minDate && date < minDate) return true;
                 if (maxDate && date > maxDate) return true;
                 return false;
@@ -469,7 +478,7 @@ export const DualDateRangePicker = React.forwardRef<
             <button
               type="button"
               onClick={handleClear}
-              className="tap-target text-[13px] font-semibold text-text-secondary hover:text-text-primary transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm cursor-pointer"
+              className="tap-target text-ui font-semibold text-text-secondary hover:text-text-primary transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm cursor-pointer"
             >
               {t("date.clear")}
             </button>
@@ -480,7 +489,7 @@ export const DualDateRangePicker = React.forwardRef<
                 onClick={handleApply}
                 disabled={!canApply}
                 className={cn(
-                  "flex h-9 items-center justify-center rounded-full bg-primary px-5 text-[13px] font-bold text-primary-foreground shadow-card transition-all",
+                  "flex h-9 items-center justify-center rounded-full bg-primary px-5 text-ui font-bold text-primary-foreground shadow-card transition",
                   canApply
                     ? "hover:brightness-110 active:scale-95 cursor-pointer"
                     : "opacity-40 cursor-not-allowed"

@@ -97,6 +97,13 @@ export const separatorEntry = defineEntry({
     { name: "decorative", type: "boolean", default: "true", description: "Si es decorativa se oculta a lectores de pantalla; con `false` se anuncia como separador." },
     { name: "className", type: "string", description: "Márgenes (`my-4`, `mx-2`) o color alternativo." },
   ],
+  choose: {
+    when: ["Dos bloques necesitan una línea porque el espacio en blanco no basta."],
+    instead: [
+      { need: "Separa secciones de una portada con un gesto de marca", use: "cut-line" },
+      { need: "El bloque nuevo lleva título", use: "section-header" },
+    ],
+  },
   guidelines: {
     do: ["Añade el margen desde fuera (`my-*`, `mx-*`).", "Pon `decorative={false}` cuando separa secciones con sentido semántico."],
     dont: ["No apiles separadores entre cada elemento de una lista densa; usa bordes en los ítems.", "No la uses como línea de énfasis o decoración de color."],

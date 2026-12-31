@@ -109,7 +109,7 @@ function ServicePickerOverlay({ open, onOpenChange, initial, onApply }: ServiceP
       <div className="flex min-w-0 flex-1 flex-col" aria-live="polite">
         {picked.length > 0 ? (
           <>
-            <Text size="xs" tone="muted">
+            <Text size="ui" tone="muted">
               {t("booking.services.selected", { count: picked.length, minutes: itemDuration(picked, catalog) })}
             </Text>
             <Text weight="semibold" tabular>
@@ -175,7 +175,7 @@ const ServicePickerList = React.forwardRef<HTMLDivElement, ServicePickerListProp
                       {service.popular && <Badge variant="secondary">{t("booking.services.popular")}</Badge>}
                       {service.isCombo && <Badge variant="outline">{t("booking.services.combo")}</Badge>}
                     </span>
-                    <Text as="span" size="xs" tone="muted" tabular>
+                    <Text as="span" size="ui" tone="muted" tabular>
                       {minutes} · <span className="font-medium text-text-primary">{price}</span>
                     </Text>
                   </PickerRow>

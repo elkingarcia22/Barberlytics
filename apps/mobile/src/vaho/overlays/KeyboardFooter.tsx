@@ -5,6 +5,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { cn } from "~/vaho/utils";
 
+import { FooterHeightContext } from "./footerHeight";
+
 /**
  * KeyboardFooter (ola A, solo móvil): el pie con la acción principal que sube con el teclado, así
  * «Guardar» se toca sin cerrarlo. Sigue al teclado cuadro a cuadro con `KeyboardStickyView` de
@@ -27,12 +29,15 @@ const MIN_BOTTOM = 12;
 
 export function KeyboardFooter({ children, safeArea = true, offset = 0, className }: KeyboardFooterProps) {
   const insets = useSafeAreaInsets();
+  const onHeight = React.useContext(FooterHeightContext);
+  // Un pie que se quita deja de tapar.
+  React.useEffect(() => () => onHeight?.(0), [onHeight]);
   const bottomInset = safeArea ? Math.max(insets.bottom, MIN_BOTTOM) : 0;
   // Con el teclado abierto, la zona segura ya no está a la vista: el pie baja lo que la reservaba,
   // menos el aire que separa el botón del teclado.
   return (
     <KeyboardStickyView offset={{ closed: 0, opened: Math.max(0, bottomInset - MIN_BOTTOM) + offset }}>
-      <View style={{ paddingBottom: bottomInset }} className={cn("gap-2 border-t border-border/60 bg-background px-page pt-3", className)}>
+      <View onLayout={onHeight ? (event) => onHeight(event.nativeEvent.layout.height) : undefined} style={{ paddingBottom: bottomInset }} className={cn("gap-2 border-t border-border/60 bg-background px-page pt-3", className)}>
         {children}
       </View>
     </KeyboardStickyView>

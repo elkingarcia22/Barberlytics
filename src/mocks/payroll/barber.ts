@@ -5,7 +5,7 @@ import { peekAppointmentsOn } from "../calendar/handlers";
 import { dateKey } from "../calendar/seed";
 import { branchNow } from "../settings/branchRules";
 import { memberName } from "../team/seed";
-import { cycleWindow } from "./compute";
+import { cycleSettings, cycleWindow } from "./compute";
 import { periodPayroll } from "./handlers";
 import type { MockMemberGoal, MockPayDispute } from "./state";
 import { mockLatency } from "../latency";
@@ -56,7 +56,7 @@ export function rentStatement(branchId: string, memberId: string, cycles: number
   const windows: { from: string; to: string }[] = [];
   let cursor = new Date(`${todayOf(branchId)}T12:00:00`);
   for (let index = 0; index < cycles; index += 1) {
-    const window = cycleWindow(cursor);
+    const window = cycleWindow(cursor, cycleSettings(branchId));
     windows.unshift({ from: dateKey(window.from), to: dateKey(window.to) });
     cursor = new Date(window.from.getTime() - DAY_MS);
   }
@@ -108,7 +108,7 @@ export function incomeCertificate(branchId: string, memberId: string, from: stri
 /** La meta del ciclo en curso y cómo va: ventas de servicios y de productos, rebooking y, en escala, cuánto falta al siguiente tramo. */
 export function goalProgress(branchId: string, memberId: string) {
   const today = todayOf(branchId);
-  const window = cycleWindow(new Date(`${today}T12:00:00`));
+  const window = cycleWindow(new Date(`${today}T12:00:00`), cycleSettings(branchId));
   const from = dateKey(window.from);
   const to = dateKey(window.to);
   const row = memberRow(branchId, memberId, from, to, false);

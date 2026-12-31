@@ -24,6 +24,16 @@ import { BarList } from "@/components/charts"
 | `onItemClick` | `(id: string) => void` |  | Con él cada fila es un botón que abre su detalle. |
 | `emptyLabel` | `string` |  | Qué decir cuando no hay filas. |
 
+## Cuándo usarlo
+
+- Se ordena de mayor a menor: lo más vendido, lo más pedido.
+
+Es otra pieza si:
+
+- Hay muchas columnas o muchas filas → `table-shell`
+- Importan los ejes y la comparación entre grupos → `bar-chart`
+- Las partes suman un total → `distribution-bar`
+
 ## Guías
 
 - Sí: Deja que la barra compare y el número informe: el valor va siempre escrito.

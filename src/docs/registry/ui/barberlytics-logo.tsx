@@ -99,6 +99,13 @@ export const barberlyticsLogoEntry = defineEntry({
     { name: "title", type: "string", default: '"Barberlytics"', description: "Nombre accesible del `role=\"img\"`." },
     { name: "...props", type: "React.SVGAttributes<SVGSVGElement>", description: "Atributos del `<svg>`, incluido `className` para el layout de afuera." },
   ],
+  choose: {
+    when: ["Se firma el producto: inicio de sesión, menú, recibos."],
+    instead: [
+      { need: "El logo se mueve mientras carga o saluda", use: "logo-motion" },
+      { need: "Es la cabecera de un producto con la marca del cliente", use: "thema-product-header" },
+    ],
+  },
   guidelines: {
     do: [
       "Colócalo en un contenedor con `text-text-primary`; sobre el cromo oscuro, `text-nav-foreground`.",

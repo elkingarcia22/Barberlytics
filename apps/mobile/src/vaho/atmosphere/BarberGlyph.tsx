@@ -30,7 +30,8 @@ const FLOAT_DEG = 1.5;
 
 export function BarberGlyph({ kind, width = "80%", rotate = 0, floating = false, opacity = 0.06 }: BarberGlyphProps) {
   const { theme } = useVahoTheme();
-  const moving = floating && !useReducedMotion();
+  const reduceMotion = useReducedMotion();
+  const moving = floating && !reduceMotion;
   const float = useSharedValue(0);
   React.useEffect(() => {
     if (!moving) {

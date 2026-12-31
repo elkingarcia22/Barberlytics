@@ -15,6 +15,9 @@ import type { PanelCardTone } from "~/vaho/panel";
 /** «3:30 p. m.», sin partirse al final de la línea. */
 export const clock = (date: Date): string => formatClock(date, DATE_LOCALE).replace(/\s/g, "\u00a0");
 
+/** «1 cita», «8 citas». */
+export const countText = (count: number): string => (count === 1 ? `${count} cita` : `${count} citas`);
+
 /** Una hora al final de una frase que ya trae su punto: «p. m.» no lleva dos. */
 export const beforePeriod = (text: string): string => text.replace(/\.$/, "");
 
@@ -37,6 +40,7 @@ export const STAGE_CARD: Readonly<Record<AppointmentStage, PanelCardTone>> = {
   paid: "success",
   noShow: "danger",
   cancelled: "danger",
+  missed: "danger",
 };
 
 export const CONFIRMATION_BADGE: Readonly<Record<ConfirmationKind, BadgeVariant>> = {
@@ -80,6 +84,7 @@ export function momentOf(appointment: Appointment, stage: AppointmentStage, ctx:
     }
     case "noShow":
     case "cancelled":
+    case "missed":
       return { title: "El hueco quedó libre", lead: "Si quiere volver, agéndale otra cita." };
   }
 }

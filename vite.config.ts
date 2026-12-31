@@ -14,6 +14,7 @@ import { POST as smsInbound } from "./api/sms/inbound"
 import * as comments from "./api/comments/index"
 import { serverFunctionsInDev } from "./server/http/devServer"
 import { runDue } from "./server/whatsapp/queue"
+import { iconLibrary } from "./scripts/lib/iconLibrary.mjs"
 import { vahoPublic } from "./scripts/lib/vahoPublic.mjs"
 
 /**
@@ -43,7 +44,8 @@ const serverFunctions = serverFunctionsInDev(
 // https://vite.dev/config/
 export default defineConfig({
   // vahoPublic: las fichas del sistema en Markdown (/llms.txt, /vaho/…), para las IA que llegan de fuera.
-  plugins: [react(), serverFunctions, vahoPublic(__dirname)],
+  // iconLibrary: el set completo de iconos, que solo pide la página de iconos de la doc.
+  plugins: [react(), serverFunctions, vahoPublic(__dirname), iconLibrary()],
   // Las copias de otras sesiones viven dentro del repo: sin esto, lo que guarda una recarga el 5195. La ruta es la
   // de esta carpeta y no un comodín: con `**/.claude/worktrees/**`, un servidor arrancado desde una copia no vería sus propios cambios.
   server: { watch: { ignored: [path.resolve(__dirname, ".claude/worktrees/**")] } },

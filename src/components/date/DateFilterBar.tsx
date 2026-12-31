@@ -59,7 +59,7 @@ export function DateFilterBar({
   return (
     <div className={cn('flex flex-wrap items-center gap-3', className)}>
       <div className="flex flex-col gap-1">
-        <label id={modeId} className={cn('text-[10px] font-bold uppercase tracking-wider text-muted-foreground', disabled && 'opacity-50')}>
+        <label id={modeId} className={cn('text-micro font-bold uppercase tracking-wider text-muted-foreground', disabled && 'opacity-50')}>
           {t('date.filterMode')}
         </label>
         <Select
@@ -79,12 +79,13 @@ export function DateFilterBar({
       </div>
 
       <div className="flex flex-col gap-1 min-w-[180px]">
-        <label id={valueId} className={cn('text-[10px] font-bold uppercase tracking-wider text-muted-foreground', disabled && 'opacity-50')}>
+        <label id={valueId} className={cn('text-micro font-bold uppercase tracking-wider text-muted-foreground', disabled && 'opacity-50')}>
           {mode === 'period' ? t('date.selectPeriod') : mode === 'date' ? t('date.select') : t('date.selectRange')}
         </label>
         
         {mode === 'period' && (
           <PeriodSelector
+            aria-labelledby={valueId}
             value={period}
             onChange={onPeriodChange}
             disabled={disabled}

@@ -24,6 +24,8 @@ export const barberSchema = z.object({
   bookingVisible: z.boolean().optional(),
   /** Lo que cobra por cada servicio (su precio en Equipo); sin entrada, el de la carta. */
   prices: z.record(z.string(), z.number()).optional(),
+  /** Los servicios que no hace (Equipo › Servicios); sin la lista, no se sabe y no se le quita ninguno. */
+  notOffered: z.array(z.string()).optional(),
 });
 export type Barber = z.infer<typeof barberSchema>;
 
@@ -54,6 +56,10 @@ export const conductReportSchema = z.object({
 });
 export type ConductReport = z.infer<typeof conductReportSchema>;
 
+/** Alguien que viene con el cliente y no tiene celular propio. */
+export const clientGuestSchema = z.object({ id: z.string(), name: z.string(), relation: z.string() });
+export type ClientGuest = z.infer<typeof clientGuestSchema>;
+
 export const clientSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -76,11 +82,13 @@ export const clientSchema = z.object({
   onlineOnly: z.boolean().optional(),
   /** Los reportes de actitud del equipo, el más reciente primero. */
   conduct: z.array(conductReportSchema).optional(),
+  /** Sus invitados: a ellos también se les agenda, a nombre de este cliente. No viene si quien mira no los ve. */
+  guests: z.array(clientGuestSchema).optional(),
 });
 export type Client = z.infer<typeof clientSchema>;
 
 /** `taxPercent`: la tasa con la que se cobra en la sucursal del catálogo (la del artículo o la de la sucursal). */
-export const serviceSchema = z.object({ id: z.string(), name: z.string(), category: z.string(), durationMin: z.number(), price: z.number(), taxPercent: z.number().optional(), imageUrl: z.string().nullable().optional() });
+export const serviceSchema = z.object({ id: z.string(), name: z.string(), category: z.string(), durationMin: z.number(), price: z.number(), taxPercent: z.number().optional(), imageUrl: z.string().nullable().optional(), /** Su color propio; sin él, el automático. */ color: z.string().nullable().optional() });
 export type Service = z.infer<typeof serviceSchema>;
 
 export const productSchema = z.object({ id: z.string(), name: z.string(), category: z.string(), price: z.number(), taxPercent: z.number().optional(), imageUrl: z.string().nullable().optional() });
@@ -96,7 +104,7 @@ export const catalogSchema = z.object({
 });
 export type CalendarCatalog = z.infer<typeof catalogSchema>;
 
-export const appointmentStatusSchema = z.enum(["scheduled", "arrived", "seated", "paid", "no_show", "cancelled"]);
+export const appointmentStatusSchema = z.enum(["scheduled", "arrived", "seated", "paid", "no_show", "cancelled", "missed"]);
 export type AppointmentStatus = z.infer<typeof appointmentStatusSchema>;
 
 export const appointmentSourceSchema = z.enum(["internal", "online", "walkin"]);
@@ -106,7 +114,11 @@ export type RepeatRule = z.infer<typeof repeatRuleSchema>;
 export const paymentMethodSchema = z.enum(["cash", "card", "link", "mixed", "transfer"]);
 export type PaymentMethod = z.infer<typeof paymentMethodSchema>;
 
-export const historyEntrySchema = z.object({ id: z.string(), at: z.string(), actor: z.string(), event: z.string() });
+/**
+ * Una línea del historial. `change` trae el valor de antes y el de ahora, sin formato (una hora `AAAA-MM-DDTHH:mm`,
+ * minutos, un precio, un nombre); vacío, si no tenía. Las líneas viejas no lo traen.
+ */
+export const historyEntrySchema = z.object({ id: z.string(), at: z.string(), actor: z.string(), event: z.string(), change: z.object({ from: z.string(), to: z.string() }).optional() });
 export type HistoryEntry = z.infer<typeof historyEntrySchema>;
 
 export const paymentSchema = z.object({
@@ -164,7 +176,9 @@ export type OnlineSettlement = z.infer<typeof onlineSettlementSchema>;
 /** Lo devuelto de una línea de la cuenta: un servicio, un producto (vuelve al inventario) o la propina. */
 export const refundItemSchema = z.object({ kind: z.enum(["service", "product", "tip"]), id: z.string(), qty: z.number(), amount: z.number() });
 export type RefundItem = z.infer<typeof refundItemSchema>;
-export const refundSchema = z.object({ amount: z.number(), to: z.enum(["cash", "card", "credit"]), reason: z.string(), at: z.string(), by: z.string(), items: z.array(refundItemSchema).optional(), wallet: paymentSchema.shape.wallet });
+export const refundSchema = z.object({ amount: z.number(), to: z.enum(["cash", "card", "credit"]), reason: z.string(), at: z.string(), by: z.string(), items: z.array(refundItemSchema).optional(), wallet: paymentSchema.shape.wallet,
+  /** El motivo elegido de la lista; quién devolvió (`by` es quien la registró) y el número con que se busca. */
+  reasonId: z.string().optional(), givenBy: z.object({ id: z.string(), name: z.string() }).optional(), reference: z.string().optional() });
 export type Refund = z.infer<typeof refundSchema>;
 
 export const depositRequestSchema = z.object({
@@ -200,7 +214,7 @@ export const appointmentSchema = z.object({
   notes: z.string().nullable(),
   /** Fotos del corte que pidió el cliente al reservar en línea. */
   referencePhotos: z.array(z.string()).optional(),
-  /** Precios cambiados al cobrar: por servicio (en el orden de `serviceIds`) y por producto (unitario). */
+  /** Precios cambiados en la cita o al cobrar: por servicio (en el orden de `serviceIds`) y por producto (unitario). */
   servicePrices: z.array(z.number().nullable()).optional(),
   productPrices: z.record(z.string(), z.number()).optional(),
   /** Lo descontado al cobrar (en dinero, antes de impuestos). */
@@ -213,6 +227,8 @@ export const appointmentSchema = z.object({
   /** El anticipo pedido desde la cita (`POST /appointments/:id/deposit`): al pagarse pasa a `online.paid`. */
   depositRequest: depositRequestSchema.nullable().optional(),
   refunds: z.array(refundSchema.extend({ id: z.string() })).optional(),
+  /** Al cancelar se decidió no devolver lo pagado por adelantado: cuánto, cuándo y quién. */
+  prepaidKept: z.object({ amount: z.number(), at: z.string(), by: z.string() }).nullable().optional(),
   /** Si el cliente confirmó que viene (por el enlace del mensaje o porque recepción lo marcó); sin él, sin confirmar. */
   confirmation: z.object({ status: z.enum(["confirmed", "declined", "reschedule_requested"]), at: z.string(), via: z.enum(["link", "reception", "whatsapp"]) }).nullable().optional(),
   /** Riesgo de que no venga, por su historial (ver docs/API_CONTRACT.md). */
@@ -222,19 +238,36 @@ export const appointmentSchema = z.object({
     .object({ level: z.enum(["low", "medium", "high"]), probability: z.number(), reasons: z.array(z.enum(["pastNoShows", "cancels", "newClient", "farAhead", "unconfirmed", "prepaid", "confirmed"])) })
     .nullable()
     .optional(),
+  /** `last_minute`: se canceló con menos aviso del que pide la barbería. */
+  cancellationType: z.enum(["last_minute"]).nullable().optional(),
   /**
    * Las citas enlazadas comparten este id: las que salieron de un mismo
    * agendamiento (varias personas o varias citas de una vez) o las que se
    * enlazaron a mano. `null` o sin él, va suelta.
    */
   linkId: z.string().nullable().optional(),
+  /** Para qué invitado del cliente es; sin él, para el titular. */
+  guestId: z.string().nullable().optional(),
+  guestName: z.string().nullable().optional(),
 });
 export type Appointment = z.infer<typeof appointmentSchema>;
 
 export const blockCategorySchema = z.enum(["sick", "vacation", "holiday", "lunch", "meeting", "business", "personal"]);
 export type BlockCategory = z.infer<typeof blockCategorySchema>;
-export const blockRepeatSchema = z.enum(["none", "daily", "weekly", "monthly"]);
+export const blockRepeatSchema = z.enum(["none", "daily", "weekly", "monthly", "custom"]);
 export type BlockRepeat = z.infer<typeof blockRepeatSchema>;
+
+/** Un día de la semana de un bloqueo personalizado (0 domingo … 6 sábado) con sus horas. */
+export const blockDaySchema = z.object({ weekday: z.number().int().min(0).max(6), startTime: z.string(), endTime: z.string() });
+export type BlockDay = z.infer<typeof blockDaySchema>;
+
+/** En una serie, a qué días va un cambio: solo al que se tocó, o a ese y los que siguen. */
+export type BlockScope = "one" | "following";
+export interface BlockOccurrence {
+  scope: BlockScope;
+  /** El día que se tocó (AAAA-MM-DD). */
+  on: string;
+}
 
 export const timeBlockSchema = z.object({
   id: z.string(),
@@ -247,6 +280,12 @@ export const timeBlockSchema = z.object({
   startTime: z.string(),
   endTime: z.string(),
   description: z.string().nullable(),
+  /** Con repetición personalizada: qué días de la semana y a qué horas cada uno. */
+  days: z.array(blockDaySchema).optional(),
+  /** Los días que se saltan: los que se cambiaron o quitaron sueltos de la serie. */
+  skipDates: z.array(z.string()).optional(),
+  /** Se puede reservar en línea durante el bloqueo. */
+  allowBooking: z.boolean().optional(),
   /** Pendiente de aprobar (lo puso un barbero con la aprobación encendida); sin él, aprobado. */
   status: z.literal("pending").optional(),
   requestedBy: z.string().optional(),
@@ -259,6 +298,8 @@ export const calendarDaySchema = z.object({
   blocks: z.array(timeBlockSchema),
   /** Las franjas de cada barbero ese día, con las excepciones de la semana ya aplicadas. */
   hours: z.record(z.string(), z.array(workingRangeSchema)).optional(),
+  /** Qué tan lleno está el día frente al tope de «precio por alta demanda» (de 0 a 1); `high`, ya lo pasó y el aumento aplica. */
+  occupancy: z.object({ level: z.number(), threshold: z.number(), high: z.boolean() }).optional(),
 });
 export type CalendarDay = z.infer<typeof calendarDaySchema>;
 
@@ -268,7 +309,7 @@ export interface TargetDay {
   date: Date;
 }
 
-export const monthDaySchema = z.object({ date: z.string(), occupancy: z.number().nullable(), count: z.number() });
+export const monthDaySchema = z.object({ date: z.string(), occupancy: z.number().nullable(), count: z.number(), /** Lo marca el servidor: el día pide atención. */ alert: z.boolean().optional() });
 export const calendarMonthSchema = z.object({ month: z.string(), days: z.array(monthDaySchema) });
 
 /** Las citas de un rango de días, del más antiguo al más nuevo: de ahí sale el buscador. */
@@ -290,14 +331,20 @@ export const dayRhythmSchema = z.object({
 });
 export type DayRhythm = z.infer<typeof dayRhythmSchema>;
 
+/** La franja en que puede quien espera: la misma que ofrece la reserva en línea. */
+export const waitlistWindowSchema = z.enum(["morning", "afternoon", "evening", "any"]);
+export type WaitlistWindow = z.infer<typeof waitlistWindowSchema>;
+
 export const waitlistEntrySchema = z.object({
   id: z.string(),
   branchId: z.string(),
   clientId: z.string(),
   serviceId: z.string(),
   barberId: z.string().nullable(),
-  slots: z.array(z.object({ date: z.string(), time: z.string() })),
+  slots: z.array(z.object({ date: z.string(), window: waitlistWindowSchema })),
   createdAt: z.string(),
+  /** El hueco que se le ofreció y hasta cuándo puede tomarlo, mientras siga vigente. */
+  offer: z.object({ start: z.string(), expiresAt: z.string() }).nullable().optional(),
 });
 export type WaitlistEntry = z.infer<typeof waitlistEntrySchema>;
 export const waitlistSchema = z.object({ items: z.array(waitlistEntrySchema) });
@@ -323,27 +370,56 @@ export const appointmentInputSchema = z.object({
   start: z.string().min(16, "Elige fecha y hora"),
   walkIn: z.boolean(),
   repeat: repeatRuleSchema,
+  /** Hasta qué día se repite, «AAAA-MM-DD» (incluido). */
+  repeatUntil: z.string().optional(),
   requestedBarberId: z.string().nullable().optional(),
+  /** El invitado del cliente al que se atiende. */
+  guestId: z.string().nullable().optional(),
   notes: z.string().nullable().optional(),
   /** Quien agenda sin reglas (dueño, administrador, recepción, barbero de renta) puede pisar otra cita o un bloqueo. */
   force: z.boolean().optional(),
+  /** Sale de la lista de espera: al crearla, esa persona deja de esperar. */
+  waitlistId: z.string().optional(),
   /** La propuso Clipper y la persona la aprobó: queda «Clipper · nombre» en el historial. */
   actor: z.literal("clipper").optional(),
 });
 export type AppointmentInput = z.infer<typeof appointmentInputSchema>;
 
+/** Por qué se omite una fecha de una cita que se repite. */
+export const seriesProblemSchema = z.enum(["hours", "busy", "block", "resource"]);
+export type SeriesProblem = z.infer<typeof seriesProblemSchema>;
+
+/** Lo que pasaría al guardar una cita que se repite. `noHours`: el barbero no trabaja a esa hora ninguna de las fechas. */
+export const seriesPreviewSchema = z.object({
+  noHours: z.boolean(),
+  total: z.number().int(),
+  creates: z.number().int(),
+  items: z.array(z.object({ date: z.string(), problem: seriesProblemSchema.nullable() })),
+});
+export type SeriesPreview = z.infer<typeof seriesPreviewSchema>;
+export type SeriesPreviewInput = Pick<AppointmentInput, "barberId" | "serviceIds" | "start" | "repeat" | "repeatUntil">;
+
 /** Lo que la agenda cambia de la ficha del cliente, de a una cosa. */
-export type ClientRestriction = { blocked: boolean } | { onlineOnly: boolean };
+export type ClientRestriction = { blocked: true; reason: string } | { blocked: false } | { onlineOnly: boolean };
+
+/** Devolver al cliente lo que pagó por adelantado o quedárselo. */
+export type PrepaidDecision = "refund" | "keep";
 
 export interface AppointmentPatch {
   status?: AppointmentStatus;
+  /** Qué pasa con lo pagado por adelantado al cancelar (o después, si quedó sin decidir). Los barberos no lo deciden. */
+  prepaid?: PrepaidDecision;
   barberReady?: boolean;
   start?: string;
   barberId?: string;
   /** Otro cliente: solo mientras la cita sigue agendada (no ha llegado). */
   clientId?: string;
+  /** Para quién es: uno de los invitados del cliente o el titular (`null`). Cambiar de cliente lo deja en el titular. */
+  guestId?: string | null;
   durationMin?: number;
   serviceIds?: string[];
+  /** El precio acordado de cada servicio, en el orden de `serviceIds`; `null` deja el de lista. El barbero de comisión no lo cambia. */
+  servicePrices?: (number | null)[];
   notes?: string | null;
   /** Las fotos del corte (data URL, hasta 3): reemplazan las que tenía. */
   referencePhotos?: string[];
@@ -357,6 +433,20 @@ export interface AppointmentPatch {
   actor?: "assistant" | "clipper";
   /** Recepción marca que el cliente confirmó (por teléfono, en persona) o lo devuelve a sin confirmar. */
   confirmation?: "confirmed" | "pending";
+}
+
+/** Separar la cuenta: cómo está en la caja y lo que se va a la nueva. */
+export interface SplitBillInput extends Pick<CheckoutInput, "serviceIds" | "products" | "servicePrices" | "productPrices"> {
+  /** Las posiciones de `serviceIds` que se van y cuántas unidades de cada producto. */
+  move: { services: number[]; products: ProductLine[] };
+  /** Lo que se va lo hizo otro barbero. */
+  barberId?: string;
+}
+
+/** La cita original con lo que se queda y la nueva, enlazada y sin cobrar. */
+export interface SplitBillResult {
+  appointment: Appointment;
+  created: Appointment;
 }
 
 export interface CheckoutInput {
@@ -407,6 +497,8 @@ export const blockInputSchema = z.object({
   startTime: z.string().min(5, "Elige la hora de inicio"),
   endTime: z.string().min(5, "Elige la hora de cierre"),
   description: z.string().nullable(),
+  days: z.array(blockDaySchema).optional(),
+  allowBooking: z.boolean().optional(),
 });
 export type BlockInput = z.infer<typeof blockInputSchema>;
 
@@ -415,7 +507,7 @@ export interface WaitlistInput {
   clientId: string;
   serviceId: string;
   barberId: string | null;
-  slots: { date: string; time: string }[];
+  slots: { date: string; window: WaitlistWindow }[];
 }
 
 export interface SaleInput {
@@ -452,6 +544,7 @@ export const STATUS_KEYS: Record<AppointmentStatus, AppMessageKey> = {
   paid: "calendar.status.paid",
   no_show: "calendar.status.noShow",
   cancelled: "calendar.status.cancelled",
+  missed: "calendar.status.missed",
 };
 
 export const CLIENT_TYPE_KEYS: Record<ClientType, AppMessageKey> = {
@@ -487,6 +580,7 @@ export const BLOCK_REPEAT_KEYS: Record<BlockRepeat, AppMessageKey> = {
   daily: "calendar.block.repeat.daily",
   weekly: "calendar.block.repeat.weekly",
   monthly: "calendar.block.repeat.monthly",
+  custom: "calendar.block.repeat.custom",
 };
 
 export const PAYMENT_METHOD_KEYS: Record<PaymentMethod, AppMessageKey> = {

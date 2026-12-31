@@ -18,6 +18,16 @@ import { LogoMotion } from "@/components/atmosphere"
 | `label` | `string` |  | Nombre accesible. Sin él la pieza es decorativa (`aria-hidden`). |
 | `className` | `string` |  | Posición y márgenes. |
 
+## Cuándo usarlo
+
+- El logo saluda o acompaña una espera de toda la aplicación.
+
+Es otra pieza si:
+
+- Es una presentación completa → `logo-growth`
+- Carga una parte de la pantalla → `skeleton`
+- El logo va quieto → `barberlytics-logo`
+
 ## Guías
 
 - Sí: En una cabecera, `entrance` con `loop={false}`: entra una vez y se queda.

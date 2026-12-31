@@ -80,7 +80,7 @@ function AgentTurn({ turn, isOpen, engine }: { turn: ChatTurn; isOpen: boolean; 
               {turn.attachment.name}
             </Text>
             {turn.attachment.description && (
-              <Text size="xs" tone="muted" truncate>
+              <Text size="ui" tone="muted" truncate>
                 {turn.attachment.description}
               </Text>
             )}
@@ -213,7 +213,7 @@ export function ChatFlow({ headerTrailing, onFinish }: ChatFlowProps) {
                   <Heading level={6} className="truncate">
                     {t("booking.chat.title", { shop: shop.name })}
                   </Heading>
-                  <Text size="xs" tone="muted" className="flex items-center gap-1.5">
+                  <Text size="ui" tone="muted" className="flex items-center gap-1.5">
                     <span aria-hidden className="size-1.5 rounded-full bg-success" />
                     {t("booking.chat.subtitle")}
                   </Text>

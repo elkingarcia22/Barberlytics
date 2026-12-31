@@ -8,7 +8,7 @@ import type { IconName } from "@/icons/iconTypes";
 import { haptic } from "~/vaho/haptics/haptics";
 import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
 import { VahoPressable } from "~/vaho/primitives/VahoPressable";
-import { useVahoTheme } from "~/vaho/theme";
+import { useVahoTheme, type ColorName } from "~/vaho/theme";
 import { Text } from "~/vaho/typography";
 import { cn } from "~/vaho/utils";
 
@@ -35,22 +35,34 @@ export interface SwipeRowProps {
   disabled?: boolean;
   /** «Carlos Pérez, 10:30, Corte»: la fila para el lector. */
   rowLabel: string;
+  /** El registro que pinta. Una lista reutiliza la fila para otro al desplazarse: si cambia, se cierra. */
+  rowId?: string;
   onPress?: () => void;
   children: React.ReactNode;
 }
 
 /** La fila abierta de toda la app: al abrir otra, esta se cierra (como en Mail). */
-let openRow: React.RefObject<SwipeableMethods | null> | null = null;
+type RowRef = React.RefObject<SwipeableMethods | null>;
+let openRow: RowRef | null = null;
+
+function setOpenRow(row: RowRef): void {
+  if (openRow !== row) openRow?.current?.close();
+  openRow = row;
+}
+
+function forgetOpenRow(row: RowRef): void {
+  if (openRow === row) openRow = null;
+}
 
 const ACTION_WIDTH = 80;
 const MAX_PER_SIDE = 2;
 /** Fracción del ancho de la fila a partir de la cual el deslizar es completo. */
 const FULL_SWIPE_FRACTION = 0.55;
 
-const TONE: Record<NonNullable<SwipeAction["tone"]>, string> = {
-  default: "bg-text-secondary",
-  positive: "bg-success",
-  danger: "bg-destructive",
+const TONE: Record<NonNullable<SwipeAction["tone"]>, { box: string; text: string; ink: ColorName }> = {
+  default: { box: "bg-text-secondary", text: "text-background", ink: "background" },
+  positive: { box: "bg-success", text: "text-success-foreground", ink: "successForeground" },
+  danger: { box: "bg-destructive", text: "text-destructive-foreground", ink: "destructiveForeground" },
 };
 
 // Al final, en el orden declarado: la destructiva, la última, queda en el borde.
@@ -58,22 +70,26 @@ function Actions({ actions, close }: { actions: readonly SwipeAction[]; close: (
   const { theme } = useVahoTheme();
   return (
     <View className="flex-row" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-      {actions.map((action) => (
-        <VahoPressable
-          key={action.id}
-          onPress={() => {
-            close();
-            action.onPress();
-          }}
-          style={{ width: ACTION_WIDTH }}
-          className={cn("items-center justify-center gap-1", TONE[action.tone ?? "default"])}
-        >
-          <ThemaIcon name={action.icon} size="sm" color={theme.colors.primaryForeground} />
-          <Text size="xs" weight="semibold" className="text-primary-foreground" numberOfLines={1}>
-            {action.label}
-          </Text>
-        </VahoPressable>
-      ))}
+      {actions.map((action) => {
+        const tone = TONE[action.tone ?? "default"];
+        return (
+          <VahoPressable
+            key={action.id}
+            onPress={() => {
+              close();
+              action.onPress();
+            }}
+            style={{ width: ACTION_WIDTH }}
+            className={cn("items-center justify-center gap-1", tone.box)}
+            rippleColor={theme.colors[tone.ink]}
+          >
+            <ThemaIcon name={action.icon} size="sm" color={theme.colors[tone.ink]} />
+            <Text size="xs" weight="semibold" className={tone.text} numberOfLines={1}>
+              {action.label}
+            </Text>
+          </VahoPressable>
+        );
+      })}
     </View>
   );
 }
@@ -96,7 +112,7 @@ function FullSwipeWatcher({ translation, limit, onCross }: { translation: Shared
   return null;
 }
 
-export function SwipeRow({ leading = [], trailing = [], fullSwipe = false, disabled = false, rowLabel, onPress, children }: SwipeRowProps) {
+export function SwipeRow({ leading = [], trailing = [], fullSwipe = false, disabled = false, rowLabel, rowId, onPress, children }: SwipeRowProps) {
   const ref = React.useRef<SwipeableMethods>(null);
   const [width, setWidth] = React.useState(0);
   const beyond = React.useRef(false);
@@ -110,8 +126,7 @@ export function SwipeRow({ leading = [], trailing = [], fullSwipe = false, disab
 
   // Se decide al soltar: después la fila vuelve sola a su tope y ya no se sabe si se deslizó del todo.
   const onWillOpen = (direction: SwipeDirection) => {
-    if (openRow !== ref) openRow?.current?.close();
-    openRow = ref;
+    setOpenRow(ref);
     released.current = true;
     if (!fullSwipe || !beyond.current) return;
     beyond.current = false;
@@ -125,14 +140,15 @@ export function SwipeRow({ leading = [], trailing = [], fullSwipe = false, disab
   };
   const onClosed = () => {
     released.current = false;
-    if (openRow === ref) openRow = null;
+    forgetOpenRow(ref);
   };
-  // Una fila que se va de la lista no se queda como «la abierta».
-  React.useEffect(() => {
-    return () => {
-      if (openRow === ref) openRow = null;
-    };
-  }, []);
+  // Al irse la fila, o al recibir otro registro, no se queda abierta ni como «la abierta».
+  React.useLayoutEffect(() => {
+    ref.current?.reset();
+    beyond.current = false;
+    released.current = false;
+    return () => forgetOpenRow(ref);
+  }, [rowId]);
 
   const onCross = (isBeyond: boolean) => {
     if (released.current) return;

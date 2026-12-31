@@ -49,7 +49,7 @@ export function CustomerGroupsBar({ filters, onApply, canManage, list = "custome
   if (groups.isPending)
     return (
       <LoadingRegion className="mb-stack flex shrink-0 flex-wrap items-center gap-1.5">
-        <span className="mr-1 text-xs font-medium text-text-muted">{t("customers.groups.title")}</span>
+        <span className="mr-1 text-ui font-medium text-text-muted">{t("customers.groups.title")}</span>
         {GROUP_PLACEHOLDERS.map((width) => (
           <Skeleton key={width} className={cn("h-7 rounded-lg", width)} />
         ))}
@@ -75,7 +75,7 @@ export function CustomerGroupsBar({ filters, onApply, canManage, list = "custome
 
   return (
     <div role="group" aria-label={t("customers.groups.title")} className="mb-stack flex shrink-0 flex-wrap items-center gap-1.5" data-testid={testId}>
-      <span className="mr-1 text-xs font-medium text-text-muted">{t("customers.groups.title")}</span>
+      <span className="mr-1 text-ui font-medium text-text-muted">{t("customers.groups.title")}</span>
       {items.map((group) => (
         <span key={group.id} className="inline-flex items-center">
           <Button size="xs" variant={active?.id === group.id ? "default" : "outline"} aria-pressed={active?.id === group.id} onClick={() => onApply(group.filters)} className={canManage ? "rounded-r-none" : undefined}>

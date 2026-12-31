@@ -64,11 +64,26 @@ Esto manda sobre la decisión de arriba.
 
 - Las dos entregas van juntas: lectura y arrastre.
 - Un solo gesto: mantener y soltar abre las acciones, y mantener y mover arrastra. El menú del sistema en iOS no deja las dos cosas, así que sale la hoja de acciones.
-- Arrastrar solo cambia la hora, de 15 en 15 minutos. A otra persona se pasa desde «Mover», en las acciones, donde también están 15 minutos antes o después.
+- Arrastrar cambia la hora, de 15 en 15 minutos. Lado a lado también cambia de columna (29 dic 2026). «Mover», en las acciones, tiene lo mismo para el lector y para quien mira a una sola persona.
+- Al llegar a un borde con una tarjeta, la agenda corre sola (`useDragScroll`). Solo después de mover el dedo: al mantener una cita pegada al borde no se va.
+- Cambiar la duración pide sacar los tiradores desde las acciones: siempre a la vista, se tocarían al desplazar. El tirador recibe el dedo en 32 pt y dibuja 5.
+- Los bloqueos se mueven y se estiran como en la web. En una serie se pregunta si es solo ese día o también los siguientes.
+- Los huecos fuera de la jornada se tocan (`offHours`) pero no se leen: con el lector se usa «Otra hora» al crear la cita.
 - La columna de horas mide 60 pt: a 56, «12 p. m.» tocaba el borde.
 - La línea de «ahora» va detrás de las citas para no tachar su hora. El punto se ve siempre.
 - El siguiente paso de una cita («Cobrar») va en las acciones y no dentro de la tarjeta: un botón dentro de otro no se alcanza con el lector.
+- Abre en «ahora» o al empezar la jornada. Con `openAt` abre a otra hora: la de la ausencia o el bloqueo que se pidió ver.
 - No se desplaza sola al arrastrar hasta el borde. Para una hora que no se ve, se reagenda.
+
+## El equipo lado a lado (29 dic 2026)
+
+También manda sobre lo de arriba: el dueño pidió «Trabajando», «Todo el equipo» y la semana por horas como en la web.
+
+- `presets` pone «Trabajando» y «Todo el equipo» delante de las caras. Con uno elegido van todas las columnas, de 136 pt como mínimo: se ve a dos personas y el borde de la tercera.
+- Lado a lado, deslizar recorre las columnas y ya no pasa de día: el día se cambia con las flechas de la fecha.
+- Tocar una cabecera o una cara deja solo a esa persona, a lo ancho.
+- `sideBySide` hace lo mismo sin tira. Con `resource.date` es la semana de una persona: un día por columna, y abre en hoy.
+- Arrastrar sigue cambiando solo la hora, también en la semana.
 
 ## Dudas abiertas
 

@@ -29,10 +29,13 @@ import { PanelBox } from "@/components/panel";
 
 const TITLE_TONE = { default: undefined, negative: "text-destructive", positive: "text-success", warning: "text-warning" } as const;
 
+/** «10:00 a. m.» en una pieza: en un teléfono angosto el titular la partía en «a.» y «m.». */
+const unbroken = (clock: string) => clock.replace(/\s/g, "\u00a0");
+
 /** El titular del momento y su línea: «Va 12 min tarde · Llámalo o escríbele». Al lado, un estado corto si lo hay (la confirmación). */
 export function StageHeading({ model, ctx, size = "md", badge }: { model: AppointmentModel; ctx: ModelContext; size?: "md" | "lg"; badge?: React.ReactNode }) {
   const t = useAppT();
-  const title = stageTitle(model, ctx.now, t, ctx.formatMoney, (date) => formatClock(date, ctx.intl));
+  const title = stageTitle(model, ctx.now, t, ctx.formatMoney, (date) => unbroken(formatClock(date, ctx.intl)));
   return (
     <div className="flex flex-col gap-1" data-stage={model.playbook.stage} data-testid="panel-stage">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -113,6 +116,7 @@ function IconAction({ label, onClick, pressed, testId, children }: { label: stri
 
 export interface QuickTilesProps {
   model: AppointmentModel;
+  ctx: ModelContext;
   /** Cambiar la cita: abre sus campos (en su sitio o en su página, según la versión). */
   onChange: () => void;
 }
@@ -144,7 +148,7 @@ export interface Tile {
 }
 
 /** Los atajos del momento en una sola fila, como los de la reserva en línea: icono y una palabra. */
-export function QuickTiles({ model, onChange }: QuickTilesProps) {
+export function QuickTiles({ model, ctx, onChange }: QuickTilesProps) {
   const t = useAppT();
   const ids = quickActions(model);
   if (ids.length === 0) return null;
@@ -153,8 +157,8 @@ export function QuickTiles({ model, onChange }: QuickTilesProps) {
   const tiles: Record<QuickId, Tile> = {
     call: { id: "call", icon: glyph(ACTION_ICON.call), label: t("calendar.detail.call"), title: `${t("calendar.detail.call")} ${model.known?.phone ?? ""}`.trim(), href: model.href("call") ?? undefined },
     message: { id: "message", icon: glyph(ACTION_ICON.message), label: t("calendar.detail.message"), title: t("calendar.panel.write.title"), menu: writeMenu(model, t) },
-    noShow: { id: "noShow", icon: glyph(ACTION_ICON.noShow, "text-destructive"), label: t("calendar.step.noShow"), title: t("calendar.step.noShow"), confirm: (close) => <StatusConfirmContent model={model} action="noShow" onClose={close} /> },
-    cancel: { id: "cancel", icon: glyph(ACTION_ICON.cancel, "text-destructive"), label: t("calendar.step.cancel"), title: t("calendar.step.cancel"), confirm: (close) => <StatusConfirmContent model={model} action="cancel" onClose={close} /> },
+    noShow: { id: "noShow", icon: glyph(ACTION_ICON.noShow, "text-destructive"), label: t("calendar.step.noShow"), title: t("calendar.step.noShow"), confirm: (close) => <StatusConfirmContent model={model} ctx={ctx} action="noShow" onClose={close} /> },
+    cancel: { id: "cancel", icon: glyph(ACTION_ICON.cancel, "text-destructive"), label: t("calendar.step.cancel"), title: t("calendar.step.cancel"), confirm: (close) => <StatusConfirmContent model={model} ctx={ctx} action="cancel" onClose={close} /> },
     change: {
       id: "change",
       icon: glyph(ACTION_ICON.edit),

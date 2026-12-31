@@ -20,6 +20,16 @@ import { toast } from "sonner"
 | `toast.promise(promise, { loading, success, error })` | `función` |  | Encadena los tres estados en un mismo toast. |
 | `<Toaster />` | `componente` |  | El contenedor de `@/components/ui/sonner`. Ya está montado a través de ThemaToaster; no montes otro. |
 
+## Cuándo usarlo
+
+- Se ajusta la pieza que pinta los avisos breves.
+
+Es otra pieza si:
+
+- Se monta el sitio de los avisos en la aplicación → `thema-toaster`
+- El aviso tiene que quedarse en la pantalla → `alert`
+- Hay que responder antes de seguir → `alert-dialog`
+
 ## Guías
 
 - Sí: Confirma lo que acaba de ocurrir en una línea; usa la descripción para el detalle.

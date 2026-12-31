@@ -14,9 +14,9 @@ import { PlatformViewContext } from "../mobile/platformViewState";
 import { A11yChecklist, type A11yCheck } from "../pages/dos/contrastKit";
 import { GlowCard } from "../pages/dos/DosBits";
 import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "../pages/dos/DosDocLayout";
-import { findEntry } from "../registry";
+import { findEntry, findGroup } from "../registry";
 import { routeToHash } from "../router";
-import { MOBILE_ONLY_GROUP, asEntry, findMobileOnly, type MobileOnlyPiece } from "./index";
+import { APP_ONLY_LABEL, asEntry, findMobileOnly, type MobileOnlyPiece } from "./index";
 
 /**
  * La ficha de una pieza que solo existe en la app. Es el mismo molde de las demás sin el selector Web · Móvil: aquí todo
@@ -61,7 +61,7 @@ function RelatedList({ ids }: { ids: readonly string[] }) {
               <span className="min-w-0">
                 <span className="block font-heading text-lg font-bold text-text-primary">{name}</span>
                 <span className="mt-1 line-clamp-2 block text-sm text-text-secondary"><RuleText text={description} /></span>
-                <span className="mt-2 block text-xs text-text-muted">{isAppOnly ? tr(MOBILE_ONLY_GROUP.label) : "En la web y en la app"}</span>
+                <span className="mt-2 block text-xs text-text-muted">{isAppOnly ? tr(APP_ONLY_LABEL) : "En la web y en la app"}</span>
               </span>
               <ThemaIcon name="arrowRight" className="mt-1 size-4 shrink-0 text-text-muted transition-transform duration-200 group-hover/rel:translate-x-0.5 group-hover/rel:text-primary motion-reduce:transition-none" />
             </GlowCard>
@@ -110,7 +110,8 @@ export function MobileOnlyPage({ piece }: { piece: MobileOnlyPiece }) {
         lead={<RuleText text={tr(piece.description)} />}
         chips={
           <>
-            <DosChip icon={<ThemaIcon name="layers" className="size-3.5" />}>{tr(MOBILE_ONLY_GROUP.label)}</DosChip>
+            <DosChip icon={<ThemaIcon name="layers" className="size-3.5" />}>{tr(findGroup(piece.group)?.label ?? piece.group)}</DosChip>
+            <DosChip icon={<ThemaIcon name="phone" className="size-3.5" />}>{tr(APP_ONLY_LABEL)}</DosChip>
             <DosChip icon={<span className={`size-1.5 rounded-full ${entry.status === "stable" ? "bg-success" : "bg-warning"}`} />}>{entry.status === "stable" ? "Estable" : "Beta"}</DosChip>
             {piece.tags.slice(0, 2).map((tag) => <DosChip key={tag}>{tag}</DosChip>)}
           </>

@@ -244,7 +244,7 @@ function WorkHoursBody({ date, ownBarberId, focusBarberId, onOpenAppointment, on
 /** Las horas de un turno, en la pastilla que usan los demás paneles para las duraciones. */
 function HoursChip({ value }: { value: string }) {
   const t = useAppT();
-  return <span className="rounded-sm bg-muted px-1 text-xs font-semibold tabular-nums text-text-secondary">{t("hours.drawer.hoursShort", { hours: value })}</span>;
+  return <span className="rounded-sm bg-muted px-1 text-ui font-semibold tabular-nums text-text-secondary">{t("hours.drawer.hoursShort", { hours: value })}</span>;
 }
 
 /** «Solo este día» si el turno es un cambio de esa fecha; el festivo o cierre, si lo hay. */

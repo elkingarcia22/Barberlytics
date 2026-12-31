@@ -13,7 +13,7 @@ export interface TicketCardProps {
   /** El talón: la fecha, la hora. El lector lo salta; el cuerpo tiene que decir lo mismo. */
   stub: React.ReactNode;
   tone?: "brand" | "neutral";
-  accessibilityLabel?: string;
+  "aria-label"?: string;
   children: React.ReactNode;
 }
 
@@ -32,7 +32,7 @@ export function ticketPaths(w: number, h: number): { outline: string; stub: stri
   };
 }
 
-export function TicketCard({ stub, tone = "brand", accessibilityLabel, children }: TicketCardProps) {
+export function TicketCard({ stub, tone = "brand", "aria-label": accessibilityLabel, children }: TicketCardProps) {
   const { theme } = useVahoTheme();
   const [size, setSize] = React.useState({ width: 0, height: 0 });
   const onLayout = (event: LayoutChangeEvent) => {

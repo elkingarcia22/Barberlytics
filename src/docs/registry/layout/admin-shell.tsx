@@ -60,7 +60,7 @@ function AppScreenDemo() {
   );
 }
 
-/** Un panel lateral portalado al ancla del Agente IA: abrirlo estrecha la columna en vez de taparla. */
+/** Un panel lateral portalado al ancla de Clipper: abrirlo estrecha la columna en vez de taparla. */
 function SidePanelDemo() {
   const [open, setOpen] = React.useState(false);
   return (
@@ -169,6 +169,13 @@ export const adminShellEntry = defineEntry({
     { name: "ShellRailSlot", type: "{ children }", description: "Portala al ancla inferior centrada del `main`, fuera del scroller; para ActionRailShell." },
     { name: "ShellAgentPanelSlot", type: "{ children }", description: "Portala al ancla lateral, hermana de la columna de contenido; el hijo trae su ancho." },
   ],
+  choose: {
+    when: ["Se monta la aplicación entera: menú lateral, cabecera y contenido."],
+    instead: [
+      { need: "Ya está montado y falta el contenido de una pantalla", use: "page-shell" },
+      { need: "Es un módulo con varias pestañas dentro de la aplicación", use: "module-shell" },
+    ],
+  },
   guidelines: {
     do: [
       "Una pantalla con tabla y barra flotante pasa `scrollContent={false}` y monta su barra en ShellRailSlot.",

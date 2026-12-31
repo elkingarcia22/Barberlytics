@@ -18,6 +18,15 @@ import { ChatActionCard } from "@/components/chat"
 | `onDiscard` | `() => void` |  | Descartar la propuesta. |
 | `onNavigate` | `(href: string) => void` |  | El enlace «Ver» al resultado, si trae `href`. |
 
+## Cuándo usarlo
+
+- El agente propone un cambio y la persona decide si se aplica.
+
+Es otra pieza si:
+
+- El agente hace una pregunta → `chat-question-card`
+- Es un hallazgo sin nada que aplicar → `ai-insight-card`
+
 ## Guías
 
 - Sí: Una tarjeta por cambio: si el agente propone tres, son tres tarjetas que se aplican por separado.

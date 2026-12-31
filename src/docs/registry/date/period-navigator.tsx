@@ -118,6 +118,14 @@ formatPeriodLabel(date, "month", "en-US") // "September 2026"`,
     { name: "locale", type: "string", default: '"es-CO"', description: "Con qué idioma escribe el periodo." },
     { name: "clampToToday", type: "boolean", default: "true", description: "Desactiva la flecha de avance cuando el periodo ya incluye hoy." },
   ],
+  choose: {
+    when: ["Un tablero se mira por día, semana o mes y se avanza con flechas."],
+    instead: [
+      { need: "Se elige un rango libre", use: "date-range-picker" },
+      { need: "Se escoge un periodo de una lista corta", use: "period-selector" },
+      { need: "Basta con las flechas, sin elegir entre día, semana o mes", use: "period-stepper" },
+    ],
+  },
   guidelines: {
     do: [
       "Guarda el grano y la fecha ancla en la URL (`?period=week&date=2026-09-28`) y deriva el rango con `periodRange`.",

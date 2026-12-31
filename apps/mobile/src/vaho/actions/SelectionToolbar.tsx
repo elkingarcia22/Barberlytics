@@ -56,7 +56,7 @@ export function SelectionToolbar({ actions, selectedCount, gender = "m", onDone 
           tone={action.tone}
           pending={action.pending}
           blockedReason={action.blockedReason}
-          accessibilityLabel={railActionLabel(action, selectedCount)}
+          aria-label={railActionLabel(action, selectedCount)}
           onPress={() => void run(action)}
         />
       ))}
@@ -64,7 +64,7 @@ export function SelectionToolbar({ actions, selectedCount, gender = "m", onDone 
         <RailButton
           icon="more"
           label="Más"
-          accessibilityLabel="Más acciones"
+          aria-label="Más acciones"
           onPress={() => openMore(folded.map((action) => ({ id: action.id, label: railActionLabel(action, selectedCount), destructive: action.tone === "danger", disabled: action.pending })), count)}
         />
       ) : null}

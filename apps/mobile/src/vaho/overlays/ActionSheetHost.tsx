@@ -37,4 +37,7 @@ export function ActionSheetHost({ request: current, onClose }: { request: Action
 }
 
 export const NATIVE_PRESENTS = false;
-export const useNativeActionSheet = undefined;
+/** Solo iOS la presenta el sistema. */
+export function useNativeActionSheet(): ((request: ActionSheetRequest) => void) | null {
+  return null;
+}

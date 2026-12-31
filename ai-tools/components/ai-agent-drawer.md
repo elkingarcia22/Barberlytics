@@ -1,6 +1,6 @@
 # AiAgentDrawer
 
-El panel lateral del Agente IA. Se porta al ancla que AdminShell reserva junto a la columna de contenido (ShellAgentPanelSlot), así abrirlo estrecha la pantalla en vez de taparla; el contexto define título, placeholder y sugerencias, o se entrega un panel a medida.
+El panel lateral de Clipper. Se porta al ancla que AdminShell reserva junto a la columna de contenido (ShellAgentPanelSlot), así abrirlo estrecha la pantalla en vez de taparla; el contexto define título, placeholder y sugerencias, o se entrega un panel a medida.
 
 Familia: IA · Doc: `/docs#/components/ai-agent-drawer` · Fuente: `src/components/ai/AiAgentDrawer.tsx`
 
@@ -16,6 +16,15 @@ import { AiAgentDrawer } from "@/components/ai/AiAgentDrawer"
 | `onOpenChange` | `(open: boolean) => void` |  | Se llama con `false` desde el botón de cerrar. |
 | `context` | `"dashboard" \| "builder" \| "results" \| "demographics" \| "custom"` | `"dashboard"` | Define título, placeholder y sugerencias. `custom` desactiva la conversación genérica. |
 | `customPanel` | `React.ReactNode` |  | UI a medida que reemplaza la conversación. Solo se usa con `context="custom"`. |
+
+## Cuándo usarlo
+
+- Clipper ayuda desde un lado con sugerencias propias de esa pantalla.
+
+Es otra pieza si:
+
+- Es la conversación completa, con su hilo → `chat-panel`
+- Solo se muestran hallazgos → `ai-panel`
 
 ## Guías
 
@@ -41,7 +50,7 @@ const [host, setHost] = React.useState<HTMLDivElement | null>(null);
 <div className="flex h-[480px] gap-2 overflow-hidden p-2">
   <ShellAgentPanelSlotProvider value={host}>
     <div className="flex min-w-0 flex-1 flex-col">
-      <Button onClick={() => setOpen((v) => !v)}>Abrir Agente IA</Button>
+      <Button onClick={() => setOpen((v) => !v)}>Abrir Clipper</Button>
       {/* contenido de la pantalla */}
     </div>
     <AiAgentDrawer open={open} onOpenChange={setOpen} context="results" />

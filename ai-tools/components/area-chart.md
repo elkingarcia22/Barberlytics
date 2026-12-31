@@ -46,6 +46,16 @@ import { AreaChart } from "@/components/charts"
 | `className` | `string` |  | Clases extra para la Card. |
 | `onChartReady` | `(instance: EChartsInstance) => void` |  | Recibe la instancia de ECharts una vez inicializada y con datos. |
 
+## Cuándo usarlo
+
+- Se muestra una tendencia en la que importa la cantidad acumulada.
+
+Es otra pieza si:
+
+- Es un porcentaje o se comparan varias líneas → `line-chart`
+- Se comparan categorías → `bar-chart`
+- Va pequeña junto a un número → `sparkline-chart`
+
 ## Guías
 
 - Sí: Úsalo para series acumulativas o de volumen (totales, citas, ingresos).

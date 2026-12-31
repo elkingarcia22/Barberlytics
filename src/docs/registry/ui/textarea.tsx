@@ -146,6 +146,7 @@ const [value, setValue] = React.useState("");
     when: ["Un texto libre de más de una línea: notas, comentarios."],
     instead: [
       { need: "Es una sola línea", use: "input" },
+      { need: "Lleva títulos, negrita, listas o enlaces", use: "rich-text-editor" },
       { need: "Es un mensaje a la IA", use: "chat-composer" },
     ],
   },

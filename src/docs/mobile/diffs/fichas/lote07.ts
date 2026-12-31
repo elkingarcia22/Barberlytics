@@ -221,11 +221,11 @@ export const SPECS_LOTE07: PieceSpecs = {
       },
       tocar: {
         web: "Con `onItemClick`, un botón cubre la fila; cambia el fondo al pasar y abre con clic o Intro.",
-        app: "Con `onItemClick`, la fila lleva una flecha; tocarla oscurece el fondo y abre su detalle. No vibra: la pantalla ya responde.",
+        app: "Con `onItemPress`, la fila lleva una flecha; tocarla oscurece el fondo y abre su detalle. No vibra: la pantalla ya responde.",
       },
       estados: {
         web: "Con filas, vacío con `emptyLabel`, cortada con `limit`, tono por fila y encima.",
-        app: "Con filas, vacío, cortada con «Ver todos» y tono por fila. Sin `onItemClick`, tocar una fila la destaca y apaga las demás.",
+        app: "Con filas, vacío, cortada con «Ver todos» y tono por fila. Sin `onItemPress`, tocar una fila la destaca y apaga las demás.",
       },
       disposicion: {
         web: "Etiqueta, barra y cifra en una línea. Bajo 1024 px la etiqueta va encima de la barra, entera.",
@@ -268,7 +268,7 @@ export const SPECS_LOTE07: PieceSpecs = {
       },
       disposicion: {
         web: "Ocupa su celda del tablero; las acciones y `filters` van en la cabecera.",
-        app: "Una por fila, a todo el ancho. Las acciones van al «⋯» y el periodo va arriba de la pantalla.",
+        app: "Una por fila, a todo el ancho. Las acciones van en su fila y el periodo va arriba de la pantalla.",
       },
       lector: {
         web: "`section` con nombre y la gráfica como imagen; `summary` va oculto.",

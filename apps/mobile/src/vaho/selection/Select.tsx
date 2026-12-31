@@ -26,8 +26,9 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
       placeholder={props.placeholder ?? DEFAULT_SELECT_PLACEHOLDER}
       onPress={asMenu ? openMenu : openScreen}
       disabled={props.disabled}
+      readOnly={props.readOnly}
       invalid={props["aria-invalid"]}
-      accessibilityLabel={props["aria-label"]}
+      aria-label={props["aria-label"]}
       className={props.className}
     />
   );

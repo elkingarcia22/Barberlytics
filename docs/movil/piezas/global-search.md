@@ -32,7 +32,8 @@ Confirmo la matriz y lo construido: pantalla propia con la barra del sistema.
 
 - **Medidas.** Filas `ListItem` de 56 pt con letra de 17.
 - **Al tocar.** Lupa de la cabecera; tocar abre; deslizar un reciente lo borra.
-- **Estados.** Recientes, escribiendo, sin resultados y sin conexión.
+- **Estados.** Recientes, escribiendo, cargando, sin resultados, con error (deja reintentar) y sin conexión.
+- **Más de cinco.** El grupo dice «5 de 12».
 - **Disposición.** Barra arriba y un bloque por tipo, con su título alineado con el texto de las filas.
 - **Lector.** Cada fila dice su tipo; el número de resultados se anuncia.
 - **Solo en la app.** Borrar recientes deslizando; recientes guardados en el teléfono.

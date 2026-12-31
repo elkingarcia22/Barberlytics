@@ -18,6 +18,16 @@ import { Halo } from "@/components/atmosphere"
 | `strength` | `number` | `0.18` | Opacidad del primario en el centro. |
 | `className` | `string` |  | Alto o recorte distintos (`h-[44rem]`, `inset-x-0 top-0`). |
 
+## Cuándo usarlo
+
+- Un titular o una esquina de la portada necesita luz de la marca.
+
+Es otra pieza si:
+
+- Se oscurecen los bordes → `vignette`
+- Falta textura → `grain`
+- La luz tiene que moverse como humo → `vapor`
+
 ## Guías
 
 - Sí: Uno detrás de cada titular grande; dos como atmósfera de página.

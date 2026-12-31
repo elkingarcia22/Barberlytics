@@ -21,20 +21,25 @@ const rulesResponseSchema = z.object({ rules: followUpRulesSchema });
 export const openMomentsSchema = z.object({ items: z.array(z.object({ clientId: z.string(), reason: momentReasonSchema })) });
 export type OpenMoments = z.infer<typeof openMomentsSchema>;
 
+export const upcomingSchema = z.object({ items: z.array(z.object({ clientId: z.string(), appointments: z.array(z.object({ start: z.string(), barberId: z.string().nullable() })) })) });
+export type UpcomingAppointments = z.infer<typeof upcomingSchema>;
+
 /** Contrato de «Clientes 2»; ver docs/API_CONTRACT.md. */
 export const bookApi = {
   list: (signal?: AbortSignal) => api.get<BookResponse>("/customers-v2", { schema: bookResponseSchema, signal }),
   openMoments: (signal?: AbortSignal) => api.get<OpenMoments>("/customers-v2/open-moments", { schema: openMomentsSchema, signal }),
+  /** Las citas por venir de cada cliente (solo quienes tienen alguna). */
+  upcoming: (signal?: AbortSignal) => api.get<UpcomingAppointments>("/customers-v2/upcoming", { schema: upcomingSchema, signal }),
   get: (id: string, signal?: AbortSignal) => api.get<BookDetail>(`/customers-v2/${id}`, { schema: bookDetailSchema, signal }),
 
   followUps: (branchId: string, scope: FollowUpScope, signal?: AbortSignal) => api.get<FollowUpsResponse>(`/customers-v2/follow-ups?branchId=${encodeURIComponent(branchId)}&scope=${scope}`, { schema: followUpsResponseSchema, signal }),
   /** Escribir a uno o a varios, con el texto que se leyó en la vista previa. */
-  approve: (items: readonly { clientId: string; body: string }[]) => api.post<BatchResult>("/customers-v2/follow-ups/batch", { items }, { schema: batchResultSchema }),
+  approve: (items: readonly { clientId: string; body: string }[]) => api.post<BatchResult>("/customers-v2/follow-ups/batch", { items }, { schema: batchResultSchema, idempotent: true }),
   pause: (clientId: string, pausedUntil: string | null) => api.patch<unknown>(`/customers-v2/follow-ups/${clientId}`, { pausedUntil }),
   /** Descartar (o reabrir): deja de seguirlo hasta que alguien lo reabra. */
   discard: (clientId: string, discarded: boolean) => api.patch<unknown>(`/customers-v2/follow-ups/${clientId}`, { discarded }),
   /** Cómo fue la llamada (`call`) o qué respondió al mensaje (`whatsapp`). */
-  logContact: (clientId: string, outcome: CallOutcome, channel: "call" | "whatsapp", note?: string) => api.post<unknown>(`/customers-v2/follow-ups/${clientId}/contact`, { outcome, channel, ...(note ? { note } : {}) }),
+  logContact: (clientId: string, outcome: CallOutcome, channel: "call" | "whatsapp", note?: string) => api.post<unknown>(`/customers-v2/follow-ups/${clientId}/contact`, { outcome, channel, ...(note ? { note } : {}) }, { idempotent: true }),
   rules: (signal?: AbortSignal) => api.get<{ rules: FollowUpRulesInput }>("/customers-v2/follow-ups/rules", { schema: rulesResponseSchema, signal }),
   saveRules: (rules: FollowUpRulesInput) => api.put<{ rules: FollowUpRulesInput }>("/customers-v2/follow-ups/rules", rules, { schema: rulesResponseSchema }),
   /** `branch` limita a una sede; `months` dice cuántos meses de cohortes y de tendencia (6 o 12). */

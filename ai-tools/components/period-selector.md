@@ -21,6 +21,16 @@ import { PeriodSelector } from "@/components/date"
 | `placeholder` | `string` | `"Select period"` | Texto del trigger sin valor. |
 | `disabled` | `boolean` | `false` | Desactiva el select. |
 | `className` | `string` |  | Clases extra para el contenedor y el trigger. |
+| `aria-labelledby` | `string` |  | El id de una etiqueta que está fuera del componente. |
+
+## Cuándo usarlo
+
+- Se escoge entre periodos ya hechos: hoy, últimos 7 días, este mes.
+
+Es otra pieza si:
+
+- El rango lo decide la persona → `date-range-picker`
+- Se avanza y se retrocede en el tiempo → `period-navigator`
 
 ## Guías
 

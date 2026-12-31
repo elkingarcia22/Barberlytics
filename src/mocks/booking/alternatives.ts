@@ -1,6 +1,6 @@
 import { db } from "../db";
-import { dateKey, parseClock, type MockWaitlistEntry } from "../calendar/seed";
-import { availability, barberPrice, bookableBarbers, branchHoursToday } from "./logic";
+import { dateKey, type MockWaitlistEntry } from "../calendar/seed";
+import { availability, barberPrice, bookableBarbers } from "./logic";
 
 /**
  * Cuando el barbero elegido no tiene horas ese día: quién más puede atender
@@ -104,33 +104,19 @@ export function earliest(branchId: string, serviceIds: readonly string[], barber
 }
 
 export type WaitlistWindow = "morning" | "afternoon" | "evening" | "any";
-const NOON = 12 * 60;
-/** Desde aquí es noche: la misma frontera que las franjas del selector de horas. */
-const EVENING = 18 * 60;
-const HOUR = 60;
 
 /**
  * La reserva se apunta en la misma lista de espera que ve la barbería en el
- * Calendario: una entrada por cada hora en punto de la franja que eligió el
- * cliente, así el aviso de «se liberó una hora» la encuentra.
+ * Calendario, con el día y la franja que eligió el cliente.
  */
 export function joinWaitlist(input: { branchId: string; clientId: string; date: string; serviceIds: readonly string[]; barberId: string | null; window: WaitlistWindow }): MockWaitlistEntry {
-  const { opensAt } = branchHoursToday(input.branchId);
-  const open = parseClock(opensAt);
-  const close = parseClock(branchHoursToday(input.branchId).closesAt);
-  const from = input.window === "afternoon" ? Math.max(open, NOON) : input.window === "evening" ? Math.max(open, EVENING) : open;
-  const to = input.window === "morning" ? Math.min(close, NOON) : input.window === "afternoon" ? Math.min(close, EVENING) : close;
-  const slots: { date: string; time: string }[] = [];
-  for (let minute = Math.ceil(from / HOUR) * HOUR; minute < to; minute += HOUR) {
-    slots.push({ date: input.date, time: `${String(Math.floor(minute / HOUR)).padStart(2, "0")}:00` });
-  }
   const entry: MockWaitlistEntry = {
     id: `wl_${Date.now().toString(36)}`,
     branchId: input.branchId,
     clientId: input.clientId,
     serviceId: input.serviceIds[0] ?? "",
     barberId: input.barberId,
-    slots: slots.length > 0 ? slots : [{ date: input.date, time: opensAt }],
+    slots: [{ date: input.date, window: input.window }],
     createdAt: new Date().toISOString(),
   };
   db.calendar.waitlist = [...db.calendar.waitlist, entry];

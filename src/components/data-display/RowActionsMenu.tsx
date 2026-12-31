@@ -8,13 +8,14 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { useT } from "@/i18n"
-import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
+import { Sheet, SheetTrigger } from "@/components/ui/sheet"
 import { cn } from "@/lib/utils"
 import { useCompactViewport } from "@/lib/viewport"
+import { RowActionsSheetContent } from "./RowActionsSheet"
 
 /** Las acciones declaran su icono a 20 px (el de la barra); junto a un texto pequeño se lee a 14. */
 const smallIcon = (icon: React.ReactNode): React.ReactNode =>
-  React.isValidElement<{ className?: string }>(icon) ? React.cloneElement(icon, { className: "size-3.5" }) : icon
+  React.isValidElement<{ className?: string }>(icon) ? React.cloneElement(icon, { className: cn("size-3.5") }) : icon
 
 /** Una acción sobre una fila. Es el mismo contrato que usa la barra flotante. */
 export interface RowAction {
@@ -88,7 +89,7 @@ export function RowActionsMenu({ actions, rowLabel, onOpenChange, className }: R
     )
   }
 
-  const triggerLabel = rowLabel ? `Acciones de ${rowLabel}` : "Acciones de la fila"
+  const triggerLabel = rowLabel ? t("table.actionsOf", { name: rowLabel }) : t("table.rowActions")
 
   /* En pantalla chica, la hoja de acciones de abajo, como en la app (ola D): filas de 48 px al
      alcance del pulgar en vez de un menú pequeño anclado al «⋮». */
@@ -106,38 +107,7 @@ export function RowActionsMenu({ actions, rowLabel, onOpenChange, className }: R
             <EllipsisVertical />
           </Button>
         </SheetTrigger>
-        <SheetContent side="bottom" compactKind="menu" showCloseButton={false} className="gap-0 px-4 pb-[calc(0.75rem+var(--sheet-safe-bottom))] pt-6" onClick={(event) => event.stopPropagation()}>
-          <SheetTitle className="pb-2 text-sm font-medium text-text-secondary">{rowLabel ?? "Acciones"}</SheetTitle>
-          <SheetDescription className="sr-only">{t("blocks.rowActionsHint")}</SheetDescription>
-          <ul className="-mx-3 flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
-            {actions.map((action) => (
-              <li key={action.id}>
-                <SheetClose asChild>
-                  <button
-                    type="button"
-                    disabled={Boolean(action.blockedReason)}
-                    onClick={() => action.onSelect?.()}
-                    className={cn(
-                      "flex min-h-12 w-full items-center gap-3 rounded-2xl px-3 text-left text-base transition-colors [&>svg]:size-5 [&>svg]:shrink-0 active:bg-surface-subtle disabled:opacity-50",
-                      action.tone === "danger" ? "text-destructive" : "text-text-primary"
-                    )}
-                  >
-                    {action.icon}
-                    <span className="flex flex-col">
-                      {action.label}
-                      {action.blockedReason && <span className="text-xs text-text-muted">{action.blockedReason}</span>}
-                    </span>
-                  </button>
-                </SheetClose>
-              </li>
-            ))}
-          </ul>
-          <SheetClose asChild>
-            <Button variant="secondary" className="mt-3 h-12 w-full shrink-0 rounded-2xl bg-muted text-base">
-              {t("common.cancel")}
-            </Button>
-          </SheetClose>
-        </SheetContent>
+        <RowActionsSheetContent actions={actions} rowLabel={rowLabel} />
       </Sheet>
     )
   }
@@ -148,7 +118,7 @@ export function RowActionsMenu({ actions, rowLabel, onOpenChange, className }: R
         <Button
           variant="ghost"
           size="icon-sm"
-          aria-label={rowLabel ? `Acciones de ${rowLabel}` : "Acciones de la fila"}
+          aria-label={rowLabel ? t("table.actionsOf", { name: rowLabel }) : t("table.rowActions")}
           className={cn("text-text-muted hover:text-text-primary", className)}
           // La fila entera puede ser clicable; el menú es suyo, no de la fila.
           onClick={(event) => event.stopPropagation()}

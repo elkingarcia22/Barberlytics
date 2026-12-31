@@ -78,7 +78,7 @@ export const sidebarIconRailEntry = defineEntry({
   name: "SidebarIconRail",
   group: "layout",
   description:
-    "El rail de iconos de 64px que queda a la vista cuando el sidebar se pliega: no es el panel encogido, sino una capa propia que nunca cambia de ancho, así los iconos no viajan durante la transición. Cada raíz sin hijos navega directo; una sección con hijos abre su árbol a la derecha al pasar el puntero, con submenú para los nietos; los grupos se vuelven separadores y el conmutador Workspace / Agente IA se apila.",
+    "El rail de iconos de 64px que queda a la vista cuando el sidebar se pliega: no es el panel encogido, sino una capa propia que nunca cambia de ancho, así los iconos no viajan durante la transición. Cada raíz sin hijos navega directo; una sección con hijos abre su árbol a la derecha al pasar el puntero, con submenú para los nietos; los grupos se vuelven separadores y el conmutador Workspace / Clipper se apila.",
   importPath: 'import { SidebarIconRail } from "@/components/app-shell/SidebarIconRail"',
   sourcePath: "src/components/app-shell/SidebarIconRail.tsx",
   status: "stable",
@@ -171,13 +171,20 @@ export const sidebarIconRailEntry = defineEntry({
     { name: "onSelectRoot", type: "(item: NavRoot) => void", description: "Al pulsar una raíz sin hijos." },
     { name: "onSelectNode", type: "(id: string) => void", description: "Al elegir un hijo o una hoja desde el desplegable de una sección." },
     { name: "mode", type: '"workspace" | "agent"', description: "Qué botón del conmutador apilado está pulsado." },
-    { name: "onModeChange", type: "(mode: ShellMode) => void", description: "Al pulsar Workspace o Agente IA." },
+    { name: "onModeChange", type: "(mode: ShellMode) => void", description: "Al pulsar Workspace o Clipper." },
     { name: "onExpand", type: "() => void", description: "Al pulsar «Expandir menú», el botón superior." },
     { name: "onOpenFeedback", type: "() => void", description: "Al pulsar «Comentarios» en el pie." },
     { name: "brandMark", type: "React.ReactNode", description: "La marca; AppSidebar pasa `<BrandSlot variant=\"icon\" />`: el isologo de la barbería o, sin él, la flecha de Barberlytics. El espacio activo (empresa, sucursal) se cambia desde la cabecera, no desde aquí." },
     { name: "brandLabel", type: "string", description: "Nombre del producto, para el tooltip y el `aria-label` de la marca." },
     { name: "className", type: "string", description: "Clases extra del `<nav>`." },
   ],
+  choose: {
+    when: ["El menú lateral está plegado y las secciones deben seguir a un clic."],
+    instead: [
+      { need: "Es el menú completo", use: "app-sidebar" },
+      { need: "Son acciones de la pantalla, no destinos", use: "action-rail-shell" },
+    ],
+  },
   guidelines: {
     do: [
       "Deja que AppSidebar lo monte y lo superponga al panel; suelto solo sirve para probarlo.",

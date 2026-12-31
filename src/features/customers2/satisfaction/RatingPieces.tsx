@@ -15,7 +15,7 @@ import { TrendBadge } from "./TrendBadge";
 export function HeroFigure({ label, tone, children }: { label: string; tone?: "negative"; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-0.5 px-2">
-      <dt className="text-xs text-text-muted">{label}</dt>
+      <dt className="text-ui text-text-muted">{label}</dt>
       <dd className={cn("text-base font-semibold tabular-nums", tone === "negative" ? "text-status-negative" : "text-text-primary")}>{children}</dd>
     </div>
   );
@@ -45,7 +45,7 @@ export function RatingRows({ rows, leading, onPick, rowTestId }: { rows: readonl
             {leading?.(row)}
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="truncate text-sm text-text-primary">{row.label}</span>
-              <span className="truncate text-xs text-text-muted">
+              <span className="truncate text-ui text-text-muted">
                 {t("book.sat.clients.count", { count: row.count })}
                 {(row.open ?? 0) > 0 && <span className="text-status-negative"> · {t("book.sat.rows.open", { count: row.open ?? 0 })}</span>}
               </span>

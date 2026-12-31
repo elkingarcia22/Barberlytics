@@ -57,7 +57,7 @@ export function ActionTile({ leading, title, description, tone = "default", layo
           {title}
         </Text>
         {description && (
-          <Text as="span" size="xs" tone="muted">
+          <Text as="span" size="ui" tone="muted" className="lg:line-clamp-1">
             {description}
           </Text>
         )}

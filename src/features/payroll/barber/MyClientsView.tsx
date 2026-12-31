@@ -61,7 +61,7 @@ function DueList({ data, barberName }: { data: DueClients; barberName: string })
           <MessageCircle /> {t("payroll.clients.writeAll", { count: data.items.length })}
         </Button>
       </div>
-      <ListItemGroup>
+      <ListItemGroup records>
         {data.items.map((client) => (
           <ListItem
             key={client.id}

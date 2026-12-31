@@ -118,6 +118,13 @@ const result = await cropImage(src, value.area, value.rotation, { maxSize: 1024,
     { name: "ImageCropDialog · renderPreview", type: "(src: string | null) => ReactNode", description: "Vista previa propia; por defecto, la imagen a 96, 48 y 32 px." },
     { name: "ImageCropDialog · onSkip", type: "() => void", description: "Ofrece usar el archivo sin recortar (p. ej. un SVG, que se rasterizaría)." },
   ],
+  choose: {
+    when: ["Una foto o un logo tiene que caber en una forma fija y la persona la encuadra."],
+    instead: [
+      { need: "El archivo se sube tal cual", use: "file-upload" },
+      { need: "Solo se mira", use: "media-preview" },
+    ],
+  },
   guidelines: {
     do: [
       "Pasa siempre por el recortador cuando la imagen va a un hueco de forma fija (logo, avatar, portada).",

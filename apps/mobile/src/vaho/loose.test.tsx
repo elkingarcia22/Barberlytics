@@ -79,7 +79,7 @@ describe("Input con complementos", () => {
 });
 
 describe("PickerField", () => {
-  const list = { title: "Barbero", options: [{ value: "e", label: "Emilio" }], value: null, onChange: jest.fn() };
+  const list = { title: "Barbero", options: [{ value: "e", label: "Emilio" }], value: null, onValueChange: jest.fn() };
 
   beforeEach(() => jest.clearAllMocks());
 
@@ -94,7 +94,7 @@ describe("PickerField", () => {
 
   it("al elegir vuelve y abre el campo que sigue", async () => {
     const next = jest.fn();
-    const request: SelectionRequest = { title: "Barbero", mode: "single", options: [{ value: "e", label: "Emilio" }], value: null, onChange: jest.fn(), next };
+    const request: SelectionRequest = { title: "Barbero", mode: "single", options: [{ value: "e", label: "Emilio" }], value: null, onValueChange: jest.fn(), next };
     await renderVaho(<SelectionScreen request={request} />);
     await fireEvent.press(screen.getByText("Emilio"));
     expect(router.back).toHaveBeenCalled();
@@ -102,7 +102,7 @@ describe("PickerField", () => {
   });
 
   it("en la múltiple, el pie suma lo elegido", async () => {
-    const request: SelectionRequest = { title: "Servicios", mode: "multiple", options: [{ value: "c", label: "Corte" }, { value: "b", label: "Barba" }], value: ["c"], onChange: jest.fn(), summary: (ids) => ({ label: `${ids.length} servicios` }) };
+    const request: SelectionRequest = { title: "Servicios", mode: "multiple", options: [{ value: "c", label: "Corte" }, { value: "b", label: "Barba" }], value: ["c"], onValueChange: jest.fn(), summary: (ids) => ({ label: `${ids.length} servicios` }) };
     await renderVaho(<SelectionScreen request={request} />);
     await fireEvent.press(screen.getByText("Barba"));
     expect(screen.getByText("2 servicios")).toBeTruthy();

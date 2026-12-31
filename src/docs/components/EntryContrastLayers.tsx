@@ -1,11 +1,13 @@
 import * as React from "react";
 import { Slider } from "@/components/ui/slider";
 import { cn } from "@/lib/utils";
+import { useTheme } from "@/themes";
 import { GlowCard } from "../pages/dos/DosBits";
 import { LevelChip } from "../pages/dos/contrastKit";
 import { ViewToggle } from "../pages/dos/DosColorA11y";
 import { MIN_ALPHA, SCALE_MAX, TONE_CLASSES, levelOf, measure, ratioAtAlpha, useBreath, useRemeasure, type Measure } from "../pages/dos/contrastMeasure";
 import type { DocVisualItem } from "../registry/types";
+import { fitScene, type SceneTilt, type Size } from "./sceneFit";
 
 /**
  * El contraste de la página de Color, para cualquier pieza: el tipo elegido se separa en dos capas,
@@ -17,8 +19,13 @@ import type { DocVisualItem } from "../registry/types";
 const TEXT_MIN = 4.5;
 const ICON_MIN = 3;
 const LIFT_PX = 80;
+/** Tumbada lo justo: más, y un texto largo deja de leerse. */
+const TILT: SceneTilt = { x: 40, z: -11, lift: LIFT_PX, perspective: 1400 };
+const SCENE_PAD = 24;
+const SCENE_MAX_SCALE = 1.5;
+/** Al respirar sola, la tinta no baja de aquí: se ve que falla sin que la pieza desaparezca. */
+const BREATH_FLOOR = 0.4;
 const MAX_PIECES = 6;
-const LABEL_MAX = 18;
 
 interface Piece {
   id: string;
@@ -32,20 +39,7 @@ interface Piece {
   h: number;
 }
 
-/** La posición de un nodo dentro de `root`, sin contar transformaciones: así vale para las capas giradas. */
-function offsetIn(node: HTMLElement, root: HTMLElement): { x: number; y: number } | undefined {
-  let x = 0;
-  let y = 0;
-  let current: HTMLElement | null = node;
-  while (current && current !== root) {
-    x += current.offsetLeft;
-    y += current.offsetTop;
-    const parent = current.offsetParent as HTMLElement | null;
-    if (parent && parent !== root && !root.contains(parent)) return undefined;
-    current = parent;
-  }
-  return current === root ? { x, y } : undefined;
-}
+const inlineText = (node: HTMLElement) => node.textContent?.replace(/\s+/g, " ").trim() ?? "";
 
 /** Los textos de la pieza (o sus iconos si no tiene texto), medidos y con su sitio. */
 function piecesOf(root: HTMLElement): Piece[] {
@@ -56,54 +50,83 @@ function piecesOf(root: HTMLElement): Piece[] {
     if (own && node.offsetWidth > 0) texts.push(node);
   });
   const icons = texts.length ? [] : [...root.querySelectorAll("svg")].map((svg) => svg.parentElement).filter((node): node is HTMLElement => node instanceof HTMLElement && node.offsetWidth > 0);
-  const nodes = (texts.length ? texts : icons).slice(0, MAX_PIECES);
-  return nodes.flatMap((node, index) => {
-    const at = offsetIn(node, root);
-    if (!at) return [];
-    const own = [...node.childNodes].filter((child) => child.nodeType === Node.TEXT_NODE).map((child) => child.textContent?.trim()).join(" ").trim();
-    const label = texts.length ? (own.length > LABEL_MAX ? `${own.slice(0, LABEL_MAX)}…` : own) : `Icono ${index + 1}`;
-    return [{ id: `${index}`, label, min: texts.length ? TEXT_MIN : ICON_MIN, sample: measure(node), x: at.x, y: at.y, w: node.offsetWidth, h: node.offsetHeight }];
-  });
+  const frame = root.getBoundingClientRect();
+  // Si algo de fuera escala la página, se deshace aquí.
+  const zoom = frame.width / root.offsetWidth || 1;
+  const found: (Omit<Piece, "id" | "label"> & { node: HTMLElement })[] = [];
+  for (const node of texts.length ? texts : icons) {
+    const sample = measure(node);
+    // Una negrita dentro de un párrafo ya medido, con su misma tinta, repetiría la medida.
+    if (found.some((other) => other.node.contains(node) && other.sample.text === sample.text && other.sample.bg === sample.bg)) continue;
+    // El sitio es el de lo escrito, no el de su caja: un párrafo ocupa todo el ancho aunque diga dos palabras.
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    const at = (texts.length ? range : node).getBoundingClientRect();
+    if (!at.width) continue;
+    found.push({ node, min: texts.length ? TEXT_MIN : ICON_MIN, sample, x: (at.left - frame.left) / zoom, y: (at.top - frame.top) / zoom, w: at.width / zoom, h: at.height / zoom });
+    if (found.length === MAX_PIECES) break;
+  }
+  return found.map(({ node, ...piece }, index) => ({ ...piece, id: `${index}`, label: texts.length ? inlineText(node) : `Icono ${index + 1}` }));
 }
+
+const NO_SIZE: Size = { w: 0, h: 0 };
+const sizeOf = (node: HTMLElement | null): Size => (node ? { w: node.offsetWidth, h: node.offsetHeight } : NO_SIZE);
 
 const FRAME = "relative rounded-2xl p-6";
 
 export function LayeredContrast({ items }: { items: readonly DocVisualItem[] }) {
+  const { tokens, resolvedMode } = useTheme();
+  const stage = React.useRef<HTMLDivElement>(null);
   const copy = React.useRef<HTMLDivElement>(null);
   const [selected, setSelected] = React.useState(items[0]?.id ?? "");
   const [pieces, setPieces] = React.useState<Piece[]>([]);
+  const [sizes, setSizes] = React.useState({ stage: NO_SIZE, piece: NO_SIZE });
   const [exploded, setExploded] = React.useState(true);
   const [held, setHeld] = React.useState(false);
-  const [alpha, setAlpha] = useBreath(held);
+  const [alpha, setAlpha] = useBreath(held, BREATH_FLOOR);
   const current = items.find((item) => item.id === selected) ?? items[0];
 
   const remeasure = React.useCallback(() => {
-    if (copy.current) setPieces(piecesOf(copy.current));
+    if (!copy.current) return;
+    setPieces(piecesOf(copy.current));
+    setSizes({ stage: sizeOf(stage.current), piece: sizeOf(copy.current) });
   }, []);
   useRemeasure(remeasure, current?.id);
-  // La pieza entra con una transición: se vuelve a medir cuando ya tiene sus colores finales.
+  // La pieza entra, y cambia de modo o de tema, con una transición: se vuelve a medir cuando ya tiene sus colores finales.
   React.useEffect(() => {
     const timers = [400, 1200].map((ms) => window.setTimeout(remeasure, ms));
     return () => timers.forEach((id) => window.clearTimeout(id));
+  }, [remeasure, current?.id, tokens, resolvedMode]);
+
+  // La pieza o el escenario pueden cambiar de tamaño después: una pieza que carga tarde, una ventana más angosta.
+  React.useEffect(() => {
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(remeasure);
+    for (const node of [stage.current, copy.current]) if (node) observer.observe(node);
+    return () => observer.disconnect();
   }, [remeasure, current?.id]);
 
   if (!current) return null;
+  const fit = fitScene(sizes.piece, sizes.stage, exploded ? TILT : undefined, { pad: SCENE_PAD, max: SCENE_MAX_SCALE });
   const ratios = pieces.map((piece) => ratioAtAlpha(piece.sample, alpha));
   const passing = pieces.filter((piece, index) => ratios[index] >= piece.min).length;
 
   return (
     <GlowCard className="grid grid-cols-[minmax(0,1fr)] xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
       {/* El escenario: la pieza en sus dos capas, una sobre otra. */}
-      <div inert className="relative flex h-[380px] w-full min-w-0 items-center justify-center overflow-hidden bg-surface-subtle/40 [perspective:1400px] max-sm:h-[320px]">
-        <div className="max-w-[70%] scale-[1.3] [transform-style:preserve-3d] max-sm:max-w-[88%] max-sm:scale-[0.85]">
+      <div ref={stage} inert className="relative flex min-h-[380px] w-full min-w-0 items-center justify-center overflow-hidden bg-surface-subtle/40 max-sm:min-h-[320px]">
+        {/* La copia que se mide: plana y sin ver, con sus colores de verdad y su tamaño natural. */}
+        <div ref={copy} key={`copy-${current.id}`} aria-hidden className={cn(FRAME, "invisible absolute left-0 top-0 w-max max-w-[min(24rem,100%)] border border-border bg-surface")}>
+          {current.render()}
+        </div>
+        <div
+          className={cn("absolute left-1/2 top-1/2 transition-transform duration-1000 ease-out-expo motion-reduce:transition-none", !sizes.piece.w && "invisible")}
+          style={{ width: sizes.piece.w, height: sizes.piece.h, transform: `translate(-50%, -50%) translate(${fit.x}px, ${fit.y}px) scale(${fit.scale})` }}
+        >
           <div
-            className="relative grid transition-transform duration-1000 ease-out-expo [transform-style:preserve-3d] motion-reduce:transition-none [&>*]:col-start-1 [&>*]:row-start-1"
-            style={{ transform: exploded ? "rotateX(56deg) rotateZ(-16deg) translateY(30px)" : "none" }}
+            className="relative grid h-full transition-transform duration-1000 ease-out-expo [transform-style:preserve-3d] motion-reduce:transition-none [&>*]:col-start-1 [&>*]:row-start-1 [&>*]:min-w-0"
+            style={{ transform: `perspective(${TILT.perspective}px) rotateX(${exploded ? TILT.x : 0}deg) rotateZ(${exploded ? TILT.z : 0}deg)` }}
           >
-            {/* La copia que se mide: plana y sin ver, con sus colores de verdad. */}
-            <div ref={copy} key={`copy-${current.id}`} aria-hidden className={cn(FRAME, "invisible border border-border bg-surface")}>
-              {current.render()}
-            </div>
             {/* Fondo: la pieza sin su tinta. */}
             <div
               key={`base-${current.id}`}
@@ -215,7 +238,7 @@ export function LayeredContrast({ items }: { items: readonly DocVisualItem[] }) 
             const ratio = ratios[index];
             const tone = ratio >= piece.min ? "success" : levelOf(ratio).tone;
             return (
-              <li key={piece.id} className="grid grid-cols-[minmax(0,9.5rem)_minmax(0,1fr)_2.5rem_5rem] items-center gap-3 text-sm">
+              <li key={piece.id} className="grid grid-cols-[minmax(0,2.2fr)_minmax(2.5rem,1fr)_2rem_5rem] items-center gap-3 text-sm">
                 <span className="truncate font-medium text-text-secondary" title={piece.label}>{piece.label}</span>
                 <span className="relative h-2 overflow-hidden rounded-full bg-surface-muted">
                   <span className={cn("absolute inset-0 origin-left rounded-full", TONE_CLASSES[tone].bar)} style={{ transform: `scaleX(${Math.min(1, ratio / SCALE_MAX)})` }} />

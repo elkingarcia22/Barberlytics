@@ -21,6 +21,15 @@ import { ImageGrid } from "@/components/media"
 | `disabled` | `boolean` | `false` | Deshabilita toda la grilla. Cada ítem puede traer su propio `disabled`. |
 | `className` | `string` |  | Clases del contenedor grid. |
 
+## Cuándo usarlo
+
+- Se pinta una cuadrícula de imágenes dentro de algo que ya tiene título.
+
+Es otra pieza si:
+
+- Falta la cabecera y el estado vacío → `gallery`
+- Hay que controlar cada tarjeta → `preview-card`
+
 ## Guías
 
 - Sí: Usa `compact` para elegir entre muchos recursos y `cards` cuando la descripción importa.

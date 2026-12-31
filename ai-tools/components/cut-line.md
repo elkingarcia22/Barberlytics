@@ -14,6 +14,14 @@ import { CutLine } from "@/components/atmosphere"
 |---|---|---|---|
 | `className` | `string` |  | Márgenes verticales o ancho; el alto es fijo (2.5rem) para que la línea no salte. |
 
+## Cuándo usarlo
+
+- Una portada pasa de una sección a otra con un gesto de marca.
+
+Es otra pieza si:
+
+- Es una pantalla de trabajo o una tarjeta → `separator`
+
 ## Guías
 
 - Sí: Úsalo como regla entre secciones grandes, una vez entre cada par.

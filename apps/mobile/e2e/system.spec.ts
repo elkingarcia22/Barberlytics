@@ -32,18 +32,22 @@ test("un archivo que no es se rechaza diciendo por qué", async ({ page }, info)
   await shot(page, info.outputPath("rechazado.png"));
 });
 
-test("contar algo desde «Más» pide un mínimo, avisa y vuelve", async ({ page }, info) => {
+test("enviar comentarios desde «Más» pide un mínimo, dice que queda en el teléfono y sigue ahí al volver a abrir", async ({ page }, info) => {
   await signIn(page);
   await page.goto("/mas");
-  await page.getByText("Contar algo").click(FIRST);
-  const send = page.getByRole("button", { name: "Enviar" });
+  await page.getByText("Enviar comentarios").click(FIRST);
+  // Todavía no hay a dónde enviarlo: el botón y el aviso lo dicen.
+  const send = page.getByRole("button", { name: "Guardar" });
   await send.click();
   await expect(page.getByText("Escribe al menos 5 caracteres.")).toBeVisible();
   await page.getByPlaceholder(/costó/).fill("No encuentro el botón de cobrar");
   await shot(page, info.outputPath("comentario.png"));
   await send.click();
-  await expect(page.getByText("¡Gracias por tu comentario!")).toBeVisible();
+  await expect(page.getByText("Comentario guardado en este teléfono")).toBeVisible();
   await expect(send).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByText("1 comentario guardado, sin enviar")).toBeVisible(FIRST);
+  await shot(page, info.outputPath("comentario-guardado.png"));
 });
 
 test("sin conexión se dice; al volver se confirma y se quita", async ({ page }) => {

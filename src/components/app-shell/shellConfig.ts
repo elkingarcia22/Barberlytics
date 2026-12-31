@@ -217,8 +217,8 @@ export interface ShellConfig {
    * mismas pestañas que la app del teléfono (`mobileTabsFor`). Sin ella, el marco se queda como antes.
    */
   mobileTabs?: readonly ShellMobileTab[];
-  /** En pantalla chica, las filas propias de la app en la hoja de la cuenta (`AccountSheetRow`): lo que en ancho es `headerActions`. */
-  accountRows?: React.ReactNode;
+  /** En pantalla chica, las filas propias de la app en el pie del menú (`ShellMenuRow`): lo que en ancho es `headerActions`. */
+  menuRows?: React.ReactNode;
   /** La pestaña activa; la calcula quien monta el marco desde la ruta. */
   activeMobileTabId?: string;
   /**

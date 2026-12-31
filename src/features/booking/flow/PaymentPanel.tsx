@@ -127,7 +127,7 @@ export function PaymentPanel({ payment, showOrder = true, compact = false, onCha
           ))}
         </div>
         {compact && chosenMethod?.description && (
-          <Text size="xs" tone="muted">
+          <Text size="ui" tone="muted">
             {chosenMethod.description}
           </Text>
         )}
@@ -185,7 +185,7 @@ export function PaymentPanel({ payment, showOrder = true, compact = false, onCha
           </Alert>
         )}
         {(method !== "shop" || deposit > 0) && (
-          <Text size="xs" tone="muted" className="flex items-center gap-1.5">
+          <Text size="ui" tone="muted" className="flex items-center gap-1.5">
             <ThemaIcon name="securityLock" size="xs" />
             {t("booking.payment.secure")}
           </Text>

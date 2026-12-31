@@ -31,15 +31,22 @@ Nativa: `apps/mobile/src/vaho/lists/ListItem.tsx` (ola D), con `NavRow` y `ListS
 
 ## Decisión para Vaho
 
-Filas dentro de un bloque con borde y margen de 16 (`docs/movil/REGLAS.md`, regla 2), en la app y en la web
-bajo 1024 px. Ni filas pegadas al borde ni una tarjeta por fila.
+Desde el 29 dic 2026 hay dos formas, en la app y en la web bajo 1024 px (`docs/movil/REGLAS.md`, regla 2):
+
+- **Registro: una tarjeta por fila.** Lo que se abre para ver o hacer algo. Arriba, imagen, nombre, detalle y cifra; al pie, el
+  estado (`badge`) y un dato corto (`footer`). «⋮» va en la esquina de arriba. No lleva flecha: la tarjeta ya dice que se toca.
+- **Opción: una fila del bloque.** Menús, ajustes, selectores y búsqueda, donde se compara de un vistazo.
+
+Por qué: Material usa la tarjeta como entrada a un detalle, y la lista para lo homogéneo con pocas acciones. Fiori deja arriba lo que
+identifica y baja el resto. Nielsen Norman avisa de que las tarjetas se recorren más lento: por eso son bajas y el nombre empieza
+siempre en la misma línea.
 
 - **Medidas.** 56 pt como mínimo (44 en `sm`), título de 17, descripción de 15 y 16 pt a cada lado.
 - **Quién cede.** El título ocupa hasta dos líneas y solo comparte la suya con `meta`. La insignia baja a la
   línea del detalle y, si no cabe, a la siguiente. El detalle es lo único que se corta.
 - **Al tocar.** `onPress` abre y se oscurece al pulsar; `onLongPress` queda para el menú o la selección.
 - **Estados.** Reposo, pulsada, elegida (`bg-primary/10`) y desactivada. No hay «encima» ni foco visible.
-- **Disposición.** Filas seguidas con una línea fina que empieza donde empieza el texto. El bloque lo ponen
+- **Disposición (en bloque).** Filas seguidas con una línea fina que empieza donde empieza el texto. El bloque lo ponen
   `ListSection` o `DataList`; la fila no trae margen ni borde.
 - **Lector.** Un solo botón con título, descripción y cifra. Con `actions`, los botones van al lado.
 - **Solo en la app.** `accessory` (flecha o visto), `onLongPress`, `disabled` y `separator`.

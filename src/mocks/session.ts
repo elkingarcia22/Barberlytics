@@ -1,5 +1,7 @@
 import { HttpResponse } from "msw";
 import { accountById, db, type MockAccount, type MockTeamRole } from "./db";
+import type { MockPermissionColumn } from "./team/seed";
+import { ROLE_PERMISSION_DEFAULTS } from "./team/seed";
 import { applyDuePayoutChanges, liveTeamRole } from "./team/payoutSchedule";
 
 /**
@@ -27,6 +29,19 @@ export function sessionOf(request: Request): MockSession | null {
 /** Dueño o administrador: gestionan la sucursal (nómina, configuración, equipo). */
 export const isManager = (session: MockSession): boolean => session.teamRole === "owner" || session.teamRole === "admin";
 export const isBarber = (session: MockSession): boolean => session.teamRole === "barbero-comision" || session.teamRole === "barbero-renta";
+
+/**
+ * Si quien llama tiene esa casilla de la matriz: la de su ficha de equipo, que el dueño edita persona por
+ * persona; sin ficha, la de fábrica de su rol. El dueño puede todo.
+ */
+export function allows(session: MockSession, row: string, column: MockPermissionColumn): boolean {
+  if (session.teamRole === "owner") return true;
+  // Trabajando con otro de sus perfiles (quien administra y además atiende), mandan los permisos de ese rol.
+  const member = db.team.members.find((item) => item.id === session.memberId);
+  const isOtherProfile = isBarber(session) && member !== undefined && !member.role.startsWith("barbero");
+  const permissions = (isOtherProfile ? undefined : member?.permissions) ?? db.team.rolePermissions?.[session.teamRole] ?? ROLE_PERMISSION_DEFAULTS[session.teamRole];
+  return Boolean(permissions[row]?.[column]);
+}
 
 export const unauthorized = () => HttpResponse.json({ code: "unauthorized", message: "Tu sesión expiró." }, { status: 401 });
 export const forbidden = (message = "Tu rol no puede hacer esto.") => HttpResponse.json({ code: "forbidden", message }, { status: 403 });

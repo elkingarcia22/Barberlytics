@@ -213,7 +213,7 @@ function CardsWithIcons() {
   const [channel, setChannel] = React.useState<string | null>(null);
   return (
     <Field label="Por dónde avisar" description="Podrás cambiarlo después.">
-      <CardSelection aria-label="Por dónde avisar" options={CHANNELS} value={channel} onChange={setChannel} />
+      <CardSelection aria-label="Por dónde avisar" options={CHANNELS} value={channel} onValueChange={setChannel} />
     </Field>
   );
 }
@@ -222,14 +222,14 @@ function CardsWithError() {
   const [payment, setPayment] = React.useState<string | null>(null);
   return (
     <Field label="Cómo se cobra la reserva" error={payment ? undefined : "Elige cómo se cobra para continuar."}>
-      <CardSelection aria-label="Cómo se cobra la reserva" options={PAYMENTS_ONE_OFF} value={payment} onChange={setPayment} />
+      <CardSelection aria-label="Cómo se cobra la reserva" options={PAYMENTS_ONE_OFF} value={payment} onValueChange={setPayment} />
     </Field>
   );
 }
 
 function CardsInOneColumn() {
   const [payment, setPayment] = React.useState<string | null>("arrive");
-  return <CardSelection aria-label="Cómo se cobra la reserva" options={PAYMENTS} value={payment} onChange={setPayment} />;
+  return <CardSelection aria-label="Cómo se cobra la reserva" options={PAYMENTS} value={payment} onValueChange={setPayment} />;
 }
 
 function ChannelForm() {
@@ -238,7 +238,7 @@ function ChannelForm() {
   return (
     <View className="gap-section">
       <Field label="Canal" error={tried && !channel ? "Elige un canal." : undefined}>
-        <CardSelection aria-label="Canal" options={CHANNELS} value={channel} onChange={setChannel} />
+        <CardSelection aria-label="Canal" options={CHANNELS} value={channel} onValueChange={setChannel} />
       </Field>
       <Button onPress={() => (channel ? toast.success("Preferencia guardada") : setTried(true))}>Guardar preferencia</Button>
     </View>
@@ -249,7 +249,7 @@ function PayModelCards() {
   const [model, setModel] = React.useState<string | null>("commission");
   return (
     <Field label="Cómo se le paga">
-      <CardSelection aria-label="Cómo se le paga" options={PAY_MODELS} value={model} onChange={setModel} />
+      <CardSelection aria-label="Cómo se le paga" options={PAY_MODELS} value={model} onValueChange={setModel} />
     </Field>
   );
 }
@@ -295,7 +295,7 @@ function ModuleCards() {
   const [modules, setModules] = React.useState<string[]>(["reports", "reminders"]);
   return (
     <Field label="Módulos activos" description="Puedes activar varios.">
-      <CardSelection mode="multiple" aria-label="Módulos activos" options={MODULES} value={modules} onChange={setModules} />
+      <CardSelection mode="multiple" aria-label="Módulos activos" options={MODULES} value={modules} onValueChange={setModules} />
     </Field>
   );
 }
@@ -304,7 +304,7 @@ function ModulesWithMinimum() {
   const [modules, setModules] = React.useState<string[]>(["reports"]);
   return (
     <Field label="Elige al menos un módulo" error={modules.length === 0 ? "Elige al menos uno." : undefined}>
-      <CardSelection mode="multiple" aria-label="Elige al menos un módulo" options={MODULES} value={modules} onChange={setModules} />
+      <CardSelection mode="multiple" aria-label="Elige al menos un módulo" options={MODULES} value={modules} onValueChange={setModules} />
     </Field>
   );
 }
@@ -319,7 +319,7 @@ function ModulesWithMaximum() {
         aria-label="Elige hasta dos"
         options={MODULES.map((option) => ({ ...option, disabled: isFull && !modules.includes(option.value) }))}
         value={modules}
-        onChange={setModules}
+        onValueChange={setModules}
       />
     </Field>
   );
@@ -327,12 +327,12 @@ function ModulesWithMaximum() {
 
 function ViewSwitch() {
   const [view, setView] = React.useState("day");
-  return <SegmentedControl accessibilityLabel="Vista de la agenda" options={VIEWS} value={view} onChange={setView} />;
+  return <SegmentedControl aria-label="Vista de la agenda" options={VIEWS} value={view} onValueChange={setView} />;
 }
 
 function PeriodSwitch() {
   const [period, setPeriod] = React.useState("30d");
-  return <SegmentedControl accessibilityLabel="Periodo" options={PERIODS} value={period} onChange={setPeriod} />;
+  return <SegmentedControl aria-label="Periodo" options={PERIODS} value={period} onValueChange={setPeriod} />;
 }
 
 function StatusSwitch() {
@@ -340,14 +340,14 @@ function StatusSwitch() {
   return (
     <Field label="Estado" description="Filtra la lista de servicios.">
       <SegmentedControl
-        accessibilityLabel="Estado"
+        aria-label="Estado"
         options={[
           { value: "all", label: "Todos", count: 14 },
           { value: "active", label: "Activos", count: 12 },
           { value: "off", label: "Fuera", count: 2 },
         ]}
         value={status}
-        onChange={setStatus}
+        onValueChange={setStatus}
       />
     </Field>
   );
@@ -410,7 +410,7 @@ function SlotThenBook() {
     <View className="gap-3">
       <PickerField
         field={{ eyebrow: "Para agendarlo", value: slot ?? "", placeholder: "Elige un hueco", icon: "clock" }}
-        list={{ title: "Para agendarlo", description: "Huecos reales con su barbero.", options: SLOT_OPTIONS, value: slot, onChange: (next) => setSlot(String(next)) }}
+        list={{ title: "Para agendarlo", description: "Huecos reales con su barbero.", options: SLOT_OPTIONS, value: slot, onValueChange: (next) => setSlot(String(next)) }}
       />
       <Button fullWidth disabled={!slot} onPress={say("Cita agendada")}>{slot ? `Agendar ${slot}` : "Elige un hueco"}</Button>
     </View>
@@ -429,7 +429,7 @@ function ServicesField() {
         multiple: true,
         options: SERVICE_OPTIONS,
         value: services,
-        onChange: (next) => setServices([...next]),
+        onValueChange: (next) => setServices([...next]),
         summary: countServices,
       }}
     />
@@ -438,22 +438,22 @@ function ServicesField() {
 
 function ControlledDate() {
   const [date, setDate] = React.useState<Date | null>(null);
-  return <DatePicker label="Fecha de la cita" value={date} onChange={(next) => setDate(next ?? null)} clearable />;
+  return <DatePicker label="Fecha de la cita" value={date} onValueChange={setDate} clearable />;
 }
 
 function BirthDate() {
   const [date, setDate] = React.useState<Date | null>(new Date(1990, 2, 15));
-  return <DatePicker label="Fecha de nacimiento" value={date} onChange={(next) => setDate(next ?? null)} maxDate={TODAY} clearable />;
+  return <DatePicker label="Fecha de nacimiento" value={date} onValueChange={setDate} maxDate={TODAY} clearable />;
 }
 
 function BoundedDate() {
   const [date, setDate] = React.useState<Date | null>(new Date(2026, 11, 12));
-  return <DatePicker label="Fecha de inicio" description="Solo del 9 de diciembre al 8 de enero." value={date} onChange={(next) => setDate(next ?? null)} minDate={TODAY} maxDate={IN_30_DAYS} />;
+  return <DatePicker label="Fecha de inicio" description="Solo del 9 de diciembre al 8 de enero." value={date} onValueChange={setDate} minDate={TODAY} maxDate={IN_30_DAYS} />;
 }
 
 function OpeningTime() {
   const [open, setOpen] = React.useState<string | null>("09:30");
-  return <TimePicker label="Abre" value={open} onChange={setOpen} />;
+  return <TimePicker label="Abre" value={open} onValueChange={setOpen} />;
 }
 
 function FreeTime() {
@@ -465,7 +465,7 @@ function FreeTime() {
       max="12:00"
       isTimeDisabled={(hour) => (TAKEN_HOURS.includes(hour) ? "Ya tiene cita" : false)}
       value={time}
-      onChange={setTime}
+      onValueChange={setTime}
     />
   );
 }
@@ -483,7 +483,7 @@ function RangeWithPresets() {
         setRange(null);
       }}
       value={range}
-      onChange={(next) => {
+      onValueChange={(next) => {
         setRange(next ?? null);
         setPreset(null);
       }}
@@ -493,17 +493,17 @@ function RangeWithPresets() {
 
 function ControlledRange() {
   const [range, setRange] = React.useState<DateRange | null>(null);
-  return <DateRangePicker variant="field" label="Periodo del informe" value={range} onChange={(next) => setRange(next ?? null)} />;
+  return <DateRangePicker variant="field" label="Periodo del informe" value={range} onValueChange={setRange} />;
 }
 
 function RangeOfTheMonth() {
   const [range, setRange] = React.useState<DateRange | null>(DECEMBER);
-  return <DateRangePicker variant="field" label="Mes en curso" value={range} onChange={(next) => setRange(next ?? null)} />;
+  return <DateRangePicker variant="field" label="Mes en curso" value={range} onValueChange={setRange} />;
 }
 
 function BoundedRange() {
   const [range, setRange] = React.useState<DateRange | null>(WEEK);
-  return <DateRangePicker variant="field" label="Últimos 90 días" description="Hasta el 13 de diciembre." value={range} onChange={(next) => setRange(next ?? null)} minDate={NINETY_DAYS_AGO} maxDate={WEEK.to} />;
+  return <DateRangePicker variant="field" label="Últimos 90 días" description="Hasta el 13 de diciembre." value={range} onValueChange={setRange} minDate={NINETY_DAYS_AGO} maxDate={WEEK.to} />;
 }
 
 function PeriodToQuery() {
@@ -545,7 +545,7 @@ export const SELECTION_SCENES = defineScenes({
               <CardSelection
                 aria-label="Dónde es la cita"
                 value={value}
-                onChange={setValue}
+                onValueChange={setValue}
                 options={[
                   { value: "shop", label: "En la sucursal", leading: <IconTile icon="barbershop" /> },
                   { value: "home", label: "A domicilio", leading: <IconTile icon="home" /> },
@@ -556,7 +556,7 @@ export const SELECTION_SCENES = defineScenes({
         ),
       },
       eyebrow: { skip: "En la app la tarjeta no lleva etiquetas: lo que la distingue va en la descripción." },
-      column: { note: "En el teléfono siempre va en una columna, sin pedirla.", render: () => <Live start="home">{(value, setValue) => <CardSelection aria-label="Dónde es la cita" options={PLACES} value={value} onChange={setValue} />}</Live> },
+      column: { note: "En el teléfono siempre va en una columna, sin pedirla.", render: () => <Live start="home">{(value, setValue) => <CardSelection aria-label="Dónde es la cita" options={PLACES} value={value} onValueChange={setValue} />}</Live> },
     },
     casos: {
       campaign: {
@@ -568,7 +568,7 @@ export const SELECTION_SCENES = defineScenes({
               <CardSelection
                 aria-label="Tipo de campaña"
                 value={value}
-                onChange={setValue}
+                onValueChange={setValue}
                 options={[
                   { value: "return", label: "Que vuelvan", description: "Clientes que pasaron su ritmo.", leading: <IconTile icon="loyalClients" /> },
                   { value: "birthday", label: "Cumpleaños", description: "Un detalle la semana de su día.", leading: <IconTile icon="award" /> },
@@ -584,28 +584,28 @@ export const SELECTION_SCENES = defineScenes({
       "single-column": { note: "Las tarjetas se apilan a todo el ancho del teléfono.", render: () => <CardsInOneColumn /> },
     },
     estados: {
-      empty: { render: () => <Live<string | null> start={null}>{(value, setValue) => <CardSelection aria-label="Dónde es la cita" options={SHOP_PLACE} value={value} onChange={setValue} />}</Live> },
-      selected: { render: () => <Live start="shop">{(value, setValue) => <CardSelection aria-label="Dónde es la cita" options={SHOP_PLACE} value={value} onChange={setValue} />}</Live> },
+      empty: { render: () => <Live<string | null> start={null}>{(value, setValue) => <CardSelection aria-label="Dónde es la cita" options={SHOP_PLACE} value={value} onValueChange={setValue} />}</Live> },
+      selected: { render: () => <Live start="shop">{(value, setValue) => <CardSelection aria-label="Dónde es la cita" options={SHOP_PLACE} value={value} onValueChange={setValue} />}</Live> },
       error: {
         note: "El Field muestra el mensaje bajo las tarjetas.",
         render: () => (
           <Live<string | null> start={null}>{(value, setValue) => <Field label="¿Dónde?" error={value ? undefined : "Elige dónde se hace la cita."}>
-            <CardSelection aria-label="¿Dónde?" options={PLACES} value={value} onChange={setValue} />
+            <CardSelection aria-label="¿Dónde?" options={PLACES} value={value} onValueChange={setValue} />
           </Field>}</Live>
         ),
       },
-      disabled: { render: () => <CardSelection aria-label="Dónde es la cita" options={EVENT_PLACE} value={null} onChange={ignore} /> },
+      disabled: { render: () => <CardSelection aria-label="Dónde es la cita" options={EVENT_PLACE} value={null} onValueChange={ignore} /> },
     },
   },
   "radio-card-group": {
     tipos: {
       two: { skip: "En el teléfono las tarjetas van en una columna: en dos, el texto no cabe." },
-      one: { note: "La forma de la app: CardSelection, que elige una.", render: () => <Live start="home">{(value, setValue) => <CardSelection aria-label="Dónde es la cita" options={PLACES} value={value} onChange={setValue} />}</Live> },
+      one: { note: "La forma de la app: CardSelection, que elige una.", render: () => <Live start="home">{(value, setValue) => <CardSelection aria-label="Dónde es la cita" options={PLACES} value={value} onValueChange={setValue} />}</Live> },
       form: {
         note: "El Field pone la etiqueta; el valor lo guarda tu pantalla.",
         render: () => (
           <Field label="Plan">
-            <Live start="full">{(value, setValue) => <CardSelection aria-label="Plan" options={PLANS} value={value} onChange={setValue} />}</Live>
+            <Live start="full">{(value, setValue) => <CardSelection aria-label="Plan" options={PLANS} value={value} onValueChange={setValue} />}</Live>
           </Field>
         ),
       },
@@ -616,16 +616,16 @@ export const SELECTION_SCENES = defineScenes({
       "single-column": { label: "Con la recomendada", note: "La descripción dice cuál es la más usada, sin elegirla por nadie.", render: () => <PayModelCards /> },
     },
     estados: {
-      empty: { render: () => <Live<string | null> start={null}>{(value, setValue) => <CardSelection aria-label="Canal" options={CHANNELS} value={value} onChange={setValue} />}</Live> },
-      selected: { render: () => <Live start="email">{(value, setValue) => <CardSelection aria-label="Canal" options={CHANNELS} value={value} onChange={setValue} />}</Live> },
+      empty: { render: () => <Live<string | null> start={null}>{(value, setValue) => <CardSelection aria-label="Canal" options={CHANNELS} value={value} onValueChange={setValue} />}</Live> },
+      selected: { render: () => <Live start="email">{(value, setValue) => <CardSelection aria-label="Canal" options={CHANNELS} value={value} onValueChange={setValue} />}</Live> },
       error: {
         render: () => (
           <Live<string | null> start={null}>{(value, setValue) => <Field label="Canal" error={value ? undefined : "Elige un canal."}>
-            <CardSelection aria-label="Canal" options={CHANNELS} value={value} onChange={setValue} />
+            <CardSelection aria-label="Canal" options={CHANNELS} value={value} onValueChange={setValue} />
           </Field>}</Live>
         ),
       },
-      disabled: { render: () => <CardSelection disabled aria-label="Canal" options={CHANNELS} value="sms" onChange={ignore} /> },
+      disabled: { render: () => <CardSelection disabled aria-label="Canal" options={CHANNELS} value="sms" onValueChange={ignore} /> },
     },
   },
   "option-tile": {
@@ -663,7 +663,7 @@ export const SELECTION_SCENES = defineScenes({
   "checkbox-card-group": {
     tipos: {
       two: { skip: "En el teléfono las tarjetas van en una columna: en dos, el texto no cabe." },
-      one: { note: "La forma de la app: CardSelection con mode=\"multiple\".", render: () => <Live start={["reminder", "review"]}>{(value, setValue) => <CardSelection mode="multiple" aria-label="Avisos al cliente" options={NOTICES} value={value} onChange={setValue} />}</Live> },
+      one: { note: "La forma de la app: CardSelection con mode=\"multiple\".", render: () => <Live start={["reminder", "review"]}>{(value, setValue) => <CardSelection mode="multiple" aria-label="Avisos al cliente" options={NOTICES} value={value} onValueChange={setValue} />}</Live> },
       badge: { skip: "En la app la tarjeta no lleva etiquetas: lo que la distingue va en la descripción." },
     },
     casos: {
@@ -672,40 +672,40 @@ export const SELECTION_SCENES = defineScenes({
       maximum: { render: () => <ModulesWithMaximum /> },
     },
     estados: {
-      none: { render: () => <Live<string[]> start={[]}>{(value, setValue) => <CardSelection mode="multiple" aria-label="Por dónde avisar" options={CHANNELS} value={value} onChange={setValue} />}</Live> },
-      some: { render: () => <Live start={["sms", "email"]}>{(value, setValue) => <CardSelection mode="multiple" aria-label="Por dónde avisar" options={CHANNELS} value={value} onChange={setValue} />}</Live> },
+      none: { render: () => <Live<string[]> start={[]}>{(value, setValue) => <CardSelection mode="multiple" aria-label="Por dónde avisar" options={CHANNELS} value={value} onValueChange={setValue} />}</Live> },
+      some: { render: () => <Live start={["sms", "email"]}>{(value, setValue) => <CardSelection mode="multiple" aria-label="Por dónde avisar" options={CHANNELS} value={value} onValueChange={setValue} />}</Live> },
       error: {
         render: () => (
           <Live<string[]> start={[]}>{(value, setValue) => <Field label="Por dónde avisar" error={value.length ? undefined : "Elige al menos uno."}>
-            <CardSelection mode="multiple" aria-label="Por dónde avisar" options={CHANNELS} value={value} onChange={setValue} />
+            <CardSelection mode="multiple" aria-label="Por dónde avisar" options={CHANNELS} value={value} onValueChange={setValue} />
           </Field>}</Live>
         ),
       },
-      disabled: { render: () => <Live start={["sms"]}>{(value, setValue) => <CardSelection mode="multiple" aria-label="Por dónde avisar" options={CHANNELS_ONE_OFF} value={value} onChange={setValue} />}</Live> },
+      disabled: { render: () => <Live start={["sms"]}>{(value, setValue) => <CardSelection mode="multiple" aria-label="Por dónde avisar" options={CHANNELS_ONE_OFF} value={value} onValueChange={setValue} />}</Live> },
     },
   },
   "segmented-control": {
     tipos: {
-      solid: { note: "El activo se eleva sobre la pista. En el teléfono lo pinta el sistema.", render: () => <Live start="day">{(value, setValue) => <SegmentedControl accessibilityLabel="Vista de la agenda" options={VIEWS} value={value} onChange={setValue} />}</Live> },
+      solid: { note: "El activo se eleva sobre la pista. En el teléfono lo pinta el sistema.", render: () => <Live start="day">{(value, setValue) => <SegmentedControl aria-label="Vista de la agenda" options={VIEWS} value={value} onValueChange={setValue} />}</Live> },
       outline: { skip: "El control del sistema tiene una sola forma: la sólida." },
       underline: { skip: "El control del sistema tiene una sola forma: la sólida." },
       icons: { skip: "En la app el segmento lleva texto y, si acaso, un número: el sistema no mezcla iconos." },
     },
     casos: {
-      client: { label: "Secciones de una ficha", render: () => <Live start="summary">{(value, setValue) => <SegmentedControl accessibilityLabel="Ficha del cliente" options={[{ value: "summary", label: "Resumen" }, { value: "visits", label: "Visitas" }, { value: "payments", label: "Pagos" }]} value={value} onChange={setValue} />}</Live> },
+      client: { label: "Secciones de una ficha", render: () => <Live start="summary">{(value, setValue) => <SegmentedControl aria-label="Ficha del cliente" options={[{ value: "summary", label: "Resumen" }, { value: "visits", label: "Visitas" }, { value: "payments", label: "Pagos" }]} value={value} onValueChange={setValue} />}</Live> },
       views: { label: "Cambio de vista", note: "De dos a cinco opciones cortas, a todo el ancho.", render: () => <ViewSwitch /> },
       periods: { label: "Periodos con una opción deshabilitada", render: () => <PeriodSwitch /> },
       underline: { label: "Con etiqueta y número", note: "El Field pone la etiqueta y la ayuda; count suma un número al lado.", render: () => <StatusSwitch /> },
     },
     estados: {
-      default: { render: () => <Live start="week">{(value, setValue) => <SegmentedControl accessibilityLabel="Vista de la agenda" options={VIEWS} value={value} onChange={setValue} />}</Live> },
-      "option-disabled": { render: () => <Live start="30d">{(value, setValue) => <SegmentedControl accessibilityLabel="Periodo" options={PERIODS} value={value} onChange={setValue} />}</Live> },
-      disabled: { render: () => <SegmentedControl disabled accessibilityLabel="Vista de la agenda" options={VIEWS} value="day" onChange={ignore} /> },
+      default: { render: () => <Live start="week">{(value, setValue) => <SegmentedControl aria-label="Vista de la agenda" options={VIEWS} value={value} onValueChange={setValue} />}</Live> },
+      "option-disabled": { render: () => <Live start="30d">{(value, setValue) => <SegmentedControl aria-label="Periodo" options={PERIODS} value={value} onValueChange={setValue} />}</Live> },
+      disabled: { render: () => <SegmentedControl disabled aria-label="Vista de la agenda" options={VIEWS} value="day" onValueChange={ignore} /> },
       error: {
         note: "El Field pone el mensaje debajo.",
         render: () => (
           <Field label="Vista de la agenda" error="No se guardó la vista. Intenta de nuevo.">
-            <Live start="day">{(value, setValue) => <SegmentedControl accessibilityLabel="Vista de la agenda" options={VIEWS} value={value} onChange={setValue} />}</Live>
+            <Live start="day">{(value, setValue) => <SegmentedControl aria-label="Vista de la agenda" options={VIEWS} value={value} onValueChange={setValue} />}</Live>
           </Field>
         ),
       },
@@ -803,14 +803,14 @@ export const SELECTION_SCENES = defineScenes({
         note: "Para elegir varios: cada toque guarda y el pie dice lo que llevas.",
         render: () => (
           <Live<readonly string[]> start={["fade"]}>
-            {(value, setValue) => <SelectionScreen request={{ title: "¿Qué se va a hacer?", mode: "multiple", options: TWO_SERVICES, value, onChange: (next) => setValue([...next]), summary: pickedServices }} />}
+            {(value, setValue) => <SelectionScreen request={{ title: "¿Qué se va a hacer?", mode: "multiple", options: TWO_SERVICES, value, onValueChange: (next) => setValue([...next]), summary: pickedServices }} />}
           </Live>
         ),
       },
       plain: {
         full: true,
         note: "Para elegir uno: tocarlo elige y vuelve.",
-        render: () => <Live start="fade">{(value, setValue) => <SelectionScreen key={value} request={{ title: "¿Qué se va a hacer?", mode: "single", options: TWO_SERVICES, value, onChange: (next) => setValue(String(next)) }} />}</Live>,
+        render: () => <Live start="fade">{(value, setValue) => <SelectionScreen key={value} request={{ title: "¿Qué se va a hacer?", mode: "single", options: TWO_SERVICES, value, onValueChange: (next) => setValue(String(next)) }} />}</Live>,
       },
     },
     casos: {
@@ -819,9 +819,9 @@ export const SELECTION_SCENES = defineScenes({
   },
   "date-picker": {
     tipos: {
-      label: { note: "La etiqueta a la izquierda y la fecha a la derecha, como en los ajustes del teléfono.", render: () => <Live<Date | null> start={SEP_25}>{(value, setValue) => <DatePicker label="Fecha de la cita" value={value} onChange={(next) => setValue(next ?? null)} />}</Live> },
+      label: { note: "La etiqueta a la izquierda y la fecha a la derecha, como en los ajustes del teléfono.", render: () => <Live<Date | null> start={SEP_25}>{(value, setValue) => <DatePicker label="Fecha de la cita" value={value} onValueChange={setValue} />}</Live> },
       bare: { skip: "En la app la fecha siempre lleva su etiqueta en la misma fila." },
-      help: { render: () => <Live<Date | null> start={OCT_2}>{(value, setValue) => <DatePicker label="Inicio de la promoción" description="Solo desde hoy." minDate={SEP_25} value={value} onChange={(next) => setValue(next ?? null)} />}</Live> },
+      help: { render: () => <Live<Date | null> start={OCT_2}>{(value, setValue) => <DatePicker label="Inicio de la promoción" description="Solo desde hoy." minDate={SEP_25} value={value} onValueChange={setValue} />}</Live> },
       locale: { skip: "En la app el idioma no se elige por campo: es el mismo en toda la app." },
     },
     casos: {
@@ -831,20 +831,20 @@ export const SELECTION_SCENES = defineScenes({
       locale: { skip: "En la app el idioma no se elige por campo: es el mismo en toda la app." },
     },
     estados: {
-      empty: { note: "«Elegir» dice que falta la fecha.", render: () => <Live<Date | null> start={null}>{(value, setValue) => <DatePicker label="Fecha de la cita" value={value} onChange={(next) => setValue(next ?? null)} />}</Live> },
-      filled: { render: () => <Live<Date | null> start={nextOpenDay()}>{(value, setValue) => <DatePicker label="Fecha de la cita" value={value} onChange={(next) => setValue(next ?? null)} />}</Live> },
-      error: { render: () => <Live<Date | null> start={null}>{(value, setValue) => <DatePicker label="Fecha de la cita" required error={value ? undefined : "Elige el día de la cita."} value={value} onChange={(next) => setValue(next ?? null)} />}</Live> },
-      disabled: { render: () => <DatePicker disabled label="Fecha de la cita" value={SEP_25} onChange={ignore} /> },
+      empty: { note: "«Elegir» dice que falta la fecha.", render: () => <Live<Date | null> start={null}>{(value, setValue) => <DatePicker label="Fecha de la cita" value={value} onValueChange={setValue} />}</Live> },
+      filled: { render: () => <Live<Date | null> start={nextOpenDay()}>{(value, setValue) => <DatePicker label="Fecha de la cita" value={value} onValueChange={setValue} />}</Live> },
+      error: { render: () => <Live<Date | null> start={null}>{(value, setValue) => <DatePicker label="Fecha de la cita" required error={value ? undefined : "Elige el día de la cita."} value={value} onValueChange={setValue} />}</Live> },
+      disabled: { render: () => <DatePicker disabled label="Fecha de la cita" value={SEP_25} onValueChange={ignore} /> },
     },
   },
   "time-picker": {
     tipos: {
-      half: { note: "Lo normal en un horario. La lista se abre en una hoja, ya en la hora elegida.", render: () => <Live start="09:30">{(value, setValue) => <TimePicker label="Hora" value={value} onChange={setValue} />}</Live> },
-      quarter: { render: () => <Live start="09:15">{(value, setValue) => <TimePicker label="Hora" step={15} value={value} onChange={setValue} />}</Live> },
-      bounds: { render: () => <Live start="09:30">{(value, setValue) => <TimePicker label="Hora" min="08:00" max="12:00" value={value} onChange={setValue} />}</Live> },
+      half: { note: "Lo normal en un horario. La lista se abre en una hoja, ya en la hora elegida.", render: () => <Live start="09:30">{(value, setValue) => <TimePicker label="Hora" value={value} onValueChange={setValue} />}</Live> },
+      quarter: { render: () => <Live start="09:15">{(value, setValue) => <TimePicker label="Hora" step={15} value={value} onValueChange={setValue} />}</Live> },
+      bounds: { render: () => <Live start="09:30">{(value, setValue) => <TimePicker label="Hora" min="08:00" max="12:00" value={value} onValueChange={setValue} />}</Live> },
       taken: {
         note: "En la lista salen apagadas, con el porqué debajo de la hora.",
-        render: () => <Live start="09:30">{(value, setValue) => <TimePicker label="Hora" min="08:00" max="12:00" isTimeDisabled={(hour) => (TAKEN_HOURS.includes(hour) ? "Ya tiene cita" : false)} value={value} onChange={setValue} />}</Live>,
+        render: () => <Live start="09:30">{(value, setValue) => <TimePicker label="Hora" min="08:00" max="12:00" isTimeDisabled={(hour) => (TAKEN_HOURS.includes(hour) ? "Ya tiene cita" : false)} value={value} onValueChange={setValue} />}</Live>,
       },
     },
     casos: {
@@ -852,18 +852,18 @@ export const SELECTION_SCENES = defineScenes({
       taken: { note: "Abre la lista: las 10:00 y las 10:30 están apagadas y dicen por qué.", render: () => <FreeTime /> },
     },
     estados: {
-      filled: { render: () => <Live<string | null> start="09:30">{(value, setValue) => <TimePicker label="Abre" value={value} onChange={setValue} />}</Live> },
-      empty: { render: () => <Live<string | null> start={null}>{(value, setValue) => <TimePicker label="Abre" value={value} onChange={setValue} />}</Live> },
-      error: { note: "Borde de error y el mensaje debajo.", render: () => <Live<string | null> start="08:00">{(value, setValue) => <TimePicker label="Cierra" error={value && value > "08:00" ? undefined : "Elige una hora después de la de abrir."} value={value} onChange={setValue} />}</Live> },
-      disabled: { render: () => <TimePicker disabled label="Abre" value="09:30" onChange={ignore} /> },
+      filled: { render: () => <Live<string | null> start="09:30">{(value, setValue) => <TimePicker label="Abre" value={value} onValueChange={setValue} />}</Live> },
+      empty: { render: () => <Live<string | null> start={null}>{(value, setValue) => <TimePicker label="Abre" value={value} onValueChange={setValue} />}</Live> },
+      error: { note: "Borde de error y el mensaje debajo.", render: () => <Live<string | null> start="08:00">{(value, setValue) => <TimePicker label="Cierra" error={value && value > "08:00" ? undefined : "Elige una hora después de la de abrir."} value={value} onValueChange={setValue} />}</Live> },
+      disabled: { render: () => <TimePicker disabled label="Abre" value="09:30" onValueChange={ignore} /> },
     },
   },
   "date-range-picker": {
     tipos: {
-      range: { note: "Un campo que abre una hoja con «Desde» y «Hasta».", render: () => <Live<DateRange | null> start={SEPTEMBER}>{(value, setValue) => <DateRangePicker variant="field" label="Periodo del informe" value={value} onChange={(next) => setValue(next ?? null)} />}</Live> },
-      presets: { hug: true, note: "Los atajos van arriba en la hoja; el botón dice el que está puesto.", render: () => <Live<PresetRange> start={{ preset: "30", range: null }}>{(period, setPeriod) => <DateRangePicker label="Periodo" presets={RANGE_PRESETS} preset={period.preset} onPresetChange={(preset) => setPeriod({ preset, range: null })} value={period.range} onChange={(range) => setPeriod({ preset: null, range: range ?? null })} />}</Live> },
-      sm: { hug: true, note: "La forma de serie: un botón de 32 de alto, junto a los filtros.", render: () => <Live<DateRange | null> start={SEPTEMBER}>{(value, setValue) => <DateRangePicker label="Periodo" value={value} onChange={(next) => setValue(next ?? null)} />}</Live> },
-      bounded: { render: () => <Live<DateRange | null> start={null}>{(value, setValue) => <DateRangePicker variant="field" label="Últimos 90 días" description="Solo fechas pasadas." maxDate={SEP_25} value={value} onChange={(next) => setValue(next ?? null)} />}</Live> },
+      range: { note: "Un campo que abre una hoja con «Desde» y «Hasta».", render: () => <Live<DateRange | null> start={SEPTEMBER}>{(value, setValue) => <DateRangePicker variant="field" label="Periodo del informe" value={value} onValueChange={setValue} />}</Live> },
+      presets: { hug: true, note: "Los atajos van arriba en la hoja; el botón dice el que está puesto.", render: () => <Live<PresetRange> start={{ preset: "30", range: null }}>{(period, setPeriod) => <DateRangePicker label="Periodo" presets={RANGE_PRESETS} preset={period.preset} onPresetChange={(preset) => setPeriod({ preset, range: null })} value={period.range} onValueChange={(range) => setPeriod({ preset: null, range: range ?? null })} />}</Live> },
+      sm: { hug: true, note: "La forma de serie: un botón de 32 de alto, junto a los filtros.", render: () => <Live<DateRange | null> start={SEPTEMBER}>{(value, setValue) => <DateRangePicker label="Periodo" value={value} onValueChange={setValue} />}</Live> },
+      bounded: { render: () => <Live<DateRange | null> start={null}>{(value, setValue) => <DateRangePicker variant="field" label="Últimos 90 días" description="Solo fechas pasadas." maxDate={SEP_25} value={value} onValueChange={setValue} />}</Live> },
     },
     casos: {
       presets: { hug: true, note: "Un atajo se aplica y cierra la hoja. Debajo están las fechas a mano.", render: () => <RangeWithPresets /> },
@@ -872,12 +872,12 @@ export const SELECTION_SCENES = defineScenes({
       bounded: { note: "minDate y maxDate no dejan elegir días fuera de la ventana.", render: () => <BoundedRange /> },
     },
     estados: {
-      empty: { render: () => <Live<PresetRange> start={{ preset: null, range: null }}>{(period, setPeriod) => <DateRangePicker variant="field" label="Periodo" presets={NAMED_PERIODS} preset={period.preset} onPresetChange={(preset) => setPeriod({ preset, range: null })} value={period.range} onChange={(range) => setPeriod({ preset: null, range: range ?? null })} />}</Live> },
-      range: { render: () => <Live<DateRange | null> start={SEPTEMBER}>{(value, setValue) => <DateRangePicker variant="field" label="Rango" value={value} onChange={(next) => setValue(next ?? null)} />}</Live> },
-      preset: { render: () => <Live<PresetRange> start={{ preset: "this_month", range: null }}>{(period, setPeriod) => <DateRangePicker variant="field" label="Periodo" presets={NAMED_PERIODS} preset={period.preset} onPresetChange={(preset) => setPeriod({ preset, range: null })} value={period.range} onChange={(range) => setPeriod({ preset: null, range: range ?? null })} />}</Live> },
-      "disabled-day": { label: "Un día, bloqueado", render: () => <DatePicker disabled label="Un día" value={new Date(2026, 8, 25)} onChange={ignore} /> },
-      error: { render: () => <Live<PresetRange> start={{ preset: null, range: null }}>{(period, setPeriod) => <DateRangePicker variant="field" label="Periodo" presets={NAMED_PERIODS} error={period.range || period.preset ? undefined : "Elige un periodo."} preset={period.preset} onPresetChange={(preset) => setPeriod({ preset, range: null })} value={period.range} onChange={(range) => setPeriod({ preset: null, range: range ?? null })} />}</Live> },
-      disabled: { render: () => <DateRangePicker disabled variant="field" label="Periodo" presets={NAMED_PERIODS} preset="today" value={null} onChange={ignore} /> },
+      empty: { render: () => <Live<PresetRange> start={{ preset: null, range: null }}>{(period, setPeriod) => <DateRangePicker variant="field" label="Periodo" presets={NAMED_PERIODS} preset={period.preset} onPresetChange={(preset) => setPeriod({ preset, range: null })} value={period.range} onValueChange={(range) => setPeriod({ preset: null, range: range ?? null })} />}</Live> },
+      range: { render: () => <Live<DateRange | null> start={SEPTEMBER}>{(value, setValue) => <DateRangePicker variant="field" label="Rango" value={value} onValueChange={setValue} />}</Live> },
+      preset: { render: () => <Live<PresetRange> start={{ preset: "this_month", range: null }}>{(period, setPeriod) => <DateRangePicker variant="field" label="Periodo" presets={NAMED_PERIODS} preset={period.preset} onPresetChange={(preset) => setPeriod({ preset, range: null })} value={period.range} onValueChange={(range) => setPeriod({ preset: null, range: range ?? null })} />}</Live> },
+      "disabled-day": { label: "Un día, bloqueado", render: () => <DatePicker disabled label="Un día" value={new Date(2026, 8, 25)} onValueChange={ignore} /> },
+      error: { render: () => <Live<PresetRange> start={{ preset: null, range: null }}>{(period, setPeriod) => <DateRangePicker variant="field" label="Periodo" presets={NAMED_PERIODS} error={period.range || period.preset ? undefined : "Elige un periodo."} preset={period.preset} onPresetChange={(preset) => setPeriod({ preset, range: null })} value={period.range} onValueChange={(range) => setPeriod({ preset: null, range: range ?? null })} />}</Live> },
+      disabled: { render: () => <DateRangePicker disabled variant="field" label="Periodo" presets={NAMED_PERIODS} preset="today" value={null} onValueChange={ignore} /> },
     },
   },
   "period-navigator": {
@@ -928,7 +928,7 @@ export const SELECTION_SCENES = defineScenes({
       toolbar: {
         label: "Con calendario",
         note: "Con picker, tocar el periodo abre el calendario del sistema.",
-        render: () => <Live start={SEP_25}>{(date, setDate) => <PeriodStepper label={dayLabel(date)} onStep={(direction) => setDate(shiftPeriod(date, "day", direction))} previousLabel="Día anterior" nextLabel="Día siguiente" picker={{ selected: date, onSelect: setDate, ariaLabel: "Ir a una fecha" }} />}</Live>,
+        render: () => <Live start={SEP_25}>{(date, setDate) => <PeriodStepper label={dayLabel(date)} onStep={(direction) => setDate(shiftPeriod(date, "day", direction))} previousLabel="Día anterior" nextLabel="Día siguiente" picker={{ selected: date, onSelect: setDate, "aria-label": "Ir a una fecha" }} />}</Live>,
       },
       spread: {
         label: "De lado a lado",

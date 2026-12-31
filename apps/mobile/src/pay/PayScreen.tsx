@@ -114,7 +114,7 @@ function Lines({ member, now }: { member: PayrollMember; now: Date }) {
   const visible = showsAll ? lines : lines.slice(0, LINES_SHOWN);
   return (
     <View className="gap-2">
-      <ListSection title={t(isRent ? "payroll.mine.rentLinesTitle" : "payroll.mine.linesTitle")} footer={isRent ? "La cifra es lo que pagó el cliente por el servicio." : "La cifra es tu comisión. La propina va aparte."}>
+      <ListSection records title={t(isRent ? "payroll.mine.rentLinesTitle" : "payroll.mine.linesTitle")} footer={isRent ? "La cifra es lo que pagó el cliente por el servicio." : "La cifra es tu comisión. La propina va aparte."}>
         {visible.map((line) => (
           <ListItem key={line.appointmentId} title={line.client} description={lineText(line, now)} descriptionLines={2} meta={formatMoney(isRent ? line.sale : line.commission)} accessory="chevron" onPress={() => openAppointment(line.appointmentId, line.date.slice(0, 10))} />
         ))}

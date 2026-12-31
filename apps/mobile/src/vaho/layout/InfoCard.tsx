@@ -49,7 +49,7 @@ function Title({ title, description, accent }: Pick<InfoCardProps, "title" | "de
 export function InfoCard({ title, description, actions, accent = false, onPress, testID, children }: InfoCardProps) {
   const stacked = useFontScale() >= LARGE_TEXT_SCALE;
   return (
-    <Card testID={testID} onPress={onPress} accessibilityLabel={onPress ? [title, description].filter(Boolean).join(", ") : undefined}>
+    <Card testID={testID} onPress={onPress} aria-label={onPress ? [title, description].filter(Boolean).join(", ") : undefined}>
       <View className={cn("gap-3", !stacked && "flex-row items-center")}>
         <Title title={title} description={description} accent={accent} />
         {onPress ? <ThemaIcon name="chevronRight" size="sm" tone="muted" /> : actions}
@@ -69,7 +69,7 @@ export interface InfoCardSkeletonProps {
 
 export function InfoCardSkeleton({ title, description, rows = 3, children }: InfoCardSkeletonProps) {
   return (
-    <Card accessible accessibilityState={{ busy: true }} accessibilityLabel={title ? `Cargando ${title}` : "Cargando"}>
+    <Card accessible accessibilityState={{ busy: true }} aria-label={title ? `Cargando ${title}` : "Cargando"}>
       {title ? <Title title={title} description={description} /> : <Skeleton width="45%" height={22} />}
       {children ?? Array.from({ length: rows }, (_, index) => <Skeleton key={index} height={20} width={index === rows - 1 ? "70%" : "100%"} />)}
     </Card>

@@ -8,6 +8,7 @@ import { AccessibilityInfo, Alert } from "react-native";
 import { renderVaho } from "~/test/render";
 
 import { CameraCapture, FileUpload, UploadProgress, type CapturedShot, type FileItem, type FileUploadProps } from ".";
+import { cropImage } from "./ImageCropper";
 import { pickerTypes } from "./pickFiles";
 
 const photo = (fileName: string, fileSize = 1000) => ({ uri: `file:///${fileName}`, fileName, fileSize, mimeType: "image/jpeg", type: "image", width: 1, height: 1 });
@@ -40,6 +41,29 @@ test("con más de las que caben lo dice y no pierde las que había", async () =>
   await fireEvent.press(screen.getByLabelText("Elegir fotos"));
   expect(await screen.findByText(/Máximo 2 archivos/)).toBeTruthy();
   expect(screen.getByText("uno.jpg")).toBeTruthy();
+});
+
+test("lo que se quita mientras se procesa otra foto no vuelve", async () => {
+  await renderVaho(<Harness multiple maxFiles={2} />);
+  library(photo("uno.jpg"), photo("dos.jpg"));
+  await fireEvent.press(screen.getByLabelText("Elegir fotos"));
+  await fireEvent.press(await screen.findByLabelText("Quitar uno.jpg"));
+  let finish: (result: unknown) => void = () => undefined;
+  jest.mocked(ImagePicker.launchImageLibraryAsync).mockReturnValueOnce(new Promise((resolve) => (finish = resolve)) as never);
+  await fireEvent.press(screen.getByLabelText("Elegir fotos"));
+  await fireEvent.press(screen.getByLabelText("Quitar dos.jpg"));
+  await act(async () => finish({ canceled: false, assets: [photo("tres.jpg")] }));
+  expect(await screen.findByText("tres.jpg")).toBeTruthy();
+  expect(screen.queryByText("dos.jpg")).toBeNull();
+});
+
+test("recortar mide la foto de verdad: en Android la pantalla la carga reducida", async () => {
+  const cut = { crop: jest.fn(), renderAsync: jest.fn(() => Promise.resolve({ saveAsync: () => Promise.resolve({ uri: "file:///corte.jpg" }) })) };
+  cut.crop.mockReturnValue(cut);
+  const full = { width: 4000, height: 3000 };
+  jest.mocked(ImageManipulator.manipulate).mockReturnValueOnce({ renderAsync: () => Promise.resolve(full) } as never).mockReturnValueOnce(cut as never);
+  await expect(cropImage("file:///foto.jpg", { area: { x: 100, y: 0, width: 300, height: 300 }, photo: { width: 400, height: 300 }, rotation: 0, zoom: 1 })).resolves.toBe("file:///corte.jpg");
+  expect(cut.crop).toHaveBeenCalledWith({ originX: 1000, originY: 0, width: 3000, height: 3000 });
 });
 
 test("una foto pesada se reduce sola; un archivo que no es, se rechaza", async () => {
@@ -77,17 +101,25 @@ test("con la cámara negada para siempre se ofrecen los ajustes", async () => {
 
 test("las tomas salen en su orden aunque se hagan en otro", async () => {
   const shots = [{ id: "front", label: "Frente" }, { id: "back", label: "Atrás" }];
+  const onCapture = jest.fn<void, [readonly CapturedShot[]]>();
   function Camera() {
     const [value, setValue] = React.useState<readonly CapturedShot[]>([{ ...shots[1], file: { id: "x", name: "x.jpg", size: 1, type: "image/jpeg", uri: "file:///x.jpg" } }]);
-    captured = value;
-    return <CameraCapture shots={shots} value={value} onCapture={setValue} />;
+    return (
+      <CameraCapture
+        shots={shots}
+        value={value}
+        onCapture={(next) => {
+          setValue(next);
+          onCapture(next);
+        }}
+      />
+    );
   }
-  let captured: readonly CapturedShot[] = [];
   jest.mocked(ImagePicker.launchCameraAsync).mockResolvedValueOnce({ canceled: false, assets: [photo("f.jpg")] } as never);
   await renderVaho(<Camera />);
   await fireEvent.press(screen.getByLabelText("Tomar foto: Frente"));
   await screen.findByLabelText("Frente, foto tomada");
-  expect(captured.map((shot) => shot.id)).toEqual(["front", "back"]);
+  expect(onCapture.mock.lastCall?.[0].map((shot) => shot.id)).toEqual(["front", "back"]);
 });
 
 test("la subida anuncia el final, no los pasos", async () => {

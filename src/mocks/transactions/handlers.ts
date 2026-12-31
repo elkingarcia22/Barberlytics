@@ -1,14 +1,20 @@
-import { branchNow } from "../settings/branchRules";
+import { ALL_BRANCHES, branchesOf } from "../metrics";
+import { branchCurrency, branchNow } from "../settings/branchRules";
 import { delay, http, HttpResponse } from "msw";
 import { accountById, db } from "../db";
 import { isBarber, sessionOf } from "../session";
 import { appointmentAccount } from "../calendar/account";
 import { barberServicePrice, productPriceIn } from "../catalogPrices";
 import { appointmentsOn } from "../calendar/handlers";
-import { dateKey, type MockAppointment, type MockSale } from "../calendar/seed";
+import { dateKey, isClosedStatus, type MockAppointment, type MockSale } from "../calendar/seed";
 import { hashOf } from "../customers/seed";
 import { walletOfPaymentTotal } from "../calendar/checkoutWallet";
 import { memberName } from "../team/seed";
+import { countByStatus, summarize } from "@/features/transactions/accountSummary";
+import type { AccountStatus } from "@/features/transactions/types";
+import { cardMoneyOf, cardMoneyOfSale } from "./cardMoney";
+import type { MockImportedSale } from "./importedSales";
+import { paymentsOf, paymentsOfSale, stepsOf } from "./payments";
 import { mockLatency } from "../latency";
 
 /**
@@ -46,24 +52,26 @@ const reference = (id: string): string => {
   return `${hex(1, 8)}-${hex(2, 4)}-${hex(3, 4)}-${hex(4, 4)}-${hex(5, 8)}${hex(6, 4)}`;
 };
 
-const invoiceOf = (id: string): string => String(hashOf(id, 9) % 100_000_000).padStart(8, "0");
+/** El número de la cuenta: el mismo en Transacciones y en el recibo del cliente. */
+export const invoiceOf = (id: string): string => String(hashOf(id, 9) % 100_000_000).padStart(8, "0");
 
-function linesOf(serviceIds: readonly string[], products: readonly { productId: string; qty: number }[], branchId: string, barberId: string | null = null) {
-  const services = serviceIds.map((id) => {
+function linesOf(serviceIds: readonly string[], products: readonly { productId: string; qty: number }[], branchId: string, barberId: string | null = null, prices: Pick<MockAppointment, "servicePrices" | "productPrices"> = {}, seller: string | null = null) {
+  const services = serviceIds.map((id, index) => {
     const service = db.services.items.find((item) => item.id === id);
-    // Al precio del barbero que lo hizo, que es lo que se le cobra al cliente.
-    return { kind: "service" as const, name: service?.name ?? id, qty: 1, amount: barberId ? barberServicePrice(barberId, id, branchId) : (service?.price ?? 0) };
+    // Al precio que se puso en la caja o, si no se cambió, al del barbero que lo hizo.
+    return { kind: "service" as const, name: service?.name ?? id, qty: 1, amount: prices.servicePrices?.[index] ?? (barberId ? barberServicePrice(barberId, id, branchId) : (service?.price ?? 0)) };
   });
   const goods = products.map((row) => {
     const product = db.products.items.find((item) => item.id === row.productId);
-    return { kind: "product" as const, name: product?.name ?? row.productId, qty: row.qty, amount: productPriceIn(row.productId, branchId) * row.qty };
+    return { kind: "product" as const, name: product?.name ?? row.productId, qty: row.qty, amount: (prices.productPrices?.[row.productId] ?? productPriceIn(row.productId, branchId)) * row.qty, seller };
   });
   return [...services, ...goods];
 }
 
-function fromAppointment(appointment: MockAppointment) {
+export function fromAppointment(appointment: MockAppointment) {
   const client = db.calendar.clients.find((item) => item.id === appointment.clientId);
-  const lines = linesOf(appointment.serviceIds, appointment.products, appointment.branchId, appointment.barberId);
+  const lines = linesOf(appointment.serviceIds, appointment.products, appointment.branchId, appointment.barberId, appointment, barberName(appointment.barberId));
+  const payments = paymentsOf(appointment);
   const payment = appointment.payment;
   // Lo que vale la cuenta con el impuesto de su sucursal y lo que ya se pagó al reservar en línea.
   const account = appointmentAccount(appointment);
@@ -72,18 +80,19 @@ function fromAppointment(appointment: MockAppointment) {
   // El recargo por tarjeta es una línea más de la cuenta: el total es lo que pasó por el datáfono (sin propina).
   const surcharge = paidNow ? (payment?.surcharge ?? 0) : 0;
   const total = Math.round((account.total + surcharge) * 100) / 100;
-  const isVoid = appointment.status === "cancelled" || appointment.status === "no_show";
+  const isVoid = isClosedStatus(appointment.status);
   const paid = appointment.status === "paid" && payment !== null;
   // Devuelta solo si de verdad se devolvió algo: desde la caja o al cancelar la reserva en línea.
   const walletBack = (appointment.refunds ?? []).find((item) => item.wallet)?.wallet;
   const refunded = account.refunded > 0 || walletBack !== undefined;
-  const status = refunded ? "refunded" : isVoid ? "void" : paid ? "paid" : "open";
+  const status: AccountStatus = refunded ? "refunded" : isVoid ? "void" : paid ? "paid" : "open";
   // Lo que se quedó la barbería: lo cobrado (o lo pagado en línea de una cita anulada) menos lo devuelto.
   const kept = paid ? total : isVoid ? account.prepaid : 0;
   const charged = [...appointment.history].reverse().find((item) => item.event === "status:paid" || item.event.startsWith("paid:"));
   const barber = barberName(appointment.barberId);
   return {
     id: appointment.id,
+    branchId: appointment.branchId,
     kind: "appointment" as const,
     date: appointment.start,
     invoice: paid ? invoiceOf(appointment.id) : null,
@@ -107,13 +116,17 @@ function fromAppointment(appointment: MockAppointment) {
     onlineMethod: appointment.online?.method ?? null,
     collected: status === "open" ? account.prepaid : Math.max(0, Math.round((kept - account.refunded - walletOfPaymentTotal(walletBack)) * 100) / 100),
     refunded: account.refunded,
+    ...cardMoneyOf(appointment),
+    failedAttempts: payments.filter((item) => item.status === "declined").length,
+    payments,
+    steps: stepsOf(appointment),
     // Lo que pagó con lo suyo (saldo, paquete, cortesía): no se devuelve en dinero, sino a lo suyo, y una sola vez.
     covered: paid ? walletOfPaymentTotal(payment?.wallet) : 0,
     coveredReturned: walletBack !== undefined,
     balance: status === "open" ? account.due : 0,
     method: paid ? (payment?.method ?? null) : null,
     split: paid ? (payment?.split ?? null) : null,
-    refunds: (appointment.refunds ?? []).map(({ amount, to, reason, at, by }) => ({ amount, to, reason, at, by })),
+    refunds: (appointment.refunds ?? []).map(({ amount, to, reason, reasonId, at, by, givenBy, reference: number }) => ({ amount, to, reason, reasonId, at, by, givenBy, reference: number })),
     paidAt: paid ? (payment?.paidAt ?? null) : null,
     reference: reference(appointment.id),
     appointmentId: appointment.id,
@@ -122,10 +135,11 @@ function fromAppointment(appointment: MockAppointment) {
 }
 
 function fromSale(sale: MockSale) {
-  const lines = linesOf([], sale.items, sale.branchId);
+  const lines = linesOf([], sale.items, sale.branchId, null, {}, sale.sellerId ? barberName(sale.sellerId) : null);
   const subtotal = lines.reduce((sum, line) => sum + line.amount, 0);
   return {
     id: sale.id,
+    branchId: sale.branchId,
     kind: "sale" as const,
     date: sale.paidAt,
     invoice: invoiceOf(sale.id),
@@ -133,7 +147,7 @@ function fromSale(sale: MockSale) {
     barber: null,
     barberId: null,
     openedBy: null,
-    chargedBy: null,
+    chargedBy: sale.by ?? null,
     status: "paid" as const,
     appointmentStatus: null,
     source: null,
@@ -147,12 +161,59 @@ function fromSale(sale: MockSale) {
     onlineMethod: null,
     collected: sale.total,
     refunded: 0,
+    ...cardMoneyOfSale(sale),
+    failedAttempts: 0,
+    payments: paymentsOfSale(sale),
+    steps: [],
     balance: 0,
     method: sale.method,
     paidAt: sale.paidAt,
     reference: reference(sale.id),
     appointmentId: null,
     durationMin: null,
+  };
+}
+
+/** Una venta traída de otro sistema: siempre cobrada, sin cita, recibo ni devolución aquí. */
+export function fromImported(sale: MockImportedSale) {
+  const client = sale.clientId ? db.calendar.clients.find((item) => item.id === sale.clientId) : undefined;
+  const service = db.services.items.find((item) => item.id === sale.serviceId)?.name ?? sale.serviceId;
+  return {
+    id: sale.id,
+    branchId: sale.branchId,
+    kind: "sale" as const,
+    date: sale.date,
+    invoice: sale.externalId,
+    client: client ? { id: client.id, name: client.name, phone: client.phone } : null,
+    barber: barberName(sale.barberId),
+    barberId: sale.barberId,
+    openedBy: null,
+    chargedBy: null,
+    status: "paid" as const,
+    appointmentStatus: null,
+    source: null,
+    lines: [{ kind: "service" as const, name: service, qty: 1, amount: sale.total }],
+    subtotal: sale.total,
+    discount: 0,
+    tax: 0,
+    tip: sale.tip,
+    total: sale.total,
+    prepaid: 0,
+    onlineMethod: null,
+    collected: sale.total,
+    refunded: 0,
+    cardFee: 0,
+    cardDeposit: null,
+    failedAttempts: 0,
+    payments: [],
+    steps: [],
+    balance: 0,
+    method: sale.method,
+    paidAt: sale.date,
+    reference: reference(sale.id),
+    appointmentId: null,
+    durationMin: null,
+    imported: { dayOnly: sale.dayOnly, barberEarning: sale.barberEarning, barberInFile: sale.fileBarber, serviceInFile: sale.fileService, methodInFile: sale.fileMethod },
   };
 }
 
@@ -174,6 +235,14 @@ export function unpaidBefore(branchId: string, today: string, days = UNPAID_DAYS
   return { days, items, total: Math.round(items.reduce((sum, item) => sum + item.balance, 0) * 100) / 100 };
 }
 
+/** «Todas las sucursales»: solo del dueño y si cobran en la misma moneda (no se suman pesos con dólares). */
+export function allBranchesProblem(branchId: string, role: string | null | undefined) {
+  if (branchId !== ALL_BRANCHES) return null;
+  if (role !== "owner") return error(403, "forbidden", "«Todas las sucursales» es del dueño.");
+  const currencies = new Set(branchesOf(ALL_BRANCHES).map(branchCurrency));
+  return currencies.size > 1 ? error(409, "mixed_currency", "Las sucursales cobran en monedas distintas: mira cada una por separado.") : null;
+}
+
 export const transactionsHandlers = [
   http.get(`${BASE}/transactions/unpaid`, async ({ request }) => {
     await delay(LATENCY_MS);
@@ -181,8 +250,12 @@ export const transactionsHandlers = [
     const params = new URL(request.url).searchParams;
     const branchId = params.get("branchId") ?? "ma";
     const session = sessionOf(request);
+    const problem = allBranchesProblem(branchId, session?.teamRole);
+    if (problem) return problem;
     const own = session && isBarber(session) ? session.memberId : null;
-    return HttpResponse.json(unpaidBefore(branchId, branchNow(branchId).slice(0, 10), Math.min(UNPAID_DAYS, Math.max(1, Number(params.get("days")) || UNPAID_DAYS)), own));
+    const days = Math.min(UNPAID_DAYS, Math.max(1, Number(params.get("days")) || UNPAID_DAYS));
+    const views = branchesOf(branchId).map((id) => unpaidBefore(id, branchNow(id).slice(0, 10), days, own));
+    return HttpResponse.json({ days, items: views.flatMap((view) => view.items).sort((a, b) => b.date.localeCompare(a.date)), total: Math.round(views.reduce((sum, view) => sum + view.total, 0) * 100) / 100 });
   }),
 
   http.get(`${BASE}/transactions`, async ({ request }) => {
@@ -190,6 +263,9 @@ export const transactionsHandlers = [
     if (!requireAuth(request)) return error(401, "unauthorized", "Tu sesión expiró.");
     const params = new URL(request.url).searchParams;
     const branchId = params.get("branchId") ?? "ma";
+    const problem = allBranchesProblem(branchId, sessionOf(request)?.teamRole);
+    if (problem) return problem;
+    const branchIds = branchesOf(branchId);
     const from = params.get("from") ?? "";
     const to = params.get("to") ?? "";
     if (!DAY_KEY.test(from) || !DAY_KEY.test(to) || to < from) return error(422, "validation", "El rango de fechas no es válido.", { fields: { from: ["Elige un rango de fechas válido."] } });
@@ -197,15 +273,25 @@ export const transactionsHandlers = [
     const days = Math.round((new Date(`${to}T00:00:00`).getTime() - start.getTime()) / DAY_MS) + 1;
     if (days > MAX_RANGE_DAYS) return error(422, "validation", `El rango no puede pasar de ${MAX_RANGE_DAYS} días.`, { fields: { to: [`Elige un rango de hasta ${MAX_RANGE_DAYS} días.`] } });
 
-    const appointments = Array.from({ length: days }, (_, index) => appointmentsOn(branchId, dateKey(new Date(start.getTime() + index * DAY_MS)))).flat();
+    const appointments = branchIds.flatMap((id) => Array.from({ length: days }, (_, index) => appointmentsOn(id, dateKey(new Date(start.getTime() + index * DAY_MS)))).flat());
     const sales = db.calendar.sales.filter((sale) => {
       const day = dateKey(new Date(sale.paidAt));
-      return sale.branchId === branchId && day >= from && day <= to;
+      return branchIds.includes(sale.branchId) && day >= from && day <= to;
     });
     // Un barbero ve solo sus cuentas; las ventas de mostrador no son de nadie en particular.
     const session = sessionOf(request);
     const own = session && isBarber(session) ? session.memberId : null;
-    const items = [...appointments.filter((item) => own === null || item.barberId === own).map(fromAppointment), ...(own === null ? sales.map(fromSale) : [])].sort((a, b) => b.date.localeCompare(a.date));
-    return HttpResponse.json({ from, to, items });
+    const imported = db.salesImport.sales.filter((sale) => {
+      const day = dateKey(new Date(sale.date));
+      return branchIds.includes(sale.branchId) && day >= from && day <= to && (own === null || sale.barberId === own);
+    });
+    const items = [...appointments.filter((item) => own === null || item.barberId === own).map(fromAppointment), ...(own === null ? sales.map(fromSale) : []), ...imported.map(fromImported)].sort((a, b) => b.date.localeCompare(a.date));
+    // Con `limit`, las más recientes; las cifras siguen siendo de todo el periodo.
+    const limit = Math.max(0, Math.floor(Number(params.get("limit")) || 0));
+    // El origen se filtra antes de cortar: las importadas suelen ser las más viejas y quedarían por fuera.
+    const origin = params.get("origin");
+    const matching = origin === "imported" || origin === "app" ? items.filter((item) => "imported" in item === (origin === "imported")) : items;
+    const isCut = limit > 0 && matching.length > limit;
+    return HttpResponse.json({ from, to, total: items.length, matching: matching.length, imported: imported.length, items: isCut ? matching.slice(0, limit) : matching, ...(isCut || matching.length < items.length ? { summary: { ...summarize(items), byStatus: countByStatus(items) } } : {}) });
   }),
 ];

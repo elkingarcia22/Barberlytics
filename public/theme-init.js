@@ -12,6 +12,14 @@
       if (applied.theme) root.dataset.theme = applied.theme;
       if (applied.tier) root.dataset.tier = applied.tier;
       for (var name in applied.tokens) root.style.setProperty(name, applied.tokens[name]);
+      // Las letras del tema, sin esperar a la aplicación. Mismo id que `ensureFontLoaded`: no se piden dos veces.
+      (applied.fonts || []).forEach(function (font) {
+        var link = document.createElement("link");
+        link.id = font.id;
+        link.rel = "stylesheet";
+        link.href = font.href;
+        document.head.appendChild(link);
+      });
       // El fondo, ya, aunque la hoja de estilos todavía no haya llegado.
       if (applied.tokens["--color-bg-app"]) root.style.backgroundColor = applied.tokens["--color-bg-app"];
       return;

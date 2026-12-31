@@ -151,6 +151,13 @@ const toggle = (id: string) =>
     { name: "disabled", type: "boolean", default: "false", description: "Deshabilita toda la grilla. Cada ítem puede traer su propio `disabled`." },
     { name: "className", type: "string", description: "Clases del contenedor grid." },
   ],
+  choose: {
+    when: ["Se pinta una cuadrícula de imágenes dentro de algo que ya tiene título."],
+    instead: [
+      { need: "Falta la cabecera y el estado vacío", use: "gallery" },
+      { need: "Hay que controlar cada tarjeta", use: "preview-card" },
+    ],
+  },
   guidelines: {
     do: [
       "Usa `compact` para elegir entre muchos recursos y `cards` cuando la descripción importa.",

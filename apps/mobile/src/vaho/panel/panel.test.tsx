@@ -22,7 +22,7 @@ describe("piezas de panel", () => {
   });
 
   test("la lista es pantalla o, dentro de un modal, hoja", () => {
-    const request = { title: "Barbero", options: [], value: null, onChange: jest.fn() };
+    const request = { title: "Barbero", options: [], value: null, onValueChange: jest.fn() };
     openInlineList(request);
     expect(router.push).toHaveBeenLastCalledWith(expect.objectContaining({ pathname: "/seleccion/[id]" }));
     openInlineList({ ...request, inSheet: true });

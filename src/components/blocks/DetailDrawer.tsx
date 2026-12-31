@@ -82,9 +82,9 @@ export function DetailHero({ eyebrow, value, lead, trend, stats = [], tone, chil
         <dl className={cn("grid gap-x-4 gap-y-3", STAT_COLUMNS[stats.length] ?? "grid-cols-2 sm:grid-cols-4")}>
           {stats.map((stat) => (
             <div key={stat.label} className="flex min-w-0 flex-col">
-              <dt className="truncate text-xs text-text-muted">{stat.label}</dt>
+              <dt className="truncate text-ui text-text-muted">{stat.label}</dt>
               <dd className={cn("text-sm font-semibold tabular-nums", stat.tone === "negative" ? "text-status-negative" : "text-text-primary")}>{stat.value}</dd>
-              {stat.hint && <dd className="text-xs text-text-muted">{stat.hint}</dd>}
+              {stat.hint && <dd className="text-ui text-text-muted">{stat.hint}</dd>}
             </div>
           ))}
         </dl>

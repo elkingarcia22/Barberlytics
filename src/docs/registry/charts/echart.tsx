@@ -23,7 +23,7 @@ const SERVICIOS = ["Corte clásico", "Corte + barba", "Fade", "Barba", "Corte ni
 const CITAS_POR_SERVICIO = [1240, 1120, 980, 710, 520, 330, 310];
 
 const customPaletteOption: EChartsOption = {
-  color: ["#0c5bef", "#3b82f6", "#60a5fa", "#93c5fd", "#bfdbfe", "#dbeafe", "#eff6ff"],
+  color: ["#0c57e4", "#3b82f6", "#60a5fa", "#93c5fd", "#bfdbfe", "#dbeafe", "#eff6ff"],
   tooltip: { trigger: "item" },
   series: [
     {
@@ -132,7 +132,7 @@ export const echartEntry = defineEntry({
 const theme = getChartTheme();
 
 theme.color;
-// → ["#0c5bef", "#059669", "#ff7b0d", "#e9343c", "#5c646f"]
+// → ["#0c57e4", "#059669", "#ff7b0d", "#e9343c", "#5c646f"]
 //    brand      positive   warning    negative   neutral
 
 theme.textStyle.color;
@@ -179,7 +179,7 @@ echarts.init(el, theme);`,
       frameClassName: "min-h-[320px]",
       code: `<EChart
   option={{
-    color: ["#0c5bef", "#3b82f6", "#60a5fa", "#93c5fd", "#bfdbfe", "#dbeafe", "#eff6ff"],
+    color: ["#0c57e4", "#3b82f6", "#60a5fa", "#93c5fd", "#bfdbfe", "#dbeafe", "#eff6ff"],
     tooltip: { trigger: "item" },
     series: [{ type: "pie", radius: ["45%", "72%"], data: servicios }],
   }}
@@ -217,6 +217,14 @@ echarts.init(el, theme);`,
     { name: "onChartReady", type: "(instance: EChartsInstance) => void", description: "Se llama tras el primer setOption con la instancia lista." },
     { name: "loadingShape", type: '"bar" | "line" | "donut"', default: '"bar"', description: "Silueta del skeleton mientras carga. Que coincida con la gráfica." },
   ],
+  choose: {
+    when: ["Ningún gráfico ya hecho sirve y hay que configurarlo a mano."],
+    instead: [
+      { need: "Es una comparación por barras", use: "bar-chart" },
+      { need: "Es una tendencia", use: "line-chart" },
+      { need: "Faltan los estados de carga y vacío", use: "chart-shell" },
+    ],
+  },
   guidelines: {
     do: [
       "Usa los presets (BarChart, LineChart…) para lo habitual y reserva EChart para options que no cubren.",

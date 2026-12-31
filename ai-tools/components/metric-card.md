@@ -52,6 +52,15 @@ import { MetricCard, DeltaPill } from "@/components/charts"
 | `className` | `string` |  | Clases para la Card. |
 | `data-testid` | `string` |  | Identificador para pruebas, sobre la tarjeta. |
 
+## Cuándo usarlo
+
+- Se arma la fila de indicadores de un tablero.
+
+Es otra pieza si:
+
+- Es un indicador suelto y sencillo → `kpi-card`
+- Son varias cifras en una sola tarjeta → `metric-summary`
+
 ## Guías
 
 - Sí: Formatea el valor antes de pasarlo: «82 %», «5,1 h», «1.284». La tarjeta solo formatea si le llega un número pelado.

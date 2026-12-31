@@ -73,7 +73,7 @@ import { useCompactViewport, COMPACT_MAX_WIDTH } from "@/lib/viewport";
 
 const SUMMARY = `La app de Vaho en el teléfono (iPhone y Android)
 Uso
-- Una tarea por pantalla. Arriba, lo que toca ahora; la acción principal, abajo: botón redondo en una pantalla, a lo ancho en una hoja.
+- Una tarea por pantalla. Arriba, lo que toca ahora; la acción principal, con color: en su icono, a la derecha, en una pantalla; a lo ancho, al pie de una hoja. Solo la agenda usa el botón redondo.
 - Para pasar una pantalla de la web: guía «De la web al teléfono» (#/guides/movil).
 - Ir a otro sitio: pantalla. Hacer algo y volver: hoja. Varias acciones: menú. Sin vuelta atrás: alerta. Ya pasó: aviso.
 - De cuatro a cinco pestañas según el rol; lo demás, en «Más».

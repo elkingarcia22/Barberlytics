@@ -18,7 +18,7 @@ export const SPECS_LOTE20: PieceSpecs = {
       },
       disposicion: {
         web: "Barra de 56 px con búsqueda y cuenta, y el título en el contenido. En pantalla chica el título sube a la barra.",
-        app: "Atrás a la izquierda, el título entero, el avatar en las pestañas y el «⋯». La acción principal va abajo.",
+        app: "Atrás a la izquierda, el título entero y, en las pestañas, la cuenta. Las acciones van debajo.",
       },
       lector: {
         web: "`header` con las migas en un `nav`; el título es el `h1` de `PageHeader`.",

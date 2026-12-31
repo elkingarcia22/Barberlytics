@@ -21,6 +21,15 @@ import { AdminShell, ShellHeaderSlot, ShellRailSlot, ShellAgentPanelSlot } from 
 | `ShellRailSlot` | `{ children }` |  | Portala al ancla inferior centrada del `main`, fuera del scroller; para ActionRailShell. |
 | `ShellAgentPanelSlot` | `{ children }` |  | Portala al ancla lateral, hermana de la columna de contenido; el hijo trae su ancho. |
 
+## Cuándo usarlo
+
+- Se monta la aplicación entera: menú lateral, cabecera y contenido.
+
+Es otra pieza si:
+
+- Ya está montado y falta el contenido de una pantalla → `page-shell`
+- Es un módulo con varias pestañas dentro de la aplicación → `module-shell`
+
 ## Guías
 
 - Sí: Una pantalla con tabla y barra flotante pasa `scrollContent={false}` y monta su barra en ShellRailSlot.

@@ -48,8 +48,8 @@ function subscribe(listener: () => void): () => void {
 }
 
 /**
- * Dónde van las acciones ahora mismo y cómo cambiarlo. En pantalla chica la preferencia no aplica: siempre son el
- * botón redondo de abajo y el «⋯» de la cabecera, que es lo que pinta la barra.
+ * Dónde van las acciones ahora mismo y cómo cambiarlo. En pantalla chica la preferencia no aplica: siempre van
+ * en la fila de la pantalla, que llena la barra.
  */
 export function useActionsPlacement(): readonly [ActionsPlacement, (value: ActionsPlacement) => void] {
   const [value, setValue] = useActionsPlacementPreference();

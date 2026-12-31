@@ -50,7 +50,7 @@ export function DeviceFrame({ device, address, children }: DeviceFrameProps) {
           </span>
           <span className="mx-auto flex min-w-0 max-w-md flex-1 items-center gap-2 rounded-md border border-border bg-surface px-3 py-1">
             <ThemaIcon name="lock" size="xs" tone="muted" />
-            <Text size="xs" tone="muted" truncate>
+            <Text size="ui" tone="muted" truncate>
               {address}
             </Text>
           </span>

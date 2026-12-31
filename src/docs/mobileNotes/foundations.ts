@@ -52,17 +52,17 @@ export const FOUNDATION_NOTES: Readonly<Record<string, PageMobileNotes>> = {
     lead: "La misma escala, un paso más redonda en lo que se toca; la sombra casi desaparece.",
     items: [
       { id: "tocar", title: "Lo que se toca", web: "Botón con `rounded-lg` y campo con `rounded-md`.", app: "Botón y campo con `rounded-xl`: son más altos y piden más curva.", piece: "button", stage: "radio.tocar" },
-      { id: "listas", title: "Listas", web: "La tabla va dentro de una tarjeta.", app: "Un bloque con `rounded-2xl` y margen de 16. Dentro, filas con una línea entre ellas.", piece: "table-shell", stage: "radio.listas" },
+      { id: "listas", title: "Listas", web: "La tabla va dentro de una tarjeta.", app: "Cada registro es una tarjeta `rounded-2xl`; las opciones comparten un bloque con esa misma esquina.", piece: "table-shell", stage: "radio.listas" },
       { id: "hojas", title: "Hojas", web: "Ventana con radio de 12.", app: "La hoja lleva 24 arriba y va pegada abajo.", piece: "bottom-sheet", stage: "radio.hojas" },
       { id: "sombras", title: "Sombras", web: "Tres niveles de elevación.", app: "La superficie y el borde separan. Solo levanta sombra lo que llevas en el dedo.", piece: "sortable", stage: "radio.sombras" },
     ],
   },
   spacing: {
-    lead: "Un solo margen de 16, listas en un bloque y 44 puntos para cada cosa que se toca.",
+    lead: "Un solo margen de 16, registros en tarjetas y 44 puntos para cada cosa que se toca.",
     items: [
       { id: "margen", title: "El margen", web: "24 px y un ancho máximo según la página.", app: "16 puntos a cada lado y una sola columna. Lo pone la pantalla con `px-page`; una pieza nunca trae el suyo.", piece: "card", stage: "espacio.margen" },
-      { id: "listas", title: "Una lista, una forma", web: "Tabla en escritorio. Bajo 1024 px, el mismo bloque que en la app.", app: "Un bloque con borde y margen de 16, igual con 3 filas que con 300. Ni filas pegadas al borde ni una tarjeta por fila.", piece: "list-item", stage: "espacio.listas" },
-      { id: "bloque-vivo", title: "El bloque, con la pieza", web: "`ListItemGroup` y `DataListBlock` ponen el borde; las filas solo traen contenido.", app: "`ListSection` para pocas filas y `DataList` para las que cargan al bajar. Se ven igual.", piece: "list-item", scene: "tipos.group" },
+      { id: "listas", title: "Opciones en un bloque", web: "Bajo 1024 px, el mismo bloque que en la app.", app: "Menús, ajustes y selectores: un bloque con borde y margen de 16. Lo que se abre, como un cliente o una cuenta, va en su tarjeta.", piece: "list-item", stage: "espacio.listas" },
+      { id: "bloque-vivo", title: "El bloque, con la pieza", web: "`ListItemGroup` pone el borde. Con `records`, y en `DataListBlock`, cada fila es su tarjeta.", app: "`ListSection` junta las filas. Con `records`, y en `DataList`, cada una es su tarjeta.", piece: "list-item", scene: "tipos.group" },
       { id: "linea", title: "Todo empieza en la misma línea", web: "Título, buscador y bloque comparten el borde izquierdo.", app: "El título de una sección se alinea con el texto de sus filas (`px-card`), no con el borde del bloque.", piece: "table-shell", scene: "tipos.footer" },
       { id: "tacto", title: "El blanco del dedo", web: "Con dedo, 44 × 44 px invisibles alrededor de lo pequeño.", app: "44 en iPhone y 48 en Android. Lo que mide menos se completa con `hitSlop`.", piece: "button", stage: "espacio.tacto" },
       { id: "filas", title: "El alto de una fila", web: "Fila de tabla de unos 40 px.", app: "56 puntos con dos líneas; 44 si es compacta.", piece: "list-item", stage: "espacio.filas" },
@@ -101,7 +101,7 @@ export const FOUNDATION_NOTES: Readonly<Record<string, PageMobileNotes>> = {
     items: [
       { id: "dedo", title: "Seguir al dedo", web: "Casi todo empieza con un clic y dura lo suyo.", app: "Mientras hay dedo, la pieza va pegada a él. Al soltarla, un resorte la lleva a su sitio.", piece: "swipe-row", stage: "movimiento.dedo" },
       { id: "entrada", title: "La entrada", web: "Una cascada cada 90 ms en toda pantalla nueva.", app: "Hasta cinco bloques de portada, cada 40 ms y una vez. Las filas de una lista no entran.", piece: "enter", stage: "movimiento.entrada" },
-      { id: "pantallas", title: "Entre pantallas", web: "La página cambia y su contenido entra.", app: "Lo mueve el sistema: de lado si bajas un nivel, desde abajo si es una hoja.", piece: "bottom-sheet", stage: "movimiento.pantallas" },
+      { id: "pantallas", title: "Entre pantallas", web: "La página cambia y su contenido entra. Bajo 1024 px, igual que en la app.", app: "Lo mueve el sistema: de lado si bajas un nivel, desde abajo si es una hoja.", piece: "bottom-sheet", stage: "movimiento.pantallas" },
       { id: "carga", title: "La carga", web: "Un barrido de luz sobre el hueco.", app: "Un latido suave cada 900 ms.", piece: "skeleton", stage: "movimiento.carga" },
       { id: "menos", title: "Reducir movimiento", web: "`prefers-reduced-motion`.", app: "El ajuste del teléfono. El gesto sigue funcionando; se va el recorrido.", piece: "progress-ring", stage: "movimiento.menos" },
     ],
@@ -111,7 +111,7 @@ export const FOUNDATION_NOTES: Readonly<Record<string, PageMobileNotes>> = {
     items: [
       { id: "tocable", title: "Esto se puede tocar", web: "La mano con el dedo.", app: "La flecha al final de la fila, el color del texto y el cambio al pulsar.", piece: "nav-row", stage: "puntero.tocable" },
       { id: "arrastrable", title: "Esto se arrastra", web: "La mano abierta.", app: "Un asa a la vista. Al tomarla, la fila se levanta y vibra.", piece: "sortable", stage: "puntero.arrastrable" },
-      { id: "agendar", title: "Agendar en un hueco", web: "Las tijeras sobre un hueco.", app: "Tocar el hueco. Las horas libres se ven sin buscar con el puntero.", piece: "resource-day-grid", stage: "puntero.agendar" },
+      { id: "agendar", title: "Agendar en un hueco", web: "La mano con el dedo, y el hueco se ilumina.", app: "Tocar el hueco. Las horas libres se ven sin buscar con el puntero.", piece: "resource-day-grid", stage: "puntero.agendar" },
       { id: "externo", title: "Con ratón o trackpad", web: "Los punteros de siempre.", app: "En un iPad con trackpad, el sistema pone el suyo.", stage: "puntero.externo" },
     ],
   },

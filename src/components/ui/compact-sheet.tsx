@@ -11,8 +11,8 @@ import { XIcon } from "@/icons/glyphs/XIcon"
  * Lo que comparten todas las hojas de la web chica (`docs/movil/REGLAS.md`, regla 5), venga la ventana
  * de un cajón, de un modal, de un globo o de un menú. Se marcan con `data-compact-sheet`:
  *
- * - `step`: una hoja. Si se abre sobre otra, la reemplaza: la de debajo se esconde y esta trae «Atrás».
- * - `page`: ocupa la pantalla (el detalle). Una hoja puede salir encima.
+ * - `step`: una hoja: una tarea aparte. Sube desde abajo. Si se abre sobre otra, la reemplaza: la de debajo se esconde y esta trae «Atrás».
+ * - `page`: ocupa la pantalla (el detalle). Es bajar un nivel, así que entra de lado. Una hoja puede salir encima.
  * - `menu`: la hoja de acciones. Dura un toque, así que no esconde lo que tiene debajo.
  *
  * El aspecto está en `src/styles/compact-sheets.css`.
@@ -21,7 +21,7 @@ export type CompactSheetKind = "step" | "page" | "menu"
 
 /** Un diálogo centrado como hoja: abajo, a todo el ancho, sube en vez de crecer. */
 export const COMPACT_DIALOG_CLASS =
-  "flex translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden p-0 data-open:zoom-in-100 data-closed:zoom-out-100 data-open:slide-in-from-bottom data-closed:slide-out-to-bottom data-open:duration-300"
+  "flex translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden p-0 data-open:zoom-in-100 data-closed:zoom-out-100 data-open:slide-in-from-bottom data-closed:slide-out-to-bottom data-open:duration-normal"
 
 const members = new Set<HTMLElement>()
 
@@ -32,6 +32,22 @@ const openSteps = () => [...members].filter((sheet) => sheet.dataset.compactShee
 function syncCovered() {
   const steps = openSteps()
   steps.forEach((sheet, index) => sheet.toggleAttribute("data-covered", index < steps.length - 1))
+}
+
+/** Una hoja más baja que esto no tiene dónde poner la pregunta. */
+const MIN_CONFIRM_HOST_PX = 280
+
+/**
+ * La ventana de encima, si puede hacer ella misma una pregunta («¿Descartar los cambios?») en su pie en vez de
+ * abrir otra ventana sobre ella. `null`: no hay ninguna abierta, o la de encima no sirve (un globo, una muy baja).
+ */
+export function confirmHost(): HTMLElement | null {
+  const top = [...members].filter((sheet) => isOpen(sheet) && sheet.dataset.compactSheet !== "menu").at(-1)
+  if (!top || (top.dataset.slot !== "sheet-content" && top.dataset.slot !== "dialog-content")) return null
+  // Si se desplaza entera, la pregunta se iría con el scroll.
+  if (/auto|scroll/.test(getComputedStyle(top).overflowY)) return null
+  const height = top.offsetHeight
+  return height > 0 && height < MIN_CONFIRM_HOST_PX ? null : top
 }
 
 /** Menos que esto es la barra del navegador que aparece o se esconde, no el teclado. */

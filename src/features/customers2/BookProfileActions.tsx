@@ -17,11 +17,12 @@ import { ScreenHeaderActions, type RailActionSpec } from "@/components/action-ra
 import { useFollowUpRulesAction } from "./useFollowUpRulesAction";
 import { ConfirmDialog } from "@/components/overlays";
 import { useCustomerPermissions } from "@/features/customers/customerAccess";
+import { CustomerBlockDialog } from "@/features/customers/CustomerBlockDialog";
 import { CustomerFormDrawer } from "@/features/customers/CustomerFormDrawer";
 import type { NoteKind } from "@/features/calendar/types";
 import { CustomerNoteDrawer } from "@/features/customers/CustomerNoteDrawer";
 import { CustomerWhatsAppDialog } from "@/features/customers/CustomerWhatsAppDialog";
-import { useDeleteCustomer, useSetCustomerBlocked } from "@/features/customers/queries";
+import { useDeleteCustomer } from "@/features/customers/queries";
 import type { CustomerDetail } from "@/features/customers/types";
 import { bookKeys } from "./queries";
 
@@ -63,7 +64,6 @@ export function BookProfileActions({
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const perms = useCustomerPermissions();
-  const setBlocked = useSetCustomerBlocked();
   const deleteCustomer = useDeleteCustomer();
   const [drawer, setDrawer] = React.useState<"edit" | "whatsapp" | null>(null);
   const [confirmBlock, setConfirmBlock] = React.useState(false);
@@ -74,7 +74,7 @@ export function BookProfileActions({
   const rulesAction = useFollowUpRulesAction();
   const actions: readonly RailActionSpec[] = [
     ...(perms.showContact && customer.phone ? [{ id: "whatsapp", label: t("customers.action.whatsapp"), icon: <MessageCircle className="size-5" strokeWidth={2} />, scope: ["screen"], onSelect: () => setDrawer("whatsapp") } satisfies RailActionSpec] : []),
-    { id: "note", label: t("customers.action.note"), icon: <NotebookPen className="size-5" strokeWidth={2} />, scope: ["screen"], onSelect: () => onNotingChange(true) },
+    ...(perms.canCreateNotes ? [{ id: "note", label: t("customers.action.note"), icon: <NotebookPen className="size-5" strokeWidth={2} />, scope: ["screen"], onSelect: () => onNotingChange(true) } satisfies RailActionSpec] : []),
     ...(perms.canEdit ? [{ id: "edit", label: t("action.edit"), icon: <Pencil className="size-5" strokeWidth={2} />, scope: ["screen"], onSelect: () => setDrawer("edit") } satisfies RailActionSpec] : []),
     ...(perms.canEdit
       ? [
@@ -118,29 +118,7 @@ export function BookProfileActions({
       {(drawer === "whatsapp" || writing) && <CustomerWhatsAppDialog open onOpenChange={(open) => !open && (setDrawer(null), onWritingChange?.(false), refresh())} customer={customer} />}
       <CustomerNoteDrawer key={noteKind} open={noting} onOpenChange={(open) => (onNotingChange(open), !open && refresh())} customerId={customer.id} customerName={customer.name} initialKind={noteKind} />
 
-      <ConfirmDialog
-        open={confirmBlock}
-        onOpenChange={setConfirmBlock}
-        variant={customer.blocked ? "default" : "destructive"}
-        title={t(customer.blocked ? "customers.unblock.title" : "customers.block.title", { name: customer.name })}
-        description={t(customer.blocked ? "customers.unblock.hint" : "customers.block.hint")}
-        confirmLabel={t(customer.blocked ? "customers.action.unblock" : "customers.action.block")}
-        loading={setBlocked.isPending}
-        onConfirm={() => {
-          const blocking = !customer.blocked;
-          setBlocked.mutate(
-            { id: customer.id, blocked: blocking },
-            {
-              onSuccess: () => {
-                toast.success(t(blocking ? "customers.block.done" : "customers.unblock.done"), { description: customer.name });
-                setConfirmBlock(false);
-                refresh();
-              },
-              onError,
-            }
-          );
-        }}
-      />
+      {confirmBlock && <CustomerBlockDialog customer={customer} onClose={() => setConfirmBlock(false)} onDone={refresh} />}
       <ConfirmDialog
         open={confirmDelete}
         onOpenChange={setConfirmDelete}

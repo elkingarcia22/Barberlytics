@@ -27,12 +27,14 @@ import { PanelSwitch } from "@/features/customers2/FollowUpQueueFilters";
 import { CampaignPreviewCard, CampaignPreviewSkeleton } from "./CampaignPreviewCard";
 import { CampaignRecipientsStep } from "./CampaignRecipientsStep";
 import { NO_CRITERIA, hasCriteria, lastCaseByClient, rowsMatching, toggleAll, type AudienceCriteria } from "./campaignAudienceModel";
+import { isPastSchedule, scheduleOf } from "./campaignSchedule";
 import { useCampaignActions, useCampaignPreview, useCustomerGroups, type CampaignDraft } from "./campaigns";
 
 const MAX_BODY = 600;
 const MIN_BODY = 5;
 const MIN_NAME = 2;
 const PREVIEW_DELAY_MS = 300;
+const CLOCK_MS = 30_000;
 const NO_COUPON = "none";
 /** Las marcas del mensaje van tal cual: `t()` reemplazaría `{nombre}` si no se le pasan. */
 const TOKENS = { nombre: "{nombre}", cupon: "{cupon}" };
@@ -47,14 +49,6 @@ const startOfToday = () => {
   today.setHours(0, 0, 0, 0);
   return today;
 };
-/** El día y la hora elegidos como un instante (hora local). */
-function scheduleOf(day: Date | undefined, time: string): Date | null {
-  if (!day) return null;
-  const [hours = 0, minutes = 0] = time.split(":").map(Number);
-  const at = new Date(day);
-  at.setHours(hours, minutes, 0, 0);
-  return at;
-}
 
 export interface CampaignDrawerProps {
   onClose: () => void;
@@ -118,6 +112,8 @@ export function CampaignDrawer({ onClose, initialSelected = [], initialCriteria 
   const [scheduleDay, setScheduleDay] = React.useState<Date | undefined>(undefined);
   const [scheduleTime, setScheduleTime] = React.useState(DEFAULT_TIME);
   const scheduleAt = when === "later" ? scheduleOf(scheduleDay, scheduleTime) : null;
+  const [now, setNow] = React.useState(() => new Date());
+  const isPast = isPastSchedule(scheduleAt, now);
   const [errors, setErrors] = React.useState<Record<string, string>>({});
 
   // A quien ya se le escribe para que vuelva (Seguimiento) no le llega por defecto; la queja sin resolver, nunca.
@@ -150,8 +146,21 @@ export function CampaignDrawer({ onClose, initialSelected = [], initialCriteria 
     return () => window.clearTimeout(timer);
   }, [step, draftKey, clientIds.length]);
 
+  /* La hora elegida puede vencer con el formulario abierto: el reloj avanza mientras se programa. */
+  React.useEffect(() => {
+    if (when !== "later") return;
+    const timer = window.setInterval(() => setNow(new Date()), CLOCK_MS);
+    return () => window.clearInterval(timer);
+  }, [when]);
+
   const send = () => {
     setErrors({});
+    // Entre un avance del reloj y otro pudo vencer: se mira otra vez justo antes de mandar.
+    const current = new Date();
+    if (isPastSchedule(scheduleAt, current)) {
+      setNow(current);
+      return;
+    }
     create.mutate(
       { ...draft, name: name.trim(), scheduleAt: scheduleAt ? scheduleAt.toISOString() : null },
       {
@@ -196,7 +205,7 @@ export function CampaignDrawer({ onClose, initialSelected = [], initialCriteria 
         <Button type="button" variant="ghost" data-sheet-cancel onClick={() => setStep(STEP.message)}>
           <ArrowLeft /> {t("campaigns.step.back")}
         </Button>
-        <Button type="button" onClick={send} disabled={!fresh || !data || data.eligible === 0 || create.isPending || (when === "later" && scheduleAt === null)} data-testid="campaign-send">
+        <Button type="button" onClick={send} disabled={!fresh || !data || data.eligible === 0 || create.isPending || (when === "later" && (scheduleAt === null || isPast))} data-testid="campaign-send">
           <Send /> {data && fresh ? (data.eligible === 0 ? t("campaigns.sendNobodyEligible") : t("campaigns.send", { count: data.eligible })) : t("campaigns.sendChecking")}
         </Button>
       </>
@@ -281,7 +290,7 @@ export function CampaignDrawer({ onClose, initialSelected = [], initialCriteria 
                   { id: "later", label: t("campaigns.whenLater") },
                 ]}
                 activeTabId={when}
-                onTabChange={(id) => setWhen(id as "now" | "later")}
+                onTabChange={(id) => (setWhen(id as "now" | "later"), setNow(new Date()))}
               />
             </Field>
             {when === "later" && (
@@ -289,7 +298,7 @@ export function CampaignDrawer({ onClose, initialSelected = [], initialCriteria 
                 <Field label={t("campaigns.scheduleDay")} description={t("campaigns.scheduleHint")}>
                   <DatePicker value={scheduleDay} onChange={setScheduleDay} minDate={startOfToday()} />
                 </Field>
-                <Field label={t("campaigns.scheduleTime")}>
+                <Field label={t("campaigns.scheduleTime")} error={isPast ? t("campaigns.schedulePast") : undefined}>
                   <TimePicker value={scheduleTime} onChange={setScheduleTime} min={SEND_HOURS.min} max={SEND_HOURS.max} data-testid="campaign-schedule-time" />
                 </Field>
               </div>

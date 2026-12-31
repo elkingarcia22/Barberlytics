@@ -19,6 +19,15 @@ import { Heading } from "@/components/typography"
 | `truncate` | `boolean` | `false` | Una sola línea con elipsis. |
 | `...props` | `React.HTMLAttributes<HTMLHeadingElement>` |  | Atributos nativos del encabezado, incluido `className`. |
 
+## Cuándo usarlo
+
+- Es el título de una página, una sección o una tarjeta.
+
+Es otra pieza si:
+
+- Es texto que no titula nada → `text`
+- Una pantalla necesita título, acciones y migas → `page-header`
+
 ## Guías
 
 - Sí: La página empieza en nivel 2; el nivel 1 es para portadas.

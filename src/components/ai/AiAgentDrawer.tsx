@@ -1,7 +1,9 @@
 import * as React from "react";
+import { useT, type MessageKey } from "@/i18n";
 import { ClipperOrb } from "@/components/ai-interaction";
 import { cn } from "@/lib/utils";
 import { ShellAgentPanelSlot } from "@/components/app-shell";
+import { useExclusivePanel } from "@/components/overlays/exclusivePanel";
 import { MovingBorderBeam } from "@/components/ui/moving-border-beam";
 import { ArrowUp } from "@/icons/glyphs/ArrowUp";
 import { Plus } from "@/icons/glyphs/Plus";
@@ -29,38 +31,46 @@ interface AiAgentDrawerProps {
 
 const CONTEXT_CONFIG = {
   dashboard: {
-    title: "Tu barbería de hoy",
-    placeholder: "¿Qué quieres saber de tu barbería?",
-    suggestions: ["Resume las ventas de hoy", "¿Qué huecos quedan esta tarde?", "¿Quién no vino esta semana?", "Compara esta semana con la pasada"],
+    title: "ai.context.dashboard.title",
+    placeholder: "ai.context.dashboard.placeholder",
+    suggestions: ["ai.context.dashboard.s1", "ai.context.dashboard.s2", "ai.context.dashboard.s3", "ai.context.dashboard.s4"],
   },
   builder: {
-    title: "Crear una campaña",
-    placeholder: "¿A quién quieres escribirle?",
-    suggestions: ["Escribe un mensaje para quienes no vuelven", "Propón una promoción para los martes", "Elige a qué clientes enviarla"],
+    title: "ai.context.builder.title",
+    placeholder: "ai.context.builder.placeholder",
+    suggestions: ["ai.context.builder.s1", "ai.context.builder.s2", "ai.context.builder.s3"],
   },
   results: {
-    title: "Tus métricas",
-    placeholder: "¿Qué cifra quieres entender?",
-    suggestions: ["¿Por qué bajaron las citas?", "Resume las reseñas del mes", "¿Qué servicio deja más?"],
+    title: "ai.context.results.title",
+    placeholder: "ai.context.results.placeholder",
+    suggestions: ["ai.context.results.s1", "ai.context.results.s2", "ai.context.results.s3"],
   },
   demographics: {
-    title: "Tus clientes",
-    placeholder: "¿Qué clientes buscas?",
-    suggestions: ["Agrupa a mis clientes por frecuencia", "¿Quiénes cumplen años este mes?", "¿Quiénes piden siempre al mismo barbero?"],
+    title: "ai.context.demographics.title",
+    placeholder: "ai.context.demographics.placeholder",
+    suggestions: ["ai.context.demographics.s1", "ai.context.demographics.s2", "ai.context.demographics.s3"],
   },
-};
+} as const satisfies Record<string, { title: MessageKey; placeholder: MessageKey; suggestions: readonly MessageKey[] }>;
 
 export function AiAgentDrawer({ open, onOpenChange, context = "dashboard", customPanel }: AiAgentDrawerProps) {
+  const t = useT();
   const [prompt, setPrompt] = React.useState("");
   const inputRef = React.useRef<HTMLTextAreaElement>(null);
   const { user } = useShellConfig();
-  const firstName = user.name.split(" ")[0] || "Usuario";
+  const firstName = user.name.trim().split(" ")[0];
 
   const isCustom = context === "custom";
 
   const config = isCustom
-    ? { title: "Asistente", placeholder: "", suggestions: [] }
-    : CONTEXT_CONFIG[context];
+    ? { title: t("ai.assistant"), placeholder: "", suggestions: [] }
+    : {
+        title: t(CONTEXT_CONFIG[context].title),
+        placeholder: t(CONTEXT_CONFIG[context].placeholder),
+        suggestions: CONTEXT_CONFIG[context].suggestions.map((key) => t(key)),
+      };
+
+  const { covered } = useExclusivePanel(open, "beside", () => onOpenChange(false));
+  const shown = open && !covered;
 
   return (
     <ShellAgentPanelSlot>
@@ -69,9 +79,9 @@ export function AiAgentDrawer({ open, onOpenChange, context = "dashboard", custo
           inside it as this shrinks to 0, instead of reflowing its contents. */}
       <div
         className="h-full shrink-0 overflow-hidden"
-        data-agent-panel-open={open || undefined}
+        data-agent-panel-open={shown || undefined}
         style={{
-          width: open ? AGENT_PANEL_OUTER_WIDTH : 0,
+          width: shown ? AGENT_PANEL_OUTER_WIDTH : 0,
           transition: agentPanelTransition("width"),
         }}
       >
@@ -79,15 +89,15 @@ export function AiAgentDrawer({ open, onOpenChange, context = "dashboard", custo
         <div className="h-full" style={{ width: AGENT_PANEL_OUTER_WIDTH, padding: `${OVERLAY_INSET}px ${OVERLAY_INSET}px ${OVERLAY_INSET}px 0` }}>
           {isCustom && customPanel ? (
             <div
-              className={cn("h-full", !open && "invisible")}
+              className={cn("h-full", !shown && "invisible")}
               style={{
                 width: PANEL_WIDTH,
                 // Sin retraso: el contenido aparece mientras el hueco se abre,
                 // no después. Esperar a que termine se leía como dos pasos.
-                opacity: open ? 1 : 0,
+                opacity: shown ? 1 : 0,
                 transition: agentPanelTransition("opacity"),
               }}
-              aria-hidden={!open}
+              aria-hidden={!shown}
             >
               {customPanel}
             </div>
@@ -99,22 +109,22 @@ export function AiAgentDrawer({ open, onOpenChange, context = "dashboard", custo
                 // tintes, así que sin superficie propia el panel quedaba
                 // transparente y en oscuro la gradación no se veía.
                 "flex h-full flex-col overflow-hidden rounded-2xl border border-border/60 bg-surface ai-mesh-agent shadow-card",
-                !open && "invisible"
+                !shown && "invisible"
               )}
               style={{ width: PANEL_WIDTH }}
-              aria-hidden={!open}
+              aria-hidden={!shown}
             >
               {/* Header */}
               <div className="shrink-0 flex items-center gap-3 px-5 py-3.5 border-b border-border/20">
                 <ClipperOrb size={32} state="idle" className="shrink-0" />
                 <div className="flex-1 min-w-0">
-                  <h2 className="text-[13px] font-bold text-text-primary leading-tight">Clipper</h2>
-                  <p className="text-[11px] text-text-muted">{config.title}</p>
+                  <h2 className="text-ui font-bold text-text-primary leading-tight">Clipper</h2>
+                  <p className="text-caption text-text-muted">{config.title}</p>
                 </div>
-                <button
+                <button type="button"
                   onClick={() => onOpenChange(false)}
                   className="tap-target flex h-7 w-7 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-black/5 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
-                  aria-label="Cerrar"
+                  aria-label={t("common.close")}
                 >
                   <X className="h-4 w-4" strokeWidth={2} />
                 </button>
@@ -127,12 +137,12 @@ export function AiAgentDrawer({ open, onOpenChange, context = "dashboard", custo
                     className="bg-clip-text text-transparent"
                     style={{ backgroundImage: AI_GRADIENT }}
                   >
-                    ¡Hola,
-                  </span>{" "}
-                  {firstName}!
+                    {firstName ? t("ai.hello") : t("ai.hello").replace(/,$/, "")}
+                  </span>
+                  {firstName ? ` ${firstName}!` : "!"}
                 </h3>
 
-                <div className="group relative rounded-[22px] bg-surface p-4 z-0 shadow-card transition-shadow focus-within:shadow-[0_0_20px_rgba(45,92,247,0.1)]">
+                <div className="group relative rounded-[22px] bg-surface p-4 z-base shadow-card transition-shadow focus-within:shadow-[0_0_20px_rgba(45,92,247,0.1)]">
                   {/* AI Light Border */}
                   <MovingBorderBeam
                     duration={6000}
@@ -149,40 +159,40 @@ export function AiAgentDrawer({ open, onOpenChange, context = "dashboard", custo
                     value={prompt}
                     onChange={(event) => setPrompt(event.target.value)}
                     placeholder={config.placeholder}
-                    className="relative z-10 min-h-12 w-full resize-none bg-transparent text-sm leading-normal text-text-primary outline-none placeholder:text-text-muted"
+                    className="relative z-raised min-h-12 w-full resize-none bg-transparent text-sm leading-normal text-text-primary outline-none placeholder:text-text-muted"
                   />
-                  <div className="relative z-10 mt-2 flex items-center justify-between">
-                    <button
+                  <div className="relative z-raised mt-2 flex items-center justify-between">
+                    <button type="button"
                       className="tap-target flex h-10 w-10 items-center justify-center rounded-full border border-border/70 bg-surface text-text-secondary transition-colors hover:bg-background"
-                      title="Agregar contexto"
-                      aria-label="Agregar contexto"
+                      title={t("ai.addContext")}
+                      aria-label={t("ai.addContext")}
                     >
                       <Plus className="h-4 w-4" strokeWidth={2} />
                     </button>
-                    <button
-                      className="tap-target flex h-10 w-10 items-center justify-center rounded-full text-white transition-all hover:brightness-110"
+                    <button type="button"
+                      className="tap-target flex h-10 w-10 items-center justify-center rounded-full text-white transition hover:brightness-110"
                       style={{ background: AI_GRADIENT }}
-                      title="Enviar"
-                      aria-label="Enviar"
+                      title={t("common.send")}
+                      aria-label={t("common.send")}
                     >
                       <ArrowUp className="h-4 w-4" strokeWidth={2.5} />
                     </button>
                   </div>
                 </div>
 
-                <p className="mt-3 text-center text-[11px] text-text-muted">
-                  Clipper puede cometer errores, verifica las respuestas.
+                <p className="mt-3 text-center text-caption text-text-muted">
+                  {t("ai.disclaimer")}
                 </p>
 
                 <div className="mt-6 flex flex-col gap-3">
                   {config.suggestions.map((suggestion) => (
-                    <button
+                    <button type="button"
                       key={suggestion}
                       onClick={() => {
                         setPrompt(suggestion);
                         inputRef.current?.focus();
                       }}
-                      className="rounded-2xl border border-border/70 bg-surface p-3 text-left text-xs font-medium leading-snug text-text-secondary transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:text-text-primary hover:shadow-card"
+                      className="rounded-2xl border border-border/70 bg-surface p-3 text-left text-xs font-medium leading-snug text-text-secondary transition hover:-translate-y-0.5 hover:border-primary/40 hover:text-text-primary hover:shadow-card"
                     >
                       {suggestion}
                     </button>

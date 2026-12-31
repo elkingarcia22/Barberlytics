@@ -363,7 +363,7 @@ export const AI_PARTS = defineScenes({
         full: true,
         lead: "Cabecera, hilo y caja en una pantalla. El historial es otra.",
         parts: [
-          { mark: "La cabecera: el «⋯» abre «Nuevo chat» y las conversaciones anteriores, que son otra pantalla.", at: "Más acciones" },
+          { mark: "Arriba: las conversaciones anteriores, que son otra pantalla, y «Nuevo chat».", at: ["Conversaciones anteriores", "Nuevo chat"] },
           { mark: "El hilo de la conversación activa.", at: ["¿Cómo va la semana en Chapinero?", "css:[aria-label='Ocupación por barbero']", "Responder de nuevo"] },
           { mark: "Las sugerencias para seguir, justo sobre la caja.", at: ["Llenar los huecos de Camilo", "¿Quién no ha vuelto este mes?"] },
           { mark: "La caja de escribir, siempre abajo: sube con el teclado.", at: ["css:textarea ^1", "Hablar con Clipper"] },

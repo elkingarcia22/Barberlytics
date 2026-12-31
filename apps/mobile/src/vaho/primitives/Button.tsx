@@ -51,13 +51,12 @@ const VARIANT: Record<ButtonVariant, { box: string; pressed: string; text: strin
   outline: { box: "border border-border bg-surface", pressed: "active:bg-muted", text: "text-text-primary", ripple: "textPrimary" },
   secondary: { box: "bg-muted", pressed: "active:bg-muted/70", text: "text-text-primary", ripple: "textPrimary" },
   ghost: { box: "", pressed: "active:bg-muted", text: "text-text-primary", ripple: "textPrimary" },
-  destructive: { box: "bg-destructive/10", pressed: "active:bg-destructive/20", text: "text-destructive", ripple: "destructive" },
-  link: { box: "", pressed: "active:opacity-70", text: "text-primary underline", ripple: "primary" },
+  destructive: { box: "bg-destructive/10", pressed: "active:bg-destructive/20", text: "text-destructive-text", ripple: "destructiveText" },
+  link: { box: "", pressed: "active:opacity-70", text: "text-primary-text underline", ripple: "primaryText" },
 };
 
-export interface ButtonProps extends Omit<VahoPressableProps, "visualSize" | "pressedClassName" | "rippleColor"> {
+interface ButtonBaseProps extends Omit<VahoPressableProps, "visualSize" | "pressedClassName" | "rippleColor" | "aria-label"> {
   variant?: ButtonVariant;
-  size?: ButtonSize;
   /** Indicador dentro, no se puede pulsar y se anuncia ocupado. */
   loading?: boolean;
   /** Lo que dice mientras carga: «Cobrando…» (HIG). */
@@ -65,10 +64,13 @@ export interface ButtonProps extends Omit<VahoPressableProps, "visualSize" | "pr
   /** Sin valor por defecto: el botón casi nunca vibra. */
   haptic?: HapticMoment;
   fullWidth?: boolean;
-  /** Obligatorio en los de solo icono. */
-  "aria-label"?: string;
   children: React.ReactNode;
 }
+
+type IconSize = Extract<ButtonSize, `icon${string}`>;
+
+/** El botón de solo icono no tiene texto que leer: sin `aria-label` no compila. */
+export type ButtonProps = ButtonBaseProps & ({ size?: Exclude<ButtonSize, IconSize>; "aria-label"?: string } | { size: IconSize; "aria-label": string });
 
 export const Button = React.forwardRef<React.ElementRef<typeof VahoPressable>, ButtonProps>(function Button(
   { variant = "default", size = "default", loading = false, loadingLabel, haptic: hapticMoment, fullWidth, disabled, onPress, className, children, ...props },
@@ -103,7 +105,7 @@ export const Button = React.forwardRef<React.ElementRef<typeof VahoPressable>, B
             {label}
           </Text>
         ) : (
-          <View className="flex-row items-center gap-2">{label}</View>
+          <View className="shrink flex-row items-center gap-2">{label}</View>
         )}
       </TextClassContext.Provider>
     </VahoPressable>

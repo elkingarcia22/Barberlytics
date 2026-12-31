@@ -9,9 +9,11 @@ import { CURRENCIES, pricingSchema } from "../settingsTypes";
 export function PricingSettings() {
   const t = useAppT();
   return (
-    <SettingsDocument section="pricing" schema={pricingSchema}>
-      {({ draft, set }) => (
+    <SettingsDocument perBranch section="pricing" schema={pricingSchema}>
+      {({ draft, set, branchId }) => (
         <>
+          {/* Cada sucursal ya elige su moneda en su ficha. */}
+          {branchId === null && (
           <SettingsCard title={t("cfg.pricing.currency")} description={t("cfg.pricing.currencyHint")}>
             <Field label={t("cfg.pricing.currencyField")} required className="sm:max-w-xs">
               <Select value={draft.currency} onValueChange={(value) => set("currency", value)}>
@@ -28,6 +30,7 @@ export function PricingSettings() {
               </Select>
             </Field>
           </SettingsCard>
+          )}
           <SettingsCard title={t("cfg.pricing.tax")} description={t("cfg.pricing.taxHint")}>
             <CardSelection
               columns={2}

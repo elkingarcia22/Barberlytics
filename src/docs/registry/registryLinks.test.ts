@@ -14,8 +14,8 @@ describe("enlaces entre fichas", () => {
     expect(broken).toEqual([]);
   });
 
-  it.each(["selection", "forms", "overlays", "data-display", "blocks"])("toda ficha de «%s» dice cuándo usarla", (group) => {
-    const silent = ALL_ENTRIES.filter((entry) => entry.group === group && !(entry.choose?.when.length && entry.choose.instead.length)).map((entry) => entry.id);
+  it("toda ficha dice cuándo usarla y cuál usar si no es esa", () => {
+    const silent = ALL_ENTRIES.filter((entry) => !(entry.choose?.when.length && entry.choose.instead.length)).map((entry) => entry.id);
     expect(silent).toEqual([]);
   });
 

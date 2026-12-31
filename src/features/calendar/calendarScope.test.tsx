@@ -104,12 +104,38 @@ describe("agenda del barbero recortada en el servidor", () => {
     const service = db.services.items[0].id;
     const client = db.calendar.clients[1].id;
     db.calendar.waitlist = [
-      { id: "wl_a", branchId: "ma", clientId: client, serviceId: service, barberId: "team-05", slots: [{ date: DAY, time: "10:00" }], createdAt: new Date().toISOString() },
-      { id: "wl_b", branchId: "ma", clientId: client, serviceId: service, barberId: null, slots: [{ date: DAY, time: "10:00" }], createdAt: new Date().toISOString() },
+      { id: "wl_a", branchId: "ma", clientId: client, serviceId: service, barberId: "team-05", slots: [{ date: DAY, window: "morning" }], createdAt: new Date().toISOString() },
+      { id: "wl_b", branchId: "ma", clientId: client, serviceId: service, barberId: null, slots: [{ date: DAY, window: "morning" }], createdAt: new Date().toISOString() },
     ];
     signIn("acc_barber");
     expect((await calendarApi.waitlist("ma", DAY)).items.map((item) => item.id)).toEqual(["wl_b"]);
-    const added = await calendarApi.addToWaitlist({ branchId: "ma", clientId: client, serviceId: service, barberId: null, slots: [{ date: DAY, time: "11:00" }] });
+    const added = await calendarApi.addToWaitlist({ branchId: "ma", clientId: client, serviceId: service, barberId: null, slots: [{ date: DAY, window: "morning" }] });
     expect(added.barberId).toBe(BARBER);
+  });
+
+  test("una cita vuelve a la espera y de la espera a cita; con un pago no se mueve", async () => {
+    const mine = appointmentsOn("ma", DAY).find((item) => item.barberId === BARBER && item.status === "scheduled" && !item.payment && !item.online?.paid)!;
+    signIn("acc_admin");
+    const entry = await calendarApi.returnToWaitlist(mine.id);
+    expect(entry).toMatchObject({ clientId: mine.clientId, serviceId: mine.serviceIds[0], slots: [{ date: DAY }] });
+    expect(db.calendar.appointments.find((item) => item.id === mine.id)?.status).toBe("cancelled");
+    await calendarApi.createAppointment({ clientId: mine.clientId, barberId: BARBER, serviceIds: mine.serviceIds, start: mine.start.slice(0, 16), walkIn: false, repeat: "none", force: true, waitlistId: entry.id }, "ma");
+    expect(db.calendar.waitlist.some((item) => item.id === entry.id)).toBe(false);
+    const paid = appointmentsOn("ma", "2026-09-22").find((item) => item.status === "paid")!;
+    await expect(calendarApi.returnToWaitlist(paid.id)).rejects.toMatchObject({ status: 409, details: { reason: "payment" } });
+    signIn("acc_barber");
+    const theirs = appointmentsOn("ma", DAY).find((item) => item.barberId !== BARBER && item.status === "scheduled")!;
+    await expect(calendarApi.returnToWaitlist(theirs.id)).rejects.toMatchObject({ status: 403 });
+  });
+
+  test("la casilla «Citas» de su ficha manda en el servidor: sin crear no agenda, sin editar no cambia ni cobra", async () => {
+    const mine = appointmentsOn("ma", DAY).find((item) => item.barberId === BARBER && item.status === "scheduled")!;
+    db.team.members = db.team.members.map((member) => (member.id === BARBER ? { ...member, permissions: { ...member.permissions, appointments: { view: true, active: true } } } : member));
+    signIn("acc_barber");
+    await expect(calendarApi.createAppointment({ clientId: mine.clientId, barberId: BARBER, serviceIds: mine.serviceIds, start: `${DAY}T23:00`, walkIn: false, repeat: "none" })).rejects.toMatchObject({ status: 403 });
+    await expect(calendarApi.updateAppointment(mine.id, { notes: "x" })).rejects.toMatchObject({ status: 403 });
+    await expect(api.post(`/appointments/${mine.id}/checkout`, {})).rejects.toMatchObject({ status: 403 });
+    // Verla, sí.
+    expect((await calendarApi.day("ma", DAY)).appointments.some((item) => item.id === mine.id)).toBe(true);
   });
 });

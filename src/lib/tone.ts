@@ -31,16 +31,18 @@ interface ToneDefinition {
    *  which also keeps it from reading as a third shade of blue next to
    *  `brand` and `neutral`. */
   accentEnd?: string;
+  /** El acento como texto: los estados tienen un tono propio que pasa AA. Sin él, el acento. */
+  ink?: string;
 }
 
 const TONES: Readonly<Record<Tone, ToneDefinition>> = {
   brand: { accent: "var(--color-brand)" },
-  positive: { accent: "var(--color-positive)" },
-  warning: { accent: "var(--color-warning)" },
+  positive: { accent: "var(--color-positive)", ink: "var(--success-text)" },
+  warning: { accent: "var(--color-warning)", ink: "var(--warning-text)" },
   /* El rojo de los estados, con las mismas tres intensidades que el resto de
      los tonos. Sin él, cualquier superficie que necesite decir "esto Thema lo
      rechaza" tenía que salirse del sistema y escribir sus propias clases. */
-  negative: { accent: "var(--color-negative)" },
+  negative: { accent: "var(--color-negative)", ink: "var(--destructive-text)" },
   neutral: { accent: NEUTRAL_ACCENT },
   ai: { accent: "var(--color-ai-gradient-start)", accentEnd: "var(--color-ai-gradient-end)" },
 };
@@ -62,11 +64,13 @@ function fill(tone: Tone, alpha: number): React.CSSProperties {
   };
 }
 
-/** The tone's accent as a plain color — for text, icons and borders. */
+const ink = (tone: Tone): string => TONES[tone].ink ?? TONES[tone].accent;
+
+/** The tone's accent as a plain color — for borders and fills; text goes through `toneText`. */
 export const toneAccent = (tone: Tone): string => TONES[tone].accent;
 
-/** `color: <accent>` — the mark itself: a label, an icon, a caption. */
-export const toneText = (tone: Tone): React.CSSProperties => ({ color: TONES[tone].accent });
+/** `color: <ink>` — the mark itself: a label, an icon, a caption. */
+export const toneText = (tone: Tone): React.CSSProperties => ({ color: ink(tone) });
 
 /**
  * The soft square behind an icon: accent-colored glyph on a light tint of the
@@ -74,7 +78,7 @@ export const toneText = (tone: Tone): React.CSSProperties => ({ color: TONES[ton
  */
 export const toneChip = (tone: Tone): React.CSSProperties => ({
   ...fill(tone, 12),
-  color: TONES[tone].accent,
+  color: ink(tone),
 });
 
 /** The full-strength badge — a numbering pill, a selected marker. */
@@ -153,7 +157,7 @@ export const toneBorder = (tone: Tone, alpha = 55): React.CSSProperties => ({
 export const toneSelected = (tone: Tone): React.CSSProperties => ({
   ...toneBorder(tone),
   ...fill(tone, 7),
-  color: TONES[tone].accent,
+  color: ink(tone),
 });
 
 /**

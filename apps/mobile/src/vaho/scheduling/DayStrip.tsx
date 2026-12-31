@@ -1,4 +1,4 @@
-import { addDays, isSameDay, startOfDay } from "date-fns";
+import { addDays, isSameDay, parseISO } from "date-fns";
 import * as React from "react";
 import { FlatList, useWindowDimensions, View } from "react-native";
 
@@ -21,23 +21,24 @@ export interface DayStripProps {
   first: Date;
   count: number;
   value: Date;
-  onChange: (day: Date) => void;
+  onValueChange: (day: Date) => void;
   /** Días (`AAAA-MM-DD`) con punto. */
   marked?: ReadonlySet<string>;
   /** Lo que significa el punto para el lector. */
   markedLabel?: string;
   /** Días que no se pueden elegir (cerrado). */
   isDayDisabled?: (day: Date) => boolean;
-  ariaLabel?: string;
+  "aria-label"?: string;
   /** El margen de la pantalla, cuando la tira va de borde a borde: el primer día cae alineado con lo demás. */
   inset?: number;
 }
 
-export function DayStrip({ first, count, value, onChange, marked, markedLabel = "con citas", isDayDisabled, ariaLabel = "Elige el día", inset = 0 }: DayStripProps) {
+export function DayStrip({ first, count, value, onValueChange, marked, markedLabel = "con citas", isDayDisabled, "aria-label": ariaLabel = "Elige el día", inset = 0 }: DayStripProps) {
   const list = React.useRef<FlatList<Date>>(null);
   const { width } = useWindowDimensions();
   const firstKey = toIsoDate(first);
-  const days = React.useMemo(() => Array.from({ length: count }, (_, index) => addDays(startOfDay(first), index)), [firstKey, count]); // eslint-disable-line react-hooks/exhaustive-deps
+  // De la clave y no de `first`: quien la usa suele pasar una fecha nueva en cada render, y la lista se rehacía.
+  const days = React.useMemo(() => Array.from({ length: count }, (_, index) => addDays(parseISO(firstKey), index)), [firstKey, count]);
   const index = days.findIndex((day) => isSameDay(day, value));
   const centered = Math.max(0, inset + index * STEP - (width - DAY_WIDTH) / 2);
   const mounted = React.useRef(false);
@@ -64,7 +65,7 @@ export function DayStrip({ first, count, value, onChange, marked, markedLabel = 
       accessibilityRole="radiogroup"
       accessibilityLabel={ariaLabel}
       renderItem={({ item: day }) => (
-        <Day day={day} selected={isSameDay(day, value)} marked={marked?.has(toIsoDate(day)) ? markedLabel : undefined} disabled={isDayDisabled?.(day) ?? false} onPress={() => onChange(day)} />
+        <Day day={day} selected={isSameDay(day, value)} marked={marked?.has(toIsoDate(day)) ? markedLabel : undefined} disabled={isDayDisabled?.(day) ?? false} onPress={() => onValueChange(day)} />
       )}
     />
   );

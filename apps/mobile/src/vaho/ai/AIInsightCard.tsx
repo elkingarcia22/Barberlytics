@@ -19,6 +19,8 @@ export interface AIInsightCardProps {
   title: string;
   description?: string;
   type?: AIInsightType;
+  /** De qué trata, en una o dos palabras: «Retención». Junto a la confianza. */
+  category?: string;
   /** Cuánto fiarse. `null` la oculta: una cuenta no es una predicción. */
   confidence?: AIConfidence | null;
   evidence?: string;
@@ -39,11 +41,11 @@ const CONFIDENCE: Record<AIConfidence, { label: string; variant: BadgeVariant }>
   high: { label: "Confianza alta", variant: "positive" },
 };
 
-export function AIInsightCard({ title, description, type = "insight", confidence = null, evidence, impact, actionLabel, onAction }: AIInsightCardProps) {
+export function AIInsightCard({ title, description, type = "insight", category, confidence = null, evidence, impact, actionLabel, onAction }: AIInsightCardProps) {
   const kind = TYPE[type];
   const trust = confidence ? CONFIDENCE[confidence] : null;
   const facts = [evidence && { label: "En qué se basa", text: evidence }, impact && { label: "Qué cambia", text: impact }].filter((fact) => typeof fact === "object");
-  const head = trust ? `${kind.label}, ${trust.label.toLowerCase()}` : kind.label;
+  const head = [kind.label, category?.toLowerCase(), trust?.label.toLowerCase()].filter(Boolean).join(", ");
   const spoken = [head, title, description, ...facts.map((fact) => `${fact.label}: ${fact.text}`)].filter(Boolean).map((part) => String(part).replace(/\.$/, "")).join(". ");
   return (
     <View className="self-stretch overflow-hidden rounded-xl border border-border/60 bg-card">
@@ -59,6 +61,7 @@ export function AIInsightCard({ title, description, type = "insight", confidence
           <Text size="sm" weight="medium" tone="secondary" className="shrink grow">
             {kind.label}
           </Text>
+          {category ? <Badge variant="neutral">{category}</Badge> : null}
           {trust ? <Badge variant={trust.variant}>{trust.label}</Badge> : null}
         </View>
         <View className="gap-1">

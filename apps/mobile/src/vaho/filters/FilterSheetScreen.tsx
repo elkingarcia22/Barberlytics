@@ -1,18 +1,24 @@
-import { router, Stack, useLocalSearchParams } from "expo-router";
+import { Stack, useLocalSearchParams } from "expo-router";
 import * as React from "react";
 import { ScrollView, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { EmptyState } from "~/vaho/feedback";
 import { Button } from "~/vaho/primitives";
+import { goBack } from "~/vaho/navigation/goBack";
 
 import { useFilterSheetEntry } from "./filterSheetStore";
+
+/** En un teléfono sin barra del sistema, el botón no se pega al borde. */
+const MIN_BOTTOM = 32;
 
 /** La hoja de filtros: lo que pinta la pantalla, «Borrar» arriba y «Ver N clientes» abajo. */
 export function FilterSheetScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { bottom } = useSafeAreaInsets();
   const entry = useFilterSheetEntry(id);
   if (!entry) {
-    return <EmptyState icon="filter" title="Estos filtros ya no están abiertos" action={<Button onPress={() => router.back()}>Cerrar</Button>} />;
+    return <EmptyState icon="filter" title="Estos filtros ya no están abiertos" action={<Button onPress={goBack}>Cerrar</Button>} />;
   }
   const { title, count, resultCount, noun, nounPlural, onClear, render } = entry;
   // Con cero resultados el botón no se apaga: deja volver a la lista y ver por qué.
@@ -37,8 +43,8 @@ export function FilterSheetScreen() {
       <ScrollView contentContainerClassName="gap-5 p-page" keyboardShouldPersistTaps="handled">
         {render()}
       </ScrollView>
-      <View className="border-t border-border/60 px-page pb-8 pt-3">
-        <Button fullWidth onPress={() => router.back()}>
+      <View className="border-t border-border/60 px-page pt-3" style={{ paddingBottom: Math.max(bottom, MIN_BOTTOM) }}>
+        <Button fullWidth onPress={goBack}>
           {footer}
         </Button>
       </View>

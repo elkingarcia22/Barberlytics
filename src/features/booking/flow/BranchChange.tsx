@@ -40,13 +40,13 @@ export function BranchChange() {
     <div className="flex items-center gap-3 rounded-2xl border border-border bg-surface p-3">
       <IconTile size="lg" src={current.imageUrl} icon={<ThemaIcon name="building" />} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <Text size="xs" tone="muted">
+        <Text size="ui" tone="muted">
           {t("booking.card.branch")}
         </Text>
         <Text weight="semibold" truncate>
           {current.name}
         </Text>
-        <Text size="xs" tone="secondary" truncate>
+        <Text size="ui" tone="secondary" truncate>
           {current.address}, {current.city}
         </Text>
       </div>

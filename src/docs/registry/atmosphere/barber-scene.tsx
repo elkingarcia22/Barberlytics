@@ -42,6 +42,13 @@ export const barberSceneEntry = defineEntry({
     { name: "animated", type: "boolean", default: "true", description: "Con `false` la escena se queda quieta." },
     { name: "className", type: "string", description: "Posición y márgenes." },
   ],
+  choose: {
+    when: ["Se ilustra una acción, como guardar u ordenar, en una guía o una portada."],
+    instead: [
+      { need: "Basta con el objeto", use: "barber-piece" },
+      { need: "Hay que decir cuánto falta", use: "progress" },
+    ],
+  },
   guidelines: {
     do: ["Úsala para explicar una función: una bienvenida, una novedad, una presentación.", "Acompáñala siempre de un texto que diga la acción."],
     dont: ["No la uses como indicador de avance: se repite sola y no sabe cuánto falta.", "No pongas varias juntas salvo en una galería: todas se mueven a la vez."],

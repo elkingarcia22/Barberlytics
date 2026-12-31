@@ -1,38 +1,15 @@
-import { CopyAction } from "../dos/DosDocLayout";
-import { GlowCard } from "../dos/DosBits";
 import { Heading, Text } from "@/components/typography";
-import { BARBER_CURSORS, cursorSvg, cursorSvgUrl, type BarberCursorId, type CursorStroke } from "@/themes";
 import { cn } from "@/lib/utils";
+import { cursorSvg, cursorSvgUrl, type CursorStroke } from "./cursorSvg";
 import { NATIVE_CURSOR_ART, type NativeCursorId } from "./nativeCursorArt";
 import { CURSOR_FAMILIES, NATIVE_CURSOR_DOCS, UNUSED_CURSOR_IDS, USED_CURSOR_IDS, type CursorFamily } from "./nativeCursorDocs";
 
-const ART: Readonly<Record<BarberCursorId | NativeCursorId, { strokes: readonly CursorStroke[]; rotate?: number }>> = { ...NATIVE_CURSOR_ART, ...BARBER_CURSORS };
+const ART: Readonly<Record<NativeCursorId, { strokes: readonly CursorStroke[]; rotate?: number }>> = NATIVE_CURSOR_ART;
 
-/** El dibujo de un puntero en tinta y contorno. Las tijeras son las reales; los del sistema, una guía. */
-export function CursorImage({ id, size = 32, className }: { id: BarberCursorId | NativeCursorId; size?: number; className?: string }) {
+/** El dibujo de un puntero en tinta y contorno. Es una guía: el de verdad lo pinta cada equipo. */
+export function CursorImage({ id, size = 32, className }: { id: NativeCursorId; size?: number; className?: string }) {
   const { strokes, rotate } = ART[id];
   return <img src={cursorSvgUrl(cursorSvg(strokes, rotate))} alt="" width={size} height={size} draggable={false} className={className} />;
-}
-
-/** Las tijeras: en grande, a su tamaño real y con la tarjeta entera para probarlas. */
-export function BookCursorTile() {
-  return (
-    <GlowCard data-cursor="book" className="flex cursor-book flex-col gap-5 p-5 sm:flex-row sm:items-center">
-      <div className="flex h-36 shrink-0 items-center justify-center gap-8 rounded-xl border border-border/50 bg-surface-subtle sm:w-64">
-        <CursorImage id="book" size={96} />
-        <CursorImage id="book" />
-      </div>
-      <div className="flex min-w-0 flex-col items-start gap-1">
-        <Heading level={5}>Tijeras</Heading>
-        <Text size="sm">Un clic abre una cita nueva en ese espacio.</Text>
-        <Text size="sm" tone="muted">Huecos libres y sugeridos del calendario. Si no se pueden pintar, sale la mano.</Text>
-        <div className="mt-3 flex flex-wrap items-center gap-3">
-          <code className="font-mono text-xs text-text-muted">cursor-book</code>
-          <CopyAction text="cursor-book" label="Copiar clase" variant="ghost" />
-        </div>
-      </div>
-    </GlowCard>
-  );
 }
 
 const TILE = "rounded-xl border border-border/60 bg-card transition-colors duration-instant hover:border-primary/40 hover:bg-primary/5 motion-reduce:transition-none";

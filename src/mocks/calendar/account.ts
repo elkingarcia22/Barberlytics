@@ -1,7 +1,7 @@
 import { cartTotals } from "@/features/branches/tax";
 import { db } from "../db";
 import { barberServicePrice, productPriceIn } from "../catalogPrices";
-import { itemTaxPercent, taxInclusive } from "../settings/branchRules";
+import { catalogTaxRate, itemTaxPercent, taxInclusive } from "../settings/branchRules";
 import type { MockAppointment } from "./seed";
 
 /**
@@ -44,16 +44,16 @@ export function appointmentAccount(
   const branchId = appointment.branchId;
   // El precio que se puso en la caja manda sobre el de lista.
   const lines = [
-    ...serviceIds.map((id, index) => ({ amount: prices.servicePrices?.[index] ?? barberServicePrice(appointment.barberId, id, branchId), percent: itemTaxPercent(serviceOf(id)?.taxRate, branchId) })),
-    ...products.map((line) => ({ amount: (prices.productPrices?.[line.productId] ?? productPriceIn(line.productId, branchId)) * line.qty, percent: itemTaxPercent(productOf(line.productId)?.taxRate, branchId) })),
+    ...serviceIds.map((id, index) => ({ amount: prices.servicePrices?.[index] ?? barberServicePrice(appointment.barberId, id, branchId), percent: itemTaxPercent(catalogTaxRate(serviceOf(id)?.taxGroupId), branchId) })),
+    ...products.map((line) => ({ amount: (prices.productPrices?.[line.productId] ?? productPriceIn(line.productId, branchId)) * line.qty, percent: itemTaxPercent(catalogTaxRate(productOf(line.productId)?.taxGroupId), branchId) })),
   ];
   const online = appointment.online ?? null;
   // Lo descontado en línea y lo descontado en la caja.
-  const computed = cartTotals(lines, (online?.discount ?? 0) + (appointment.checkoutDiscount ?? 0), taxInclusive());
+  const computed = cartTotals(lines, (online?.discount ?? 0) + (appointment.checkoutDiscount ?? 0), taxInclusive(branchId));
   // Ya cobrada, vale con el impuesto que se registró al cobrar (las sembradas no traen); si no, el de hoy.
   const { subtotal, discount } = computed;
   const tax = appointment.payment ? appointment.payment.tax : computed.tax;
-  const total = appointment.payment ? round2(subtotal - discount + (taxInclusive() ? 0 : tax)) : computed.total;
+  const total = appointment.payment ? round2(subtotal - discount + (taxInclusive(branchId) ? 0 : tax)) : computed.total;
   const prepaid = round2(Math.min(total, online?.paid ?? 0));
   const refunded = round2((appointment.refunds ?? []).reduce((sum, item) => sum + item.amount, 0));
   return { subtotal, discount, tax, total, prepaid, prepaidTip: round2(online?.tip ?? 0), due: round2(total - prepaid), refunded };

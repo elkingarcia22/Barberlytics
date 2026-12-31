@@ -1,14 +1,18 @@
 import * as React from "react";
-import { Ellipsis } from "@/icons/glyphs/Ellipsis";
+import { Button } from "@/components/ui/button";
+import { EllipsisVertical } from "@/icons/glyphs/EllipsisVertical";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useT } from "@/i18n";
 import type { RailActionSpec } from "./railActions";
 import { railActionGroups, type RailActionGroup } from "./railGroups";
 import { SheetActionGroup, SheetActionRow } from "./SheetActionRow";
-import { useScreenMenu } from "./screenMenuStore";
 
 export interface ScreenMenuProps {
   actions: readonly RailActionSpec[];
+  /** Otro botón que la abre, en vez del «⋮» con borde. */
+  trigger?: React.ReactElement;
+  /** El título de la hoja, si no es el de siempre. */
+  title?: string;
 }
 
 const TITLE_KEYS = { view: "shell.actions.view", do: "shell.actions.do", settings: "shell.actions.settings" } as const;
@@ -16,11 +20,11 @@ const TITLE_KEYS = { view: "shell.actions.view", do: "shell.actions.do", setting
 /**
  * SCREEN MENU
  *
- * El «⋯» de la cabecera en pantalla chica: abre una hoja con todo lo de la pantalla menos la principal, que va en el
- * botón redondo de abajo. Por grupos: lo que cambia la vista, lo que se hace, los ajustes y, al final, lo peligroso.
+ * El «⋮» de una pantalla chica: abre una hoja con todo lo de la pantalla menos la principal, que tiene su propio
+ * botón al lado (`CompactActionsRow`). Por grupos: lo que cambia la vista, lo que se hace, los ajustes y, al final, lo peligroso.
  * Sin nada que ofrecer no se pinta.
  */
-export function ScreenMenu({ actions }: ScreenMenuProps) {
+export function ScreenMenu({ actions, trigger, title }: ScreenMenuProps) {
   const t = useT();
   const [open, setOpen] = React.useState(false);
   const groups = railActionGroups(actions);
@@ -38,18 +42,15 @@ export function ScreenMenu({ actions }: ScreenMenuProps) {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <button
-          type="button"
-          aria-label={t("shell.actions.more")}
-          data-testid="screen-menu"
-          className="flex size-11 shrink-0 items-center justify-center rounded-full text-text-primary transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:bg-surface-muted"
-        >
-          <Ellipsis className="size-6" strokeWidth={2} />
-        </button>
+        {trigger ?? (
+          <Button variant="outline" size="icon" className="size-11" aria-label={t("shell.actions.more")} data-testid="screen-menu">
+            <EllipsisVertical className="size-5" />
+          </Button>
+        )}
       </SheetTrigger>
       <SheetContent side="bottom" className="max-h-[85dvh] gap-0">
         <SheetHeader>
-          <SheetTitle>{t(hasTitles ? "shell.actions.screen" : "shell.actions.title")}</SheetTitle>
+          <SheetTitle>{title ?? t(hasTitles ? "shell.actions.screen" : "shell.actions.title")}</SheetTitle>
           <SheetDescription className="sr-only">{t("shell.actions.hint")}</SheetDescription>
         </SheetHeader>
         <div className="flex min-h-0 flex-col gap-4 overflow-y-auto px-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
@@ -74,9 +75,4 @@ export function ScreenMenu({ actions }: ScreenMenuProps) {
       </SheetContent>
     </Sheet>
   );
-}
-
-/** El «⋯» de la pantalla abierta: lo que haya publicado su barra. Lo monta la cabecera del marco. */
-export function CurrentScreenMenu() {
-  return <ScreenMenu actions={useScreenMenu()} />;
 }

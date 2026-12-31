@@ -1116,6 +1116,7 @@ export const tableConfigVisual: DocVisual = {
     },
   ],
   history: [
+      { date: "24 dic 2026", title: "Se traduce con la app", body: "Los textos que trae de fábrica salen de `useT`: en inglés ya no aparecen en español. Si pasas los tuyos, ganan igual que antes." },
     BASE_HISTORY,
     {
       date: "20 sep 2026",
@@ -1554,6 +1555,8 @@ export const rowContextMenuVisual: DocVisual = {
     },
   ],
   history: [
+    { date: "29 dic 2026", title: "Con el dedo", body: "En pantalla chica, mantener el dedo abre las acciones en la hoja de abajo, la misma del «⋮». `holdToOpen` lo apaga si la pieza ya tiene su gesto de mantener." },
+    { date: "28 dic 2026", title: "Se puede apagar", body: "`disabled` calla el menú sin desmontar la fila: la agenda lo usa mientras se arrastra una cita." },
     BASE_HISTORY,
     {
       date: "5 oct 2026",

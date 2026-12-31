@@ -4,6 +4,8 @@ import { accountById, db } from "../db";
 import { forbidden, isBarber, isManager, sessionOf } from "../session";
 import { EXPENSE_CATEGORY_IDS, EXPENSE_PAYMENT_METHODS, expenseDate, type MockExpense, type MockExpenseAttachment, type MockExpenseCustomCategory, type MockExpenseFrequency } from "./seed";
 import { branchNow } from "../settings/branchRules";
+import { branchesOf } from "../metrics";
+import { allBranchesProblem } from "../transactions/handlers";
 import { mockLatency } from "../latency";
 import { idempotent } from "../idempotency";
 
@@ -134,6 +136,9 @@ export const expensesHandlers = [
     const branchId = params.get("branchId") ?? "ma";
     // El barbero de renta ve solo sus gastos; el de comisión no tiene gastos que ver.
     const session = sessionOf(request);
+    const problem = allBranchesProblem(branchId, session?.teamRole);
+    if (problem) return problem;
+    const branchIds = branchesOf(branchId);
     if (session?.teamRole === "barbero-comision") return forbidden("Los gastos son de la barbería.");
     const owner = session?.teamRole === "barbero-renta" ? session.memberId : params.get("ownerMemberId") || null;
     // Con `from` y `to` (AAAA-MM-DD), solo lo que estuvo vivo en el periodo.
@@ -142,7 +147,7 @@ export const expensesHandlers = [
     const period = from && to && DAY_KEY.test(from) && DAY_KEY.test(to) ? { from, to } : null;
     const items = db.expenses
       .map(view)
-      .filter((item) => item.branchId === branchId && item.ownerMemberId === owner && (!period || inRange(item, period.from, period.to)))
+      .filter((item) => branchIds.includes(item.branchId) && item.ownerMemberId === owner && (!period || inRange(item, period.from, period.to)))
       .sort((a, b) => (b.date ?? "").localeCompare(a.date ?? "") || b.createdAt.localeCompare(a.createdAt));
     return HttpResponse.json({ items });
   }),

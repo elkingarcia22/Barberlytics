@@ -48,6 +48,15 @@ import { DualDateRangePicker } from "@/components/date"
 | `locale` | `string` | `"es"` | Locale para el formato `Mié. 9 sep. 2026` de los campos y el calendario. |
 | `className` | `string` |  | Clases extra para el contenedor. |
 
+## Cuándo usarlo
+
+- Se comparan dos periodos: el actual y otro contra el que se mide.
+
+Es otra pieza si:
+
+- Solo hay un periodo → `date-range-picker`
+- Se avanza de semana en semana o de mes en mes → `period-navigator`
+
 ## Guías
 
 - Sí: Úsalo cuando inicio y cierre son campos de un formulario y cada uno puede tener su error.

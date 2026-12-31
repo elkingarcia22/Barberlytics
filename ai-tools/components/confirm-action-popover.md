@@ -23,6 +23,15 @@ import { ConfirmActionPopover, RailConfirmButton, railButtonClass } from "@/comp
 | `icon / label / tone / blockedReason` | `RailButton props` |  | Solo en RailConfirmButton: el botón de la barra que dispara la pregunta. `tone` colorea el botón, no la confirmación. |
 | `railButtonClass(variant, iconOnly)` | `("ghost" \| "primary" \| "warning" \| "danger", boolean) => string` |  | Las clases del botón con rótulo de un drawer, para un `<button>` crudo que hace de trigger. |
 
+## Cuándo usarlo
+
+- Una acción de la barra flotante pide un sí o un no junto al botón.
+
+Es otra pieza si:
+
+- Lo que se pierde es importante o no se recupera → `confirm-dialog`
+- La acción no está en la barra → `alert-dialog`
+
 ## Guías
 
 - Sí: Pregunta solo cuando la acción es irreversible o afecta a varias filas; para el resto, actúa y ofrece deshacer.

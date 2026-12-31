@@ -46,6 +46,13 @@ export function ColumnResizeHandle({ label, hint, min, max, measure, width, onPr
   const dragRef = React.useRef<DragState | null>(null);
   const [dragging, setDragging] = React.useState(false);
 
+  // Sin ancho guardado, el asa anuncia lo que mide la columna en pantalla: un separador que se mueve exige un valor.
+  const handleRef = React.useRef<HTMLDivElement>(null);
+  const announceMeasured = React.useEffectEvent(() => handleRef.current?.setAttribute("aria-valuenow", String(clamp(measure()))));
+  React.useEffect(() => {
+    if (width === undefined) announceMeasured();
+  }, [width]);
+
   const finish = (target: HTMLElement, pointerId: number) => {
     dragRef.current = null;
     setDragging(false);
@@ -54,6 +61,7 @@ export function ColumnResizeHandle({ label, hint, min, max, measure, width, onPr
 
   return (
     <div
+      ref={handleRef}
       role="separator"
       tabIndex={0}
       aria-orientation="vertical"

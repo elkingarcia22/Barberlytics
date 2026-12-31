@@ -34,7 +34,7 @@ export const TEXT_TONE: Record<TextTone, string> = {
   secondary: "text-text-secondary",
   muted: "text-text-muted",
   inverse: "text-text-inverse",
-  primary: "text-primary",
+  primary: "text-primary-text",
   positive: "text-success-text",
   negative: "text-destructive-text",
   warning: "text-warning-text",

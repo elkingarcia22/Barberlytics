@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useT } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ThemaIcon } from "@/icons/ThemaIcon";
@@ -21,6 +22,7 @@ export function AIButton({
   className,
   "data-testid": testId,
 }: AIButtonProps) {
+  const t = useT();
   // Mapping AI variants to base Button variants
   const variantMap: Record<string, "default" | "secondary" | "ghost" | "outline"> = {
     primary: "default",
@@ -60,12 +62,12 @@ export function AIButton({
         className={cn(
           // Con dedo se suelta el recorte: si no, tapa la zona de 44 px que cuelga del botón (el fondo
           // ya lo recorta el radio).
-          "relative overflow-hidden pointer-coarse:overflow-visible transition-all duration-300 font-bold rounded-full",
+          "relative overflow-hidden pointer-coarse:overflow-visible transition duration-normal font-bold rounded-full",
           // El principal es el poste de Clipper: el gradiente de IA con franjas que suben, como su orbe.
           isPrimary && !disabled && "ai-pole-button border-transparent hover:brightness-105 active:scale-95",
           // El filo con el gradiente de IA dando la vuelta despacio (quieto con «reducir movimiento»).
           isOutline && !disabled && "ai-border-flow hover:opacity-80 active:scale-95",
-          size === "xs" && "h-7 px-3 text-[10px] gap-1",
+          size === "xs" && "h-7 px-3 text-micro gap-1",
           size === "sm" && "h-8 px-4 text-xs gap-1.5",
           size === "md" && "h-10 px-6 text-sm gap-2",
           size === "lg" && "h-12 px-8 text-base gap-2.5"
@@ -77,7 +79,7 @@ export function AIButton({
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
             </svg>
-            <span>{label || children || "Generando..."}</span>
+            <span>{label || children || t("ai.generating")}</span>
           </div>
         ) : (
           <div className={cn("flex items-center gap-2", iconGradient)} style={isOutline ? ({ "--ai-icon-gradient": `url(#${gradientId})` } as React.CSSProperties) : undefined}>
@@ -116,7 +118,7 @@ export function AIButton({
         )}
       </Button>
       {helperText && (
-        <p className="px-1 text-[11px] text-muted-foreground opacity-80 italic">
+        <p className="px-1 text-caption text-muted-foreground opacity-80 italic">
           {helperText}
         </p>
       )}

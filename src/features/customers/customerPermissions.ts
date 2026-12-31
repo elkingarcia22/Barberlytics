@@ -38,6 +38,16 @@ export interface CustomerPermissions {
   /** Editar datos y bloquear o desbloquear (`clients`·edit). */
   canEdit: boolean;
   canDelete: boolean;
+  /** Notas del cliente (`client-notes`): verlas, agregar, corregir y borrar. */
+  canSeeNotes: boolean;
+  canCreateNotes: boolean;
+  canEditNotes: boolean;
+  canDeleteNotes: boolean;
+  /** Sus invitados (`client-guests`); corregirlos incluye volverlos clientes. */
+  canSeeGuests: boolean;
+  canCreateGuests: boolean;
+  canEditGuests: boolean;
+  canDeleteGuests: boolean;
   canImport: boolean;
   canExport: boolean;
   /** Teléfono, correo, dirección y notas médicas (`client-info`·active). */
@@ -53,6 +63,9 @@ export interface CustomerPermissions {
 }
 
 export function customerPermissions(access: Access): CustomerPermissions {
+  // Sin «Ver» no hay dónde agregar, corregir ni borrar.
+  const notes = access.can("client-notes");
+  const guests = access.can("client-guests");
   return {
     scope: access.scope,
     memberId: access.member?.id ?? null,
@@ -60,6 +73,14 @@ export function customerPermissions(access: Access): CustomerPermissions {
     canCreate: access.can("clients", "create"),
     canEdit: access.can("clients", "edit"),
     canDelete: access.can("clients", "delete"),
+    canSeeNotes: notes,
+    canCreateNotes: notes && access.can("client-notes", "create"),
+    canEditNotes: notes && access.can("client-notes", "edit"),
+    canDeleteNotes: notes && access.can("client-notes", "delete"),
+    canSeeGuests: guests,
+    canCreateGuests: guests && access.can("client-guests", "create"),
+    canEditGuests: guests && access.can("client-guests", "edit"),
+    canDeleteGuests: guests && access.can("client-guests", "delete"),
     canImport: access.can("import-clients", "active"),
     canExport: access.can("export-clients", "active"),
     showContact: access.can("client-info", "active"),

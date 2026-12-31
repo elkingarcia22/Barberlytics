@@ -76,39 +76,40 @@ function QueueRow({ entry, now, open, onToggle, canManage, onCall, onLeave, busy
   const SourceIcon = entry.source === "online" ? Globe : Footprints;
   return (
     <div className="flex flex-col gap-2" data-testid="queue-entry" data-source={entry.source}>
-      <PanelField eyebrow={t(sourceKey(entry))} value={entry.firstName} detail={parts.line} leading={<Position entry={entry} />} open={open} onOpen={onToggle} testId={`queue-entry-${entry.id}`} />
-      {open && (
-        <InlineList
-          title={t("frontDesk.queue.detailTitle", { position: entry.position, name: entry.firstName })}
-          onClose={onToggle}
-          footer={
-            canManage ? (
-              <>
-                <Button type="button" variant="outline" className="flex-1" onClick={onLeave} disabled={busy} data-testid="queue-leave">
-                  <DoorOpen aria-hidden />
-                  {t("frontDesk.queue.left")}
-                </Button>
-                <Button type="button" className="flex-1" onClick={onCall} disabled={busy} data-testid="queue-call">
-                  <Footprints aria-hidden />
-                  {t("frontDesk.queue.call")}
-                </Button>
-              </>
-            ) : undefined
-          }
-        >
-          <div className="flex flex-col gap-1 px-1">
-            <Fact label={t("frontDesk.queue.services")} value={entry.services.join(" + ")} />
-            <Fact label={t("frontDesk.queue.barber")} value={parts.barber} />
-            <Fact label={t("frontDesk.queue.waitLabel")} value={parts.wait} />
-            <span className="flex items-center gap-2 py-1.5">
-              <SourceIcon className={cn("size-4 shrink-0", entry.source === "online" ? "text-status-info" : "text-text-muted")} aria-hidden />
-              <Text size="sm" tone="secondary">
-                {t(entry.source === "online" ? "frontDesk.queue.joinedOnline" : "frontDesk.queue.waited", { minutes: waited })}
-              </Text>
-            </span>
-          </div>
-        </InlineList>
-      )}
+      <PanelField eyebrow={t(sourceKey(entry))} value={entry.firstName} detail={parts.line} leading={<Position entry={entry} />} open={open} onOpen={onToggle} testId={`queue-entry-${entry.id}`}>
+        {open && (
+          <InlineList
+            title={t("frontDesk.queue.detailTitle", { position: entry.position, name: entry.firstName })}
+            onClose={onToggle}
+            footer={
+              canManage ? (
+                <>
+                  <Button type="button" variant="outline" className="flex-1" onClick={onLeave} disabled={busy} data-testid="queue-leave">
+                    <DoorOpen aria-hidden />
+                    {t("frontDesk.queue.left")}
+                  </Button>
+                  <Button type="button" className="flex-1" onClick={onCall} disabled={busy} data-testid="queue-call">
+                    <Footprints aria-hidden />
+                    {t("frontDesk.queue.call")}
+                  </Button>
+                </>
+              ) : undefined
+            }
+          >
+            <div className="flex flex-col gap-1 px-1">
+              <Fact label={t("frontDesk.queue.services")} value={entry.services.join(" + ")} />
+              <Fact label={t("frontDesk.queue.barber")} value={parts.barber} />
+              <Fact label={t("frontDesk.queue.waitLabel")} value={parts.wait} />
+              <span className="flex items-center gap-2 py-1.5">
+                <SourceIcon className={cn("size-4 shrink-0", entry.source === "online" ? "text-status-info" : "text-text-muted")} aria-hidden />
+                <Text size="sm" tone="secondary">
+                  {t(entry.source === "online" ? "frontDesk.queue.joinedOnline" : "frontDesk.queue.waited", { minutes: waited })}
+                </Text>
+              </span>
+            </div>
+          </InlineList>
+        )}
+      </PanelField>
     </div>
   );
 }
@@ -264,16 +265,17 @@ export function WalkInQueueDrawer({ open, onOpenChange, branchId, ctx, canManage
 
       {canManage && (
         <PanelQuestion title={t("frontDesk.queue.addQuestion")}>
-          <PanelField eyebrow={t("frontDesk.queue.add")} value="" placeholder={t("frontDesk.queue.addPlaceholder")} leading={<FieldIcon icon={UserPlus} filled={false} />} open={adding} onOpen={() => setAdding((current) => !current)} testId="queue-add" />
-          {adding && (
-            <InlineList title={t("frontDesk.queue.addSubmit")} description={t("frontDesk.queue.phoneHint")} onClose={() => setAdding(false)}>
-              <AddToQueue branchId={branchId} ctx={ctx} onDone={() => setAdding(false)} />
-            </InlineList>
-          )}
+          <PanelField eyebrow={t("frontDesk.queue.add")} value="" placeholder={t("frontDesk.queue.addPlaceholder")} leading={<FieldIcon icon={UserPlus} filled={false} />} open={adding} onOpen={() => setAdding((current) => !current)} testId="queue-add">
+            {adding && (
+              <InlineList title={t("frontDesk.queue.addSubmit")} description={t("frontDesk.queue.phoneHint")} onClose={() => setAdding(false)}>
+                <AddToQueue branchId={branchId} ctx={ctx} onDone={() => setAdding(false)} />
+              </InlineList>
+            )}
+          </PanelField>
         </PanelQuestion>
       )}
 
-      <Text size="xs" tone="muted">
+      <Text size="ui" tone="muted">
         {t("frontDesk.queue.estimateNote")}
       </Text>
 

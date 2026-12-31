@@ -36,13 +36,13 @@ export function NarrativeCard({ title, kind, facts, fallback, className, "data-t
           <p className="text-sm leading-relaxed text-text-primary">{query.data.text}</p>
         )}
         {query.data && (
-          <p className="flex items-center gap-1.5 text-xs text-text-muted" data-testid={testId ? `${testId}-source` : undefined}>
+          <p className="flex items-center gap-1.5 text-ui text-text-muted" data-testid={testId ? `${testId}-source` : undefined}>
             {query.data.source === "ai" && <Sparkles className="size-3.5" aria-hidden />}
             {query.data.source === "ai" ? t("narrative.sourceAi") : t("narrative.sourceAuto")}
           </p>
         )}
         {facts && (
-          <details className="text-xs text-text-muted">
+          <details className="text-ui text-text-muted">
             <summary className="cursor-pointer select-none">{t("narrative.seeFacts")}</summary>
             <dl className="mt-2 grid gap-x-4 gap-y-1 sm:grid-cols-2">
               {Object.entries(facts).map(([key, fact]) => (

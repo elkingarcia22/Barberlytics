@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { AlertTriangle } from "@/icons/glyphs/AlertTriangle";
 import { Lightbulb } from "@/icons/glyphs/Lightbulb";
 import { Target } from "@/icons/glyphs/Target";
@@ -15,6 +16,8 @@ export type AIInsightCardProps = {
   title: string
   description?: string
   type?: AIInsightType
+  /** De qué trata, en una o dos palabras: «Retención». Va en la esquina, junto a la confianza. */
+  category?: string
   /** Cuánto fiarse de la sugerencia. `null` la oculta: una regla calculada no es una predicción. */
   confidence?: AIConfidence | null
   evidence?: string
@@ -27,40 +30,41 @@ export type AIInsightCardProps = {
 const typeConfig = {
   insight: {
     icon: ClipperIcon,
-    label: "Insight IA",
+    labelKey: "ai.insight",
     className: "border-primary/20 bg-primary/5 text-primary",
     iconColor: "text-primary"
   },
   risk: {
     icon: AlertTriangle,
-    label: "Riesgo Detectado",
+    labelKey: "ai.risk",
     className: "border-destructive/20 bg-destructive/5 text-destructive",
     iconColor: "text-destructive"
   },
   recommendation: {
     icon: Lightbulb,
-    label: "Recomendación",
+    labelKey: "ai.recommendation",
     className: "border-warning/20 bg-warning/5 text-warning",
     iconColor: "text-warning"
   },
   opportunity: {
     icon: Target,
-    label: "Oportunidad",
+    labelKey: "ai.opportunity",
     className: "border-status-positive/20 bg-status-positive/5 text-status-positive",
     iconColor: "text-status-positive"
   }
-}
+} as const
 
 const confidenceConfig = {
-  low: { label: "Confiabilidad Baja", className: "bg-muted text-muted-foreground" },
-  medium: { label: "Confiabilidad Media", className: "bg-primary/10 text-primary" },
-  high: { label: "Confiabilidad Alta", className: "bg-status-positive/10 text-status-positive" }
-}
+  low: { labelKey: "ai.confidenceLow", className: "bg-muted text-muted-foreground" },
+  medium: { labelKey: "ai.confidenceMedium", className: "bg-primary/10 text-primary" },
+  high: { labelKey: "ai.confidenceHigh", className: "bg-status-positive/10 text-status-positive" }
+} as const
 
 export function AIInsightCard({
   title,
   description,
   type = "insight",
+  category,
   confidence = null,
   evidence,
   impact,
@@ -68,25 +72,31 @@ export function AIInsightCard({
   onAction,
   className,
 }: AIInsightCardProps) {
+  const t = useT();
   const config = typeConfig[type]
   const Icon = config.icon
   const confidenceData = confidence ? confidenceConfig[confidence] : null
 
   return (
-    <Card className={cn("overflow-hidden border-border/60 shadow-card transition-all hover:shadow-drawer", className)}>
+    <Card className={cn("overflow-hidden border-border/60 shadow-card transition hover:shadow-drawer", className)}>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 bg-muted/30">
         <div className="flex items-center gap-2">
           <div className={cn("p-1.5 rounded-md", config.className)}>
             <Icon className={cn("h-4 w-4", config.iconColor)} />
           </div>
-          <span className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
-            {config.label}
+          <span className="text-label font-semibold uppercase tracking-wider text-muted-foreground">
+            {t(config.labelKey)}
           </span>
         </div>
-        {confidenceData && (
-          <Badge variant="outline" className={cn("text-[10px] font-bold h-5 px-1.5 border-none", confidenceData.className)}>
-            {confidenceData.label}
-          </Badge>
+        {(category || confidenceData) && (
+          <div className="flex shrink-0 items-center gap-2">
+            {category && <Badge variant="neutral">{category}</Badge>}
+            {confidenceData && (
+              <Badge variant="outline" className={cn("text-micro font-bold h-5 px-1.5 border-none", confidenceData.className)}>
+                {t(confidenceData.labelKey)}
+              </Badge>
+            )}
+          </div>
         )}
       </CardHeader>
       <CardContent className="pt-4 space-y-3">
@@ -104,13 +114,13 @@ export function AIInsightCard({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
             {evidence && (
               <div className="space-y-1">
-                <span className="text-[11px] font-bold text-muted-foreground uppercase">Evidencia</span>
+                <span className="text-caption font-bold text-muted-foreground uppercase">{t("ai.evidence")}</span>
                 <p className="text-xs font-medium">{evidence}</p>
               </div>
             )}
             {impact && (
               <div className="space-y-1">
-                <span className="text-[11px] font-bold text-muted-foreground uppercase">Impacto</span>
+                <span className="text-caption font-bold text-muted-foreground uppercase">{t("ai.impact")}</span>
                 <p className="text-xs font-medium">{impact}</p>
               </div>
             )}

@@ -27,6 +27,16 @@ import { EventCalendar } from "@/components/date"
 | `now` | `Date` | `new Date()` | El «ahora» de la línea roja. Fíjalo en pruebas y documentación para que el resultado no cambie cada día. |
 | `className` | `string` |  | Clases del contenedor externo (ancho, márgenes). |
 
+## Cuándo usarlo
+
+- Hay que ver qué pasa en cada día: citas, turnos y cierres, por mes, semana o día.
+
+Es otra pieza si:
+
+- Solo se elige una fecha → `date-picker`
+- Es la agenda de un día, con una columna por barbero → `resource-day-grid`
+- Importa qué tan lleno está cada día, no qué hay dentro → `month-occupancy-grid`
+
 ## Guías
 
 - Sí: Usa el tono para decir qué es cada cosa. `primary` para citas, `positive` para lo confirmado, `warning` y `negative` para cierres que se acercan o vencen.

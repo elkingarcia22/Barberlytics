@@ -5,6 +5,7 @@ import { EmptyState } from "@/components/feedback/EmptyState";
 import { Heading, Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
+import { RichText } from "@/components/forms/RichText";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { ThemaIcon } from "@/icons";
 import { cn } from "@/lib/utils";
@@ -123,7 +124,7 @@ export function ReviewStep() {
           {/* En monitor el total ya está en el resumen de la derecha, junto a este botón. */}
           {layout !== "wide" && (
             <div className="flex min-w-0 flex-1 flex-col">
-              <Text size="xs" tone="muted">
+              <Text size="ui" tone="muted">
                 {t("booking.payment.total")}
               </Text>
               <Text size="lg" weight="semibold" tabular>
@@ -205,9 +206,7 @@ export function ReviewStep() {
           </Button>
         </CollapsibleTrigger>
         <CollapsibleContent className="px-4 pb-4">
-          <Text size="sm" tone="secondary" className="whitespace-pre-line">
-            {renderPolicy(shop.policy, shop)}
-          </Text>
+          <RichText html={renderPolicy(shop.policy, shop)} />
         </CollapsibleContent>
       </Collapsible>
       {personItem && (

@@ -26,6 +26,19 @@ import { PanelCard, PanelCardHead } from "@/components/panel"
 | `lead` | `ReactNode` |  | Una línea de contexto. |
 | `aside` | `ReactNode` |  | Una insignia o acción a la derecha. |
 
+## Cuándo usarlo
+
+- Un panel lateral agrupa un tema, como el cliente o la venta, con sus preguntas dentro.
+
+Es otra pieza si:
+
+- Es una caja sencilla dentro del panel → `panel-box`
+- Es una tarjeta en una página → `card`
+
+Trampas:
+
+- En un panel lateral o en un cajón no se ve caja ni tinte propio: el color de `tone` lo toma el contenedor entero.
+
 ## Guías
 
 - Sí: Una por pantalla o panel: es lo principal.

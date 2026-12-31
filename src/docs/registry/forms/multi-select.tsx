@@ -155,7 +155,7 @@ const handleChange = (next: string[]) => setValue(next.slice(0, MAX));
     { name: "value", type: "string[]", default: "[]", description: "Valores seleccionados (controlado)." },
     { name: "onValueChange", type: "(value: string[]) => void", description: "Se llama con el arreglo completo al añadir o quitar una opción." },
     { name: "placeholder", type: "string", default: '"Seleccionar opciones"', description: "Texto del trigger cuando no hay selección." },
-    { name: "searchPlaceholder", type: "string", default: '"Buscar..."', description: "Placeholder del campo de búsqueda del popover." },
+    { name: "searchPlaceholder", type: "string", default: '"Buscar…"', description: "Placeholder del campo de búsqueda del popover." },
     { name: "emptyMessage", type: "string", default: '"No se encontraron resultados."', description: "Mensaje cuando la lista queda vacía." },
     { name: "disabled", type: "boolean", default: "false", description: "Deshabilita el trigger completo." },
     { name: "className", type: "string", description: "Clases extra para el trigger." },

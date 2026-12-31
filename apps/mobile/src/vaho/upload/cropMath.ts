@@ -41,16 +41,29 @@ export function clampView(view: CropView, photo: Size, guide: Size): CropView {
   return { x: Math.min(roomX, Math.max(-roomX, view.x)), y: Math.min(roomY, Math.max(-roomY, view.y)), zoom };
 }
 
+/** Píxeles enteros y siempre dentro de la foto: redondear cada lado por su cuenta la pasaba por 1, y Android no lo exporta. */
+function insidePhoto(area: CropArea, photo: Size): CropArea {
+  const width = Math.min(photo.width, Math.max(1, Math.round(area.width)));
+  const height = Math.min(photo.height, Math.max(1, Math.round(area.height)));
+  return {
+    x: Math.min(photo.width - width, Math.max(0, Math.round(area.x))),
+    y: Math.min(photo.height - height, Math.max(0, Math.round(area.y))),
+    width,
+    height,
+  };
+}
+
+/** El mismo trozo en otro tamaño de la misma foto. */
+export function scaleArea(area: CropArea, from: Size, to: Size): CropArea {
+  const [x, y] = [to.width / from.width, to.height / from.height];
+  return insidePhoto({ x: area.x * x, y: area.y * y, width: area.width * x, height: area.height * y }, to);
+}
+
 export function cropArea(view: CropView, photo: Size, guide: Size): CropArea {
   const scale = coverScale(photo, guide) * view.zoom;
   const width = guide.width / scale;
   const height = guide.height / scale;
-  return {
-    x: Math.round((photo.width - width) / 2 - view.x / scale),
-    y: Math.round((photo.height - height) / 2 - view.y / scale),
-    width: Math.round(width),
-    height: Math.round(height),
-  };
+  return insidePhoto({ x: (photo.width - width) / 2 - view.x / scale, y: (photo.height - height) / 2 - view.y / scale, width, height }, photo);
 }
 
 /** La guía más grande de esa proporción que cabe en el lienzo. */

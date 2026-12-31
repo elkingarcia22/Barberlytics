@@ -9,7 +9,8 @@ const { withNativeWind } = require("nativewind/metro");
 const projectRoot = __dirname;
 const repoSrc = path.resolve(projectRoot, "../../src");
 
-const config = getDefaultConfig(projectRoot);
+// Con Sentry configurado, el código sale marcado para que sus errores digan archivo y línea.
+const config = process.env.SENTRY_ORG && process.env.SENTRY_PROJECT ? require("@sentry/react-native/metro").getSentryExpoConfig(projectRoot) : getDefaultConfig(projectRoot);
 config.watchFolders = [...(config.watchFolders ?? []), repoSrc];
 
 // Un paquete pedido desde un archivo de la web se busca como si lo pidiera la app.

@@ -96,14 +96,14 @@ export function ChatHome(props: HomeProps) {
                 onClick={() => props.onStart(idea.prompt)}
                 className="group flex h-full w-full items-center gap-3 rounded-2xl border border-border bg-surface p-3 text-left outline-none transition-colors duration-fast hover:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <span className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-border font-mono text-xs text-text-secondary transition-colors group-hover:border-primary/60 group-hover:text-primary">
+                <span className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-border font-mono text-ui text-text-secondary transition-colors group-hover:border-primary/60 group-hover:text-primary">
                   {index + 1}
                 </span>
                 <span className="flex min-w-0 flex-col">
                   <Text as="span" size="sm" weight="semibold">
                     {idea.title}
                   </Text>
-                  <Text as="span" size="xs" tone="muted" className="line-clamp-2">
+                  <Text as="span" size="ui" tone="muted" className="line-clamp-2">
                     {idea.hint}
                   </Text>
                 </span>

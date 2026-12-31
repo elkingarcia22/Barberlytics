@@ -24,7 +24,7 @@ import { blockAppliesOn } from "../timeOff/timeOffModel";
 import type { TimeOffFocus } from "../timeOff/TimeOffDrawer";
 import type { Appointment, CalendarDay, TimeBlock } from "../types";
 import { DayAbsences, DayAppointments, DayBlocks, DayClients } from "./DayPanelLists";
-import { clientsOf } from "./dayPanelModel";
+import { absencesOn, clientsOf } from "./dayPanelModel";
 import { Badge } from "@/components/ui/badge";
 import { PanelBox } from "@/components/panel";
 import { Stat } from "@/components/layout";
@@ -102,7 +102,7 @@ function DayPanelBody({ date, branchId, ctx, onOpenDay, onOpenAppointment, onOpe
   const appointments = [...day.appointments].sort((a, b) => a.start.localeCompare(b.start));
   const active = appointments.filter(isActive);
   const weight = dayWeightOf(rhythm.data, date);
-  const absences = (absencesQuery.data?.items ?? []).filter((item) => item.status !== "rejected" && item.startDate <= key && key <= item.endDate && (!access.ownBarberId || item.memberId === access.ownBarberId));
+  const absences = absencesOn(absencesQuery.data?.items ?? [], key, access.ownBarberId);
   const blocks = day.blocks.filter((block) => blockAppliesOn(block, date) && !block.id.startsWith("blk_abs_"));
   const now = ctx.now ?? new Date();
   const isToday = isSameDay(date, now);
@@ -191,7 +191,7 @@ function DayTeam({ date, day, ctx, absences, onOpenBarber }: { date: Date; day: 
     <section aria-label={t("calendar.dayPanel.team")} className="space-y-2" data-testid="day-panel-team">
       <div className="flex items-baseline justify-between gap-2">
         <Text weight="semibold">{t("calendar.dayPanel.team")}</Text>
-        <Text size="xs" tone="muted">
+        <Text size="ui" tone="muted">
           {t("calendar.dayPanel.teamHint", { working, total: ctx.catalog.barbers.length })}
         </Text>
       </div>

@@ -153,7 +153,7 @@ export const heatmapMatrixVisual: DocVisual = {
     { id: "click", title: "Celdas que hacen algo", detail: "Con onCellClick cada celda es un botón con su aria-label completo.", code: "onCellClick={(fila, columna) => abrir(fila.id, columna.id)}" },
     { id: "bands", title: "Bandas del dominio", detail: "FAVORABILITY_BANDS va de 0 a 100; otra escala, otras bands.", code: "bands={misBandas}" },
   ],
-  history: [MOLD_HISTORY, { date: "23 dic 2026", title: "Se lee con el dedo", body: "Tocar una celda abre su globo. En el teléfono, los nombres saltan de línea y las celdas miden 44." }, { date: "27 nov 2026", title: "Total y resaltado", body: "totalColumn, filas resaltadas y bandas atenuadas para HeatmapExplorer." }, { date: "22 sep 2026", title: "Nace HeatmapMatrix", body: "Mapa de calor en HTML con filas jerárquicas y bandas." }],
+  history: [MOLD_HISTORY, { date: "24 dic 2026", title: "Cifras legibles en claro", body: "El texto de cada banda baja de tono hasta 4,5:1 sobre su fondo." }, { date: "23 dic 2026", title: "Se lee con el dedo", body: "Tocar una celda abre su globo. En el teléfono, los nombres saltan de línea y las celdas miden 44." }, { date: "27 nov 2026", title: "Total y resaltado", body: "totalColumn, filas resaltadas y bandas atenuadas para HeatmapExplorer." }, { date: "22 sep 2026", title: "Nace HeatmapMatrix", body: "Mapa de calor en HTML con filas jerárquicas y bandas." }],
 };
 
 /* ── HeatmapExplorer ───────────────────────────────────────────────────────────────────── */

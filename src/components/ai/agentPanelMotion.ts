@@ -10,7 +10,7 @@
  * Y llevaban: el cajón heredaba los 500 ms de la animación de entrada del
  * propio `Sheet`, el panel corría a 300 ms y el velo cambiaba de golpe porque
  * nunca tuvo transición. Las curvas a medida tampoco se aplicaban: la clase
- * `duration-500` del `Sheet` viene con la variante `data-[state=open]`, que
+ * `duration-slow` del `Sheet` viene con la variante `data-[state=open]`, que
  * pesa más que una clase suelta, así que ganaba siempre. Por eso esto se pasa
  * como estilo en línea y no como clases: es la única forma de que el número
  * que se lee aquí sea el que de verdad corre.

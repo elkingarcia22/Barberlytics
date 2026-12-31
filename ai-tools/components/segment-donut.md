@@ -21,6 +21,15 @@ import { SegmentDonut } from "@/components/charts"
 | `onSelect` | `(id) => void` |  | Al tocar una porción. |
 | `children` | `ReactNode` |  | El centro del anillo. |
 
+## Cuándo usarlo
+
+- Se arma un reparto propio con sus colores y su leyenda.
+
+Es otra pieza si:
+
+- La leyenda y el total ya deben venir puestos → `composition-donut`
+- Es un solo porcentaje → `progress-ring`
+
 ## Guías
 
 - Sí: Ponle al lado una `ChartLegend` que comparta `focusId`: ahí se lee el dato.

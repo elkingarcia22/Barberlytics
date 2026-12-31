@@ -36,7 +36,7 @@ export function CaseSignals({ clientId, hasComplaint }: { clientId: string; hasC
               <Text size="sm" weight="medium">
                 {t("book.case.signals.moment", { moment: t(REASON_KEYS[moment]) })}
               </Text>
-              <Text size="xs" tone="muted">
+              <Text size="ui" tone="muted">
                 {t("book.case.signals.momentHint")}
               </Text>
             </span>
@@ -49,7 +49,7 @@ export function CaseSignals({ clientId, hasComplaint }: { clientId: string; hasC
               <Text size="sm" weight="medium" className={SEVERITY_TEXT[worsening]}>
                 {t("book.case.signals.worsening")}
               </Text>
-              <Text size="xs" tone="muted">
+              <Text size="ui" tone="muted">
                 {satisfaction.detail ? `${satisfaction.detail}. ` : ""}
                 {t("book.case.signals.worseningHint")}
               </Text>

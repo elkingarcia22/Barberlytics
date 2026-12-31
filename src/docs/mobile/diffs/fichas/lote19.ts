@@ -106,7 +106,7 @@ export const SPECS_LOTE19: PieceSpecs = {
       },
       lector: {
         web: "`radiogroup` con cada segmento `radio` y `aria-checked`.",
-        app: "El control del sistema dice «2 de 3, seleccionado». En iOS y Android aún no llega `accessibilityLabel`.",
+        app: "El control del sistema dice «2 de 3, seleccionado». En iOS y Android aún no llega `aria-label`.",
       },
       soloApp: {
         web: "No existen en la web: el número va aparte y no vibra.",

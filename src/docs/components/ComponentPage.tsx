@@ -70,7 +70,7 @@ function RelatedGrid({ items }: { items: DocEntry[] }) {
                     <p className="truncate font-heading text-lg font-bold text-text-primary">{item.name}</p>
                     <p className="line-clamp-1 text-xs text-text-muted">{group ? `${tr(group.label)} · ` : ""}{tr(item.description)}</p>
                   </div>
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-border/60 text-text-secondary transition-all duration-300 group-hover/rel:rotate-[-45deg] group-hover/rel:border-primary group-hover/rel:bg-primary group-hover/rel:text-primary-foreground motion-reduce:transition-none">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-border/60 text-text-secondary transition duration-300 group-hover/rel:rotate-[-45deg] group-hover/rel:border-primary group-hover/rel:bg-primary group-hover/rel:text-primary-foreground motion-reduce:transition-none">
                     <ThemaIcon name="arrowRight" className="size-4" />
                   </span>
                 </div>

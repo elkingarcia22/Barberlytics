@@ -25,6 +25,15 @@ import { ChartShell } from "@/components/charts"
 | `onChartReady` | `(instance: EChartsInstance) => void` |  | Se reenvía al EChart interno. |
 | `loadingShape` | `"bar" \| "line" \| "donut"` | `"bar"` | Silueta del skeleton mientras carga. Que coincida con la gráfica. |
 
+## Cuándo usarlo
+
+- Se arma una tarjeta propia y el gráfico necesita sus estados y su resumen hablado.
+
+Es otra pieza si:
+
+- También hacen falta el título y la tarjeta → `chart-card`
+- Solo se pinta el gráfico, sin estados → `echart`
+
 ## Guías
 
 - Sí: Pasa siempre un ariaLabel descriptivo: es lo único que lee un lector de pantalla del canvas.

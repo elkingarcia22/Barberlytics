@@ -1,4 +1,4 @@
-import { FilterTiles, MetricRow, type MetricRowItem } from "@/components/blocks";
+import { FilterTiles, MetricSummary, type MetricRowItem } from "@/components/blocks";
 import { LoadingRegion, SkeletonTable } from "@/components/feedback";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -38,7 +38,7 @@ export function CatalogHomeSkeleton({ pulse, rows, label, categoriesTitle, "data
   return (
     <div className="flex flex-col gap-section" data-testid={testId}>
       <FilterTiles loading title={categoriesTitle} label={label} items={[]} value="" onChange={() => undefined} />
-      {pulse && pulse.length > 0 && <MetricRow loading label={label} items={pulse} />}
+      {pulse && pulse.length > 0 && <MetricSummary phone="none" loading label={label} items={pulse} />}
       <LoadingRegion label={label} className="flex flex-col gap-section">
         <AttentionSkeleton />
         <SkeletonTable rows={rows} columns={5} />

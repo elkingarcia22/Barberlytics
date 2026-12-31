@@ -21,6 +21,16 @@ import { EChart, getChartTheme } from "@/components/charts"
 | `onChartReady` | `(instance: EChartsInstance) => void` |  | Se llama tras el primer setOption con la instancia lista. |
 | `loadingShape` | `"bar" \| "line" \| "donut"` | `"bar"` | Silueta del skeleton mientras carga. Que coincida con la gráfica. |
 
+## Cuándo usarlo
+
+- Ningún gráfico ya hecho sirve y hay que configurarlo a mano.
+
+Es otra pieza si:
+
+- Es una comparación por barras → `bar-chart`
+- Es una tendencia → `line-chart`
+- Faltan los estados de carga y vacío → `chart-shell`
+
 ## Guías
 
 - Sí: Usa los presets (BarChart, LineChart…) para lo habitual y reserva EChart para options que no cubren.
@@ -45,7 +55,7 @@ import { getChartTheme } from "@/components/charts";
 const theme = getChartTheme();
 
 theme.color;
-// → ["#0c5bef", "#059669", "#ff7b0d", "#e9343c", "#5c646f"]
+// → ["#0c57e4", "#059669", "#ff7b0d", "#e9343c", "#5c646f"]
 //    brand      positive   warning    negative   neutral
 
 theme.textStyle.color;
@@ -82,7 +92,7 @@ El tema trae cinco colores semánticos. Si necesitas más series, declara option
 ```tsx
 <EChart
   option={{
-    color: ["#0c5bef", "#3b82f6", "#60a5fa", "#93c5fd", "#bfdbfe", "#dbeafe", "#eff6ff"],
+    color: ["#0c57e4", "#3b82f6", "#60a5fa", "#93c5fd", "#bfdbfe", "#dbeafe", "#eff6ff"],
     tooltip: { trigger: "item" },
     series: [{ type: "pie", radius: ["45%", "72%"], data: servicios }],
   }}

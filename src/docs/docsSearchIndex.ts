@@ -9,7 +9,7 @@
 
 import type { SearchNavigateItem, SearchObjectItem } from "@/components/search";
 import { ALL_ENTRIES, findGroup } from "./registry";
-import { MOBILE_ONLY_GROUP, MOBILE_ONLY_PIECES } from "./mobileOnly";
+import { APP_ONLY_LABEL, MOBILE_ONLY_PIECES } from "./mobileOnly";
 import { FOUNDATION_PAGES } from "./foundationPages";
 import { GUIDE_PAGES, GUIDE_SECTIONS } from "./guidePages";
 import { routeToHash, type DocsRoute } from "./router";
@@ -31,7 +31,7 @@ export function docsSearchObjects(locale: LocaleId = SOURCE_LOCALE, showcase = f
     : MOBILE_ONLY_PIECES.map((piece) => ({
         id: piece.id,
         title: piece.name,
-        meta: [resolveLocalized(MOBILE_ONLY_GROUP.label, locale)],
+        meta: [resolveLocalized(findGroup(piece.group)?.label ?? piece.group, locale), resolveLocalized(APP_ONLY_LABEL, locale)],
         keywords: [...piece.tags],
         actionLabel: "Abrir",
         onSelect: go(routeToHash({ kind: "component", id: piece.id })),

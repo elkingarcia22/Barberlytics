@@ -1,13 +1,14 @@
 import * as React from "react";
-import { ScrollView, View } from "react-native";
+import { View } from "react-native";
 
 import { Chip } from "~/vaho/data-display/Chip";
 import { Skeleton } from "~/vaho/feedback";
+import { ChipRow } from "~/vaho/primitives";
 
 /**
  * FilterTiles en el teléfono (ola D): las fichas con cuenta de la web pasan a chips de una sola
- * elección, en fila con scroll horizontal. La primera («Todas») quita el filtro. Sin `actions` (van al
- * «⋯» de la pantalla) ni `hint` (se dice en el resumen de la lista).
+ * elección, en fila con scroll horizontal. La primera («Todas») quita el filtro. Sin `actions` (van en la
+ * fila de acciones de la pantalla) ni `hint` (se dice en el resumen de la lista).
  *
  * Se desliza de lado, así que va a todo el ancho: empieza en el margen de la pantalla y sale por el
  * borde. No la metas en una caja que ya tenga `px-page`.
@@ -21,7 +22,7 @@ export interface FilterTileItem<T extends string> {
 export interface FilterTilesProps<T extends string> {
   items: readonly FilterTileItem<T>[];
   value: T;
-  onChange: (value: T) => void;
+  onValueChange: (value: T) => void;
   /** El nombre del grupo para el lector («Categorías»). */
   label: string;
   loading?: boolean;
@@ -31,7 +32,7 @@ export interface FilterTilesProps<T extends string> {
 
 const SKELETON_CHIPS = 4;
 
-export function FilterTiles<T extends string>({ items, value, onChange, label, loading = false, leading }: FilterTilesProps<T>) {
+export function FilterTiles<T extends string>({ items, value, onValueChange, label, loading = false, leading }: FilterTilesProps<T>) {
   if (loading) {
     return (
       <View className="flex-row gap-2 px-page" accessibilityLabel={`${label}, cargando`}>
@@ -42,19 +43,15 @@ export function FilterTiles<T extends string>({ items, value, onChange, label, l
     );
   }
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      contentContainerClassName="items-center gap-2 px-page"
-    >
+    <ChipRow>
       {leading}
       <View accessibilityRole="radiogroup" accessibilityLabel={label} className="flex-row gap-2">
         {items.map((item) => (
-          <Chip key={item.value} role="radio" selected={item.value === value} count={item.count} onPress={() => onChange(item.value)}>
+          <Chip key={item.value} role="radio" selected={item.value === value} count={item.count} onPress={() => onValueChange(item.value)}>
             {item.label}
           </Chip>
         ))}
       </View>
-    </ScrollView>
+    </ChipRow>
   );
 }

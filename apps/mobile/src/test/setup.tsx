@@ -5,6 +5,10 @@ require("react-native-reanimated").setUpTests();
 require("react-native-gesture-handler/jestSetup");
 require("@shopify/flash-list/jestSetup");
 
+// React Native trae en las pruebas la letra al doble; aquí, la normal, salvo que la prueba diga otra (`withFontScale`).
+const { Dimensions } = require("react-native");
+Dimensions.set({ window: { ...Dimensions.get("window"), fontScale: 1 }, screen: { ...Dimensions.get("screen"), fontScale: 1 } });
+
 jest.mock("@react-native-async-storage/async-storage", () => require("@react-native-async-storage/async-storage/jest/async-storage-mock"));
 jest.mock("react-native-keyboard-controller", () => require("react-native-keyboard-controller/jest"));
 jest.mock("sonner-native", () => ({
@@ -34,9 +38,9 @@ jest.mock("expo-router", () => {
       {options.headerRight?.() as never}
     </View>
   );
-  const navigation = { dispatch: jest.fn(), setOptions: jest.fn(), addListener: jest.fn(() => jest.fn()), getParent: jest.fn() };
+  const navigation = { dispatch: jest.fn(), setOptions: jest.fn(), addListener: jest.fn(() => jest.fn()), getParent: jest.fn(), isFocused: jest.fn(() => true) };
   return {
-    router: { navigate: jest.fn(), push: jest.fn(), back: jest.fn(), canGoBack: () => true, replace: jest.fn() },
+    router: { navigate: jest.fn(), push: jest.fn(), back: jest.fn(), dismissAll: jest.fn(), canGoBack: () => true, replace: jest.fn() },
     Stack: { Screen },
     useNavigation: () => navigation,
     useIsFocused: () => true,
@@ -76,7 +80,24 @@ jest.mock("expo-image-picker", () => ({
 }));
 jest.mock("expo-document-picker", () => ({ getDocumentAsync: jest.fn(() => Promise.resolve({ canceled: true, assets: null })) }));
 jest.mock("expo-image-manipulator", () => ({ SaveFormat: { JPEG: "jpeg" }, ImageManipulator: { manipulate: jest.fn() } }));
-jest.mock("expo-file-system", () => ({ File: class { size = 1000; } }));
+jest.mock("expo-file-system", () => ({
+  File: class {
+    size = 1000;
+    uri: string;
+    constructor(...parts: (string | { uri: string })[]) {
+      this.uri = parts.map((part) => (typeof part === "string" ? part : part.uri)).join("/");
+    }
+    copy = jest.fn(() => Promise.resolve());
+  },
+  Directory: class {
+    uri: string;
+    constructor(...parts: (string | { uri: string })[]) {
+      this.uri = parts.map((part) => (typeof part === "string" ? part : part.uri)).join("/");
+    }
+    create = jest.fn();
+  },
+  Paths: { document: { uri: "file:///documentos" } },
+}));
 jest.mock("expo-sharing", () => ({ isAvailableAsync: jest.fn(() => Promise.resolve(true)), shareAsync: jest.fn(() => Promise.resolve()) }));
 jest.mock("@react-native-community/netinfo", () => ({
   __esModule: true,

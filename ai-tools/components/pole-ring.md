@@ -16,6 +16,16 @@ import { PoleRing } from "@/components/atmosphere"
 | `opacity` | `number` | `0.6` | Opacidad del conjunto. El anillo ya es tenue (primario al 28%). |
 | `className` | `string` |  | Posición del contenedor centrado (`top-[34%]`, `left-[70%]`…). |
 
+## Cuándo usarlo
+
+- Un titular de portada lleva detrás un anillo que gira despacio.
+
+Es otra pieza si:
+
+- El poste es el protagonista → `barber-pole`
+- Basta con un punto de luz → `halo`
+- Indica un avance → `progress-ring`
+
 ## Guías
 
 - Sí: Ponlo en un padre `relative overflow-hidden`: casi siempre es más grande que la sección.

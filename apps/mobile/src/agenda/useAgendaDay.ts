@@ -2,7 +2,6 @@ import { parseISO } from "date-fns";
 import * as React from "react";
 
 import { calendarAccess, scopeCatalog, type CalendarAccess } from "@/features/calendar/calendarAccess";
-import { DEFAULT_CARD_PREFS } from "@/features/calendar/calendarCardDefaults";
 import { applyDayHours, type ModelContext } from "@/features/calendar/calendarModel";
 import type { CalendarDay } from "@/features/calendar/types";
 import { moneyText } from "~/customers/customerText";
@@ -11,10 +10,8 @@ import { t } from "~/i18n";
 import { useSession } from "~/session/SessionProvider";
 import { DATE_LOCALE } from "~/vaho/date/dateText";
 
+import { cardOf, useAgendaPrefs } from "./agendaPrefs";
 import { useNow } from "./useNow";
-
-/** En la columna de un teléfono el precio y el paso siguiente no caben: se ven al abrir la cita. */
-const PHONE_CARD = { ...DEFAULT_CARD_PREFS, nextStep: false, price: false };
 
 export interface AgendaDay {
   /** «2026-12-22». */
@@ -38,6 +35,7 @@ export function useAgendaDay(dateKey: string): AgendaDay {
   const catalog = useCalendarCatalog();
   const day = useCalendarDay(dateKey);
   const now = useNow();
+  const prefs = useAgendaPrefs();
   const date = React.useMemo(() => parseISO(dateKey), [dateKey]);
   const can = React.useMemo(() => calendarAccess(access), [access]);
 
@@ -49,10 +47,11 @@ export function useAgendaDay(dateKey: string): AgendaDay {
       formatMoney: (value) => moneyText(value, branch?.currency),
       catalog: scopeCatalog({ ...catalog.data, barbers: applyDayHours(catalog.data.barbers, date, day.data?.hours) }, can.ownBarberId),
       now,
-      card: PHONE_CARD,
+      card: cardOf(prefs),
+      colorBy: prefs.colorBy,
       access: can,
     };
-  }, [catalog.data, day.data?.hours, date, now, can, branch?.currency]);
+  }, [catalog.data, day.data?.hours, date, now, can, prefs, branch?.currency]);
 
   const hasAll = Boolean(catalog.data && day.data);
   return {

@@ -74,7 +74,7 @@ function AskForReviews({ memberId, branchId }: { memberId: string; branchId: str
       actions={compact ? undefined : send}
     >
       {compact && <div className="mb-3 [&>button]:h-11 [&>button]:w-full">{send}</div>}
-      <Text size="xs" tone="muted">
+      <Text size="ui" tone="muted">
         {t("payroll.reputation.ask.note")}
       </Text>
     </InfoCard>
@@ -140,7 +140,7 @@ function ReputationBody({ data }: { data: Reputation }) {
         ]}
       />
       {data.sample && (
-        <Text size="xs" tone="muted">
+        <Text size="ui" tone="muted">
           {t("payroll.reputation.sample")}
         </Text>
       )}

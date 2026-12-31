@@ -16,6 +16,15 @@ import { PanelQuestion } from "@/components/panel"
 | `aside` | `ReactNode` |  | Una acción o dato a la derecha del título. |
 | `className` | `string` |  | Para el layout de afuera. |
 
+## Cuándo usarlo
+
+- Un panel hace una pregunta y debajo va la forma de contestarla.
+
+Es otra pieza si:
+
+- Es un solo dato dentro de la tarjeta → `panel-field`
+- Es una sección de un formulario largo → `form-section`
+
 ## Guías
 
 - Sí: Escribe el título como pregunta cuando lo de abajo se elige.

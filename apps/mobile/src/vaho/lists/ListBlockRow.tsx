@@ -29,3 +29,8 @@ export const listBlockRowClass = (first: boolean, last: boolean) => cn("mx-page 
 export function ListBlockRow({ first, last, className, children }: ListBlockRowProps) {
   return <View className={cn(listBlockRowClass(first, last), className)}>{children}</View>;
 }
+
+/** RecordCard: el marco de un registro. Recorta lo de dentro, así las acciones al deslizar siguen sus esquinas. */
+export function RecordCard({ className, children }: { className?: string; children: React.ReactNode }) {
+  return <View className={cn("overflow-hidden rounded-2xl border", LIST_BLOCK, className)}>{children}</View>;
+}

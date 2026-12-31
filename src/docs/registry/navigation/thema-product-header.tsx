@@ -126,6 +126,13 @@ export const themaProductHeaderEntry = defineEntry({
     { name: "children", type: "React.ReactNode", description: "Acciones alineadas a la derecha (botones, badges, avatar)." },
     { name: "className", type: "string", description: "Clases para el <header>; trae `h-16 rounded-xl shadow-card`." },
   ],
+  choose: {
+    when: ["Un producto se muestra con la marca del cliente, fuera del panel."],
+    instead: [
+      { need: "Es la cabecera del panel de administración", use: "app-header" },
+      { need: "Es el título de la pantalla", use: "page-header" },
+    ],
+  },
   guidelines: {
     do: ["Una sola cabecera por producto, encima de la sub-navegación.", "Coloca el perfil siempre como último hijo, a la derecha del todo.", "Usa botones `ghost` de icono para búsqueda y notificaciones."],
     dont: ["No metas el título de la página aquí: este es el nombre del producto, no de la vista.", "No pases más de tres o cuatro acciones; el resto va a un menú."],

@@ -1,5 +1,6 @@
+import type { Absence } from "@/features/team/absenceTypes";
 import { isActive } from "../calendarModel";
-import type { Appointment } from "../types";
+import type { Appointment, Client, ClientType } from "../types";
 
 /** Lo que el panel del día cuenta, sin interfaz. */
 
@@ -20,4 +21,19 @@ export function clientsOf(appointments: readonly Appointment[]): DayClient[] {
     byClient.set(appointment.clientId, seen ? { ...seen, count: seen.count + 1 } : { first: appointment, count: 1 });
   }
   return [...byClient.entries()].map(([clientId, item]) => ({ clientId, ...item }));
+}
+
+export type DayClientOrder = "arrival" | "az" | "za";
+
+/** Los clientes del día de un tipo (o de todos), por hora de llegada o por nombre. */
+export function arrangeClients<T extends { client?: Pick<Client, "name" | "type"> }>(clients: readonly T[], type: ClientType | "all", order: DayClientOrder): T[] {
+  const shown = type === "all" ? [...clients] : clients.filter((item) => item.client?.type === type);
+  if (order === "arrival") return shown;
+  const byName = (a: T, b: T) => (a.client?.name ?? "").localeCompare(b.client?.name ?? "", undefined, { sensitivity: "base" });
+  return shown.sort((a, b) => (order === "az" ? byName(a, b) : byName(b, a)));
+}
+
+/** Quién falta ese día («2026-12-24»), sin las rechazadas. Con alcance propio (los barberos), solo lo suyo. */
+export function absencesOn(absences: readonly Absence[], dateKey: string, ownBarberId: string | null): Absence[] {
+  return absences.filter((item) => item.status !== "rejected" && item.startDate <= dateKey && dateKey <= item.endDate && (!ownBarberId || item.memberId === ownBarberId));
 }

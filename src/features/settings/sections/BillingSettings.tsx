@@ -1,8 +1,7 @@
-import { CreditCard } from "@/icons/glyphs/CreditCard";
 import { Download } from "@/icons/glyphs/Download";
-import { toast } from "sonner";
+import { useNavigate } from "react-router";
 import { useAppT } from "@/app/i18n";
-import { useLocale } from "@/i18n";
+import type { AppMessageKey } from "@/app/i18n/types";
 import { Field } from "@/components/forms";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,27 +10,27 @@ import { useCompactViewport } from "@/lib/viewport";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Text } from "@/components/typography";
-import { IconTile } from "@/components/utility";
-import { useMoney } from "@/features/calendar/calendarFormat";
+import { PlanCards } from "@/features/plans/PlanCards";
+import { usePlanFormat } from "@/features/plans/planFormat";
 import { SettingsCard, SettingsDocument, type FieldErrors } from "../SettingsFormParts";
-import { billingSchema, type BillingSettings as Billing } from "../settingsTypes";
+import { billingSchema, type BillingSettings as Billing, type PlanStatus } from "../settingsTypes";
 import { DpaCard } from "@/features/legal/DpaCard";
 
-const DATE_OPTIONS: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" };
+const STATUS_LINE: Record<PlanStatus, AppMessageKey> = { active: "cfg.billing.nextInvoice", trial: "cfg.billing.statusTrial", expired: "cfg.billing.statusExpired", unpaid: "cfg.billing.statusUnpaid" };
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
-const asDate = (day: string) => new Date(`${day}T12:00:00`);
 
 /**
  * Plan y facturación: qué plan tiene la barbería, a nombre de quién salen
- * las facturas, con qué tarjeta se paga y las facturas anteriores. Solo se
- * editan los datos de facturación; el plan y la tarjeta se cambian con
- * soporte, y de la tarjeta solo se enseñan los cuatro últimos dígitos.
+ * las facturas, con qué tarjetas se paga y las facturas anteriores, para
+ * guardar en PDF. El plan se cambia en «Planes» y las tarjetas se agregan
+ * en la pasarela: aquí solo se conocen sus cuatro últimos dígitos.
  */
 export function BillingSettings() {
   const t = useAppT();
   const compact = useCompactViewport();
-  const { formatDate } = useLocale();
-  const formatMoney = useMoney();
+  const navigate = useNavigate();
+  // El plan se paga en dólares, cobre en lo que cobre la barbería.
+  const { money: formatMoney, day } = usePlanFormat();
 
   const validate = (draft: Billing): FieldErrors => {
     const errors: FieldErrors = {};
@@ -46,14 +45,21 @@ export function BillingSettings() {
         const setDetail = (key: keyof Billing["details"], value: string) => set("details", { ...draft.details, [key]: value });
         return (
           <>
-            <SettingsCard title={t("cfg.billing.plan")}>
+            <SettingsCard
+              title={t("cfg.billing.plan")}
+              actions={
+                <Button type="button" size="sm" variant="outline" onClick={() => navigate("/planes")} data-testid="billing-change">
+                  {t("cfg.billing.change")}
+                </Button>
+              }
+            >
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <p className="flex items-center gap-2 text-xl font-semibold text-text-primary">
                     {draft.plan.name}
                     <Badge variant="neutral">{t(draft.plan.cycle === "annual" ? "cfg.billing.annual" : "cfg.billing.monthly")}</Badge>
                   </p>
-                  <Text variant="muted">{t("cfg.billing.nextInvoice", { date: formatDate(asDate(draft.plan.nextInvoiceAt), DATE_OPTIONS) })}</Text>
+                  <Text variant="muted">{t(STATUS_LINE[draft.plan.status], { date: day(draft.plan.nextInvoiceAt) })}</Text>
                 </div>
                 <p className="text-2xl font-semibold tabular-nums text-text-primary">{formatMoney(draft.plan.price)}</p>
               </div>
@@ -85,14 +91,8 @@ export function BillingSettings() {
               </div>
             </SettingsCard>
 
-            <SettingsCard title={t("cfg.billing.method")} description={t("cfg.billing.methodHint")}>
-              <div className="flex items-center gap-3">
-                <IconTile icon={<CreditCard />} tone="neutral" />
-                <div>
-                  <p className="text-sm font-medium capitalize text-text-primary">{draft.method.brand}</p>
-                  <p className="font-mono text-xs text-text-muted">•••• •••• •••• {draft.method.last4}</p>
-                </div>
-              </div>
+            <SettingsCard title={t("cfg.billing.cards")} description={t("cfg.billing.cardsHint")}>
+              <PlanCards />
             </SettingsCard>
 
             <SettingsCard title={t("cfg.billing.invoices")} description={t("cfg.billing.invoicesCount", { count: draft.invoices.length })}>
@@ -102,10 +102,10 @@ export function BillingSettings() {
                     <ListItem
                       key={invoice.id}
                       title={invoice.concept}
-                      description={formatDate(asDate(invoice.date), DATE_OPTIONS)}
+                      description={day(invoice.date)}
                       meta={<span className="tabular-nums">{formatMoney(invoice.total)}</span>}
                       actions={
-                        <Button type="button" variant="ghost" size="icon" aria-label={t("cfg.billing.downloadAria", { concept: invoice.concept })} onClick={() => toast.info(t("cfg.billing.downloadSoon"))}>
+                        <Button type="button" variant="ghost" size="icon" aria-label={t("cfg.billing.downloadAria", { concept: invoice.concept })} onClick={() => navigate(`/facturacion/factura/${invoice.id}`)}>
                           <Download />
                         </Button>
                       }
@@ -128,12 +128,11 @@ export function BillingSettings() {
                   <TableBody>
                     {draft.invoices.map((invoice) => (
                       <TableRow key={invoice.id}>
-                        <TableCell className="whitespace-nowrap tabular-nums text-text-secondary">{formatDate(asDate(invoice.date), DATE_OPTIONS)}</TableCell>
+                        <TableCell className="whitespace-nowrap tabular-nums text-text-secondary">{day(invoice.date)}</TableCell>
                         <TableCell className="text-text-primary">{invoice.concept}</TableCell>
                         <TableCell className="text-right tabular-nums">{formatMoney(invoice.total)}</TableCell>
                         <TableCell className="text-right">
-                          {/* El mock no tiene los PDF: el botón avisa en vez de descargar un archivo vacío. */}
-                          <Button type="button" variant="ghost" size="icon-sm" aria-label={t("cfg.billing.downloadAria", { concept: invoice.concept })} onClick={() => toast.info(t("cfg.billing.downloadSoon"))}>
+                          <Button type="button" variant="ghost" size="icon-sm" aria-label={t("cfg.billing.downloadAria", { concept: invoice.concept })} onClick={() => navigate(`/facturacion/factura/${invoice.id}`)}>
                             <Download />
                           </Button>
                         </TableCell>

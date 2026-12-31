@@ -28,13 +28,13 @@ export interface PanelBoxProps {
   /** Con `onPress`: si la caja prende y apaga algo, su estado. */
   checked?: boolean;
   disabled?: boolean;
-  accessibilityLabel?: string;
+  "aria-label"?: string;
   className?: string;
   testID?: string;
   children: React.ReactNode;
 }
 
-export function PanelBox({ tone = "default", divided = false, onPress, checked, disabled, accessibilityLabel, className, testID, children }: PanelBoxProps) {
+export function PanelBox({ tone = "default", divided = false, onPress, checked, disabled, "aria-label": accessibilityLabel, className, testID, children }: PanelBoxProps) {
   const base = cn("overflow-hidden rounded-2xl border", TONE[tone], !divided && "gap-3 p-card", className);
   if (onPress) {
     return (

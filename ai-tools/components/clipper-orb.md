@@ -16,6 +16,15 @@ import { ClipperOrb } from "@/components/ai-interaction"
 | `state` | `"idle" \| "listening" \| "thinking"` | `"idle"` | Lo que hace Clipper: reposo, escuchando (gira rápido y late) o pensando (el halo se aviva). |
 | `bare` | `boolean` | `false` | Sin halo ni anillo, para tamaños pequeños. |
 
+## Cuándo usarlo
+
+- Se muestra el símbolo de la IA y cómo está: quieto, escuchando o hablando.
+
+Es otra pieza si:
+
+- Solo se dice que está pensando → `ai-spark-glyph`
+- Va dentro de un botón de la IA → `ai-button`
+
 ## Guías
 
 - Sí: Úsalo siempre que haya que mostrar «la IA»: botones, cargas, mensajes del agente, estados vacíos de IA.

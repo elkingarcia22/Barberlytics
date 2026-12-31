@@ -50,7 +50,9 @@ export interface BeamRingProps {
 export function BeamRing({ testID, radius, borderWidth, length, duration, start = 0, active, colorFrom, colorTo }: BeamRingProps) {
   const id = useGradientId("beam");
   const [box, setBox] = React.useState({ width: 0, height: 0 });
-  const running = !useReducedMotion() && useIsFocused() && active;
+  const reduceMotion = useReducedMotion();
+  const isFocused = useIsFocused();
+  const running = !reduceMotion && isFocused && active;
   const progress = useSharedValue(start);
   React.useEffect(() => {
     if (!running) return;

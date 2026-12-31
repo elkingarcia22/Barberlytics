@@ -95,7 +95,7 @@ function PersonalizationBody({
       {leading}
       <ThemeSelectorPanel advanced={false} logoSrc={logoSrc} defaultLogo={defaultLogo} />
       <LanguagePickerPanel />
-      {/* En el teléfono las acciones tienen un solo sitio —el botón redondo y el «⋯»—: elegirlo ahí no cambiaría nada. */}
+      {/* En el teléfono las acciones tienen un solo sitio —la fila de la pantalla—: elegirlo ahí no cambiaría nada. */}
       {!compact && (
       <SegmentedGroup<ActionsPlacement>
         data-testid="actions-placement"
@@ -112,7 +112,7 @@ function PersonalizationBody({
 
       <PanelFooter>
         {dirty && (
-          <p className="text-xs text-text-secondary" data-testid="personalization-unsaved">
+          <p className="text-ui text-text-secondary" data-testid="personalization-unsaved">
             {t("shell.personalization.unsaved")}
           </p>
         )}

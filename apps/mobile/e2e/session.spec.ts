@@ -28,6 +28,9 @@ test("un código equivocado dice cuántos intentos quedan y deja probar otra vez
 
 test("la sesión sigue al recargar, y al cerrarla ya no se ve nada", async ({ page }, info) => {
   await signIn(page, OWNER);
+  await page.goto("/mas");
+  // Las tiendas piden que la política se abra desde la app.
+  await expect(page.getByRole("button", { name: "Política de privacidad" })).toBeVisible(FIRST);
   await page.goto("/cuenta");
   await expect(page.getByText("Massachusetts").first()).toBeVisible(FIRST);
   await page.waitForTimeout(500);
@@ -59,7 +62,7 @@ test("si la lista falla se dice, y al reintentar llega", async ({ page }, info) 
   await signIn(page, OWNER);
   await page.route(CUSTOMERS, (route) => route.fulfill({ status: 403, json: { code: "forbidden", message: "No puedes verlo." }, headers: { "Access-Control-Allow-Origin": "*" } }));
   await page.goto("/clientes");
-  const retry = page.getByRole("button", { name: /Reintentar|Intentar de nuevo/ });
+  const retry = page.getByRole("button", { name: "Intentar de nuevo" }).filter({ visible: true });
   await expect(retry).toBeVisible(FIRST);
   await page.screenshot({ path: info.outputPath("falla.png") });
   await page.unroute(CUSTOMERS);
@@ -72,4 +75,31 @@ test("si el servidor cierra la sesión, se vuelve a la entrada y se explica", as
   await page.route(CUSTOMERS, (route) => route.fulfill({ status: 401, json: { code: "unauthorized", message: "Tu sesión expiró." }, headers: { "Access-Control-Allow-Origin": "*" } }));
   await page.goto("/clientes");
   await expect(page.getByText("Tu sesión se cerró")).toBeVisible(FIRST);
+});
+
+test("si las sucursales fallan, agenda y caja lo dicen y al reintentar llegan", async ({ page }, info) => {
+  const BRANCHES = "**/api/settings/lists/branches";
+  const retry = page.getByRole("button", { name: "Intentar de nuevo" }).filter({ visible: true });
+  await signIn(page, OWNER);
+  await page.route(BRANCHES, (route) => route.fulfill({ status: 403, json: { code: "forbidden", message: "Ahora no." }, headers: { "Access-Control-Allow-Origin": "*" } }));
+  for (const path of ["/mas/caja", "/cobros/vender", "/cliente/nuevo", "/inicio", "/agenda"]) {
+    await page.goto(path);
+    await expect(page.getByText("Ahora no.").filter({ visible: true }).first()).toBeVisible(FIRST);
+    await expect(retry).toHaveCount(1);
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: info.outputPath(`sin-sucursal${path.replaceAll("/", "-")}.png`) });
+  }
+  await page.unroute(BRANCHES);
+  await retry.first().click();
+  await expect(page.getByText("Ahora no.")).toHaveCount(0);
+  await expect(page.getByText("Andrés").filter({ visible: true }).first()).toBeVisible(FIRST);
+});
+
+test("si las sucursales fallan, las demás vistas de la sucursal tampoco se quedan cargando", async ({ page }) => {
+  await signIn(page, OWNER);
+  await page.route("**/api/settings/lists/branches", (route) => route.fulfill({ status: 403, json: { code: "forbidden", message: "Ahora no." }, headers: { "Access-Control-Allow-Origin": "*" } }));
+  for (const path of ["/agenda/espera", "/agenda/ausencias", "/mas/metricas", "/mas/metricas/citas", "/mas/seguimiento", "/mas/fidelizacion", "/mas/fidelizacion/configurar", "/ajuste-fidelizacion/momento/birthday"]) {
+    await page.goto(path);
+    await expect(page.getByText(/Ahora no\.|No tienes acceso a esto/).filter({ visible: true }).first()).toBeVisible(FIRST);
+  }
 });

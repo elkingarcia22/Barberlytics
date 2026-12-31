@@ -36,7 +36,7 @@ export function DecisionPicker({ items, label }: { items: readonly DecisionItem[
               aria-checked={isSelected}
               onClick={() => setSelected(item.id)}
               className={cn(
-                "flex items-start gap-3 rounded-xl border px-4 py-2.5 text-left text-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "flex items-start gap-3 rounded-xl border px-4 py-2.5 text-left text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 isSelected ? "border-primary/60 bg-primary/10 text-text-primary" : "border-transparent text-text-secondary hover:bg-muted"
               )}
             >

@@ -38,7 +38,7 @@ export function RecoveryGauge({ items, onStatus, className }: RecoveryGaugeProps
         <div className="flex flex-1 flex-col items-center justify-center gap-4">
           <SegmentDonut half size={220} thickness={22} segments={parts}>
             <span className="text-3xl font-semibold tabular-nums leading-none text-text-primary">{pct(split.resolved, split.total)}%</span>
-            <span className="text-xs text-text-muted">{t("loyalty.recovery.resolved")}</span>
+            <span className="text-ui text-text-muted">{t("loyalty.recovery.resolved")}</span>
           </SegmentDonut>
           <ChartLegend align="center" testId="loyalty-recovery" onSelect={(id) => onStatus(id as RecoveryStatus)} items={parts.map((part) => ({ ...part, value: formatNumber(part.value), disabled: part.value === 0 }))} />
         </div>

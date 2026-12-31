@@ -43,11 +43,12 @@ export function automationRules(): AutomationRules {
 const firstName = (name: string) => name.split(" ")[0] || name;
 const branchName = (branchId: string) => String(db.settings.lists.branches.find((item) => item.id === branchId)?.name ?? "");
 
-/** El enlace para dejar la reseña: el de Google Maps del negocio, o la reserva en línea si no hay. */
-function reviewLink(): string {
+/** El enlace para dejar la reseña: el de Google Maps de la sucursal, el del negocio o la reserva en línea si no hay. */
+function reviewLink(branchId: string): string {
+  const branch = db.settings.lists.branches.find((item) => item.id === branchId) as { googleMaps?: string } | undefined;
   const business = db.settings.sections.business as { googleMaps?: string } | undefined;
   const booking = db.settings.sections.booking as { links?: { bookingUrl?: string } } | undefined;
-  return business?.googleMaps?.trim() || booking?.links?.bookingUrl || "";
+  return branch?.googleMaps?.trim() || business?.googleMaps?.trim() || booking?.links?.bookingUrl || "";
 }
 
 const outbox = (): MockOutboxMessage[] => db.booking.outbox ?? [];
@@ -90,7 +91,7 @@ export function onVisitPaid(appointment: MockAppointment, now = new Date()): Moc
   }
   const recentReview = outbox().some((item) => item.clientId === client.id && item.kind === "reviewRequest" && item.status !== "cancelled" && now.getTime() - Date.parse(item.sendAt) < REVIEW_COOLDOWN_DAYS * DAY_MS);
   if (rules.review.enabled && !recentReview) {
-    created.push(message(client, "reviewRequest", new Date(now.getTime() + (rules.review.delayHours ?? 0) * HOUR_MS), [firstName(client.name), barber?.firstName ?? branch, reviewLink()], appointment.id));
+    created.push(message(client, "reviewRequest", new Date(now.getTime() + (rules.review.delayHours ?? 0) * HOUR_MS), [firstName(client.name), barber?.firstName ?? branch, reviewLink(appointment.branchId)], appointment.id));
   }
   push(created);
   return created;
@@ -108,7 +109,7 @@ export function askForReview(appointment: MockAppointment, by: string, now = new
   const client = db.calendar.clients.find((item) => item.id === appointment.clientId);
   if (!client || client.id === WALK_IN_CLIENT.id || !client.phone || profileOf(client).deleted || reviewAskedRecently(client.id, now)) return null;
   const barber = db.team.members.find((member) => member.id === appointment.barberId);
-  const created = { ...message(client, "reviewRequest", now, [firstName(client.name), barber?.firstName ?? branchName(appointment.branchId), reviewLink()], appointment.id), by };
+  const created = { ...message(client, "reviewRequest", now, [firstName(client.name), barber?.firstName ?? branchName(appointment.branchId), reviewLink(appointment.branchId)], appointment.id), by };
   push([created]);
   return created;
 }

@@ -27,6 +27,11 @@ export function completedVisits(appointments: readonly CustomerAppointment[]): C
   return appointments.filter((item) => item.status === "completed").sort((a, b) => b.start.localeCompare(a.start));
 }
 
+/** Las que tiene por venir, de la más cercana a la más lejana. */
+export function upcomingVisits(appointments: readonly CustomerAppointment[]): CustomerAppointment[] {
+  return appointments.filter((item) => item.status === "scheduled").sort((a, b) => a.start.localeCompare(b.start));
+}
+
 /**
  * Su última visita: la atendida más reciente del historial y, sin historial, la que trae su ficha
  * de la agenda. Así «hace N días» y «la última vez» no se contradicen.
@@ -55,5 +60,5 @@ export function barberLoyalty(appointments: readonly CustomerAppointment[], barb
 /** El historial del cliente: la misma consulta que su ficha, así comparten caché. */
 export function useClientVisits(clientId: string | undefined) {
   const query = useCustomerQuery(clientId ?? "");
-  return { appointments: query.data?.appointments ?? [], isLoading: query.isLoading, isError: query.isError };
+  return { customer: query.data, appointments: query.data?.appointments ?? [], isLoading: query.isLoading, isError: query.isError };
 }

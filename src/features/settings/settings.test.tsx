@@ -71,7 +71,8 @@ describe("configuración según el rol", () => {
     expect(idsFor("admin")).not.toContain("facturacion");
     for (const id of ["impuestos", "precios", "pagos", "comisiones", "empresa", "sucursales"]) expect(settingsLevel(id, admin), id).toBe("view");
     for (const id of ["negocio", "agendamiento", "cierres", "propinas"]) expect(settingsLevel(id, admin), id).toBe("edit");
-    expect(settingsLevel("permisos", admin)).toBe("view");
+    // Los de quienes gestiona: el resto de roles se ven sin poder cambiarlos.
+    expect(settingsLevel("permisos", admin)).toBe("edit");
   });
 
   test("el dueño ve y edita todo, y el menú cambia «eliminar cuenta» por «mi usuario» a los demás", () => {
@@ -200,7 +201,7 @@ describe("pantallas de configuración", () => {
     await user.click(screen.getByTestId("taxGroups-submit"));
     const list = await screen.findByTestId("taxGroups-list");
     expect(await within(list).findByText("Impuesto local")).toBeInTheDocument();
-    expect(db.settings.lists.taxGroups).toHaveLength(6);
+    expect(db.settings.lists.taxGroups).toHaveLength(7);
   });
 
   test("un cierre con el fin antes del inicio no se guarda", async () => {

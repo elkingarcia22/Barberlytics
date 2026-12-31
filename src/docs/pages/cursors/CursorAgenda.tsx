@@ -37,7 +37,7 @@ export function CursorAgenda() {
         endHour={14}
         slotHeight={42}
         height="32rem"
-        onSlotClick={() => setLast("Tijeras: se abre una cita nueva en ese espacio.")}
+        onSlotClick={() => setLast("Se abre una cita nueva en ese espacio.")}
         onEventClick={(event) => setLast(event.ghost ? "Se acepta el reacomodo." : `Se abre la cita de ${event.title}.`)}
         onEventMove={(event, drop) => place(event, drop, `${event.title} cambió de sitio.`)}
         onEventResize={(event, drop) => place(event, drop, `${event.title} cambió de duración.`)}

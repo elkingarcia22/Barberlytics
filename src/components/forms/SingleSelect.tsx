@@ -1,4 +1,5 @@
 import * as React from "react"
+import { useT } from "@/i18n";
 import { Check } from "@/icons/glyphs/Check";
 import { ChevronsUpDown } from "@/icons/glyphs/ChevronsUpDown";
 import { cn } from "@/lib/utils"
@@ -48,9 +49,9 @@ export function SingleSelect({
   options,
   value,
   onValueChange,
-  placeholder = "Seleccionar...",
-  searchPlaceholder = "Buscar...",
-  emptyMessage = "No se encontraron resultados.",
+  placeholder: placeholderProp,
+  searchPlaceholder: searchPlaceholderProp,
+  emptyMessage: emptyMessageProp,
   disabled = false,
   className,
   id,
@@ -58,6 +59,10 @@ export function SingleSelect({
   "aria-label": ariaLabel,
   "data-testid": testId,
 }: SingleSelectProps) {
+  const t = useT();
+  const placeholder = placeholderProp ?? t("forms.select");
+  const searchPlaceholder = searchPlaceholderProp ?? t("common.searchPlaceholder");
+  const emptyMessage = emptyMessageProp ?? t("forms.noResults");
   const [open, setOpen] = React.useState(false)
   const [search, setSearch] = React.useState("")
 
@@ -77,16 +82,16 @@ export function SingleSelect({
           role="combobox"
           id={id}
           aria-describedby={describedBy}
-          aria-label={ariaLabel}
+          aria-label={ariaLabel ?? (id ? undefined : placeholder)}
           data-testid={testId}
           aria-expanded={open}
           disabled={disabled}
           className={cn(
-            "flex h-auto min-h-10 w-full items-center justify-between rounded-md border border-border/70 bg-muted px-5 text-sm text-foreground font-medium transition-all hover:bg-muted/60 focus:ring-2 focus:ring-primary/20",
+            "flex h-auto min-h-10 w-full items-center justify-between rounded-md border border-border/70 bg-muted px-5 text-sm text-foreground font-medium transition hover:bg-muted/60 focus:ring-2 focus:ring-primary/20",
             className
           )}
         >
-          <span className={cn("truncate", !selectedOption && "text-foreground/60")}>
+          <span className={cn("truncate", !selectedOption && "text-muted-foreground")}>
             {selectedOption ? selectedOption.label : placeholder}
             {selectedOption?.meta !== undefined && <span className="ml-1.5 font-normal tabular-nums text-muted-foreground">{selectedOption.meta}</span>}
           </span>
@@ -118,11 +123,11 @@ export function SingleSelect({
                     setOpen(false)
                     setSearch("")
                   }}
-                  className="flex items-center gap-3 px-3 py-2 rounded-xl cursor-pointer [&>svg:last-child]:hidden data-[selected=true]:bg-primary/10 data-[selected=true]:text-primary transition-all mb-0.5 hover:bg-surface-subtle"
+                  className="flex items-center gap-3 px-3 py-2 rounded-xl cursor-pointer [&>svg:last-child]:hidden data-[selected=true]:bg-primary/10 data-[selected=true]:text-primary transition mb-0.5 hover:bg-surface-subtle"
                 >
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="text-[13px] font-bold tracking-tight leading-tight">{option.label}</span>
-                    {option.description && <span className="text-[11px] text-muted-foreground leading-tight font-medium">{option.description}</span>}
+                    <span className="text-ui font-bold tracking-tight leading-tight">{option.label}</span>
+                    {option.description && <span className="text-caption text-muted-foreground leading-tight font-medium lg:line-clamp-1">{option.description}</span>}
                   </span>
                   {option.meta !== undefined && <span className="text-xs tabular-nums text-muted-foreground">{option.meta}</span>}
                   <span className={cn("flex size-5 shrink-0 items-center justify-center rounded-full", value === option.value && "bg-primary/10")}>

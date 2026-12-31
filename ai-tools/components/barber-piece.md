@@ -17,6 +17,16 @@ import { BarberPiece } from "@/components/atmosphere"
 | `animated` | `boolean` | `true` | Con `false` la pieza se queda quieta. |
 | `className` | `string` |  | Posición y márgenes. |
 
+## Cuándo usarlo
+
+- Una portada o un estado especial lleva un objeto del oficio con su gesto.
+
+Es otra pieza si:
+
+- Se cuenta una acción de la app → `barber-scene`
+- Es textura de fondo → `barber-glyph`
+- Es un icono de la interfaz → `thema-icon`
+
 ## Guías
 
 - Sí: Úsala en portadas, páginas de marca y piezas de comunicación.

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { customerSourceSchema, cutRecordSchema, referralSummarySchema } from "./loyaltyModel";
 import type { AppMessageKey } from "@/app/i18n/types";
+import { isValidCustomerPhone } from "./phoneRule";
 import { clientNoteSchema, conductReportSchema } from "@/features/calendar/types";
 
 /**
@@ -72,7 +73,12 @@ export const customerPaymentSchema = z.object({
 });
 export type CustomerPayment = z.infer<typeof customerPaymentSchema>;
 
-export const customerGuestSchema = z.object({ id: z.string(), name: z.string(), relation: z.string(), visits: z.number() });
+/** Una cita que se hizo para un invitado. */
+export const guestVisitSchema = z.object({ id: z.string(), service: z.string(), start: z.string(), barber: z.string().nullable(), status: customerAppointmentStatusSchema });
+export type GuestVisit = z.infer<typeof guestVisitSchema>;
+
+/** `visits` cuenta las atendidas; `appointments` trae todas sus citas, de la más nueva a la más vieja. */
+export const customerGuestSchema = z.object({ id: z.string(), name: z.string(), relation: z.string(), visits: z.number(), appointments: z.array(guestVisitSchema).default([]) });
 export type CustomerGuest = z.infer<typeof customerGuestSchema>;
 
 export const customerProductSchema = z.object({ id: z.string(), name: z.string(), units: z.number(), total: z.number(), lastBoughtAt: z.string(), imageUrl: z.string().nullable().optional() });
@@ -85,8 +91,12 @@ export const customerDetailSchema = customerSchema.extend({
   address: z.string(),
   zipcode: z.string(),
   onlineOnly: z.boolean(),
+  /** Por qué está bloqueado, quién lo bloqueó y cuándo. */
+  blockReason: z.object({ text: z.string(), by: z.string(), at: z.string() }).nullable().default(null),
   stats: z.object({
     avgTicket: z.number(),
+    /** Lo que deja de propina por visita cobrada, en promedio. */
+    avgTip: z.number().default(0),
     transactions: z.number(),
     completedRate: z.number(),
     cancelledRate: z.number(),
@@ -109,11 +119,17 @@ export const customerDetailSchema = customerSchema.extend({
 });
 export type CustomerDetail = z.infer<typeof customerDetailSchema>;
 
+/** Cuánto cabe en el motivo de un bloqueo. */
+export const BLOCK_REASON_MAX = 250;
+
+/** Bloquear pide el motivo; desbloquear, no. */
+export type BlockChange = { blocked: true; reason: string } | { blocked: false };
+
 /** Lo que captura el formulario de alta y edición. Los mensajes son claves del diccionario. */
 export const customerInputSchema = z.object({
   firstName: z.string().trim().min(2, "customers.form.error.firstName"),
   lastName: z.string().trim().min(2, "customers.form.error.lastName"),
-  phone: z.string().refine((value) => value.replace(/\D/g, "").length >= 8, "customers.form.error.phone"),
+  phone: z.string().refine(isValidCustomerPhone, "customers.form.error.phone"),
   /** Opcional: el celular identifica al cliente. */
   email: z.string().trim().refine((value) => value === "" || z.string().email().safeParse(value).success, "customers.form.error.email"),
   country: z.string().trim(),
@@ -127,15 +143,38 @@ export const customerInputSchema = z.object({
   source: customerSourceSchema.nullable(),
   /** El código de referido con el que llegó (solo al crearlo). */
   referralCode: z.string().trim(),
+  /** Su foto, recortada; `null` la quita. */
+  avatarUrl: z.string().nullable(),
 });
 export type CustomerInput = z.infer<typeof customerInputSchema>;
 
-export const EMPTY_CUSTOMER_INPUT: CustomerInput = { firstName: "", lastName: "", phone: "", email: "", country: "", state: "", city: "", address: "", zipcode: "", birthDate: "", onlineOnly: false, source: null, referralCode: "" };
+export const EMPTY_CUSTOMER_INPUT: CustomerInput = { firstName: "", lastName: "", phone: "", email: "", country: "", state: "", city: "", address: "", zipcode: "", birthDate: "", onlineOnly: false, source: null, referralCode: "", avatarUrl: null };
 
 export interface GuestInput {
   name: string;
   relation: string;
 }
+
+export const GUEST_NAME_MIN = 2;
+export const GUEST_NAME_MAX = 120;
+export const GUEST_RELATION_MAX = 60;
+export const GUEST_LASTNAME_MAX = 40;
+
+/** Volver cliente a un invitado: su propio celular y, si se quiere, el apellido. */
+export interface GuestConvertInput {
+  phone: string;
+  lastName: string;
+}
+
+/** `customer`: la ficha del titular, ya sin él. `merged`: el celular ya era de un cliente y se unió a su ficha. */
+export const guestConvertedSchema = z.object({
+  customer: customerDetailSchema,
+  convertedTo: z.object({ id: z.string(), name: z.string() }),
+  merged: z.boolean(),
+  /** Cuántas citas se llevó. */
+  moved: z.number(),
+});
+export type GuestConverted = z.infer<typeof guestConvertedSchema>;
 
 export const SEGMENT_KEYS: Readonly<Record<CustomerSegment, AppMessageKey>> = {
   new: "customers.segment.new",
@@ -186,7 +225,7 @@ export function splitName(name: string): { firstName: string; lastName: string }
 }
 
 export function inputFromDetail(customer: CustomerDetail): CustomerInput {
-  return { ...splitName(customer.name), phone: customer.phone.replace(/[^\d+]/g, ""), email: customer.email, country: customer.country, state: customer.state, city: customer.city, address: customer.address, zipcode: customer.zipcode, birthDate: customer.birthDate ?? "", onlineOnly: customer.onlineOnly, source: customer.source, referralCode: "" };
+  return { ...splitName(customer.name), phone: customer.phone.replace(/[^\d+]/g, ""), email: customer.email, country: customer.country, state: customer.state, city: customer.city, address: customer.address, zipcode: customer.zipcode, birthDate: customer.birthDate ?? "", onlineOnly: customer.onlineOnly, source: customer.source, referralCode: "", avatarUrl: customer.avatarUrl ?? null };
 }
 
 /** Del error del servidor, el cliente que ya tiene ese celular. */

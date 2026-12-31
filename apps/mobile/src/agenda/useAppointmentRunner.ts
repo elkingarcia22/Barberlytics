@@ -4,13 +4,15 @@ import * as React from "react";
 import { ACTION_LABEL } from "@/features/calendar/appointmentLabels";
 import type { AppointmentActionId } from "@/features/calendar/appointmentPlaybook";
 import { previousStatus } from "@/features/calendar/appointmentPlaybook";
+import { pendingPrepaid, prepaidRefundTo } from "@/features/calendar/checkoutMath";
 import { appointmentStart, findClient, type ModelContext } from "@/features/calendar/calendarModel";
-import { STATUS_KEYS, type Appointment, type AppointmentPatch, type AppointmentStatus } from "@/features/calendar/types";
+import type { LinkChange } from "@/features/calendar/linkModel";
+import { STATUS_KEYS, type Appointment, type AppointmentPatch, type AppointmentStatus, type PrepaidDecision } from "@/features/calendar/types";
 import { callCustomer, textCustomer } from "~/customers/contactCustomer";
 import { dayKey, useUpdateAppointment } from "~/data/calendar";
 import { t } from "~/i18n";
 import { toastError } from "~/vaho/feedback";
-import { confirm } from "~/vaho/overlays";
+import { confirm, useActionSheet } from "~/vaho/overlays";
 
 import { agendaNotice } from "./agendaNotice";
 import { editAppointment, newAppointment, payAppointment } from "./agendaRoutes";
@@ -30,9 +32,12 @@ export const actionLabel = (id: AppointmentActionId): string => {
 export function useAppointmentRunner(ctx: ModelContext | null): {
   run: (appointment: Appointment, action: AppointmentActionId) => Promise<void>;
   change: (appointment: Appointment, patch: AppointmentPatch, done?: { title: string; description?: string; undo?: AppointmentPatch }) => Promise<boolean>;
+  /** Cambia el enlace de varias citas a la vez: o quedan todas o ninguna. */
+  relink: (changes: readonly LinkChange[], done: { title: string; description: string }) => Promise<void>;
   busy: boolean;
 } {
   const update = useUpdateAppointment();
+  const { show } = useActionSheet();
   const [isAsking, setAsking] = React.useState(false);
 
   const change = async (appointment: Appointment, patch: AppointmentPatch, done?: { title: string; description?: string; undo?: AppointmentPatch }): Promise<boolean> => {
@@ -57,11 +62,50 @@ export function useAppointmentRunner(ctx: ModelContext | null): {
     return true;
   };
 
+  const setLinks = async (changes: readonly LinkChange[]) => {
+    const results = await Promise.allSettled(changes.map(({ item, linkId }) => update.mutateAsync({ id: item.id, patch: { linkId } })));
+    const failed = results.find((result) => result.status === "rejected");
+    if (!failed) return;
+    // Un grupo a medias confunde más que ninguno: las que sí cambiaron vuelven a como estaban.
+    await Promise.allSettled(changes.filter((_, index) => results[index].status === "fulfilled").map(({ item }) => update.mutateAsync({ id: item.id, patch: { linkId: item.linkId ?? null } })));
+    throw failed.reason;
+  };
+
+  const relink = async (changes: readonly LinkChange[], { title, description }: { title: string; description: string }) => {
+    if (changes.length === 0) return;
+    const back = changes.map(({ item, linkId }) => ({ item: { ...item, linkId }, linkId: item.linkId ?? null }));
+    try {
+      await setLinks(changes);
+    } catch (error) {
+      toastError(error);
+      return;
+    }
+    agendaNotice(title, { description, action: { label: t("calendar.undo"), onClick: () => void setLinks(back).then(() => agendaNotice(t("calendar.undone")), toastError) } });
+  };
+
+  /** Cancelar con un pago por adelantado: tres salidas, así que va en una hoja de acciones y no en la alerta. */
+  const askPrepaid = (appointment: Appointment, name: string, amount: string) => {
+    const cancelWith = (prepaid: PrepaidDecision) =>
+      change(appointment, { status: "cancelled", prepaid }, { title: t("calendar.statusChanged"), description: t(prepaid === "refund" ? "calendar.prepaid.refunded" : "calendar.prepaid.kept", { amount }) });
+    show({
+      title: t("calendar.cancel.title", { name }),
+      message: t(prepaidRefundTo(appointment.online?.method) === "credit" ? "calendar.prepaid.hintCredit" : "calendar.prepaid.hintCard", { amount }),
+      options: [
+        { label: t("calendar.prepaid.cancelRefund"), destructive: true, onPress: () => void cancelWith("refund") },
+        { label: t("calendar.prepaid.cancelKeep"), destructive: true, onPress: () => void cancelWith("keep") },
+      ],
+      cancelLabel: t("calendar.cancel.keep"),
+    });
+  };
+
   const setStatus = async (appointment: Appointment, status: AppointmentStatus, name: string) => {
+    const prepaid = status === "cancelled" ? pendingPrepaid(appointment) : 0;
+    const amount = ctx?.formatMoney(prepaid) ?? "";
+    if (prepaid > 0 && (ctx?.access?.canDecidePrepaid ?? true)) return askPrepaid(appointment, name, amount);
     if (status === "cancelled" || status === "no_show") {
       const key = status === "cancelled" ? "cancel" : "noShow";
       setAsking(true);
-      const accepted = await confirm({ title: t(`calendar.${key}.title`, { name }), message: t(`calendar.${key}.hint`), confirmLabel: t(`calendar.${key}.confirm`), cancelLabel: t("calendar.cancel.keep"), destructive: true });
+      const accepted = await confirm({ title: t(`calendar.${key}.title`, { name }), message: prepaid > 0 ? t("calendar.prepaid.hintBarber", { amount }) : t(`calendar.${key}.hint`), confirmLabel: t(`calendar.${key}.confirm`), cancelLabel: t("calendar.cancel.keep"), destructive: true });
       setAsking(false);
       if (!accepted) return;
     }
@@ -109,5 +153,5 @@ export function useAppointmentRunner(ctx: ModelContext | null): {
     }
   };
 
-  return { run, change, busy: update.isPending || isAsking };
+  return { run, change, relink, busy: update.isPending || isAsking };
 }

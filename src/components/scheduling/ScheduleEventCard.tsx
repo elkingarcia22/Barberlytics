@@ -1,10 +1,12 @@
 import * as React from "react";
 import type { GlyphIcon } from "@/icons/glyphs";
 import { BadgeCheck } from "@/icons/glyphs/BadgeCheck";
-import { Ban } from "@/icons/glyphs/Ban";
 import { CalendarClock } from "@/icons/glyphs/CalendarClock";
 import { Check } from "@/icons/glyphs/Check";
 import { CheckCheck } from "@/icons/glyphs/CheckCheck";
+import { Ban } from "@/icons/glyphs/Ban";
+import { Flag } from "@/icons/glyphs/Flag";
+import { Shuffle } from "@/icons/glyphs/Shuffle";
 import { CircleSlash } from "@/icons/glyphs/CircleSlash";
 import { Footprints } from "@/icons/glyphs/Footprints";
 import { Globe } from "@/icons/glyphs/Globe";
@@ -18,7 +20,9 @@ import { cn } from "@/lib/utils";
 import { useT } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import type { ScheduleEvent, ScheduleMarkerIcon, ScheduleTone } from "./scheduleTypes";
+import { scheduleColorProps } from "./scheduleColors";
+import type { ScheduleColor, ScheduleEvent, ScheduleMarkerIcon, ScheduleTone } from "./scheduleTypes";
+import type { DragMode } from "./useScheduleDrag";
 import { scheduleColorClass } from "./scheduleUtils";
 import "./schedule.css";
 
@@ -100,6 +104,9 @@ const MARKER_ICON: Record<ScheduleMarkerIcon, GlyphIcon> = {
   risk: TriangleAlert,
   reschedule: CalendarClock,
   declined: CircleSlash,
+  anyBarber: Shuffle,
+  conduct: Flag,
+  blocked: Ban,
 };
 
 /** Con menos minutos que esto la tarjeta se considera corta (se usa cuando no llega el alto en píxeles). */
@@ -132,14 +139,19 @@ export interface ScheduleEventCardProps {
   /** Se puede cambiar de sitio: la tarjeta enseña la mano abierta. */
   movable?: boolean;
   /** El gesto en curso: moverla o estirarla. Decide el puntero mientras dura. */
-  dragMode?: "move" | "resize";
+  dragMode?: DragMode;
+  /** Tomar el asa de abajo: dura más o menos. */
   onResizeStart?: (nativeEvent: React.PointerEvent<HTMLElement>) => void;
+  /** Tomar el asa de arriba: empieza antes o después y termina a la misma hora. */
+  onResizeTopStart?: (nativeEvent: React.PointerEvent<HTMLElement>) => void;
+  /** Se dejó pulsada con el dedo: sus asas quedan a la vista y se puede tomar sin esperar. */
+  editing?: boolean;
   className?: string;
   style?: React.CSSProperties;
 }
 
 export const ScheduleEventCard = React.forwardRef<HTMLDivElement, ScheduleEventCardProps & Omit<React.HTMLAttributes<HTMLDivElement>, "style" | "className" | "title">>(
-  function ScheduleEventCard({ event, timeLabel, minutes, heightPx, onOpen, dragging, dragLabel, dragReason, movable, dragMode, onResizeStart, className, style, ...rest }, ref) {
+  function ScheduleEventCard({ event, timeLabel, minutes, heightPx, onOpen, dragging, dragLabel, dragReason, movable, dragMode, onResizeStart, onResizeTopStart, editing = false, className, style, ...rest }, ref) {
     const t = useT();
     const tone = event.tone ?? (event.kind === "block" ? "neutral" : "primary");
     const height = heightPx ?? minutes * DEFAULT_PX_PER_MINUTE;
@@ -150,11 +162,12 @@ export const ScheduleEventCard = React.forwardRef<HTMLDivElement, ScheduleEventC
     // vive solo en un círculo junto al nombre: se identifica el servicio sin teñir la agenda entera.
     const palette = event.color !== undefined && !isGhost && !isBlock;
     // Con `fill` la tarjeta se tiñe del pastel de su servicio o de su estado (lo pide la vista).
+    const ownFill = !isGhost && !isBlock && !event.muted && event.fill === "category" && event.color !== undefined ? scheduleColorProps(event.color) : null;
     const pastelClass =
       isGhost || isBlock || event.muted
         ? null
-        : event.fill === "category" && event.color !== undefined
-          ? scheduleColorClass(event.color)
+        : ownFill
+          ? ownFill.className
           : event.fill === "tone"
             ? `schedule-tone-${tone}`
             : null;
@@ -169,7 +182,7 @@ export const ScheduleEventCard = React.forwardRef<HTMLDivElement, ScheduleEventC
     const groupPill = group && group.size > 1 && (
       <span
         className={cn(
-          "inline-flex shrink-0 items-center gap-0.5 rounded-full px-1 text-[10px] font-semibold leading-4 tabular-nums",
+          "inline-flex shrink-0 items-center gap-0.5 rounded-full px-1 text-micro font-semibold leading-4 tabular-nums",
           groupColored ? scheduleColorClass(group.color ?? 1) : "bg-primary/15 text-primary"
         )}
         style={groupColored ? { color: "hsl(var(--schedule-color))", backgroundColor: "hsl(var(--schedule-color) / 0.15)" } : undefined}
@@ -186,7 +199,7 @@ export const ScheduleEventCard = React.forwardRef<HTMLDivElement, ScheduleEventC
     const statusPill = status && (
       <span
         className={cn(
-          "inline-flex min-w-0 shrink items-center gap-1 rounded-full px-1.5 text-[10px] font-semibold leading-4",
+          "inline-flex min-w-0 shrink items-center gap-1 rounded-full px-1.5 text-micro font-semibold leading-4",
           // Lo ya cerrado (cobrada) va relleno y con su marca: se distingue de un vistazo de lo que sigue abierto.
           // Lo ya cobrado se distingue con su marca y un verde tenue, sin pesar más que el resto.
           status.tone === "positive" ? "bg-success/15 text-success" : "bg-surface text-text-primary"
@@ -241,7 +254,8 @@ export const ScheduleEventCard = React.forwardRef<HTMLDivElement, ScheduleEventC
         data-active={(isGhost && event.active) || undefined}
         data-flexible={event.flexible || undefined}
         data-group={group?.id}
-        style={style}
+        data-editing={editing || undefined}
+        style={ownFill?.style ? { ...ownFill.style, ...style } : style}
         title={[event.title, group && group.size > 1 ? t("schedule.group", { index: group.index, total: group.size }) : null, event.badge?.label, status?.label, timeLabel, event.segments && event.segments.length > 1 ? event.segments.map((segment) => segment.label).join(" · ") : event.subtitle, event.meta, event.note, event.warning, ...markers.map((marker) => marker.label)].filter(Boolean).join(" · ")}
         className={cn(
           // Las tarjetas de la agenda (neutral, pastel o vivo) van con esquinas rectas: bloques que se
@@ -249,11 +263,11 @@ export const ScheduleEventCard = React.forwardRef<HTMLDivElement, ScheduleEventC
           // `schedule-card`: la tarjeta es su propio contenedor, y en una columna estrecha suelta primero
           // los iconos y luego la etiqueta (schedule.css) para que el nombre siga leyéndose.
           "schedule-card group/event absolute overflow-hidden border text-left",
-          pastelClass || palette ? "rounded-none" : "rounded-lg",
+          pastelClass !== null || palette ? "rounded-none" : "rounded-lg",
           "transition-[box-shadow,opacity] duration-fast ease-out-expo motion-reduce:transition-none",
           // Sin borde: el relleno sólido separa la tarjeta del fondo (`.schedule-card-fill` en schedule.css:
           // papel con sombra en claro, gris en oscuro). Al pasar el ratón cambia la sombra o el relleno, nunca un borde.
-          pastelClass
+          pastelClass !== null
             ? cn("schedule-pastel border-transparent", pastelClass)
             : palette
               ? "schedule-card-fill border-transparent bg-surface"
@@ -270,6 +284,9 @@ export const ScheduleEventCard = React.forwardRef<HTMLDivElement, ScheduleEventC
           event.faded && "opacity-30 saturate-50",
           dragging && "z-raised opacity-90 shadow-lg ring-2 ring-ring/40",
           dragging && dragReason && "ring-destructive/60",
+          // Dejar pulsado no debe seleccionar el nombre ni abrir el menú del navegador.
+          (movable || onResizeStart) && !isGhost && "select-none [-webkit-touch-callout:none]",
+          editing && "z-raised touch-none shadow-lg ring-2 ring-ring",
           cardCursor({ event, movable, dragMode, dragReason, opens: Boolean(onOpen) }),
           className
         )}
@@ -350,7 +367,7 @@ export const ScheduleEventCard = React.forwardRef<HTMLDivElement, ScheduleEventC
         {dragging && (dragReason || dragLabel) && (
           <span
             className={cn(
-              "pointer-events-none absolute right-1 top-1 max-w-[calc(100%-0.5rem)] truncate rounded-sm px-1.5 py-0.5 text-[10px] font-semibold tabular-nums",
+              "pointer-events-none absolute right-1 top-1 max-w-[calc(100%-0.5rem)] truncate rounded-sm px-1.5 py-0.5 text-micro font-semibold tabular-nums",
               dragReason ? "bg-destructive text-destructive-foreground" : "bg-foreground text-background"
             )}
           >
@@ -358,40 +375,50 @@ export const ScheduleEventCard = React.forwardRef<HTMLDivElement, ScheduleEventC
           </span>
         )}
 
-        {onResizeStart && !event.locked && !isGhost && (
-          <span
-            role="presentation"
-            aria-hidden="true"
-            title={t("schedule.resize")}
-            onPointerDown={(nativeEvent) => {
-              nativeEvent.stopPropagation();
-              onResizeStart(nativeEvent);
-            }}
-            className={cn(
-              "absolute inset-x-0 bottom-0 flex h-2.5 cursor-ns-resize items-end justify-center opacity-0",
-              "transition-opacity duration-fast group-hover/event:opacity-100 motion-reduce:transition-none"
-            )}
-          >
-            <span className="mb-0.5 h-1 w-8 rounded-full bg-text-muted/60" />
-          </span>
-        )}
+        {!event.locked && !isGhost && onResizeTopStart && <ResizeHandle edge="top" editing={editing} title={t("schedule.resizeStart")} onStart={onResizeTopStart} />}
+        {!event.locked && !isGhost && onResizeStart && <ResizeHandle edge="bottom" editing={editing} title={t("schedule.resize")} onStart={onResizeStart} />}
       </div>
     );
   }
 );
 
 /**
+ * El asa de un borde. Con ratón aparece al pasar; con el dedo no se ve ni estorba hasta que la
+ * tarjeta queda en edición, y entonces es más alta para poder tomarla.
+ */
+function ResizeHandle({ edge, editing, title, onStart }: { edge: "top" | "bottom"; editing: boolean; title: string; onStart: (nativeEvent: React.PointerEvent<HTMLElement>) => void }) {
+  return (
+    <span
+      role="presentation"
+      aria-hidden="true"
+      title={title}
+      data-resize-handle={edge}
+      onPointerDown={(nativeEvent) => {
+        // Con el dedo y sin edición, el borde es parte de la tarjeta: dejar pulsado la toma entera.
+        if (nativeEvent.pointerType === "touch" && !editing) return;
+        nativeEvent.stopPropagation();
+        onStart(nativeEvent);
+      }}
+      className={cn(
+        "absolute inset-x-0 flex cursor-ns-resize justify-center",
+        edge === "top" ? "top-0 items-start" : "bottom-0 items-end",
+        editing ? "h-3.5 touch-none" : "h-2 opacity-0 group-hover/event:opacity-100",
+        "transition-opacity duration-fast motion-reduce:transition-none"
+      )}
+    >
+      <span className={cn("rounded-full", edge === "top" ? "mt-0.5" : "mb-0.5", editing ? "h-1.5 w-10 bg-primary" : "h-1 w-8 bg-text-muted/60")} />
+    </span>
+  );
+}
+
+/**
  * El puntero de la tarjeta: durante el gesto manda el gesto (la captura deja el ratón en la
  * tarjeta); en reposo, la mano abierta si se puede mover y la de siempre si solo se abre.
  */
-function cardCursor({ event, movable, dragMode, dragReason, opens }: { event: ScheduleEvent; movable?: boolean; dragMode?: "move" | "resize"; dragReason?: string | null; opens: boolean }): string | undefined {
+function cardCursor({ event, movable, dragMode, dragReason, opens }: { event: ScheduleEvent; movable?: boolean; dragMode?: DragMode; dragReason?: string | null; opens: boolean }): string | undefined {
   if (dragMode && dragReason) return "cursor-not-allowed";
-  if (dragMode) return dragMode === "resize" ? "cursor-ns-resize" : "cursor-grabbing";
-  if (event.ghost) {
-    if (!opens) return undefined;
-    return event.intent === "book" ? "cursor-book" : "cursor-pointer";
-  }
-  if (movable && !event.locked) return "cursor-grab active:cursor-grabbing";
+  if (dragMode) return dragMode === "move" ? "cursor-grabbing" : "cursor-ns-resize";
+  if (movable && !event.locked && !event.ghost) return "cursor-grab active:cursor-grabbing";
   return opens ? "cursor-pointer" : undefined;
 }
 
@@ -435,7 +462,7 @@ function SegmentLines({ segments, heightPx, hasFooter }: { segments: readonly No
 function CardBadge({ badge, tone, sober = false }: { badge: NonNullable<ScheduleEvent["badge"]>; tone: ScheduleTone; sober?: boolean }) {
   // En una tarjeta sobria la etiqueta tampoco lleva color: se lee, no compite con el círculo del servicio.
   // Cede antes que el nombre: en una columna estrecha termina en «…» en vez de cortarse contra el borde.
-  return <span data-card-badge className={cn("min-w-0 shrink truncate rounded-sm px-1 text-[10px] font-semibold uppercase leading-4 tracking-wide", sober ? TONE_BADGE.neutral : TONE_BADGE[badge.tone ?? tone])}>{badge.label}</span>;
+  return <span data-card-badge className={cn("min-w-0 shrink truncate rounded-sm px-1 text-micro font-semibold uppercase leading-4 tracking-wide", sober ? TONE_BADGE.neutral : TONE_BADGE[badge.tone ?? tone])}>{badge.label}</span>;
 }
 
 /**
@@ -454,7 +481,9 @@ export function ScheduleMarkers({ markers }: { markers: readonly NonNullable<Sch
   );
 }
 
-/** El punto de un color de la paleta categórica: la leyenda de una lista (un servicio, una categoría). */
-export function ScheduleColorDot({ color, className }: { color: number; className?: string }) {
-  return <span aria-hidden="true" className={cn("inline-block size-2 shrink-0 rounded-full", scheduleColorClass(color), className)} style={{ backgroundColor: "hsl(var(--schedule-color))" }} />;
+/** El punto de un color de la agenda, de la paleta o propio: la leyenda de una lista (un servicio, una categoría). */
+export function ScheduleColorDot({ color, className }: { color: ScheduleColor; className?: string }) {
+  const tint = scheduleColorProps(color);
+  // Un color propio puede ser muy claro: el filo lo separa del fondo.
+  return <span aria-hidden="true" className={cn("inline-block size-2 shrink-0 rounded-full", typeof color === "string" && "ring-1 ring-inset ring-foreground/20", tint.className, className)} style={{ ...tint.style, backgroundColor: "hsl(var(--schedule-color))" }} />;
 }

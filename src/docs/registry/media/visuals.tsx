@@ -319,7 +319,7 @@ export const previewCardVisual: DocVisual = {
     { id: "selected", title: "Elegida no solo por color", detail: "El check y un texto que diga qué se eligió.", code: "selected" },
     { id: "names", title: "Iconos con nombre", detail: "Un botón de solo icono en actions lleva aria-label.", code: 'aria-label="Quitar de la cuenta"' },
   ],
-  history: [MOLDE, { date: "23 dic 2026", title: "Título entero en una tarjeta estrecha", body: "El dato baja de línea antes que cortar el título. La marca de elegir se ve sin puntero." }, BORN("PreviewCard")],
+  history: [{ date: "24 dic 2026", title: "Acciones fuera de la casilla", body: "La casilla cubre la tarjeta y las acciones van encima: ya no hay botones dentro de otro control." }, MOLDE, { date: "23 dic 2026", title: "Título entero en una tarjeta estrecha", body: "El dato baja de línea antes que cortar el título. La marca de elegir se ve sin puntero." }, BORN("PreviewCard")],
 };
 
 /* ── MediaPreview ──────────────────────────────────────────────────────────────────────── */

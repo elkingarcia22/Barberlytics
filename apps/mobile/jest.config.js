@@ -5,6 +5,7 @@ const path = require("node:path");
 const shared = {
   resolver: "react-native-reanimated/jest/resolver.js",
   setupFiles: ["<rootDir>/src/test/setup.tsx"],
+  setupFilesAfterEnv: ["<rootDir>/src/test/eachTest.ts"],
   moduleNameMapper: {
     "^@/(.*)$": path.resolve(__dirname, "../../src/$1"),
     "^~/(.*)$": "<rootDir>/src/$1",

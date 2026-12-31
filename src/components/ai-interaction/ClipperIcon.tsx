@@ -1,4 +1,5 @@
 import type { GlyphIcon } from "@/icons/glyphs";
+import { unscopeClasses } from "@/lib/classScope";
 import { cn } from "@/lib/utils";
 import { ClipperOrb } from "./ClipperOrb";
 
@@ -15,7 +16,7 @@ const DEFAULT_SIZE = 16;
 
 /** `size-5` → 20, `h-4` → 16, `size-[18px]` → 18. Una clase de Tailwind de tamaño es 4 px por unidad. */
 function sizeFromClass(className?: string): number | undefined {
-  const match = className?.match(/(?:^|\s)(?:size|h)-(?:\[(\d+(?:\.\d+)?)px\]|(\d+(?:\.\d+)?))(?=\s|$)/);
+  const match = unscopeClasses(className ?? "").match(/(?:^|\s)(?:size|h)-(?:\[(\d+(?:\.\d+)?)px\]|(\d+(?:\.\d+)?))(?=\s|$)/);
   if (!match) return undefined;
   return match[1] ? Number(match[1]) : Number(match[2]) * 4;
 }

@@ -1,4 +1,5 @@
 import * as React from "react"
+import { useT } from "@/i18n"
 import { ChartCard } from "./ChartCard"
 import type { EChartsOption, EChartsInstance } from "./types"
 
@@ -70,7 +71,7 @@ export function LineChart({
   title,
   description,
   data,
-  seriesName = "Value",
+  seriesName: seriesNameProp,
   height = 300,
   smooth = true,
   loading = false,
@@ -84,6 +85,8 @@ export function LineChart({
   className,
   onChartReady,
 }: LineChartProps) {
+  const t = useT()
+  const seriesName = seriesNameProp ?? t("chart.value")
   // Build ECharts option
   const option: EChartsOption = React.useMemo(() => {
     if (!data || data.length === 0) {

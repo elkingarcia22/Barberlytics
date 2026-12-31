@@ -39,12 +39,12 @@ export function AppointmentFields({ model, ctx, onPatch }: AppointmentFieldsProp
   const { appointment, barber } = model;
   const start = appointmentStart(appointment);
   // El barbero y la hora se cambian mientras no ha llegado; después, solo el barbero de comisión los ve con candado.
-  const notStarted = appointment.status === "scheduled" || (model.unpaid && !(ctx.access?.locksAfterCheckIn ?? false));
+  const notStarted = model.canEdit && (appointment.status === "scheduled" || (model.unpaid && !(ctx.access?.locksAfterCheckIn ?? false)));
   const toggle = (field: Field) => setOpen((current) => (current === field ? null : field));
   const openOf = (field: Field) => (next: boolean) => setOpen(next ? field : null);
   const close = () => setOpen(null);
   const day = format(start, "EEE d 'de' MMM", { locale: calendarLocale(locale) });
-  const lockedHint = t("calendar.panel.fields.locked");
+  const lockedHint = t(model.canEdit ? "calendar.panel.fields.locked" : "calendar.panel.fields.readOnly");
 
   return (
     <div className="flex flex-col gap-2">
@@ -128,7 +128,7 @@ function ServicesField({ model, ctx, onPatch, open, onOpenChange }: AppointmentF
     testId: "panel-field-services",
   };
   // Cobrada o cerrada, se lee.
-  if (!model.unpaid) return <PanelField {...field} />;
+  if (!model.unpaid || !model.canEdit) return <PanelField {...field} />;
   return (
     <PickerField
       field={field}

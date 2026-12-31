@@ -16,6 +16,16 @@ import { Marquee } from "@/components/atmosphere"
 | `duration` | `number` | `48` | Segundos que tarda una vuelta completa. |
 | `...props` | `React.ComponentProps<"div">` |  | Atributos del contenedor; `className` para márgenes. |
 
+## Cuándo usarlo
+
+- Una portada repite palabras de la marca como decoración.
+
+Es otra pieza si:
+
+- El texto hay que leerlo → `text`
+- Es un aviso → `attention-strip`
+- Son tarjetas que se recorren → `thema-carousel`
+
 ## Guías
 
 - Sí: Ocho a quince palabras cortas; el ticker se lee de reojo.

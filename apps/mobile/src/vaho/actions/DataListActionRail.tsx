@@ -1,16 +1,16 @@
 import { Stack } from "expo-router";
 
 import { selectionLabel } from "@/components/action-rail/railTiers";
+import { HeaderAccount } from "~/vaho/navigation/headerAccount";
 import { Button } from "~/vaho/primitives";
 
-import { HeaderActions } from "./HeaderActions";
-import { ScreenPrimaryAction } from "./ScreenPrimaryAction";
 import { SelectionToolbar } from "./SelectionToolbar";
 import type { RailAction } from "./actionTypes";
 
 /**
- * DataListActionRail: las acciones de una pantalla con selección propia (ola G). Sin nada marcado, la
- * principal es el botón redondo y las demás van en el «⋯»; con filas marcadas, la barra de abajo las sustituye. Va como último hijo de la pantalla.
+ * DataListActionRail: las acciones de lo marcado en una pantalla con selección propia (ola G). Con filas marcadas, el
+ * título cuenta cuántas y la barra de abajo lleva lo que se hace con ellas. Va como último hijo de la pantalla.
+ * Sin nada marcado no pinta nada: las de la pantalla van arriba, en `ScreenActionsRow`.
  * `DataList` ya lo trae dentro: ahí se le pasan `screenActions` y `actions`.
  */
 export interface DataListActionRailProps {
@@ -40,11 +40,10 @@ export function DataListActionRail({ title, actions, selectedCount, onClearSelec
                   </Button>
                 ),
               }
-            : { title, headerRight: () => <HeaderActions title={title} actions={actions} /> }
+            : { title, headerRight: () => <HeaderAccount /> }
         }
       />
       {locked ? null : <SelectionToolbar actions={actions} selectedCount={selectedCount} gender={gender} onDone={onClearSelection} />}
-      {selecting ? null : <ScreenPrimaryAction actions={actions} />}
     </>
   );
 }

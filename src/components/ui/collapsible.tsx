@@ -35,7 +35,7 @@ function CollapsibleContent({
     <CollapsiblePrimitive.CollapsibleContent
       data-slot="collapsible-content"
       className={cn(
-        "overflow-hidden data-open:animate-in data-open:fade-in-0 data-open:slide-in-from-top-1 data-open:duration-200 data-open:[animation-timing-function:cubic-bezier(0.16,1,0.3,1)] data-closed:animate-out data-closed:fade-out-0 data-closed:slide-out-to-top-1 data-closed:duration-150 motion-reduce:animate-none",
+        "overflow-hidden data-open:animate-in data-open:fade-in-0 data-open:slide-in-from-top-1 data-open:duration-moderate data-open:[animation-timing-function:cubic-bezier(0.16,1,0.3,1)] data-closed:animate-out data-closed:fade-out-0 data-closed:slide-out-to-top-1 data-closed:duration-fast motion-reduce:animate-none",
         className
       )}
       {...props}

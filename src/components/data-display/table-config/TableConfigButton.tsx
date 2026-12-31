@@ -1,3 +1,4 @@
+import { useT, type MessageKey } from "@/i18n";
 import { CheckSquare } from "@/icons/glyphs/CheckSquare";
 import { EllipsisVertical } from "@/icons/glyphs/EllipsisVertical";
 import { Eye } from "@/icons/glyphs/Eye";
@@ -44,67 +45,67 @@ import type { TableActionsPlacement, TableRowControl, TableRowsMode, TableView }
  * clientes"— porque el género lo pone cada tabla: "las citas" y "los
  * clientes" no comparten plantilla.
  */
-const VIEWS: { id: TableView; label: string; hint: string; icon: typeof Rows3 }[] = [
-  { id: "table", label: "Rejilla", hint: "Todas las columnas, para comparar de un vistazo.", icon: Table2 },
-  { id: "list", label: "Lista", hint: "Una fila por registro con lo que lo identifica.", icon: Rows3 },
+const VIEWS: { id: TableView; labelKey: MessageKey; hintKey: MessageKey; icon: typeof Rows3 }[] = [
+  { id: "table", labelKey: "table.config.viewTable", hintKey: "table.config.viewTableHint", icon: Table2 },
+  { id: "list", labelKey: "table.config.viewList", hintKey: "table.config.viewListHint", icon: Rows3 },
 ];
 
 const MODES: {
   id: TableRowsMode;
-  label: string;
-  hint: (noun: string) => string;
+  labelKey: MessageKey;
+  hintKey: MessageKey;
   icon: typeof Rows3;
 }[] = [
   {
     id: "lazy",
-    label: "Scroll infinito",
-    hint: (noun) => `Se cargan más ${noun} a medida que bajas.`,
+    labelKey: "table.config.modeLazy",
+    hintKey: "table.config.modeLazyHint",
     icon: ListEnd,
   },
   {
     id: "paged",
-    label: "Paginación",
-    hint: () => "Página por página, con su tamaño fijo.",
+    labelKey: "table.config.modePaged",
+    hintKey: "table.config.modePagedHint",
     icon: Rows3,
   },
 ];
 
 const ACTIONS: {
   id: TableActionsPlacement;
-  label: string;
-  hint: (noun: string) => string;
+  labelKey: MessageKey;
+  hintKey: MessageKey;
   icon: typeof Rows3;
 }[] = [
   {
     id: "rail",
-    label: "En la barra flotante",
-    hint: () => "Todas ahí: las de la pantalla y las de lo que marques.",
+    labelKey: "table.config.actionsRail",
+    hintKey: "table.config.actionsRailHint",
     icon: PanelBottom,
   },
   {
     id: "inline",
-    label: "En el layout",
-    hint: () => "Arriba las de la pantalla; en la cabecera de la lista, las de lo marcado.",
+    labelKey: "table.config.actionsInline",
+    hintKey: "table.config.actionsInlineHint",
     icon: SquareMenu,
   },
 ];
 
 const ROW_CONTROLS: {
   id: TableRowControl;
-  label: string;
-  hint: (noun: string) => string;
+  labelKey: MessageKey;
+  hintKey: MessageKey;
   icon: typeof Rows3;
 }[] = [
   {
     id: "checkbox",
-    label: "Marcando filas",
-    hint: (noun) => `Casillas para marcar varios ${noun} y actuar sobre todos.`,
+    labelKey: "table.config.controlCheckbox",
+    hintKey: "table.config.controlCheckboxHint",
     icon: CheckSquare,
   },
   {
     id: "menu",
-    label: "Menú en cada fila",
-    hint: () => "Sin casillas: cada fila lleva su botón de acciones.",
+    labelKey: "table.config.controlMenu",
+    hintKey: "table.config.controlMenuHint",
     icon: EllipsisVertical,
   },
 ];
@@ -130,6 +131,7 @@ export function TableConfigButton({
   showRowControl?: boolean;
   className?: string;
 }) {
+  const t = useT();
   const drag = useColumnDrag({ axis: "y", onReorder: config.moveColumn });
 
   return (
@@ -138,8 +140,8 @@ export function TableConfigButton({
         <Button
           variant="outline"
           size="sm"
-          aria-label="Configurar la tabla"
-          title="Configurar la tabla"
+          aria-label={t("table.configure")}
+          title={t("table.configure")}
           className={cn(
             "relative h-8 w-8 shrink-0 justify-center rounded-lg border-border bg-surface p-0 text-text-primary transition-colors hover:bg-border/30",
             config.isDirty && "border-primary/50 text-primary",
@@ -166,51 +168,50 @@ export function TableConfigButton({
         align="end"
         className="w-[330px] max-h-[var(--radix-popover-content-available-height)] gap-0 overflow-y-auto p-0"
       >
-        <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-border/60 bg-popover px-3.5 py-3">
+        <div className="sticky top-0 z-raised flex items-start justify-between gap-3 border-b border-border/60 bg-popover px-3.5 py-3">
           <div className="min-w-0">
-            <PopoverTitle className="text-[13px]">Configurar tabla</PopoverTitle>
-            <PopoverDescription className="mt-0.5 text-[12px] leading-relaxed">
-              Qué columnas ves, en qué orden y cómo se cargan las filas.
+            <PopoverTitle className="text-ui">{t("table.configureTitle")}</PopoverTitle>
+            <PopoverDescription className="mt-0.5 text-label leading-relaxed">
+              {t("table.configureHint")}
             </PopoverDescription>
           </div>
           {config.isDirty && (
             <button
               type="button"
               onClick={config.reset}
-              className="tap-target shrink-0 pt-0.5 text-[12px] font-medium text-primary underline-offset-2 transition-colors hover:underline"
+              className="tap-target shrink-0 pt-0.5 text-label font-medium text-primary underline-offset-2 transition-colors hover:underline"
             >
-              Restablecer
+              {t("common.reset")}
             </button>
           )}
         </div>
 
         <section className="flex flex-col gap-1.5 border-b border-border/50 px-3.5 py-3">
           <div className="flex items-center justify-between gap-2">
-            <h4 className="text-[12px] font-bold text-text-primary">Columnas</h4>
+            <h4 className="text-label font-bold text-text-primary">{t("table.columns")}</h4>
             {config.hiddenCount > 0 && (
               <button
                 type="button"
                 onClick={config.showAllColumns}
-                className="tap-target text-[12px] font-medium text-primary underline-offset-2 transition-colors hover:underline"
+                className="tap-target text-label font-medium text-primary underline-offset-2 transition-colors hover:underline"
               >
-                Mostrar todas
+                {t("table.showAllColumns")}
               </button>
             )}
           </div>
-          <p className="text-[11.5px] leading-relaxed text-muted-foreground">
-            Arrástralas para cambiar el orden —también desde el encabezado de la tabla—. La
-            chincheta deja una columna quieta al desplazarte de lado.
+          <p className="text-label leading-relaxed text-muted-foreground">
+            {t("table.columnsHint")}
           </p>
 
           <ul className="mt-1 flex flex-col">
             {config.fixedColumns.map((column) => (
               <li
                 key={column.id}
-                className="flex items-center gap-2 rounded-md px-1 py-1.5 text-[12.5px] text-muted-foreground"
+                className="flex items-center gap-2 rounded-md px-1 py-1.5 text-ui text-muted-foreground"
               >
                 <Lock className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />
                 <span className="min-w-0 flex-1 truncate">{column.label}</span>
-                <span className="shrink-0 text-[11px] font-medium uppercase tracking-wide">Fija</span>
+                <span className="shrink-0 text-caption font-medium uppercase tracking-wide">{t("table.pinned")}</span>
               </li>
             ))}
 
@@ -236,7 +237,7 @@ export function TableConfigButton({
                     {...drag.dragHandleProps(column.id)}
                     role="button"
                     tabIndex={-1}
-                    aria-label={`Mover ${column.label}`}
+                    aria-label={t("table.moveNamed", { name: column.label })}
                     className="flex h-5 w-4 pointer-coarse:h-11 pointer-coarse:w-8 shrink-0 cursor-grab items-center justify-center text-muted-foreground/70 transition-colors hover:text-text-primary active:cursor-grabbing"
                   >
                     <GripVertical className="h-3.5 w-3.5" strokeWidth={2} />
@@ -244,7 +245,7 @@ export function TableConfigButton({
 
                   <span
                     className={cn(
-                      "min-w-0 flex-1 truncate text-[12.5px]",
+                      "min-w-0 flex-1 truncate text-ui",
                       isHidden ? "text-muted-foreground line-through" : "text-text-primary"
                     )}
                   >
@@ -254,12 +255,12 @@ export function TableConfigButton({
                   <button
                     type="button"
                     onClick={() => config.togglePin(column.id)}
-                    aria-label={`${isPinned ? "Soltar" : "Fijar"} la columna ${column.label}`}
+                    aria-label={t(isPinned ? "table.config.unpinNamed" : "table.config.pinNamed", { name: column.label })}
                     aria-pressed={isPinned}
                     title={
                       isPinned
-                        ? "Soltar: vuelve a desplazarse con la tabla"
-                        : "Fijar: se queda quieta al desplazarte de lado"
+                        ? t("table.unpin")
+                        : t("table.pin")
                     }
                     className={cn(
                       "flex h-6 w-6 pointer-coarse:size-11 shrink-0 items-center justify-center rounded-md transition-colors",
@@ -278,7 +279,7 @@ export function TableConfigButton({
                   <button
                     type="button"
                     onClick={() => config.toggleVisibility(column.id)}
-                    aria-label={`${isHidden ? "Mostrar" : "Ocultar"} la columna ${column.label}`}
+                    aria-label={t(isHidden ? "table.config.showNamed" : "table.config.hideNamed", { name: column.label })}
                     aria-pressed={!isHidden}
                     className={cn(
                       "flex h-6 w-6 pointer-coarse:size-11 shrink-0 items-center justify-center rounded-md transition-colors",
@@ -300,7 +301,7 @@ export function TableConfigButton({
         </section>
 
         <section className="flex flex-col gap-1.5 border-b border-border/60 px-3.5 py-3">
-          <h4 className="text-[12px] font-bold text-text-primary">Cómo se ven</h4>
+          <h4 className="text-label font-bold text-text-primary">{t("table.layoutTitle")}</h4>
           <div className="mt-0.5 grid grid-cols-2 gap-1.5">
             {VIEWS.map((view) => {
               const active = config.view === view.id;
@@ -311,15 +312,15 @@ export function TableConfigButton({
                   type="button"
                   onClick={() => config.setView(view.id)}
                   aria-pressed={active}
-                  title={view.hint}
+                  title={t(view.hintKey)}
                   className={cn(
                     "flex items-center gap-2 rounded-lg border px-2.5 py-2 pointer-coarse:min-h-11 text-left transition-colors",
                     active ? "border-primary/50 bg-primary/5" : "border-border hover:border-primary/30 hover:bg-muted/40"
                   )}
                 >
                   <Icon className={cn("h-4 w-4 shrink-0", active ? "text-primary" : "text-muted-foreground")} strokeWidth={2} />
-                  <span className={cn("text-[12.5px] font-semibold", active ? "text-primary" : "text-text-primary")}>
-                    {view.label}
+                  <span className={cn("text-ui font-semibold", active ? "text-primary" : "text-text-primary")}>
+                    {t(view.labelKey)}
                   </span>
                 </button>
               );
@@ -329,7 +330,7 @@ export function TableConfigButton({
 
         {showRowsMode && (
           <section className="flex flex-col gap-1.5 px-3.5 py-3">
-            <h4 className="text-[12px] font-bold text-text-primary">Cómo llegan las filas</h4>
+            <h4 className="text-label font-bold text-text-primary">{t("table.pagingTitle")}</h4>
             <div className="mt-0.5 flex flex-col gap-1.5">
               {MODES.map((mode) => {
                 const active = config.mode === mode.id;
@@ -357,14 +358,14 @@ export function TableConfigButton({
                     <span className="min-w-0">
                       <span
                         className={cn(
-                          "block text-[12.5px] font-semibold",
+                          "block text-ui font-semibold",
                           active ? "text-primary" : "text-text-primary"
                         )}
                       >
-                        {mode.label}
+                        {t(mode.labelKey)}
                       </span>
-                      <span className="mt-0.5 block text-[11.5px] leading-relaxed text-muted-foreground">
-                        {mode.hint(noun)}
+                      <span className="mt-0.5 block text-label leading-relaxed text-muted-foreground">
+                        {t(mode.hintKey, { noun })}
                       </span>
                     </span>
                   </button>
@@ -376,7 +377,7 @@ export function TableConfigButton({
 
         {showRowControl && (
           <section className="flex flex-col gap-1.5 border-t border-border/60 px-3.5 py-3">
-            <h4 className="text-[12px] font-bold text-text-primary">Cómo se actúa sobre una fila</h4>
+            <h4 className="text-label font-bold text-text-primary">{t("table.rowModeTitle")}</h4>
             <div className="mt-0.5 flex flex-col gap-1.5">
               {ROW_CONTROLS.map((control) => {
                 const active = config.rowControl === control.id;
@@ -399,11 +400,11 @@ export function TableConfigButton({
                       strokeWidth={2}
                     />
                     <span className="min-w-0">
-                      <span className={cn("block text-[12.5px] font-semibold", active ? "text-primary" : "text-text-primary")}>
-                        {control.label}
+                      <span className={cn("block text-ui font-semibold", active ? "text-primary" : "text-text-primary")}>
+                        {t(control.labelKey)}
                       </span>
-                      <span className="mt-0.5 block text-[11.5px] leading-relaxed text-muted-foreground">
-                        {control.hint(noun)}
+                      <span className="mt-0.5 block text-label leading-relaxed text-muted-foreground">
+                        {t(control.hintKey, { noun })}
                       </span>
                     </span>
                   </button>
@@ -415,7 +416,7 @@ export function TableConfigButton({
 
         {showActionsPlacement && (
           <section className="flex flex-col gap-1.5 border-t border-border/60 px-3.5 py-3">
-            <h4 className="text-[12px] font-bold text-text-primary">Dónde van las acciones</h4>
+            <h4 className="text-label font-bold text-text-primary">{t("rail.placement")}</h4>
             <div className="mt-0.5 flex flex-col gap-1.5">
               {ACTIONS.map((placement) => {
                 const active = config.actions === placement.id;
@@ -440,14 +441,14 @@ export function TableConfigButton({
                     <span className="min-w-0">
                       <span
                         className={cn(
-                          "block text-[12.5px] font-semibold",
+                          "block text-ui font-semibold",
                           active ? "text-primary" : "text-text-primary"
                         )}
                       >
-                        {placement.label}
+                        {t(placement.labelKey)}
                       </span>
-                      <span className="mt-0.5 block text-[11.5px] leading-relaxed text-muted-foreground">
-                        {placement.hint(noun)}
+                      <span className="mt-0.5 block text-label leading-relaxed text-muted-foreground">
+                        {t(placement.hintKey, { noun })}
                       </span>
                     </span>
                   </button>

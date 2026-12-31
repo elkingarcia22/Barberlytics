@@ -28,9 +28,10 @@ export interface ActionTileProps {
 
 const TONE = { default: "border-border bg-surface", dashed: "border-dashed border-border-strong", accent: "border-primary/40 bg-primary/5" };
 
-export function ActionTile({ leading, title, description, tone = "default", layout = "row", chevron = layout === "row", onPress, href, disabled, testID }: ActionTileProps) {
+export function ActionTile({ leading, title, description, tone = "default", layout = "row", chevron: chevronProp, onPress, href, disabled, testID }: ActionTileProps) {
   const { theme } = useVahoTheme();
   const row = layout === "row";
+  const chevron = chevronProp ?? row;
   const tile = (
     <VahoPressable
       testID={testID}

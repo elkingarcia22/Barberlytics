@@ -24,7 +24,7 @@ function FieldDemo({ withValue, locked }: { withValue: boolean; locked: boolean 
         onOpen={locked ? undefined : () => setOpen((current) => !current)}
         locked={locked}
         lockedHint="Es la columna de este barbero"
-      />
+      >
       {open && (
         <InlineList title="¿Con quién?" description="Los barberos de la sucursal." onClose={() => setOpen(false)}>
           <div role="radiogroup" className="flex flex-col gap-1">
@@ -36,6 +36,7 @@ function FieldDemo({ withValue, locked }: { withValue: boolean; locked: boolean 
           </div>
         </InlineList>
       )}
+      </PanelField>
     </div>
   );
 }
@@ -68,7 +69,7 @@ export const panelFieldEntry = defineEntry({
   name: "PanelField",
   group: "selection",
   description:
-    "El campo del panel: se lee como un select con foto, con el nombre del campo, lo elegido y un detalle. Al tocarlo abre su lista en su sitio (InlineList). Es la pieza de «Crear cita», del panel de la cita y de la ficha del cliente. Un dato que se puede cambiar se ve así en todo el producto.",
+    "El campo del panel: se lee como un select con foto, con el nombre del campo, lo elegido y un detalle. Al tocarlo, la misma tarjeta se abre con su lista (InlineList). Es la pieza de «Crear cita», del panel de la cita y de la ficha del cliente. Un dato que se puede cambiar se ve así en todo el producto.",
   importPath: 'import { PanelField, InlineList } from "@/components/panel"',
   sourcePath: "src/components/panel/PanelField.tsx",
   status: "beta",
@@ -88,8 +89,9 @@ export const panelFieldEntry = defineEntry({
   round
   open={open}
   ${locked ? 'locked\n  lockedHint="Es la columna de este barbero"' : "onOpen={() => setOpen(!open)}"}
-/>
-{open && <InlineList title="¿Con quién?" onClose={() => setOpen(false)}>…</InlineList>}`,
+>
+  <InlineList title="¿Con quién?" onClose={() => setOpen(false)}>…</InlineList>
+</PanelField>`,
   }),
   examples: [
     {
@@ -113,6 +115,7 @@ export const panelFieldEntry = defineEntry({
     { name: "open / onOpen", type: "boolean / () => void", description: "Si su lista está abierta y cómo abrirla. Sin `onOpen` es solo lectura." },
     { name: "locked / lockedHint", type: "boolean / string", description: "Ya no se puede cambiar: candado y su porqué." },
     { name: "action", type: "ReactNode", description: "Una acción a la derecha cuando el campo no se abre (sin `onOpen`): lo que se hace con ese dato —«Ver historial», «Agregar»—. El campo sigue leyéndose como dato, no como botón." },
+    { name: "children", type: "ReactNode", description: "Lo que se abre, dentro de la misma tarjeta: su InlineList. Solo se pinta con `open`." },
     { name: "testId", type: "string", description: "Identificador para pruebas (`data-testid`) del campo." },
   ],
   choose: {
@@ -123,7 +126,7 @@ export const panelFieldEntry = defineEntry({
     ],
   },
   guidelines: {
-    do: ["Abre la lista justo debajo con InlineList, no en un modal.", "Pon la acción que confirma en el pie de la lista, con el verbo y lo elegido."],
+    do: ["Pon la lista como `children`: la tarjeta crece y no hace falta otra cabecera.", "Pon la acción que confirma en el pie de la lista, con el verbo y lo elegido."],
     dont: ["No lo uses para datos que no se pueden cambiar ni abrir: ahí va un texto o un InfoRow."],
   },
   visual: panelFieldVisual,

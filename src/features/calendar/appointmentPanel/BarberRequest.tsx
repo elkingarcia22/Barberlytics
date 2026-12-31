@@ -33,7 +33,7 @@ export function BarberRequestField({ model, onPatch, open, onToggle }: BarberReq
   const [editing, setEditing] = React.useState(false);
   const photos = appointment.referencePhotos ?? [];
   const hasContent = Boolean(appointment.notes) || photos.length > 0;
-  const editable = model.unpaid;
+  const editable = model.unpaid && model.canEdit;
   // Sin comentario ni foto no se ofrece dejarlos: la tarjeta solo aparece cuando hay algo que ver.
   if (!hasContent) return null;
   const close = () => {
@@ -43,17 +43,16 @@ export function BarberRequestField({ model, onPatch, open, onToggle }: BarberReq
   const value = appointment.notes ? `«${appointment.notes}»` : t("calendar.panel.request.onlyPhotos");
   const detail = photos.length > 0 ? t("calendar.panel.request.photos", { count: photos.length }) : undefined;
   return (
-    <>
-      <PanelField
-        eyebrow={t("calendar.panel.fields.request")}
-        value={value}
-        detail={detail}
-        imageUrl={photos[0]}
-        icon="camera"
-        open={open}
-        onOpen={onToggle}
-        testId="panel-field-request"
-      />
+    <PanelField
+      eyebrow={t("calendar.panel.fields.request")}
+      value={value}
+      detail={detail}
+      imageUrl={photos[0]}
+      icon="camera"
+      open={open}
+      onOpen={onToggle}
+      testId="panel-field-request"
+    >
       {open && editing && <BarberRequestForm model={model} onPatch={onPatch} onDone={close} />}
       {open && !editing && (
         <InlineList
@@ -74,7 +73,7 @@ export function BarberRequestField({ model, onPatch, open, onToggle }: BarberReq
           </div>
         </InlineList>
       )}
-    </>
+    </PanelField>
   );
 }
 
@@ -113,7 +112,7 @@ function BarberRequestForm({ model, onPatch, onDone }: BarberRequestProps & { on
   return (
     <PanelBox
       as="form"
-      className="border-primary/60 p-4"
+      className="rounded-none border-0 bg-transparent p-4"
       onSubmit={(event) => {
         event.preventDefault();
         save();

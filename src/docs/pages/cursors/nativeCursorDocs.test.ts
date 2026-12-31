@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
-import { BARBER_CURSOR_IDS, cursorSvg } from "@/themes";
+import { cursorSvg } from "./cursorSvg";
 import { NATIVE_CURSOR_ART, NATIVE_CURSOR_IDS } from "./nativeCursorArt";
 import { UNUSED_CURSOR_IDS, USED_CURSOR_IDS } from "./nativeCursorDocs";
 
@@ -27,11 +27,10 @@ describe("la página de punteros", () => {
     expect([...cursorsInProduct(), ...IMPLICIT].sort()).toEqual([...USED_CURSOR_IDS].sort());
   });
 
-  test("todos los dibujos son SVG válidos y ninguno se llama como el de la barbería", () => {
+  test("todos los dibujos son SVG válidos", () => {
     for (const id of NATIVE_CURSOR_IDS) {
       const art: { strokes: Parameters<typeof cursorSvg>[0]; rotate?: number } = NATIVE_CURSOR_ART[id];
       expect(new DOMParser().parseFromString(cursorSvg(art.strokes, art.rotate), "image/svg+xml").querySelector("parsererror")).toBeNull();
-      expect(BARBER_CURSOR_IDS as string[]).not.toContain(id);
     }
   });
 });

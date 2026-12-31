@@ -344,16 +344,16 @@ function SegmentedDemo() {
   return (
     <View className="gap-5">
       <SegmentedControl
-        accessibilityLabel="Vista de la agenda"
+        aria-label="Vista de la agenda"
         options={[{ value: "dia", label: "Día" }, { value: "semana", label: "Semana" }, { value: "mes", label: "Mes" }]}
         value={view}
-        onChange={setView}
+        onValueChange={setView}
       />
       <SegmentedControl
-        accessibilityLabel="Clientes"
+        aria-label="Clientes"
         options={[{ value: "todos", label: "Todos", count: 248 }, { value: "nuevos", label: "Nuevos", count: 12 }, { value: "riesgo", label: "En riesgo", count: 9 }]}
         value={who}
-        onChange={setWho}
+        onValueChange={setWho}
       />
     </View>
   );
@@ -365,13 +365,13 @@ function ThemaTabsDemo() {
   return (
     <View className="gap-6">
       <ThemaTabs
-        accessibilityLabel="Ficha del cliente"
+        aria-label="Ficha del cliente"
         tabs={[{ id: "resumen", label: "Resumen" }, { id: "visitas", label: "Visitas", count: 14 }, { id: "notas", label: "Notas" }]}
         activeTabId={few}
         onTabChange={setFew}
       />
       <ThemaTabs
-        accessibilityLabel="Seguimiento"
+        aria-label="Seguimiento"
         tabs={[
           { id: "hoy", label: "Hoy", count: 6 },
           { id: "agendar", label: "Por agendar", count: 11 },
@@ -400,7 +400,7 @@ function MenuDemo() {
           <Text variant="caption">Corte y barba · 10:30</Text>
         </View>
         <Menu
-          accessibilityLabel="Acciones de la cita"
+          aria-label="Acciones de la cita"
           title="Cita de Andrés"
           onSelect={(id) => {
             if (id === "recordatorios") setReminders((on) => !on);

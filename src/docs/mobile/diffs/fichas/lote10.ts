@@ -57,7 +57,7 @@ export const SPECS_LOTE10: PieceSpecs = {
       },
       disposicion: {
         web: "Junto a «Filtros» en la cabecera de la tabla. Se oculta por debajo de 1024 px.",
-        app: "Su hueco lo ocupa el «⋯» de la cabecera de la pantalla.",
+        app: "Su hueco lo ocupa la fila de acciones de la pantalla.",
       },
       lector: {
         web: "Botón «Configurar la tabla»; cada asa dice «Mover X» y fijar lleva `aria-pressed`.",

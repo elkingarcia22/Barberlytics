@@ -64,9 +64,9 @@ describe("ayudas de productos", () => {
   });
 
   test("el formulario exige nombre y precio de venta; el resto es opcional", () => {
-    const empty = productInputSchema.safeParse(emptyProductInput("c1"));
+    const empty = productInputSchema.safeParse(emptyProductInput("c1", "ma"));
     expect(empty.success ? [] : empty.error.issues.map((issue) => issue.path[0])).toEqual(expect.arrayContaining(["name", "price"]));
-    expect(productInputSchema.safeParse({ ...emptyProductInput("c1"), name: "Cera", price: 18 }).success).toBe(true);
+    expect(productInputSchema.safeParse({ ...emptyProductInput("c1", "ma"), name: "Cera", price: 18 }).success).toBe(true);
   });
 });
 
@@ -195,7 +195,7 @@ describe("contrato de productos (mock)", () => {
 
   test("crear un producto lo deja activo solo en la sucursal donde se creó", async () => {
     await withSession();
-    const created = await productsApi.create({ ...emptyProductInput("pcat_styling"), name: "Spray de mar", price: 21, cost: 9 }, "ma");
+    const created = await productsApi.create({ ...emptyProductInput("pcat_styling", "ma"), name: "Spray de mar", price: 21, cost: 9 }, "ma");
     expect(created.active).toBe(true);
     const elsewhere = await productsApi.get(created.id, "nc");
     expect(elsewhere.active).toBe(false);
@@ -203,7 +203,7 @@ describe("contrato de productos (mock)", () => {
 
   test("dos productos no pueden compartir SKU", async () => {
     await withSession();
-    await expect(productsApi.create({ ...emptyProductInput("pcat_styling"), name: "Otra cera", price: 18, sku: "ST-CER-100" }, "ma")).rejects.toMatchObject({ status: 422 });
+    await expect(productsApi.create({ ...emptyProductInput("pcat_styling", "ma"), name: "Otra cera", price: 18, sku: "ST-CER-100" }, "ma")).rejects.toMatchObject({ status: 422 });
   });
 
   test("desactivar un producto lo saca de lo que la caja puede cobrar", async () => {

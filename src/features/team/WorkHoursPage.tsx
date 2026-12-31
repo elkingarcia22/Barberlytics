@@ -166,7 +166,7 @@ export function WorkHoursPage({ now }: { now?: Date } = {}) {
       phoneDescription={false}
       back
       actions={
-        // En escritorio estos dos van en la barra de la semana; en el teléfono, en el «⋯».
+        // En escritorio estos dos van en la barra de la semana; en el teléfono, en la fila de acciones.
         compact && (view === "turnos" || view === "fichajes") ? (
           <PageActions
             isBlocked={editing !== null || clearing !== null}

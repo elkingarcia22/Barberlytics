@@ -72,7 +72,7 @@ export function SavedCardPicker({ cards, value, onChange, pending, onAddNew, onE
   return (
     <div role="radiogroup" aria-label={t("booking.payment.savedCards")} className="flex flex-col gap-2">
       {(cards.length > 0 || pending) && (
-        <Text size="xs" tone="muted">
+        <Text size="ui" tone="muted">
           {t("booking.payment.savedCards")}
         </Text>
       )}
@@ -90,7 +90,7 @@ export function SavedCardPicker({ cards, value, onChange, pending, onAddNew, onE
                   <Text as="span" size="sm" weight="medium" tabular>
                     {card.brand} •••• {card.last4}
                   </Text>
-                  <Text as="span" size="xs" tone="muted" tabular>
+                  <Text as="span" size="ui" tone="muted" tabular>
                     {t("booking.payment.savedCardExpires", { date: savedCardExpiry(card) })}
                   </Text>
                 </span>
@@ -118,7 +118,7 @@ export function SavedCardPicker({ cards, value, onChange, pending, onAddNew, onE
                   aria-describedby={`cvc-hint-${card.id}`}
                   className="h-9 w-20 shrink-0 text-center tabular-nums"
                 />
-                <Text id={`cvc-hint-${card.id}`} as="span" size="xs" tone={cvcError ? "negative" : "muted"} className="min-w-0">
+                <Text id={`cvc-hint-${card.id}`} as="span" size="ui" tone={cvcError ? "negative" : "muted"} className="min-w-0">
                   {cvcError ? t("booking.payment.cvcMissing") : t(brand === "amex" ? "booking.payment.cvcHintAmex" : "booking.payment.cvcHint")}
                 </Text>
               </div>
@@ -136,7 +136,7 @@ export function SavedCardPicker({ cards, value, onChange, pending, onAddNew, onE
                 <Text as="span" size="sm" weight="medium" tabular>
                   {BRAND_NAMES[cardBrandOf(pending.number)] ?? t("booking.payment.card")} •••• {digitsOf(pending.number).slice(-4)}
                 </Text>
-                <Text as="span" size="xs" tone="muted" tabular>
+                <Text as="span" size="ui" tone="muted" tabular>
                   {t("booking.payment.newCardTag")} · {t("booking.payment.savedCardExpires", { date: pending.expiry })}
                 </Text>
               </span>

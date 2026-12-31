@@ -30,6 +30,7 @@ export interface MockBarber {
   bookingVisible: boolean;
   /** Lo que cobra por cada servicio (su precio en Equipo). */
   prices?: Record<string, number>;
+  notOffered?: string[];
 }
 
 export type MockClientType = "walkin" | "new" | "retained" | "frequent" | "vip";
@@ -83,6 +84,8 @@ export interface MockService {
   /** La tasa con la que se cobra en la sucursal del catálogo. */
   taxPercent?: number;
   imageUrl?: string | null;
+  /** Su color propio (`#RRGGBB`); sin él, el automático de la agenda. */
+  color?: string | null;
 }
 
 export interface MockProduct {
@@ -94,7 +97,11 @@ export interface MockProduct {
   imageUrl?: string | null;
 }
 
-export type MockAppointmentStatus = "scheduled" | "arrived" | "seated" | "paid" | "no_show" | "cancelled";
+export type MockAppointmentStatus = "scheduled" | "arrived" | "seated" | "paid" | "no_show" | "cancelled" | "missed";
+
+/** Ya no ocupa su hueco: cancelada, no vino o perdida. */
+export const isClosedStatus = (status: MockAppointmentStatus): boolean => status === "cancelled" || status === "no_show" || status === "missed";
+
 export type MockAppointmentSource = "internal" | "online" | "walkin";
 export type MockRepeatRule = "none" | "weekly" | "biweekly" | "triweekly" | "monthly" | "bimonthly" | "quarterly";
 export type MockPaymentMethod = "cash" | "card" | "link" | "mixed" | "transfer";
@@ -104,6 +111,8 @@ export interface MockHistoryEntry {
   at: string;
   actor: string;
   event: string;
+  /** Lo que había y lo que quedó, sin formato. */
+  change?: { from: string; to: string };
 }
 
 export interface MockPayment {
@@ -154,8 +163,14 @@ export interface MockRefund {
   /** A dónde volvió el dinero. */
   to: "cash" | "card" | "credit";
   reason: string;
+  /** El motivo elegido de la lista. */
+  reasonId?: string;
   at: string;
+  /** Quien la registró, con su sesión. */
   by: string;
+  /** Quien devolvió el dinero, si se eligió. */
+  givenBy?: { id: string; name: string };
+  reference?: string;
   /** Lo que se devolvió, línea por línea (los productos vuelven al inventario). */
   items?: { kind: "service" | "product" | "tip"; id: string; qty: number; amount: number }[];
   /** Lo que usó a su favor y se le devolvió con esta devolución (saldo, sesión, cortesía). Se devuelve una sola vez. */
@@ -193,6 +208,8 @@ export interface MockAppointment {
   clientId: string;
   barberId: string;
   requestedBarberId: string | null;
+  /** Se canceló con menos aviso del que pide la barbería. */
+  cancellationType?: "last_minute" | null;
   serviceIds: string[];
   products: { productId: string; qty: number }[];
   /** Inicio en ISO local (sin zona): la agenda es de la sucursal, no de UTC. */
@@ -207,7 +224,7 @@ export interface MockAppointment {
   notes: string | null;
   /** Fotos del corte que quiere el cliente (data URL), si las mandó al reservar en línea. */
   referencePhotos?: string[];
-  /** Precios cambiados al cobrar: por servicio (en el orden de `serviceIds`) y por producto (unitario). */
+  /** Precios cambiados en la cita o al cobrar: por servicio (en el orden de `serviceIds`) y por producto (unitario). */
   servicePrices?: (number | null)[];
   productPrices?: Record<string, number>;
   /** Lo descontado al cobrar (en dinero, antes de impuestos). */
@@ -222,6 +239,10 @@ export interface MockAppointment {
   utm?: MockUtm | null;
   /** Lo devuelto de esta cuenta. */
   refunds?: MockRefund[];
+  /** Los cobros con tarjeta que el datáfono rechazó: no entró dinero, pero el intento queda. */
+  failedPayments?: { at: string; amount: number; by: string }[];
+  /** Al cancelar se decidió no devolver lo pagado por adelantado. */
+  prepaidKept?: { amount: number; at: string; by: string } | null;
   /**
    * Cobros borrados (se cobró por error). El libro de pagos no borra: guarda lo que se había registrado y
    * le suma un contramovimiento con quién lo anuló y por qué.
@@ -234,12 +255,24 @@ export interface MockAppointment {
   /** Lo que ya se descontó del inventario por esta cita (al reservarla en línea o al cobrarla). */
   stockTaken?: { productId: string; qty: number }[];
   linkId?: string | null;
+  /** Para qué invitado del cliente es; sin él, para el titular. El nombre queda aunque el invitado se borre. */
+  guestId?: string | null;
+  guestName?: string | null;
   /** El anticipo pedido desde la cita, si se pidió. */
   depositRequest?: MockDepositRequest | null;
+  /** El token del recibo público, si alguien pidió su enlace. */
+  receiptToken?: string;
 }
 
 export type MockBlockCategory = "sick" | "vacation" | "holiday" | "lunch" | "meeting" | "business" | "personal";
-export type MockBlockRepeat = "none" | "daily" | "weekly" | "monthly";
+export type MockBlockRepeat = "none" | "daily" | "weekly" | "monthly" | "custom";
+
+export interface MockBlockDay {
+  /** 0 domingo … 6 sábado. */
+  weekday: number;
+  startTime: string;
+  endTime: string;
+}
 
 export interface MockTimeBlock {
   id: string;
@@ -252,6 +285,12 @@ export interface MockTimeBlock {
   startTime: string;
   endTime: string;
   description: string | null;
+  /** Repetición personalizada: qué días de la semana y a qué horas cada uno. */
+  days?: MockBlockDay[];
+  /** Días que se saltan: los que se cambiaron o quitaron sueltos. */
+  skipDates?: string[];
+  /** Se puede reservar en línea durante el bloqueo. */
+  allowBooking?: boolean;
   /** Pendiente de aprobar (lo puso un barbero con la aprobación encendida); sin él, aprobado. */
   status?: "pending";
   /** Quién lo pidió, si está pendiente. */
@@ -264,7 +303,7 @@ export interface MockWaitlistEntry {
   clientId: string;
   serviceId: string;
   barberId: string | null;
-  slots: { date: string; time: string }[];
+  slots: { date: string; window: "morning" | "afternoon" | "evening" | "any" }[];
   createdAt: string;
 }
 
@@ -279,6 +318,10 @@ export interface MockSale {
   paidAt: string;
   /** Quién vendió (una ficha del equipo): comisiona en su nómina. Sin él, la venta es de la barbería. */
   sellerId?: string | null;
+  /** Quién la registró; las ventas sembradas no lo traen. */
+  by?: string;
+  /** El token del recibo público, si alguien pidió su enlace. */
+  receiptToken?: string;
 }
 
 /* --------------------------------------------------------------- catalog */
@@ -402,7 +445,7 @@ export function seedClients(count = 44, seed = 11): MockClient[] {
     return {
       id: `cli_${String(index + 1).padStart(3, "0")}`,
       name,
-      phone: `+57 3${String(Math.floor(rand() * 90_000_000) + 10_000_000).padStart(8, "0")}`,
+      phone: `+57 30${String(Math.floor(rand() * 90_000_000) + 10_000_000).padStart(8, "0")}`,
       type,
       visits,
       cancellations: Math.floor(rand() * (type === "vip" ? 4 : 2)),
@@ -444,7 +487,7 @@ function seedMoreClients(from: number, taken: Set<string>, base: number, seed: n
     return {
       id: `cli_${String(index + 1).padStart(3, "0")}`,
       name,
-      phone: `+57 3${String(Math.floor(rand() * 90_000_000) + 10_000_000).padStart(8, "0")}`,
+      phone: `+57 30${String(Math.floor(rand() * 90_000_000) + 10_000_000).padStart(8, "0")}`,
       type,
       visits,
       cancellations: Math.floor(rand() * 2),
@@ -597,9 +640,11 @@ export function seedDay({ branchId, day, barbers, clients, now, blocks = [], res
         const startMinutes = cursor;
         const endMinutes = cursor + service.durationMin;
         for (const resource of resources) if (resource.serviceIds.includes(service.id)) taken.get(resource.id)?.push({ from: startMinutes, to: endMinutes });
-        const status = appointmentStatus({ isPast, isToday, nowMinutes, startMinutes, endMinutes, roll: rand() });
-        const walkIn = rand() < 0.12;
         const id = `apt_${day.replace(/-/g, "")}_${barber.id.replace("team-", "")}_${counter++}`;
+        const drawnStatus = appointmentStatus({ isPast, isToday, nowMinutes, startMinutes, endMinutes, roll: rand() });
+        // Unas pocas de las que no vinieron quedaron como «perdidas»: el estado existe en el servidor y hay que saber leerlo.
+        const status = drawnStatus === "no_show" && hashKey(`${id}:missed`) % MISSED_EVERY === 0 ? "missed" : drawnStatus;
+        const walkIn = rand() < 0.12;
         const createdAt = new Date(date.getTime() - Math.floor(rand() * 10 + 1) * 86_400_000).toISOString();
         const paidAt = new Date(`${day}T${clockOf(endMinutes)}:00`).toISOString();
         // Una de cada cinco citas se lleva además un producto. Sale del id, no del dado: la agenda sembrada no cambia.
@@ -628,6 +673,7 @@ export function seedDay({ branchId, day, barbers, clients, now, blocks = [], res
           start: localIso(day, clockOf(startMinutes)),
           durationMin: service.durationMin,
           status,
+          ...(status === "cancelled" && hashKey(`${id}:late`) % LATE_CANCEL_EVERY === 0 ? { cancellationType: "last_minute" as const } : {}),
           barberReady: status !== "scheduled",
           walkIn,
           source,
@@ -715,6 +761,10 @@ function chainVisits(appointments: readonly MockAppointment[]): MockAppointment[
   return result;
 }
 
+/** Una de cada tantas inasistencias viejas queda como «perdida», y una de cada tantas canceladas, a última hora. */
+const MISSED_EVERY = 4;
+const LATE_CANCEL_EVERY = 3;
+
 function appointmentStatus({ isPast, isToday, nowMinutes, startMinutes, endMinutes, roll }: { isPast: boolean; isToday: boolean; nowMinutes: number; startMinutes: number; endMinutes: number; roll: number }): MockAppointmentStatus {
   if (isPast) return roll < 0.06 ? "no_show" : roll < 0.12 ? "cancelled" : "paid";
   if (!isToday) return roll < 0.05 ? "cancelled" : "scheduled";
@@ -725,6 +775,25 @@ function appointmentStatus({ isPast, isToday, nowMinutes, startMinutes, endMinut
 }
 
 /** Un almuerzo diario por barbero y un par de bloqueos puntuales, para que se vean. */
+/** Quien espera hoy y mañana en la primera sede, para que la lista se vea con gente. */
+export function seedWaitlist(now = new Date()): MockWaitlistEntry[] {
+  const dayOf = (offset: number) => {
+    const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
+    return `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`;
+  };
+  const waiting = (id: string, hoursAgo: number, item: Pick<MockWaitlistEntry, "clientId" | "serviceId" | "barberId" | "slots">): MockWaitlistEntry => ({
+    id,
+    branchId: "ma",
+    ...item,
+    createdAt: new Date(now.getTime() - hoursAgo * 3_600_000).toISOString(),
+  });
+  return [
+    waiting("wl_seed_1", 3, { clientId: "cli_006", serviceId: "svc_fade", barberId: null, slots: [{ date: dayOf(0), window: "any" }] }),
+    waiting("wl_seed_2", 2, { clientId: "cli_011", serviceId: "svc_corte", barberId: "team-04", slots: [{ date: dayOf(0), window: "afternoon" }, { date: dayOf(1), window: "morning" }] }),
+    waiting("wl_seed_3", 26, { clientId: "cli_015", serviceId: "svc_barba", barberId: null, slots: [{ date: dayOf(1), window: "evening" }] }),
+  ];
+}
+
 export function seedBlocks(): MockTimeBlock[] {
   return [
     { id: "blk_lunch_andres", branchId: "ma", barberId: "team-04", category: "lunch", repeat: "daily", startDate: "2026-01-01", endDate: "2027-12-31", startTime: "13:00", endTime: "14:00", description: null },
@@ -736,10 +805,17 @@ export function seedBlocks(): MockTimeBlock[] {
 
 /** Si un bloqueo (con su repetición) cae en un día concreto. */
 export function blockAppliesOn(block: MockTimeBlock, day: string): boolean {
-  if (day < block.startDate || day > block.endDate) return false;
+  if (day < block.startDate || day > block.endDate || block.skipDates?.includes(day)) return false;
+  if (block.repeat === "custom") return block.days?.some((item) => item.weekday === new Date(`${day}T00:00:00`).getDay()) ?? false;
   if (block.repeat === "none" || block.repeat === "daily") return true;
   const target = new Date(`${day}T00:00:00`);
   const first = new Date(`${block.startDate}T00:00:00`);
   if (block.repeat === "weekly") return target.getDay() === first.getDay();
   return target.getDate() === first.getDate();
+}
+
+/** El bloqueo como cae ese día: el personalizado trae las horas de ese día de la semana. */
+export function blockOn(block: MockTimeBlock, day: string): MockTimeBlock {
+  const own = block.repeat === "custom" ? block.days?.find((item) => item.weekday === new Date(`${day}T00:00:00`).getDay()) : undefined;
+  return own ? { ...block, startTime: own.startTime, endTime: own.endTime } : block;
 }

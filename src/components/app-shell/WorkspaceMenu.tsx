@@ -1,5 +1,6 @@
 import * as React from "react";
-import { ArrowRight } from "@/icons/glyphs/ArrowRight";
+import { ChevronRight } from "@/icons/glyphs/ChevronRight";
+import { Settings } from "@/icons/glyphs/Settings";
 import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
@@ -56,15 +57,15 @@ export function WorkspaceMenu({
     <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
       <DropdownMenuContent side={side} align={align} sideOffset={8} className="max-h-[75vh] min-w-[280px] overflow-y-auto">
-        <div className="px-1.5 pb-2 pt-1">
+        <div className="px-2.5 pb-2 pt-1">
           <span className="block truncate text-sm font-bold text-text-primary">{productName}</span>
-          {tagline && <span className="block truncate text-[11px] text-text-muted">{tagline}</span>}
+          {tagline && <span className="block truncate text-caption text-text-muted">{tagline}</span>}
         </div>
 
         {extra && (
           <>
             <DropdownMenuSeparator />
-            <div className="flex flex-col gap-0.5 px-0.5 py-1">
+            <div className="flex flex-col gap-0.5">
               <CloseWorkspaceMenuContext.Provider value={close}>{extra}</CloseWorkspaceMenuContext.Provider>
             </div>
           </>
@@ -119,8 +120,9 @@ export function WorkspaceMenu({
                 onNavigate?.(all.id, all.path);
               }}
             >
-              <ArrowRight className="size-4 shrink-0 text-text-muted" />
+              <Settings className="size-4 shrink-0 text-text-muted" strokeWidth={2} />
               {all.label}
+              <ChevronRight className="ml-auto" />
             </DropdownMenuItem>
           </>
         )}

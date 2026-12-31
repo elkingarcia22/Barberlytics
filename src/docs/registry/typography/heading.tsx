@@ -159,6 +159,13 @@ export const headingEntry = defineEntry({
     { name: "truncate", type: "boolean", default: "false", description: "Una sola línea con elipsis." },
     { name: "...props", type: 'React.HTMLAttributes<HTMLHeadingElement>', description: "Atributos nativos del encabezado, incluido `className`." },
   ],
+  choose: {
+    when: ["Es el título de una página, una sección o una tarjeta."],
+    instead: [
+      { need: "Es texto que no titula nada", use: "text" },
+      { need: "Una pantalla necesita título, acciones y migas", use: "page-header" },
+    ],
+  },
   guidelines: {
     do: [
       "La página empieza en nivel 2; el nivel 1 es para portadas.",

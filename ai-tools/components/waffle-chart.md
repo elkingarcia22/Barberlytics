@@ -19,6 +19,15 @@ import { WaffleChart } from "@/components/charts"
 | `onFocusChange` | `(id \| null) => void` |  | Al pasar el ratón por una parte, o al salir. |
 | `onSelect` | `(id) => void` |  | Al tocar una parte. |
 
+## Cuándo usarlo
+
+- Se quiere que un porcentaje se entienda contando cuadritos.
+
+Es otra pieza si:
+
+- El espacio es poco → `distribution-bar`
+- Hay que leer cada cifra → `composition-donut`
+
 ## Guías
 
 - Sí: Úsalo para dos a cuatro partes de un total, con su leyenda al lado.

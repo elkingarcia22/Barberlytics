@@ -18,7 +18,7 @@ export function myPayColumns(t: Translate, payout: Payout): readonly TableColumn
     { id: "client", label: t("payroll.line.client") },
     { id: "service", label: t("payroll.line.service") },
     { id: "rule", label: t("payroll.line.rule") },
-    { id: "sale", label: t("payroll.line.sale") },
+    { id: "sale", label: t("payroll.line.base") },
     { id: "earned", label: t(payout === "rent" ? "payroll.column.deductions" : "payroll.line.commission") },
     { id: "tip", label: t("payroll.column.tips") },
   ];
@@ -46,12 +46,20 @@ export function myPayCells(t: Translate, payout: Payout, { formatMoney, formatDa
       ),
       cellClassName: "whitespace-nowrap text-text-secondary",
     },
-    sale: { head: t("payroll.line.sale"), headClassName: "text-right", cell: (row) => formatMoney(row.sale), cellClassName: money },
+    sale: { head: t("payroll.line.base"), headClassName: "text-right", cell: (row) => formatMoney(row.sale), cellClassName: money },
     earned: {
       head: t(payout === "rent" ? "payroll.column.deductions" : "payroll.line.commission"),
       headClassName: "text-right",
       cell: (row) => {
-        if (payout !== "rent") return formatMoney(row.commission);
+        if (payout !== "rent") {
+          if (row.extra <= 0) return formatMoney(row.commission);
+          return (
+            <>
+              {formatMoney(row.commission)}
+              <span className="block text-ui text-text-muted">{t("payroll.line.extra", { amount: formatMoney(row.extra) })}</span>
+            </>
+          );
+        }
         return row.deduction > 0 ? <span className="text-status-warning">−{formatMoney(row.deduction)}</span> : muted;
       },
       cellClassName: money,

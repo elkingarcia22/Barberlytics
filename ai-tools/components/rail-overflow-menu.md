@@ -28,6 +28,16 @@ import { RailOverflowMenu, type RailOverflowItem } from "@/components/action-rai
 | `blockedReason` | `string \| null` |  | Desactiva la fila y muestra el motivo como `title`. |
 | `subItems` | `readonly RailOverflowSubItem[]` |  | Sub-opciones; la fila abre otro popover en vez de ejecutar `onClick`. |
 
+## Cuándo usarlo
+
+- La barra flotante tiene más acciones de las que caben.
+
+Es otra pieza si:
+
+- El menú no está en la barra → `dropdown-menu`
+- Son las acciones de una fila → `row-actions-menu`
+- Son los ajustes de la barra → `rail-settings-menu`
+
 ## Guías
 
 - Sí: Pliega a partir de la sexta acción: cinco iconos aún se reconocen de un vistazo.

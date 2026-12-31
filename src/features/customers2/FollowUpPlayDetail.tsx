@@ -68,7 +68,7 @@ export function PlayDetail({ reason, rules, onPlay, onEscalation, onInclude }: P
         enter={enterTextOf(t, formatNumber, reason, escalation)}
         note={
           sampleDay !== null && (
-            <p className="text-xs text-text-muted" data-testid={`follow-up-enter-example-${reason}`}>
+            <p className="text-ui text-text-muted" data-testid={`follow-up-enter-example-${reason}`}>
               {t("book.fu.rulesModal.example", { count: SAMPLE_RHYTHM, label: t(REASON_KEYS[reason]).toLocaleLowerCase(), day: sampleDay })}
             </p>
           )

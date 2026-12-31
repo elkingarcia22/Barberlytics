@@ -7,6 +7,7 @@ import { fileFacts, FilePreview } from "~/vaho/upload";
 
 import { Carousel } from "./Carousel";
 import { ImageGrid } from "./ImageGrid";
+import { ImageGridList } from "./ImageGridList";
 import { PreviewCard } from "./PreviewCard";
 
 const ITEMS = [
@@ -40,6 +41,33 @@ describe("fotos y archivos", () => {
     await fireEvent.press(screen.getByLabelText("Barba. Foto 2 de 2"));
     expect(onSelectionChange).toHaveBeenLastCalledWith(["a", "b"]);
     expect(router.push).not.toHaveBeenCalled();
+  });
+
+  test("la rejilla pide la miniatura si la hay, y si no la foto", async () => {
+    await renderVaho(<ImageGrid items={[{ ...ITEMS[0], thumb: "https://example.com/a-400.jpg" }, ITEMS[1]]} />);
+    const uris = JSON.stringify(screen.toJSON());
+    expect(uris).toContain("a-400.jpg");
+    expect(uris).not.toContain("/a.jpg");
+    expect(uris).toContain("/b.jpg");
+  });
+
+  test("la pantalla de fotos no monta las 300, y marca igual que la rejilla", async () => {
+    const photos = Array.from({ length: 300 }, (_, index) => ({ id: String(index), src: `https://example.com/${index}.jpg`, alt: "Corte" }));
+    const onSelectionChange = jest.fn();
+    await renderVaho(<ImageGridList items={photos} selectedIds={["1"]} onSelectionChange={onSelectionChange} header={<Text>Trabajos</Text>} />);
+    expect(screen.getByText("Trabajos")).toBeTruthy();
+    const mounted = screen.getAllByRole("checkbox").length;
+    expect(mounted).toBeGreaterThan(0);
+    expect(mounted).toBeLessThan(100);
+    await fireEvent.press(screen.getByLabelText("Corte. Foto 1 de 300"));
+    expect(onSelectionChange).toHaveBeenLastCalledWith(["1", "0"]);
+  });
+
+  test("la pantalla de fotos dice si carga y si está vacía", async () => {
+    const view = await renderVaho(<ImageGridList items={[]} loading />);
+    expect(screen.getByLabelText("Cargando fotos")).toBeTruthy();
+    await view.rerender(<ImageGridList items={[]} />);
+    expect(screen.getByText("Todavía no hay fotos")).toBeTruthy();
   });
 
   test("el carrusel se ajusta con el lector y no pasa del final", async () => {

@@ -77,6 +77,14 @@ export const distributionBarEntry = defineEntry({
     { name: "legend", type: '"column" | "row"', default: '"column"', description: "La leyenda en columna, para tarjetas estrechas, o en fila cuando hay ancho." },
     { name: "ariaLabel", type: "string", description: "Cómo se anuncia la barra; por defecto, el título con cada tramo y su valor." },
   ],
+  choose: {
+    when: ["Un total se reparte en pocos tramos y el espacio es ancho y bajo."],
+    instead: [
+      { need: "Hay sitio para un anillo con el total en el centro", use: "composition-donut" },
+      { need: "Es el avance hacia una meta", use: "progress" },
+      { need: "No suman un total", use: "bar-list" },
+    ],
+  },
   guidelines: {
     do: [
       "Úsalo cuando los tramos tienen un orden natural (horas del día, pasos de un embudo, tallas).",

@@ -1,5 +1,7 @@
 import * as React from "react";
 import { SearchableSelect } from "@/components/forms";
+import { Button } from "@/components/ui/button";
+import { Split } from "@/icons/glyphs/Split";
 import type { ModelContext } from "../calendarModel";
 import type { Appointment } from "../types";
 import { AddMenu, type AddKind } from "./AddMenu";
@@ -21,6 +23,8 @@ interface BillProps {
   checkout: CheckoutController;
   appointment: Appointment;
   ctx: ModelContext;
+  /** Abre «Separar la cuenta». */
+  onSplit: () => void;
 }
 
 type PickKind = Extract<AddKind, "service" | "product" | "visit">;
@@ -28,7 +32,7 @@ type PickKind = Extract<AddKind, "service" | "product" | "visit">;
 /** Con qué monto empieza la tarjeta de regalo que se vende desde «Agregar». */
 const GIFT_SALE_START = 50;
 
-export function CheckoutBill({ checkout, appointment, ctx }: BillProps) {
+export function CheckoutBill({ checkout, appointment, ctx, onSplit }: BillProps) {
   const { t } = checkout;
   const [picking, setPicking] = React.useState<PickKind | null>(null);
 
@@ -64,7 +68,15 @@ export function CheckoutBill({ checkout, appointment, ctx }: BillProps) {
       {picker ? (
         <SearchableSelect defaultOpen value="" options={picker.options} placeholder={picker.placeholder} searchPlaceholder={picker.search} onValueChange={pick} onOpenChange={(open) => !open && setPicking(null)} />
       ) : (
-        <AddMenu checkout={checkout} onAdd={add} className="w-full border-dashed" />
+        <div className="flex flex-wrap gap-2">
+          <AddMenu checkout={checkout} onAdd={add} className="flex-1 border-dashed" />
+          {/* Cada cuenta se queda con un servicio: con uno solo no hay nada que separar. */}
+          {checkout.canSplit && (
+            <Button type="button" variant="outline" size="lg" className="flex-1" disabled={checkout.splitting} onClick={onSplit} data-testid="checkout-split">
+              <Split /> {t("calendar.checkout.split.title")}
+            </Button>
+          )}
+        </div>
       )}
     </div>
   );

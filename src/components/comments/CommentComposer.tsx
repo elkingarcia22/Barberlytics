@@ -1,4 +1,5 @@
 import * as React from "react"
+import { useT } from "@/i18n"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
@@ -32,7 +33,10 @@ export interface CommentComposerProps {
  * La caja para escribir un comentario o una respuesta. Enter envía,
  * Shift+Enter baja de línea y Esc cancela (si hay `onCancel`).
  */
-export function CommentComposer({ onSubmit, onCancel, placeholder, submitLabel = "Enviar", cancelLabel = "Cancelar", autoFocus, className }: CommentComposerProps) {
+export function CommentComposer({ onSubmit, onCancel, placeholder, submitLabel: submitLabelProp, cancelLabel: cancelLabelProp, autoFocus, className }: CommentComposerProps) {
+  const t = useT()
+  const submitLabel = submitLabelProp ?? t("common.send")
+  const cancelLabel = cancelLabelProp ?? t("common.cancel")
   const [body, setBody] = React.useState("")
   const trimmed = body.trim()
 

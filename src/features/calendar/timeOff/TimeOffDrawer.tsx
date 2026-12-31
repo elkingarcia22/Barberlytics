@@ -1,8 +1,8 @@
 import * as React from "react";
 import { format, parseISO } from "date-fns";
+import { ArrowLeft } from "@/icons/glyphs/ArrowLeft";
 import { CalendarX2 } from "@/icons/glyphs/CalendarX2";
 import { Palmtree } from "@/icons/glyphs/Palmtree";
-import { Plus } from "@/icons/glyphs/Plus";
 import { Stethoscope } from "@/icons/glyphs/Stethoscope";
 import { UserRound } from "@/icons/glyphs/UserRound";
 import { toast } from "sonner";
@@ -17,8 +17,8 @@ import { Chip } from "@/components/ai-interaction";
 import { SegmentedControl } from "@/components/selection";
 import { useCompactViewport } from "@/components/action-rail";
 import { Text } from "@/components/typography";
-import { TaskCard } from "@/components/blocks";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { IconTile } from "@/components/utility/IconTile";
 import { ABSENCE_KIND_KEYS, useAbsences, useRequestAbsence, type Absence, type AbsenceKind } from "@/features/team/workforce";
@@ -26,8 +26,9 @@ import { PersonAvatar } from "../calendarShared";
 import { findBarber, type ModelContext } from "../calendarModel";
 import { PanelQuestion, PanelSubpage } from "../appointmentPanel/bookingStyle";
 import { useBlocksQuery } from "../queries";
-import { BLOCK_CATEGORY_KEYS, type CalendarDay, type TimeBlock } from "../types";
+import { BLOCK_CATEGORY_KEYS, type BlockOccurrence, type CalendarDay, type TimeBlock } from "../types";
 import { daysOf, type TimeOffPreview } from "./timeOffModel";
+import { usePlacedPreview } from "./usePlacedPreview";
 import { BarberField } from "./BarberField";
 import { BlockForm } from "./BlockForm";
 import { AbsenceReview, BlockReview } from "./TimeOffReview";
@@ -36,13 +37,11 @@ import { TimeOffStatusBadge } from "./TimeOffStatusBadge";
 import { toastError } from "@/lib/query";
 
 /**
- * Las ausencias y los bloqueos del equipo en un panel junto a la agenda, con la
- * cara de «Crear cita»: la tarjeta teñida con lo que falta aprobar arriba;
- * filtros por estado y por tipo; un solo botón abajo para agregar; cada
- * fila abre su revisión (días, citas afectadas, el equipo esos días) con
- * aprobar o rechazar. Desde aquí también se agregan vacaciones, una incapacidad
- * o un permiso o se bloquea una franja, en una página propia del panel (la
- * lista se queda atrás); lo que se arma se marca en la agenda.
+ * Las ausencias y los bloqueos del equipo en un panel junto a la agenda, con
+ * un solo título y dos pestañas que no se van: «Lista» (lo pedido, con sus
+ * filtros, y la revisión de cada una) y «Agregar» (vacaciones, incapacidad,
+ * permiso o bloqueo). Lo elegido se abre debajo de las pestañas; no hay páginas
+ * dentro de páginas. Lo que se arma se marca en la agenda.
  */
 
 type AddKind = AbsenceKind | "block";
@@ -53,6 +52,10 @@ export interface TimeOffAdd {
   kind?: AddKind;
   barberId?: string | null;
   block?: TimeBlock;
+  /** De una serie, a qué días va el cambio. */
+  occurrence?: BlockOccurrence;
+  /** El hueco que se tocó: ahí empieza el bloqueo nuevo. */
+  start?: Date;
 }
 
 /** Con qué se abre el panel: la revisión de una ausencia o un bloqueo, o la página «Agregar». */
@@ -104,26 +107,13 @@ export function TimeOffDrawer({ open, onOpenChange, onBack, ctx, branchId, focus
   const canDecide = ctx.access?.canDecideTimeOff ?? true;
   // Abierta ya en «Agregar» (bloquear un rato): en pantalla chica es solo el formulario, y al terminar vuelve a la agenda.
   const formOnly = compact && adding !== null && adding === focus;
-  const [firstPreview, setFirstPreview] = React.useState<string | null>(null);
-  const [changed, setChanged] = React.useState(false);
-  const preview = React.useCallback(
-    (next: TimeOffPreview | null) => {
-      onPreview?.(next);
-      if (!next) return;
-      // Se compara con lo que venía puesto; el tipo solo no cuenta como cambio.
-      const placed = JSON.stringify({ ...next, label: null });
-      setFirstPreview((current) => current ?? placed);
-      if (firstPreview !== null && firstPreview !== placed) setChanged(true);
-    },
-    [onPreview, firstPreview]
-  );
+  const { preview, changed, markChanged, reset } = usePlacedPreview(onPreview);
   const finishAdding = () => (formOnly ? onOpenChange(false) : setAdding(null));
   // Lo que pidieron desde la agenda manda al abrir.
   const [lastFocus, setLastFocus] = React.useState(focus);
   if (focus !== lastFocus) {
     setLastFocus(focus);
-    setFirstPreview(null);
-    setChanged(false);
+    reset();
     setSelected(reviewOf(focus));
     setAdding(focus?.type === "add" ? focus : null);
   }
@@ -134,7 +124,6 @@ export function TimeOffDrawer({ open, onOpenChange, onBack, ctx, branchId, focus
   const shownAbsences = absences.filter((item) => (kind === "all" || kind === item.kind) && (status === "all" || item.status === status));
   const shownBlocks = kind === "all" || kind === "block" ? pendingBlocks.filter((block) => !block.id.startsWith("blk_abs_")) : [];
   const pendingCount = absences.filter((item) => item.status === "pending").length + (blocksQuery.data?.items ?? []).filter((block) => block.status === "pending").length;
-  const upcomingBlocks = (blocksQuery.data?.items ?? []).filter((block) => block.endDate >= today && !block.id.startsWith("blk_abs_")).length;
 
   // Mientras llegan ausencias y bloqueos, el panel no dice «no hay pendientes»: muestra su silueta.
   const listLoading = absencesQuery.isLoading || blocksQuery.isLoading;
@@ -144,88 +133,97 @@ export function TimeOffDrawer({ open, onOpenChange, onBack, ctx, branchId, focus
     return days.length === 1 ? format(days[0], "EEE d MMM", { locale: dateLocale }) : `${format(days[0], "EEE d MMM", { locale: dateLocale })} – ${format(days[days.length - 1], "EEE d MMM", { locale: dateLocale })} · ${t("calendar.timeOff.daysCount", { count: days.length })}`;
   };
 
+  const changeTab = (tab: string) => {
+    setSelected(null);
+    setAdding(tab === "add" ? { type: "add" } : null);
+  };
+
   const body = () => {
-    if (adding) {
-      return (
-        <PanelSubpage title={t(adding.block ? "calendar.block.editTitle" : compact ? "calendar.compact.addTimeOff" : "calendar.timeOff.addTitle")} onBack={() => setAdding(null)}>
-          <AddTimeOff key={adding.block?.id ?? `${adding.kind ?? ""}-${adding.barberId ?? ""}`} preset={adding} ctx={ctx} branchId={branchId} date={date} day={day} canBlock={canBlock} onDone={finishAdding} onPreview={preview} />
-        </PanelSubpage>
-      );
-    }
+    if (adding) return <AddTimeOff key={adding.block?.id ?? `${adding.kind ?? ""}-${adding.barberId ?? ""}`} preset={adding} ctx={ctx} branchId={branchId} date={date} day={day} canBlock={canBlock} onDone={finishAdding} onPreview={preview} />;
     if (selected?.type === "absence") {
       const absence = (absencesQuery.data?.items ?? []).find((item) => item.id === selected.id);
       if (absence)
         return (
-          <PanelSubpage title={t("calendar.timeOff.review")} onBack={() => setSelected(null)}>
+          <ReviewPage compact={compact} onBack={() => setSelected(null)}>
             <AbsenceReview absence={absence} absences={absencesQuery.data?.items ?? []} ctx={ctx} canDecide={canDecide} onOpenAppointment={onOpenAppointment} onShowInCalendar={onShowInCalendar && ((on) => onShowInCalendar({ type: "absence", id: absence.id }, on))} onDone={() => { setSelected(null); onDecided?.(); }} />
-          </PanelSubpage>
+          </ReviewPage>
         );
     }
     if (selected?.type === "block") {
       const block = (blocksQuery.data?.items ?? []).find((item) => item.id === selected.id);
       if (block)
         return (
-          <PanelSubpage title={t("calendar.timeOff.review")} onBack={() => setSelected(null)}>
+          <ReviewPage compact={compact} onBack={() => setSelected(null)}>
             <BlockReview block={block} ctx={ctx} canDecide={canDecide} onShowInCalendar={onShowInCalendar && (() => onShowInCalendar({ type: "block", id: block.id }, parseISO(block.startDate)))} onDone={() => { setSelected(null); onDecided?.(); }} />
-          </PanelSubpage>
+          </ReviewPage>
         );
     }
     return (
-      <div data-testid="time-off">
-        <TaskCard
-          testId="time-off-cards"
-          head={{
-            eyebrow: t("calendar.timeOff.title"),
-            title: pendingCount > 0 ? t("calendar.timeOff.headPending", { count: pendingCount }) : t("calendar.timeOff.headNone"),
-            lead: t("calendar.timeOff.headLead", { absences: absences.length, blocks: upcomingBlocks }),
-          }}
-          action={{ label: t("calendar.timeOff.addTitle"), icon: <Plus />, onClick: () => setAdding({ type: "add" }), testId: "time-off-add" }}
-        >
-          <PanelQuestion title={t("calendar.timeOff.show")}>
-            <div className="flex flex-col gap-2">
-              <SegmentedControl
-                fullWidth
-                size="sm"
-                value={status}
-                onChange={(value) => setStatus(value as Status)}
-                options={[
-                  { value: "pending", label: pendingCount > 0 ? `${t("calendar.timeOff.pending")} · ${pendingCount}` : t("calendar.timeOff.pending") },
-                  { value: "approved", label: t("calendar.timeOff.approvedShort") },
-                  { value: "all", label: t("calendar.timeOff.all") },
-                ]}
-              />
-              <div className="flex flex-wrap gap-1.5">
-                {KINDS.map((item) => (
-                  <Chip key={item} size="sm" label={item === "all" ? t("calendar.timeOff.all") : item === "block" ? t("calendar.timeOff.blocks") : t(ABSENCE_KIND_KEYS[item])} selected={kind === item} tone={kind === item ? "primary" : "default"} onClick={() => setKind(item)} />
-                ))}
-              </div>
-            </div>
-          </PanelQuestion>
-          {shownAbsences.length === 0 && shownBlocks.length === 0 ? (
-            <EmptyState icon="calendar" title={t(status === "pending" ? "calendar.timeOff.emptyPending" : "calendar.timeOff.empty")} description={t("calendar.timeOff.emptyHint")} />
-          ) : (
-            <PanelQuestion title={t("calendar.timeOff.listTitle", { count: shownAbsences.length + shownBlocks.length })}>
-              <ListItemGroup>
-                {shownAbsences.map((item) => (
-                  <AbsenceRow key={item.id} absence={item} ctx={ctx} range={range(item.startDate, item.endDate)} onOpen={() => setSelected({ type: "absence", id: item.id })} />
-                ))}
-                {shownBlocks.map((block) => (
-                  <BlockRow key={block.id} block={block} ctx={ctx} range={range(block.startDate, block.endDate)} onOpen={() => setSelected({ type: "block", id: block.id })} />
-                ))}
-              </ListItemGroup>
-            </PanelQuestion>
-          )}
-        </TaskCard>
+      <div className="flex flex-col gap-4" data-testid="time-off">
+        <div className="flex flex-col gap-3">
+          <SegmentedControl
+            fullWidth
+            size="sm"
+            ariaLabel={t("calendar.timeOff.show")}
+            value={status}
+            onChange={(value) => setStatus(value as Status)}
+            options={[
+              { value: "pending", label: t("calendar.timeOff.pending") },
+              { value: "approved", label: t("calendar.timeOff.approvedShort") },
+              { value: "all", label: t("calendar.timeOff.all") },
+            ]}
+          />
+          <div className="flex flex-wrap gap-1.5">
+            {KINDS.map((item) => (
+              <Chip key={item} size="sm" label={item === "all" ? t("calendar.timeOff.all") : item === "block" ? t("calendar.timeOff.blocks") : t(ABSENCE_KIND_KEYS[item])} selected={kind === item} tone={kind === item ? "primary" : "default"} onClick={() => setKind(item)} />
+            ))}
+          </div>
+        </div>
+        {shownAbsences.length === 0 && shownBlocks.length === 0 ? (
+          <EmptyState icon="calendar" title={t(status === "pending" ? "calendar.timeOff.emptyPending" : "calendar.timeOff.empty")} description={t("calendar.timeOff.emptyHint")} />
+        ) : (
+          <ListItemGroup records>
+            {shownAbsences.map((item) => (
+              <AbsenceRow key={item.id} absence={item} ctx={ctx} range={range(item.startDate, item.endDate)} onOpen={() => setSelected({ type: "absence", id: item.id })} />
+            ))}
+            {shownBlocks.map((block) => (
+              <BlockRow key={block.id} block={block} ctx={ctx} range={range(block.startDate, block.endDate)} onOpen={() => setSelected({ type: "block", id: block.id })} />
+            ))}
+          </ListItemGroup>
+        )}
       </div>
     );
   };
 
+  // Abierta desde la agenda solo para llenar el formulario, en pantalla chica no hay a dónde cambiar.
+  const tabs = !formOnly && !(compact && selected) && (
+    <Tabs value={adding ? "add" : "list"} onValueChange={changeTab}>
+      <TabsList variant="page" className="w-full">
+        <TabsTrigger value="list" className="flex-1">{pendingCount > 0 ? t("calendar.timeOff.tabListCount", { count: pendingCount }) : t("calendar.timeOff.tabList")}</TabsTrigger>
+        <TabsTrigger value="add" className="flex-1" data-testid="time-off-add">{t(adding?.block ? "calendar.timeOff.tabEdit" : "calendar.timeOff.add")}</TabsTrigger>
+      </TabsList>
+    </Tabs>
+  );
   return (
-    <AgendaWindow as={formOnly ? "form" : "page"} confirmDiscard={formOnly && changed} open={open} onOpenChange={(next) => (!next && onBack ? onBack() : onOpenChange(next))} size="lg" title={t("calendar.timeOff.title")} loading={listLoading && !adding}>
-      <div className="contents" onInput={() => setChanged(true)}>
+    <AgendaWindow tabs={tabs || undefined} as={formOnly ? "form" : "page"} confirmDiscard={formOnly && changed} open={open} onOpenChange={(next) => (!next && onBack ? onBack() : onOpenChange(next))} size="lg" title={t(!formOnly ? "calendar.timeOff.title" : adding?.block ? "calendar.block.editTitle" : "calendar.compact.addTimeOff")} loading={listLoading && !adding}>
+      <div className="flex flex-col gap-5" onInput={markChanged}>
         {body()}
       </div>
     </AgendaWindow>
+  );
+}
+
+/** La revisión de una solicitud: en pantalla chica, su propia pantalla; en escritorio, debajo de las pestañas. */
+function ReviewPage({ compact, onBack, children }: { compact: boolean; onBack: () => void; children: React.ReactNode }) {
+  const t = useAppT();
+  if (compact) return <PanelSubpage title={t("calendar.timeOff.review")} onBack={onBack}>{children}</PanelSubpage>;
+  return (
+    <div className="flex flex-col gap-3">
+      <Button type="button" variant="ghost" size="sm" className="-ml-2 self-start" onClick={onBack}>
+        <ArrowLeft /> {t("calendar.timeOff.backToList")}
+      </Button>
+      {children}
+    </div>
   );
 }
 
@@ -274,35 +272,20 @@ function BlockRow({ block, ctx, range, onOpen }: { block: TimeBlock; ctx: ModelC
  */
 function AddTimeOff({ preset, ctx, branchId, date, day, canBlock, onDone, onPreview }: { preset: TimeOffAdd; ctx: ModelContext; branchId: string; date: Date; day?: CalendarDay; canBlock: boolean; onDone: () => void; onPreview?: (preview: TimeOffPreview | null) => void }) {
   const t = useAppT();
-  const compact = useCompactViewport();
   const [kind, setKind] = React.useState<AddKind>(preset.block ? "block" : (preset.kind ?? "vacation"));
   const kinds: AddKind[] = ["vacation", "sick", "personal", ...(canBlock ? (["block"] as const) : [])];
   const ownId = ctx.access?.ownBarberId ?? null;
   const barberId = ownId ?? preset.barberId ?? null;
   return (
-    <TaskCard
-      testId="time-off-add-page"
-      head={{
-        eyebrow: t(preset.block ? "calendar.timeOff.editingEyebrow" : "calendar.timeOff.newEyebrow"),
-        title: kind === "block" ? t("calendar.timeOff.kindBlock") : t(ABSENCE_KIND_KEYS[kind]),
-        lead: t(kind === "block" ? "calendar.timeOff.leadBlock" : "calendar.timeOff.leadAbsence"),
-      }}
-    >
+    <div className="flex flex-col gap-5" data-testid="time-off-add-page">
       {/* Editando un bloqueo ya no se cambia de tipo. */}
-      {!preset.block && compact && (
-        <div role="group" aria-label={t("calendar.timeOff.what")} className="flex flex-wrap gap-2">
-          {kinds.map((item) => (
-            <Chip key={item} label={item === "block" ? t("calendar.timeOff.kindBlock") : t(ABSENCE_KIND_KEYS[item])} selected={kind === item} tone={kind === item ? "primary" : "default"} onClick={() => setKind(item)} />
-          ))}
-        </div>
-      )}
-      {!preset.block && !compact && <SegmentedControl fullWidth size="sm" value={kind} onChange={(value) => setKind(value as AddKind)} options={kinds.map((item) => ({ value: item, label: item === "block" ? t("calendar.timeOff.kindBlock") : t(ABSENCE_KIND_KEYS[item]) }))} ariaLabel={t("calendar.timeOff.what")} />}
+      {!preset.block && <SegmentedControl fullWidth size="sm" value={kind} onChange={(value) => setKind(value as AddKind)} options={kinds.map((item) => ({ value: item, label: item === "block" ? t("calendar.timeOff.kindBlock") : t(ABSENCE_KIND_KEYS[item]) }))} ariaLabel={t("calendar.timeOff.what")} />}
       {kind === "block" ? (
-        <BlockForm barbers={ctx.catalog.barbers} initialBarberId={barberId} date={date} day={day} ownOnly={Boolean(ownId)} block={preset.block ?? null} onDone={onDone} onPreview={onPreview} />
+        <BlockForm barbers={ctx.catalog.barbers} initialBarberId={barberId} date={date} day={day} ownOnly={Boolean(ownId)} block={preset.block ?? null} occurrence={preset.occurrence} start={preset.start} onDone={onDone} onPreview={onPreview} />
       ) : (
         <AbsenceForm ctx={ctx} branchId={branchId} kind={kind} initialMemberId={barberId} date={date} onDone={onDone} onPreview={onPreview} />
       )}
-    </TaskCard>
+    </div>
   );
 }
 
@@ -343,14 +326,12 @@ function AbsenceForm({ ctx, branchId, kind, initialMemberId, date, onDone, onPre
   const days = startKey ? daysOf(startKey, endKey).length : 0;
   return (
     <div className="flex flex-col gap-5" data-testid="time-off-absence-form">
-      <PanelQuestion title={t("calendar.timeOff.who")}>
-        <BarberField barbers={ctx.catalog.barbers} value={memberId} onChange={setMemberId} locked={!manages || Boolean(ownId)} lockedHint={t("calendar.timeOff.ownOnly")} testId="time-off-who" />
-      </PanelQuestion>
-      <PanelQuestion title={t("calendar.timeOff.when")} aside={days > 0 ? <Text size="xs" tone="muted" tabular>{t("calendar.timeOff.daysCount", { count: days })}</Text> : undefined}>
+      <BarberField barbers={ctx.catalog.barbers} value={memberId} onChange={setMemberId} locked={!manages || Boolean(ownId)} lockedHint={t("calendar.timeOff.ownOnly")} testId="time-off-who" />
+      <PanelQuestion title={t("calendar.timeOff.when")} aside={days > 0 ? <Text size="ui" tone="muted" tabular>{t("calendar.timeOff.daysCount", { count: days })}</Text> : undefined}>
         <DateRangePicker value={range ?? null} onChange={setRange} placeholder={t("calendar.timeOff.whenPlaceholder")} />
       </PanelQuestion>
       <Input value={note} onChange={(event) => setNote(event.target.value)} placeholder={t("calendar.timeOff.note")} aria-label={t("calendar.timeOff.note")} />
-      <Text size="xs" tone="muted">
+      <Text size="ui" tone="muted">
         {t(manages ? "calendar.timeOff.addHintManager" : "calendar.timeOff.addHint")}
       </Text>
       <PanelFooter>

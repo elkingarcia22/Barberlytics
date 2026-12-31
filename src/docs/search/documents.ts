@@ -9,11 +9,13 @@ import { GUIDE_PAGES, GUIDE_SECTIONS } from "../guidePages";
 import { FOUNDATION_NOTES, FULLY_MOBILE_PAGES, GUIDE_NOTES, MOBILE_SECTION_ID, type PageMobileNotes } from "../mobileNotes";
 import { GESTURES } from "../pages/gestures/gesturesData";
 import { VOICES } from "../pages/voice/voiceData";
-import { ALL_ENTRIES, DOC_GROUPS, entriesByGroup } from "../registry";
+import { piecesOfGroup } from "../componentFilter";
+import { ALL_ENTRIES, DOC_GROUPS, entriesByGroup, findGroup } from "../registry";
 import type { DocsRoute } from "../router";
 import { KNOWN_ANSWERS } from "./answers";
+import { ENGLISH_ANSWERS } from "./englishAnswers";
 import { PAGE_KEYWORDS, type Facet } from "./concepts";
-import { MOBILE_ONLY_GROUP, MOBILE_ONLY_PIECES, asEntry } from "../mobileOnly";
+import { APP_ONLY_LABEL, MOBILE_ONLY_PIECES, asEntry } from "../mobileOnly";
 import { RETIRED } from "../changes/changes";
 import { componentDocs } from "./componentDocuments";
 import pageSections from "./pageSections.json";
@@ -32,6 +34,10 @@ export interface DocsDoc extends TextDoc {
   /** Las frases entre las que se elige la que se enseña. */
   passages: readonly string[];
   mobile?: boolean;
+  /** «Para eso, X»: la pieza que recomienda, distinta de la ficha donde está escrito. */
+  recommends?: string;
+  /** Lo que se copia desde la respuesta. */
+  code?: string;
 }
 
 interface PageInfo {
@@ -98,8 +104,12 @@ const gestureDocs = (): DocsDoc[] =>
     };
   });
 
-const answerDocs = (): DocsDoc[] =>
-  KNOWN_ANSWERS.map((item) => ({ id: `answer:${item.id}`, area: "respuestas", facet: "respuesta", title: item.question, keywords: item.also, body: item.answer, path: [], page: `answer:${item.id}`, route: item.route, passages: [item.answer], mobile: item.mobile }));
+/** Las respuestas escritas, en ese idioma. */
+export const answerDocs = (locale: LocaleId): DocsDoc[] =>
+  KNOWN_ANSWERS.map((item) => {
+    const { question, answer, also } = locale === "en" ? { also: "", ...(ENGLISH_ANSWERS[item.id] ?? item) } : item;
+    return { id: `answer:${item.id}`, area: "respuestas", facet: "respuesta", title: question, keywords: locale === "en" ? `${also} ${item.also}` : also, body: answer, path: [], page: `answer:${item.id}`, route: item.route, passages: [answer], mobile: item.mobile, code: item.code };
+  });
 
 /** A qué fundamento pertenece un token, por cómo empieza su nombre. */
 const TOKEN_PAGES: readonly [RegExp, string][] = [
@@ -142,9 +152,15 @@ const retiredDocs = (): DocsDoc[] =>
 /** Las familias del menú: se abren en su primera ficha. */
 const familyDocs = (tr: (value: Localized) => string): DocsDoc[] =>
   DOC_GROUPS.filter((group) => entriesByGroup(group.id).length > 0).map((group): DocsDoc => {
-    const names = entriesByGroup(group.id).map((entry) => entry.name).join(", ");
+    const names = piecesOfGroup(group.id).map((entry) => entry.name).join(", ");
     return { id: `group:${group.id}`, area: "componentes", facet: "pagina", title: tr(group.label), keywords: `familia ${group.id}`, body: tr(group.description), path: ["Familia"], page: `group:${group.id}`, route: { kind: "group", id: group.id }, passages: [`${tr(group.description)} ${names}.`], weight: 0.9 };
   });
+
+/** La familia de una pieza que solo tiene la app, dicho también que la web no la tiene. */
+const familyOfAppOnly = (group: string): Localized => {
+  const label = (locale: LocaleId) => `${resolveLocalized(findGroup(group)?.label ?? group, locale)} · ${resolveLocalized(APP_ONLY_LABEL, locale)}`;
+  return { es: label("es"), en: label("en") };
+};
 
 /** El ejemplo completo de las piezas que solo tiene la app. */
 const mobileOnlyExamples = (): DocsDoc[] =>
@@ -156,12 +172,12 @@ export function buildDocsDocuments(locale: LocaleId = SOURCE_LOCALE): DocsDoc[] 
   const foundations = tr({ es: "Fundamentos", en: "Foundations" });
   const guideParent = (section: string) => tr(GUIDE_SECTIONS.find((item) => item.id === section)?.label ?? "Guías");
   return [
-    ...answerDocs(),
+    ...answerDocs(locale),
     ...FOUNDATION_PAGES.flatMap((page) => [...pageDocs("foundation", page, foundations, "fundamentos", tr), ...(FOUNDATION_NOTES[page.id] ? noteDocs("foundation", page, FOUNDATION_NOTES[page.id], tr) : [])]),
     ...GUIDE_PAGES.flatMap((page) => [...pageDocs("guide", page, guideParent(page.section), "guias", tr), ...(GUIDE_NOTES[page.id] ? noteDocs("guide", page, GUIDE_NOTES[page.id], tr) : [])]),
     ...gestureDocs(),
     ...ALL_ENTRIES.flatMap((entry) => componentDocs(entry, tr)),
-    ...MOBILE_ONLY_PIECES.flatMap((piece) => componentDocs(asEntry(piece), tr, MOBILE_ONLY_GROUP.label)),
+    ...MOBILE_ONLY_PIECES.flatMap((piece) => componentDocs(asEntry(piece), tr, familyOfAppOnly(piece.group))),
     ...mobileOnlyExamples(),
     ...familyDocs(tr),
     ...tokenDocs(),

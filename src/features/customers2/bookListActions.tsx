@@ -53,7 +53,7 @@ export function bookListActions(t: (key: AppMessageKey) => string, on: BookListH
     { id: "book", label: t("book.action.book"), icon: <CalendarPlus className="size-5" strokeWidth={2} />, scope: ["single"], blockedReason: blocked ? t("customers.action.bookBlocked") : null, onSelect: on.book },
     Boolean(on.whatsapp) && { id: "whatsapp", label: t("customers.action.whatsapp"), icon: <MessageCircle className="size-5" strokeWidth={2} />, scope: ["single", "bulk"], countInLabel: true, onSelect: on.whatsapp },
     Boolean(on.tag) && { id: "tag", label: t("customers.action.tag"), icon: <Tag className="size-5" strokeWidth={2} />, scope: ["single", "bulk"], countInLabel: true, onSelect: on.tag },
-    { id: "note", label: t("customers.action.note"), icon: <NotebookPen className="size-5" strokeWidth={2} />, scope: ["single"], onSelect: on.note },
+    perms.canCreateNotes && { id: "note", label: t("customers.action.note"), icon: <NotebookPen className="size-5" strokeWidth={2} />, scope: ["single"], onSelect: on.note },
     perms.canEdit &&
       (blocked
         ? { id: "unblock", label: t("customers.action.unblock"), icon: <ShieldCheck className="size-5" strokeWidth={2} />, scope: ["single"], onSelect: on.block }

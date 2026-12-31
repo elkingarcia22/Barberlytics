@@ -6,12 +6,14 @@ export { TimeSlotPicker, type TimeSlotPickerProps } from "./TimeSlotPicker";
 export { DayStrip, type DayStripProps } from "./DayStrip";
 export { TimeSlotGroups, type TimeSlotGroupsProps, type TimeSlotGroup, type TimeSlotOption } from "./TimeSlotGroups";
 export { ShiftWeekGrid, type ShiftWeekGridProps } from "./ShiftWeekGrid";
-export { useScheduleDrag, type DragPreview, type DragMode } from "./useScheduleDrag";
+export { useScheduleDrag, type DragPreview, type DragMode, type ScheduleDropIn } from "./useScheduleDrag";
+export { useScheduleCarry, ScheduleCarryGhost, type Carrying } from "./useScheduleCarry";
 export type {
   ScheduleResource,
   ScheduleResourceAlert,
   ScheduleEvent,
   ScheduleEventKind,
+  ScheduleColor,
   ScheduleTone,
   ScheduleFill,
   ScheduleEventAction,
@@ -37,6 +39,8 @@ export {
   workingMinutes,
   earliestWorkingMinute,
   eventMinutes,
+  eventSpan,
+  hoursWithBlocks,
   eventsForResource,
   rangesOverlap,
   occupiesSlot,
@@ -57,5 +61,6 @@ export {
   scheduleColorClass,
   type ScheduleDensity,
 } from "./scheduleUtils";
+export { scheduleColorHex, scheduleColorProps } from "./scheduleColors";
 export * from "./ScheduleSkeletons";
 export * from "./ShiftWeekCompact";

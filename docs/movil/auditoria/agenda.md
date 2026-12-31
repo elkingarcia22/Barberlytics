@@ -8,6 +8,8 @@ Decisiones tomadas aquí, para no volver a discutirlas:
 
 - **Un día y una persona a la vez.** En el teléfono la rejilla enseña una sola columna. Sin nadie elegido, la primera que
   trabaja. Todo el equipo junto se ve en «Lista del día», «Semana» y «Mes». La tableta conserva las columnas.
+  **Cambió el 29 de diciembre de 2026:** abre en «Trabajando», con todos lado a lado; una cara deja a una sola persona. La
+  semana de una persona va por horas y «Lista del día» se llama «Agenda» y sigue con los días siguientes.
 - **Una fila de control: la fecha.** Debajo, la tira de personas. El barbero no la tiene; en ese sitio ve lo que gana hoy.
 - **Deslizar pasa de día, no de persona.** Antes, en la app, pasaba de persona. La fecha cambia mucho más que la persona, y la
   tira ya está a la vista. Las flechas hacen lo mismo.
@@ -64,5 +66,5 @@ Decisiones tomadas aquí, para no volver a discutirlas:
 | `ResourceDayGrid` con la letra al 130 % | Ver y atender | Las horas y el nombre acababan en «…» | La columna de horas crece con la letra y el horario baja de línea | hecho |
 | `DayStrip` en crear cita | Elegir el día | El primer día quedaba pegado al borde | `inset`: cae en el margen de 16 | hecho |
 | «Hora de fin» (`agenda.spec.ts`) | Elegir una hora | La prueba buscaba «1:30 p. m.» sin exigir el texto exacto y tocaba «11:30 p. m.»: después no quedaban horas | La pantalla está bien. `movil-campos` ya lo corrigió en la prueba, en `main` | hecho |
-| Semana, mes, buscar una cita y ajustes | Se usan alguna vez al día | No existen en la app | Nada | pendiente: son pantallas nuevas, no un arreglo de esta |
-| Ausencias, lista de espera y panel del día | Aprobar o avisar | No existen en la app | Nada | pendiente: son pantallas nuevas |
+| Semana, mes, buscar una cita y ajustes | Se usan alguna vez al día | No existen en la app | Nada | hecho (24 dic): ya existen en la app (`docs/movil/README.md`, fila 6) |
+| Ausencias, lista de espera y panel del día | Aprobar o avisar | No existen en la app | Nada | hecho (24 dic): ya existen en la app |

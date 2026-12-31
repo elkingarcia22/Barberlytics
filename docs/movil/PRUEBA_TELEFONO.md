@@ -12,8 +12,20 @@ El teléfono y el computador van en la misma red wifi.
    Android, desde Expo Go. Si dice que la versión no es compatible, la de Android está en https://expo.dev/go.
 4. Entra con el celular 3001234567 y el código 246810.
 
-Con Expo Go se mira casi todo. **La voz, los avisos, Face ID, los widgets y los atajos del icono piden la app instalada**:
-`npx expo run:ios --device` (con Xcode abierto una vez y su licencia aceptada) o `npx expo run:android` (con Android Studio).
+Con Expo Go se mira casi todo. **Los avisos, Face ID, los widgets y los atajos del icono piden la app instalada.**
+
+## Instalarla en un iPhone
+
+Una vez en el computador: Xcode con el simulador de iOS descargado (Xcode › Settings › Components) y CocoaPods.
+
+1. En Xcode › Settings › Accounts, entra con tu cuenta de Apple. La gratuita sirve; la app dura 7 días y se instala otra vez.
+2. Conecta el iPhone con el cable, toca «Confiar» y activa Ajustes › Privacidad y seguridad › Modo de desarrollador.
+3. Con el servidor de demo encendido: `cd apps/mobile && nvm use && npx expo run:ios --device`
+4. La primera vez, en el iPhone: Ajustes › General › VPN y gestión de dispositivos › tu cuenta › Confiar.
+
+En Android, con Android Studio: `npx expo run:android`. Esos comandos cambian dos líneas de `package.json`: no se guardan.
+
+## Con quién entrar
 
 | Rol | Celular |
 |---|---|
@@ -39,7 +51,8 @@ Con Expo Go se mira casi todo. **La voz, los avisos, Face ID, los widgets y los 
 
 ## Segunda vuelta: con la app instalada
 
-- [ ] **Clipper.** Pedir el micrófono, hablarle, oírlo e interrumpirlo. Que entre una llamada en medio.
+- [ ] **Comentarios.** Guardar uno con captura y otro con video, cerrar la app y ver en «Más» que siguen los dos.
+- [ ] **Clipper**, cuando esté conectado (hoy la app instalada no trae la voz ni pide el micrófono). Pedir el micrófono, hablarle, oírlo e interrumpirlo. Que entre una llamada en medio.
 - [ ] **Face ID o huella** al volver a la app, y el código si falla.
 - [ ] **Avisos.** Se piden al activarlos, llegan con la app cerrada y abren su pantalla.
 - [ ] **Widget, cita en curso y atajos del icono.**

@@ -58,7 +58,7 @@ export function HomeHero() {
             </span>
             <span aria-hidden className="home-name font-heading font-semibold lowercase text-text-primary">
               vaho
-              <span className="home-tagline font-body font-normal normal-case text-text-secondary">{VAHO_TAGLINE}</span>
+              <span className="home-tagline font-body font-normal normal-case text-text-primary dark:text-text-secondary">{VAHO_TAGLINE}</span>
             </span>
           </button>
         </h1>

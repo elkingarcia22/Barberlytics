@@ -3,6 +3,8 @@
  * semilla produce los mismos registros, así las pruebas E2E y las capturas
  * son reproducibles. Se reinicia al recargar la página.
  */
+import { emptyAccounts, type MockAccountsState } from "./auth/accountState";
+import { emptySalesImport, type MockSalesImportState } from "./transactions/importedSales";
 import { seededRandom } from "./random";
 import { ACCOUNT_PHOTOS, userPhoto, TEAM_PHOTOS } from "./media";
 import { emptyCustomers, type MockCustomersState } from "./customers/seed";
@@ -15,7 +17,7 @@ import { emptyRegister, type MockRegisterState } from "./register/state";
 import { emptyInventory, type MockInventoryState } from "./inventory/state";
 import { emptyFrontDesk, type MockFrontDeskState } from "./frontDesk/state";
 import { emptyBooking, type MockBookingState } from "./booking/state";
-import { seedBlocks, seedClients, type MockAppointment, type MockClient, type MockSale, type MockTimeBlock, type MockWaitlistEntry } from "./calendar/seed";
+import { seedBlocks, seedClients, seedWaitlist, type MockAppointment, type MockClient, type MockSale, type MockTimeBlock, type MockWaitlistEntry } from "./calendar/seed";
 import { withBarberPrices } from "./team/pricing";
 import type { MockClosure, MockHolidayClosed, MockScheduleChange, MockSchedulePlan, MockScheduleTemplate } from "./team/scheduleModel";
 import { LEVELS, seedOrders, seedOverrides, seedTeam, seedTemplates, type MockBranchOrder, type MockLevel, type MockScheduleOverride, type MockTeamMember, type MockAbsence } from "./team/seed";
@@ -45,7 +47,7 @@ export interface MockAccount {
   email: string;
   /** Cuentas externas vinculadas: entrar con Google o con Outlook cae aquí. */
   providers: readonly MockAuthProvider[];
-  user: { id: string; name: string; phone: string; email: string; role: MockUserRole; avatarUrl: string | null; teamRole: MockTeamRole; memberId: string };
+  user: { id: string; name: string; phone: string; email: string; role: MockUserRole; avatarUrl: string | null; teamRole: MockTeamRole; memberId: string; profiles?: readonly MockTeamRole[]; language?: string; offersClientImport?: boolean };
 }
 
 /** El rol en la barbería y la ficha de equipo de quien entra: con ellos el servidor recorta lo que ve. */
@@ -153,7 +155,7 @@ const emptyCalendar = (): MockCalendarState => ({
   clients: seedClients(),
   appointments: [],
   blocks: seedBlocks(),
-  waitlist: [],
+  waitlist: seedWaitlist(),
   sales: [],
   seededDays: [],
 });
@@ -161,6 +163,8 @@ const emptyCalendar = (): MockCalendarState => ({
 /** El equipo: las personas con su ficha, los niveles, el orden por sucursal y las excepciones de horario. */
 export interface MockTeamState {
   members: MockTeamMember[];
+  /** Los permisos que la barbería cambió por rol; sin ellos, los de fábrica. */
+  rolePermissions?: Partial<Record<MockTeamRole, MockTeamMember["permissions"]>>;
   levels: MockLevel[];
   orders: MockBranchOrder[];
   overrides: MockScheduleOverride[];
@@ -260,6 +264,8 @@ export interface MockDb {
   goals: MockGoal[];
   /** Los dispositivos desde los que entró cada cuenta y los avisos de seguridad (nuevo dispositivo). */
   security: MockSecurityState;
+  /** Lo que cada cuenta guarda para sí: idioma, calendario externo, perfil, contraseña de recepción. */
+  accounts: MockAccountsState;
   /** Las cuentas que se crearon con el registro (además de las de la demo). */
   signups: MockAccount[];
   /** La configuración: un documento por ajuste y las listas (sucursales, cierres, impuestos, datáfonos). */
@@ -273,6 +279,8 @@ export interface MockDb {
   /** Existencias por sucursal y sus movimientos. */
   inventory: MockInventoryState;
   frontDesk: MockFrontDeskState;
+  /** Las ventas traídas de otro sistema y sus importaciones. */
+  salesImport: MockSalesImportState;
   /** Los avisos que cada cuenta ya leyó: `cuenta:aviso`. */
   notificationsRead: string[];
   /** token de «Mis citas» → id de cliente. Solo en memoria. */
@@ -302,7 +310,7 @@ export interface MockDb {
 
 const STORAGE_KEY = "thema.mock.db";
 /** Sube cuando cambia la semilla (equipo, catálogo…): lo guardado con otra versión se descarta. */
-const SCHEMA_VERSION = 43;
+const SCHEMA_VERSION = 48;
 
 interface PersistedDb {
   version?: number;
@@ -320,6 +328,7 @@ interface PersistedDb {
   suppliers?: MockSupplier[];
   goals?: MockGoal[];
   security?: MockSecurityState;
+  accounts?: MockAccountsState;
   signups?: MockAccount[];
   settings?: MockSettingsState;
   booking?: MockBookingState;
@@ -327,6 +336,7 @@ interface PersistedDb {
   register?: MockRegisterState;
   inventory?: MockInventoryState;
   frontDesk?: MockFrontDeskState;
+  salesImport?: MockSalesImportState;
   notificationsRead?: string[];
   backupEmails?: Record<string, string>;
 }
@@ -369,7 +379,7 @@ export function createDb(): MockDb {
     try {
       storage()?.setItem(
         STORAGE_KEY,
-        JSON.stringify({ version: SCHEMA_VERSION, users: db.users, sessions: [...db.sessions.entries()], branding: db.branding, calendar: db.calendar, team: db.team, customers: db.customers, services: db.services, products: db.products, expenses: db.expenses, expenseCategories: db.expenseCategories, expensePayments: db.expensePayments, suppliers: db.suppliers, goals: db.goals, security: db.security, signups: db.signups, settings: db.settings, booking: db.booking, payroll: db.payroll, register: db.register, inventory: db.inventory, frontDesk: db.frontDesk, notificationsRead: db.notificationsRead, backupEmails: db.backupEmails } satisfies PersistedDb)
+        JSON.stringify({ version: SCHEMA_VERSION, users: db.users, sessions: [...db.sessions.entries()], branding: db.branding, calendar: db.calendar, team: db.team, customers: db.customers, services: db.services, products: db.products, expenses: db.expenses, expenseCategories: db.expenseCategories, expensePayments: db.expensePayments, suppliers: db.suppliers, goals: db.goals, security: db.security, accounts: db.accounts, signups: db.signups, settings: db.settings, booking: db.booking, payroll: db.payroll, register: db.register, inventory: db.inventory, frontDesk: db.frontDesk, salesImport: db.salesImport, notificationsRead: db.notificationsRead, backupEmails: db.backupEmails } satisfies PersistedDb)
       );
     } catch {
       /* sin almacenamiento: el estado vive solo en memoria */
@@ -402,6 +412,7 @@ export function createDb(): MockDb {
     suppliers: saved?.suppliers ?? seedSuppliers(expenses),
     goals: saved?.goals ?? [],
     security: saved?.security ?? { devices: {}, events: [] },
+    accounts: saved?.accounts ?? emptyAccounts(),
     signups: saved?.signups ?? [],
     settings: saved?.settings ? upgradeSettings(saved.settings) : seedSettings(),
     booking: saved?.booking ?? emptyBooking(),
@@ -409,6 +420,7 @@ export function createDb(): MockDb {
     register: saved?.register ?? emptyRegister(),
     inventory: saved?.inventory ?? emptyInventory(),
     frontDesk: saved?.frontDesk ?? emptyFrontDesk(),
+    salesImport: saved?.salesImport ?? emptySalesImport(),
     notificationsRead: saved?.notificationsRead ?? [],
     bookingSessions: new Map(),
     sessions: new Map(saved?.sessions ?? []),
@@ -443,6 +455,7 @@ export function createDb(): MockDb {
       db.suppliers = seedSuppliers(db.expenses);
       db.goals = [];
       db.security = { devices: {}, events: [] };
+      db.accounts = emptyAccounts();
       db.signups = [];
       db.settings = seedSettings();
       db.booking = emptyBooking();
@@ -450,6 +463,7 @@ export function createDb(): MockDb {
       db.register = emptyRegister();
       db.inventory = emptyInventory();
       db.frontDesk = emptyFrontDesk();
+      db.salesImport = emptySalesImport();
       db.notificationsRead = [];
       db.bookingSessions.clear();
       db.sessions.clear();
@@ -475,8 +489,14 @@ export function createDb(): MockDb {
 
 export const db = createDb();
 
+/** Si cambió de celular desde su enlace, entra con el nuevo y el viejo deja de servir. */
+const withPhone = (account: MockAccount): MockAccount => {
+  const phone = db.accounts.byId[account.id]?.phone;
+  return phone ? { ...account, phone, user: { ...account.user, phone } } : account;
+};
+
 /** Las cuentas de la demo y las que se crearon con el registro. */
-export const allAccounts = (): readonly MockAccount[] => [...ACCOUNTS, ...db.signups];
+export const allAccounts = (): readonly MockAccount[] => [...ACCOUNTS, ...db.signups].map(withPhone);
 
 /** La cuenta con ese id (de la demo o del registro). */
 export const accountById = (id: string | null | undefined): MockAccount | undefined => (id ? allAccounts().find((item) => item.id === id) : undefined);

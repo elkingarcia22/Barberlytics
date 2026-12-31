@@ -292,7 +292,7 @@ export const BLOCKS_PARTS = defineScenes({
         lead: "De arriba abajo: dónde estás, qué se hace aquí y qué más hay. Sin migas: se vuelve con «Atrás».",
         parts: [
           { mark: "El título, en la cabecera del sistema. En iPhone sale grande.", at: "Clientes" },
-          { mark: "La acción principal, a la vista, y las demás en el «⋯».", at: ["Crear cliente", "Más acciones"] },
+          { mark: "Lo que se hace aquí, a la derecha: la acción principal al final. Si hay más de una de las otras, van en «⋮».", at: ["Exportar", "Crear cliente"] },
           { mark: "Una línea que dice para qué sirve.", at: "Quién viene, quién falta y a quién llamar." },
           { mark: "Las pestañas: una por pantalla.", at: "css:[role=tablist]" },
           { mark: "La pantalla de esa pestaña.", at: "css:[data-testid=pantalla]" },
@@ -362,7 +362,7 @@ export const BLOCKS_PARTS = defineScenes({
           { mark: "La elegida, rellena.", at: "css:[role=radio][aria-checked=true]" },
           { mark: "Cuántos hay en cada una.", at: "6" },
         ],
-        render: () => <Live start="corte">{(value, setValue) => <FilterTiles label="Categorías" items={CATEGORIES} value={value} onChange={setValue} />}</Live>,
+        render: () => <Live start="corte">{(value, setValue) => <FilterTiles label="Categorías" items={CATEGORIES} value={value} onValueChange={setValue} />}</Live>,
       },
     },
   },
@@ -373,8 +373,8 @@ export const BLOCKS_PARTS = defineScenes({
         lead: "Una sola lista, sin columnas: la cabecera del sistema arriba y las filas debajo.",
         parts: [
           { mark: "El título de la pantalla.", at: "Clientes" },
-          { mark: "El menú de la pantalla. Con «Seleccionar» salen las casillas y, abajo, la barra con lo que se puede hacer.", at: "Más acciones" },
-          { mark: "El buscador. En el teléfono es el de la cabecera del sistema.", at: "css:input ^1" },
+          { mark: "«Seleccionar»: salen las casillas y, abajo, la barra con lo que se puede hacer.", at: "Seleccionar" },
+          { mark: "Buscar: abre su campo debajo, con el teclado listo.", at: "Buscar" },
           { mark: "Las vistas, encima de las filas.", at: "css:[role=radiogroup]" },
           { mark: "El total. La lista sigue al bajar: no hay páginas.", at: "4 clientes" },
           { mark: "Una fila. Tocarla abre su ficha y deslizarla enseña sus acciones.", at: "Carlos Pérez, 300 123 4567 · hace 6 días" },
@@ -382,7 +382,7 @@ export const BLOCKS_PARTS = defineScenes({
         render: () => (
           <>
             <Stack.Screen options={HEADER} />
-            <Live start="all">{(value, setValue) => <DataList title="Clientes" noun="cliente" rows={CLIENTS.filter((client) => value === "all" || client.risk)} getRowId={clientId} item={clientItem} searchBy={clientText} selectable actions={CLIENT_ACTIONS} summary="4 clientes" header={<FilterTiles label="Vistas" items={VIEWS} value={value} onChange={setValue} />} onRowPress={(client) => toast(`Abre la ficha de ${client.name}`)} />}</Live>
+            <Live start="all">{(value, setValue) => <DataList title="Clientes" noun="cliente" rows={CLIENTS.filter((client) => value === "all" || client.risk)} getRowId={clientId} item={clientItem} searchBy={clientText} selectable actions={CLIENT_ACTIONS} summary="4 clientes" header={<FilterTiles label="Vistas" items={VIEWS} value={value} onValueChange={setValue} />} onRowPress={(client) => toast(`Abre la ficha de ${client.name}`)} />}</Live>
           </>
         ),
       },
@@ -478,10 +478,10 @@ export const BLOCKS_PARTS = defineScenes({
             {(value, setValue) => (
               <View className="gap-section">
                 <View testID="campo">
-                  <PickerField field={{ eyebrow: "Barbero", value, round: true }} list={{ title: "¿Con quién?", options: BARBERS, value, onChange: (next) => setValue(String(next)) }} />
+                  <PickerField field={{ eyebrow: "Barbero", value, round: true }} list={{ title: "¿Con quién?", options: BARBERS, value, onValueChange: (next) => setValue(String(next)) }} />
                 </View>
                 <View testID="lista" className="h-64 overflow-hidden rounded-2xl border border-border/60">
-                  <SelectionScreen key={value} request={{ title: "Barbero", mode: "single", description: "¿Con quién?", options: BARBERS, value, onChange: (next) => setValue(String(next)) }} />
+                  <SelectionScreen key={value} request={{ title: "Barbero", mode: "single", description: "¿Con quién?", options: BARBERS, value, onValueChange: (next) => setValue(String(next)) }} />
                 </View>
               </View>
             )}

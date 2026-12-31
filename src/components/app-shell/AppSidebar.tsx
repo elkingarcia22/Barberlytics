@@ -11,6 +11,8 @@ import { PanelLeftClose } from "@/icons/glyphs/PanelLeftClose";
 import { Plus } from "@/icons/glyphs/Plus";
 import { X } from "@/icons/glyphs/X";
 import { cn } from "@/lib/utils";
+import { useCompactViewport } from "@/lib/viewport";
+import { useSwipeToClose } from "./useSwipeToClose";
 import { useT } from "@/i18n";
 import { cascadeContainer, cascadeItem } from "@/lib/cascadeAnimation";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -21,13 +23,36 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { AI_GRADIENT, type NavChild, type NavEntry, type NavRoot } from "./appShellData";
+import { type NavChild, type NavEntry, type NavRoot } from "./appShellData";
 import { useShellConfig } from "./shellConfig";
 import { SidebarIconRail } from "./SidebarIconRail";
 import { BrandSlot } from "./BrandSlot";
 import { WorkspaceMenu } from "./WorkspaceMenu";
 import { NewsMenu } from "./NewsMenu";
+import { ShellMenuRows } from "./ShellMenuRows";
 import type { ShellMode } from "./shellTypes";
+
+type RowBadge = Pick<NavChild, "badge" | "badgeIcon">;
+
+/**
+ * La marca del final de una fila. Con icono, su texto sale al pasar por él: en un menú angosto, escrito, cortaría los
+ * nombres. El icono solo se ve al pasar por la fila o llegar con el teclado; donde no hay cursor, siempre.
+ */
+function NavBadge({ badge, badgeIcon: Icon }: RowBadge) {
+  if (!badge) return null;
+  if (!Icon) return <span className="shrink-0 rounded-full bg-surface-muted px-1.5 text-micro font-semibold text-text-muted">{badge}</span>;
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <span data-nav-badge className="shrink-0 text-text-muted opacity-0 transition-opacity group-hover/row:opacity-100 group-focus-visible/row:opacity-100 [@media(hover:none)]:opacity-100">
+          <Icon className="size-3.5" />
+          <span className="sr-only">{badge}</span>
+        </span>
+      </TooltipTrigger>
+      <TooltipContent side="top">{badge}</TooltipContent>
+    </Tooltip>
+  );
+}
 
 interface DrillLevel {
   /** La sección de la que se entró, p. ej. "Dinero". */
@@ -126,12 +151,16 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
   const [localNodeId, setLocalNodeId] = React.useState(activeNavId ?? "objetivos");
   const currentNodeId = activeNavId ?? localNodeId;
 
-  React.useEffect(() => {
-    if (!activeNavId) return;
-    const opened = rootsHolding(navigation, activeNavId);
-    if (opened.length === 0) return;
-    setOpenSections((sections) => ({ ...sections, ...Object.fromEntries(opened.map((id) => [id, true])) }));
-  }, [activeNavId, navigation]);
+  // Al ir a otra pantalla se abre la sección que la contiene, sin cerrar las demás. Una vez por pantalla: si el árbol
+  // cambia estando en la misma (un filtro, el idioma), lo que la persona cerró sigue cerrado.
+  const [openedFor, setOpenedFor] = React.useState(() => (rootsHolding(navigation, activeNavId).length > 0 ? activeNavId : undefined));
+  if (activeNavId && openedFor !== activeNavId) {
+    const holding = rootsHolding(navigation, activeNavId);
+    if (holding.length > 0) {
+      setOpenedFor(activeNavId);
+      setOpenSections((sections) => ({ ...sections, ...Object.fromEntries(holding.map((id) => [id, true])) }));
+    }
+  }
   const [drillStack, setDrillStack] = React.useState<readonly DrillLevel[]>([]);
   const [drillDirection, setDrillDirection] = React.useState<"forward" | "back">("forward");
   const t = useT();
@@ -141,9 +170,11 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
   const currentChatId = activeChatId === undefined ? localChatId : activeChatId;
 
   // Collapsing wipes the drill: the collapsed rail always shows the root icons.
-  React.useEffect(() => {
+  const [wasCollapsed, setWasCollapsed] = React.useState(collapsed);
+  if (wasCollapsed !== collapsed) {
+    setWasCollapsed(collapsed);
     if (collapsed) setDrillStack([]);
-  }, [collapsed]);
+  }
 
   const selectNode = (id: string) => {
     setLocalNodeId(id);
@@ -182,7 +213,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
   const renderRootLeaf = (item: NavRoot) => {
     const isCurrent = currentNodeId === item.id;
     const row = (
-      <button
+      <button type="button"
         key={item.id}
         onClick={() => selectNode(item.id)}
         aria-current={isCurrent ? "page" : undefined}
@@ -197,7 +228,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
         {item.badge && (
           <span
             className={cn(
-              "flex h-4 shrink-0 items-center rounded-full px-2 text-[10px] font-extrabold tracking-wide",
+              "flex h-4 shrink-0 items-center rounded-full px-2 text-micro font-extrabold tracking-wide",
               isCurrent ? "bg-primary text-primary-foreground" : "bg-surface-muted text-primary"
             )}
           >
@@ -222,12 +253,13 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
           // Un escalón por debajo en tamaño, pero a plena legibilidad: son los
           // destinos reales, y en gris de cuerpo competían con su propia
           // categoría en vez de colgar de ella.
-          "relative flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-[13px] font-medium text-text-primary transition-colors hover:bg-background pointer-coarse:min-h-11",
+          "group/row relative flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-ui font-medium text-text-primary transition-colors hover:bg-background pointer-coarse:min-h-11",
           isCurrent && "font-semibold text-primary hover:text-primary"
         )}
       >
         {isCurrent && <span className="absolute -left-[9px] bottom-0.5 top-0.5 w-0.5 rounded-full bg-primary" />}
         <span className="min-w-0 flex-1 truncate text-left">{child.label}</span>
+        <NavBadge badge={child.badge} badgeIcon={child.badgeIcon} />
         {hasChildren && <ChevronRight className="h-3 w-3 shrink-0 text-border-strong" strokeWidth={2.5} />}
       </motion.button>
     );
@@ -238,7 +270,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
     // La barra del hijo activo ya dice dónde estás, así que la cabecera no lo
     // repite; en el rail sí, porque ahí los hijos no se ven.
     const head = (
-      <button
+      <button type="button"
         onClick={() => setOpenSections((sections) => ({ ...sections, [item.id]: !isOpen }))}
         aria-expanded={isOpen}
         className={cn(
@@ -254,12 +286,12 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
         />
         <span className="min-w-0 flex-1 truncate text-left">{item.label}</span>
         {item.badge && (
-          <span className="flex h-4 shrink-0 items-center rounded-full bg-surface-muted px-2 text-[10px] font-extrabold tracking-wide text-primary">
+          <span className="flex h-4 shrink-0 items-center rounded-full bg-surface-muted px-2 text-micro font-extrabold tracking-wide text-primary">
             {item.badge}
           </span>
         )}
         <ChevronDown
-          className={cn("h-3 w-3 shrink-0 text-text-muted transition-transform duration-200", isOpen && "rotate-180")}
+          className={cn("h-3 w-3 shrink-0 text-text-muted transition-transform duration-moderate", isOpen && "rotate-180")}
           strokeWidth={2.5}
         />
       </button>
@@ -270,13 +302,13 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
         {head}
         <div
             className={cn(
-              "grid transition-[grid-template-rows,margin-top,margin-bottom] duration-200 ease-out",
+              "grid transition-[grid-template-rows,margin-top,margin-bottom] duration-moderate ease-out",
               // Abierto, el grupo se separa del siguiente ítem: el aire de
               // abajo es lo que lo cierra como bloque.
               isOpen ? "mb-2 mt-1 grid-rows-[1fr]" : "grid-rows-[0fr]"
             )}
           >
-            <div className="min-h-0 overflow-hidden">
+            <div inert={!isOpen} className="min-h-0 overflow-hidden">
               {/* Rows stay mounted across open/close (the grid-rows above does
                   the height animation), so the cascade re-triggers off isOpen
                   rather than mount — otherwise it would only ever play once. */}
@@ -296,6 +328,19 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
 
   const drillLevel = drillStack[drillStack.length - 1];
 
+  // El rail y el panel están siempre montados; el que no se ve queda inerte para que el Tab no pase por él.
+  const isCompact = useCompactViewport();
+  const railRef = React.useRef<HTMLDivElement>(null);
+  const panelRef = React.useRef<HTMLElement>(null);
+  useSwipeToClose(panelRef, isCompact && mobileOpen, onCloseMobile);
+  // Plegar o desplegar con el teclado deja inerte el botón pulsado: el foco pasa a su pareja en la otra capa.
+  React.useLayoutEffect(() => {
+    const [hidden, shown] = collapsed ? [panelRef.current, railRef.current] : [railRef.current, panelRef.current];
+    const active = document.activeElement;
+    if (!active || !hidden?.contains(active) || !active.matches(":focus-visible")) return;
+    shown?.querySelector<HTMLElement>("[data-sidebar-toggle]")?.focus({ preventScroll: true });
+  }, [collapsed]);
+
   return (
     /*
      * Dos capas, no un panel que se encoge.
@@ -310,7 +355,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
      */
     <div
       className={cn(
-        "relative h-full shrink-0 transition-[width] duration-300 [transition-timing-function:cubic-bezier(0.32,0.72,0,1)]",
+        "relative h-full shrink-0 transition-[width] duration-normal [transition-timing-function:cubic-bezier(0.32,0.72,0,1)]",
         collapsed ? "w-16" : "w-60",
         /* Recorta el panel a este hueco: al estar recogido su borde asomaba
            en los 8px de aire que el shell deja a la izquierda del rail. En
@@ -322,11 +367,13 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
     >
       {/* Rail de iconos: siempre montado y siempre en el mismo sitio. */}
       <div
+        ref={railRef}
         className={cn(
-          "absolute inset-y-0 left-0 z-20 w-16 transition-opacity duration-200 max-lg:hidden",
+          "absolute inset-y-0 left-0 z-sticky w-16 transition-opacity duration-moderate max-lg:hidden",
           collapsed ? "opacity-100" : "pointer-events-none opacity-0"
         )}
         aria-hidden={!collapsed}
+        inert={!collapsed}
       >
         <SidebarIconRail
           navigation={navigation}
@@ -344,14 +391,19 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
       </div>
 
       <aside
+        ref={panelRef}
+        inert={isCompact ? !mobileOpen : collapsed}
         className={cn(
-        "absolute inset-y-0 left-0 z-10 flex w-60 flex-col border-r border-border/60 bg-surface p-3 pt-4",
-        "transition-transform duration-300 [transition-timing-function:cubic-bezier(0.32,0.72,0,1)]",
+        "[--focus-offset:-2px]",
+        "absolute inset-y-0 left-0 z-raised flex w-60 flex-col border-r border-border/60 bg-surface p-3 pt-4",
+        "transition-transform duration-normal [transition-timing-function:cubic-bezier(0.32,0.72,0,1)]",
         /* Se va entero. Si solo se metía detrás del rail, su esquina cuadrada
            asomaba por el redondeo de 16px del rail y se veía sucio. */
         collapsed && "-translate-x-full",
         // Mobile: the sidebar floats as a drawer above the content.
-        "max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-50 max-lg:w-60 max-lg:shadow-drawer",
+        "max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-header max-lg:w-60 max-lg:shadow-drawer",
+        // Encima de la pantalla oscurecida, el vidrio del tema se vería gris: aquí es sólido.
+        "max-lg:!bg-surface max-lg:!backdrop-blur-none",
         mobileOpen ? "max-lg:translate-x-0" : "max-lg:-translate-x-full"
       )}
     >
@@ -364,6 +416,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
           <TooltipTrigger asChild>
             <button
               type="button"
+              data-sidebar-toggle
               onClick={onToggleCollapse}
               aria-label={t("shell.collapseMenu")}
               aria-expanded
@@ -376,7 +429,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
               <PanelLeftClose className="h-4 w-4" strokeWidth={2} />
             </button>
           </TooltipTrigger>
-          <TooltipContent side="right">Contraer menú</TooltipContent>
+          <TooltipContent side="right">{t("shell.collapseMenu")}</TooltipContent>
         </Tooltip>
       </div>
 
@@ -417,36 +470,33 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
 
       {/* ---------- Workspace / Agente IA segmented ---------- */}
       {chrome.modeSwitch && (
-        <div className={cn("relative mb-4 flex shrink-0 rounded-md bg-background p-1", hasMobileTabs && "max-lg:hidden")}>
+        <div className={cn("relative mb-4 flex shrink-0 rounded-lg bg-tab-track p-1", hasMobileTabs && "max-lg:hidden")}>
+            {/* Con el tinte de marca y no con `bg-surface`: sobre el vapor tomaría el mismo vidrio que la pista. */}
             <span
-              className="absolute bottom-1 left-1 top-1 z-0 w-[calc(50%-4px)] rounded-lg bg-surface shadow-card transition-transform duration-300 [transition-timing-function:cubic-bezier(.34,1.4,.5,1)]"
+              className="absolute bottom-1 left-1 top-1 z-base w-[calc(50%-4px)] rounded-md bg-primary/15 ring-1 ring-primary/40 transition-transform duration-normal [transition-timing-function:cubic-bezier(.34,1.4,.5,1)]"
               style={{ transform: mode === "agent" ? "translateX(100%)" : "translateX(0)" }}
             />
-            <span
-              className="pointer-events-none absolute bottom-1 left-1 top-1 z-0 w-[calc(50%-4px)] rounded-lg transition-[transform,opacity] duration-300 [transition-timing-function:cubic-bezier(.34,1.4,.5,1)]"
-              style={{
-                background: AI_GRADIENT,
-                opacity: mode === "agent" ? 1 : 0,
-                transform: mode === "agent" ? "translateX(100%)" : "translateX(0)",
-              }}
-            />
-            <button
+            <button type="button"
               onClick={() => onModeChange("workspace")}
+              aria-label={t("shell.mode.workspace")}
+              aria-pressed={mode === "workspace"}
               className={cn(
-                "relative z-10 flex-1 rounded-lg py-1.5 text-[13px] font-medium text-text-muted transition-colors active:scale-95 pointer-coarse:min-h-11",
-                mode === "workspace" && "font-semibold text-text-primary"
+                "relative z-raised h-8 min-w-0 flex-1 truncate rounded-md px-2 text-ui font-medium text-text-secondary transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95 pointer-coarse:min-h-11",
+                mode === "workspace" && "font-semibold text-primary hover:text-primary"
               )}
             >
-              {t("shell.mode.workspace")}
+              {t("shell.mode.workspaceShort")}
             </button>
-            <button
+            <button type="button"
               onClick={() => onModeChange("agent")}
+              aria-pressed={mode === "agent"}
               className={cn(
-                "relative z-10 flex-1 rounded-lg py-1.5 text-[13px] font-medium text-text-muted transition-colors active:scale-95 pointer-coarse:min-h-11",
-                mode === "agent" && "font-semibold text-white"
+                "group/mode relative z-raised flex h-8 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-md px-2 text-ui font-medium text-text-secondary transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95 pointer-coarse:min-h-11",
+                mode === "agent" && "font-semibold text-primary hover:text-primary"
               )}
             >
-              {t("shell.mode.agent")}
+              <ClipperIcon className={cn("size-4 shrink-0 transition", mode !== "agent" && "opacity-60 grayscale group-hover/mode:opacity-100 group-hover/mode:grayscale-0")} />
+              <span className="truncate">{t("shell.mode.agent")}</span>
             </button>
         </div>
       )}
@@ -454,8 +504,8 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
       {/* ---------- Nav viewport ---------- */}
       <div className="relative min-h-[132px] flex-1 overflow-hidden">
         {mode === "agent" && agentSidebar === "history" ? (
-          <nav className="flex h-full flex-col gap-1 overflow-y-auto pr-1 animate-in fade-in duration-200">
-            <button
+          <nav className="flex h-full flex-col gap-1 overflow-y-auto pr-1 animate-in fade-in duration-moderate">
+            <button type="button"
               onClick={() => {
                 setLocalChatId(null);
                 onNewChat?.();
@@ -471,21 +521,21 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
             {chatHistory.length === 0 && <p className="px-2 py-3 text-xs text-text-muted">{t("chat.history.empty")}</p>}
             {chatHistory.map((group) => (
               <React.Fragment key={group.label}>
-                <div className="shrink-0 px-2 pb-1 pt-3 text-[11px] font-bold uppercase tracking-wider text-text-muted">
+                <div className="shrink-0 px-2 pb-1 pt-3 text-caption font-bold uppercase tracking-wider text-text-muted">
                   {group.label}
                 </div>
                 {group.items.map((chat) => {
                   const active = currentChatId === chat.id;
                   return (
                     <div key={chat.id} className="group/chat relative flex shrink-0 items-center">
-                      <button
+                      <button type="button"
                         onClick={() => {
                           setLocalChatId(chat.id);
                           onSelectChat?.(chat.id);
                         }}
                         aria-current={active ? "page" : undefined}
                         className={cn(
-                          "flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2 py-2 text-left text-[13px] font-medium text-text-secondary pointer-coarse:min-h-11 transition-colors hover:bg-background hover:text-text-primary",
+                          "flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2 py-2 text-left text-ui font-medium text-text-secondary pointer-coarse:min-h-11 transition-colors hover:bg-background hover:text-text-primary",
                           active && "bg-surface-muted font-semibold text-primary hover:bg-surface-muted hover:text-primary",
                           chat.status === "unread" && !active && "text-text-primary"
                         )}
@@ -521,14 +571,14 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
           <nav
             key={`drill-${drillStack.length}-${drillLevel.current.id}`}
             className={cn(
-              "flex h-full flex-col gap-1 overflow-y-auto pr-1 duration-200 animate-in fade-in",
+              "flex h-full flex-col gap-1 overflow-y-auto pr-1 duration-moderate animate-in fade-in",
               drillDirection === "forward" ? "slide-in-from-right-2" : "slide-in-from-left-2"
             )}
           >
             {/* Volver a la sección de la que se entró. */}
-            <button
+            <button type="button"
               onClick={popDrill}
-              className="mb-1 flex shrink-0 items-center gap-1.5 rounded-lg px-1.5 py-1 pointer-coarse:min-h-11 text-left text-[13px] font-medium text-text-muted transition-colors hover:bg-background hover:text-text-primary"
+              className="mb-1 flex shrink-0 items-center gap-1.5 rounded-lg px-1.5 py-1 pointer-coarse:min-h-11 text-left text-ui font-medium text-text-muted transition-colors hover:bg-background hover:text-text-primary"
             >
               <ChevronLeft className="size-3.5 shrink-0" strokeWidth={2.5} />
               <span className="truncate">{drillLevel.parentLabel}</span>
@@ -540,16 +590,16 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                 <button
                   type="button"
                   data-testid="drill-switcher"
-                  aria-label={`Sección ${drillLevel.current.label}. Cambiar`}
+                  aria-label={t("shell.drillSection", { name: drillLevel.current.label })}
                   className="mb-2 flex w-full shrink-0 items-center gap-2.5 rounded-xl border border-border/60 bg-surface px-2.5 py-2 text-left transition-colors hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                 >
                   <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                     <drillLevel.parentIcon className="size-[18px]" strokeWidth={2} />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[13px] font-semibold text-text-primary">{drillLevel.current.label}</span>
+                    <span className="block truncate text-ui font-semibold text-text-primary">{drillLevel.current.label}</span>
                     {drillLevel.current.description && (
-                      <span className="block truncate text-[11px] text-text-muted">{drillLevel.current.description}</span>
+                      <span className="block truncate text-caption text-text-muted">{drillLevel.current.description}</span>
                     )}
                   </span>
                   <ChevronsUpDown className="size-3.5 shrink-0 text-text-muted" strokeWidth={2} />
@@ -567,16 +617,17 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
             </DropdownMenu>
 
             {(drillLevel.current.children ?? []).map((leaf) => (
-              <button
+              <button type="button"
                 key={leaf.id}
                 data-nav-id={leaf.id}
                 onClick={() => selectNode(leaf.id)}
                 className={cn(
-                  "relative flex w-full shrink-0 items-center rounded-lg px-2 py-2 text-left text-sm font-medium text-text-secondary pointer-coarse:min-h-11 transition-colors hover:bg-background hover:text-text-primary",
+                  "group/row relative flex w-full shrink-0 items-center gap-2 rounded-lg px-2 py-2 text-left text-sm font-medium text-text-secondary pointer-coarse:min-h-11 transition-colors hover:bg-background hover:text-text-primary",
                   currentNodeId === leaf.id && "bg-surface-muted font-semibold text-primary hover:bg-surface-muted hover:text-primary"
                 )}
               >
                 <span className="min-w-0 flex-1 truncate">{leaf.label}</span>
+                <NavBadge badge={leaf.badge} badgeIcon={leaf.badgeIcon} />
               </button>
             ))}
           </nav>
@@ -584,15 +635,16 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
           <nav
             key="root"
             className={cn(
-              "flex h-full flex-col gap-1 overflow-y-auto pr-1 duration-200 animate-in fade-in",
+              "flex h-full flex-col gap-1 overflow-y-auto pr-1 duration-moderate animate-in fade-in",
               drillDirection === "back" && "slide-in-from-left-2"
             )}
           >
             {navigation.map((entry, index) => {
               if (entry.kind === "group") {
                 return (
-                  <div key={`group-${index}`} className="shrink-0 truncate px-2 pb-0.5 pt-3 text-xs font-medium text-text-muted">
-                    {entry.label}
+                  <div key={`group-${index}`} className={cn("flex shrink-0 items-center gap-2 px-2 pb-0.5 pt-3 text-xs font-medium text-text-muted", entry.action && "pr-0")}>
+                    <span className="min-w-0 flex-1 truncate">{entry.label}</span>
+                    {entry.action}
                   </div>
                 );
               }
@@ -613,34 +665,34 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
             {/* La esquina de cerrar es suya: el avatar que estaba debajo dejaba
                 la aspa sobre un fondo cambiante y no se leía. Aquí va sobre
                 superficie sólida, con filo propio y sin nada detrás. */}
-            <button
+            <button type="button"
               onClick={() => setAdDismissed(true)}
               className={cn(
-                "absolute right-1.5 top-1.5 z-20 flex size-6 items-center justify-center rounded-full bg-surface text-text-secondary ring-1 ring-border/70 transition-colors",
+                "absolute right-1.5 top-1.5 z-sticky flex size-6 items-center justify-center rounded-full bg-surface text-text-secondary ring-1 ring-border/70 transition-colors",
                 "hover:bg-surface-muted hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
               )}
-              aria-label="Cerrar"
+              aria-label={t("common.close")}
             >
               <X className="size-3.5" strokeWidth={2.5} />
             </button>
-            <span className="absolute left-3 top-4 flex size-7 items-center justify-center rounded-full bg-surface text-[10px] font-bold text-primary shadow-card">
+            <span className="absolute left-3 top-4 flex size-7 items-center justify-center rounded-full bg-surface text-micro font-bold text-primary shadow-card">
               LM
             </span>
-            <span className="absolute right-3 top-8 flex size-7 items-center justify-center rounded-full bg-status-positive/15 text-[10px] font-bold text-status-positive shadow-card">
+            <span className="absolute right-3 top-8 flex size-7 items-center justify-center rounded-full bg-status-positive/15 text-micro font-bold text-status-positive shadow-card">
               JR
             </span>
             <span className="relative flex size-11 items-center justify-center rounded-full">
               <ClipperIcon className="size-11" />
             </span>
-            <span className="absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-surface px-2 py-0.5 text-[10px] font-semibold text-status-positive shadow-card">
+            <span className="absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-surface px-2 py-0.5 text-micro font-semibold text-status-positive shadow-card">
               <Check className="size-3" strokeWidth={3} />
-              Aprobado
+              {t("shell.approved")}
             </span>
           </div>
           <div className="p-3">
-            <h4 className="text-[13px] font-bold leading-tight text-text-primary">{promo.title}</h4>
-            <p className="mt-1 text-[11.5px] font-medium leading-snug text-text-secondary">{promo.description}</p>
-            <button
+            <h4 className="text-ui font-bold leading-tight text-text-primary">{promo.title}</h4>
+            <p className="mt-1 text-label font-medium leading-snug text-text-secondary">{promo.description}</p>
+            <button type="button"
               onClick={promo.onClick}
               className="mt-3 w-full rounded-lg border border-border/60 bg-surface py-2 text-xs font-bold text-text-primary transition-colors hover:border-primary/40 hover:bg-background hover:text-primary"
             >
@@ -650,16 +702,21 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
         </div>
       )}
 
-      {/* ---------- Footer: novedades y feedback ----------
-          «Novedades» solo aparece aquí por debajo de `md`, que es donde la
-          cabecera la suelta para dejarle su ancho al chip de la cuenta. Por
-          encima sigue colgando de la cabecera y esta fila no existe. */}
+      {/* ---------- Footer: feedback y, en pantalla chica, lo de la cabecera ----------
+          Por debajo de 1024 la cabecera solo lleva la búsqueda, los avisos y el
+          chip de la cuenta: lo demás (ayuda, procesos, fichar, comentarios y
+          novedades) se abre desde aquí. */}
       <div className="mt-2 shrink-0 border-t border-border/60 pt-2">
-        {chrome.news && <NewsMenu items={news} variant="row" side="top" align="start" className="md:hidden" />}
-        <button
+        {isCompact && (
+          <>
+            <ShellMenuRows onCloseMenu={onCloseMobile} />
+            {chrome.news && <NewsMenu items={news} variant="row" side="top" align="start" />}
+          </>
+        )}
+        <button type="button"
           onClick={onOpenFeedback}
           className={cn(
-            "flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm font-medium text-text-muted transition-colors hover:bg-background hover:text-text-secondary"
+            "flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm font-medium text-text-muted transition-colors hover:bg-background hover:text-text-secondary max-lg:min-h-11"
           )}
         >
           <MessageSquare className="h-4 w-4 shrink-0" strokeWidth={2} />

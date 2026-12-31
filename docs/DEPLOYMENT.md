@@ -29,7 +29,7 @@ nueva, cuenta: `find api -name '*.ts' ! -name '*.test.ts' | wc -l` no debe pasar
 
 ## Cabeceras y CSP
 
-`vercel.json` define HSTS, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy` y una CSP. Ajusta `connect-src` a la URL real de la API y, si el backend usa cookies, sirve API y front bajo el mismo sitio o configura CORS con `credentials`.
+`vercel.json` define HSTS, `nosniff`, `Referrer-Policy`, `Permissions-Policy` y una CSP. Quién puede incrustar el sitio en un marco lo decide `frame-ancestors` de la CSP (hoy el propio sitio, `localhost:3100` y cualquier `*.vercel.app`): `X-Frame-Options` no se envía porque no admite una lista. Antes de publicar con datos reales, cambia el comodín por los dominios exactos. Ajusta `connect-src` a la URL real de la API y, si el backend usa cookies, sirve API y front bajo el mismo sitio o configura CORS con `credentials`.
 
 Los estilos usan `'unsafe-inline'` porque Tailwind y los tokens del tema se aplican en línea; los scripts no lo necesitan.
 

@@ -146,6 +146,13 @@ const step = STEPS[Math.min(STEPS.length - 1, Math.floor((progress / 100) * STEP
     { name: "variant", type: '"panel" | "inline"', default: '"panel"', description: "`panel` es el bloque grande (300px mínimo); `inline` reduce la chispa y el título a una línea." },
     { name: "className", type: "string", description: "Clases extra para el contenedor." },
   ],
+  choose: {
+    when: ["La IA analiza algo y la espera ocupa toda la zona."],
+    instead: [
+      { need: "La espera cabe en una línea o en una tarjeta", use: "ai-loader" },
+      { need: "Lo que carga no es de la IA", use: "skeleton" },
+    ],
+  },
   guidelines: {
     do: ["Cambia `title` conforme avanza el proceso: es lo que convierte la espera en una secuencia.", "Usa `panel` cuando la espera ocupa la pantalla y `inline` cuando ocupa un hueco.", "Pasa `progress` solo si conoces el avance real."],
     dont: ["No crees otra versión del mismo momento: es la única forma en que la IA pide tiempo en el producto.", "No lo uses para cargas normales de datos; el degradado de IA es exclusivo de superficies de IA.", "No animes el porcentaje con saltos ficticios."],

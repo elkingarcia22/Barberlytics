@@ -35,13 +35,76 @@ export function newAttemptKey(): string {
   return `${Date.now().toString(36)}-${part()}-${part()}`;
 }
 
-export function createAttempts(now: () => number = Date.now) {
+/**
+ * Dónde sobrevive la clave si el sistema cierra la app a mitad de un envío. En la web no hace falta; en el
+ * teléfono es AsyncStorage (`apps/mobile/src/data/attemptStore.ts`).
+ */
+export interface AttemptStore {
+  read: () => Promise<string | null>;
+  write: (value: string) => Promise<void>;
+}
+
+/** Lo que el servidor guarda una clave (docs/API_CONTRACT.md): pasado eso, repetirla no protege de nada. */
+const KEY_LIFE_MS = 24 * 60 * 60_000;
+
+function parseSaved(raw: string | null, now: number): [string, PendingAttempt][] {
+  if (!raw) return [];
+  try {
+    const saved: unknown = JSON.parse(raw);
+    if (!saved || typeof saved !== "object") return [];
+    return Object.entries(saved as Record<string, Partial<PendingAttempt> | null>).flatMap(([operation, item]) =>
+      typeof item?.key === "string" && typeof item.failedAt === "number" && now - item.failedAt < KEY_LIFE_MS ? [[operation, { key: item.key, failedAt: item.failedAt }] as [string, PendingAttempt]] : [],
+    );
+  } catch {
+    return [];
+  }
+}
+
+export function createAttempts(now: () => number = Date.now, store?: AttemptStore) {
   const pending = new Map<string, PendingAttempt>();
+  /** Lo que hay en disco: lo que quedó sin respuesta y lo que va en camino. */
+  const saved = new Map<string, PendingAttempt>();
+  let loading: Promise<void> | null = null;
+  let writing: Promise<void> = Promise.resolve();
+
+  const load = (from: AttemptStore) =>
+    (loading ??= from.read().then(
+      (raw) => {
+        for (const [operation, attempt] of parseSaved(raw, now())) {
+          pending.set(operation, attempt);
+          saved.set(operation, attempt);
+        }
+      },
+      () => undefined,
+    ));
+
+  /** Una escritura detrás de otra, para que la última gane. No poder guardar no impide cobrar. */
+  const persist = (to: AttemptStore) => {
+    const value = JSON.stringify(Object.fromEntries(saved));
+    writing = writing.then(() => to.write(value)).catch(() => undefined);
+    return writing;
+  };
+
+  /** Al terminar, el disco se queda solo con lo que sigue en duda. */
+  const settle = async (operation: string, key: string) => {
+    if (!store) return;
+    const doubt = pending.get(operation);
+    if (doubt) saved.set(operation, doubt);
+    else if (saved.get(operation)?.key === key) saved.delete(operation);
+    else return;
+    await persist(store);
+  };
 
   return async function once<T>(operation: string, send: (context: AttemptContext) => Promise<T>): Promise<T> {
+    if (store) await load(store);
     const previous = pending.get(operation);
     const key = previous?.key ?? newAttemptKey();
     const startedAt = now();
+    if (store) {
+      // Antes de enviar: si la app se cierra a medio camino, al volver se repite esta clave y no otra.
+      saved.set(operation, previous ?? { key, failedAt: startedAt });
+      await persist(store);
+    }
     let isReplay = false;
     try {
       const result = await send({
@@ -56,10 +119,12 @@ export function createAttempts(now: () => number = Date.now) {
       }
       return result;
     } catch (error) {
-      if (!isApiError(error)) throw error;
-      if (UNANSWERED.includes(error.code)) pending.set(operation, { key, failedAt: now() });
+      // Un fallo que no se reconoce también deja la duda: es mejor repetir la clave que cobrar dos veces.
+      if (!isApiError(error) || UNANSWERED.includes(error.code)) pending.set(operation, { key, failedAt: now() });
       else if (ANSWERED.includes(error.code) && pending.get(operation)?.key === key) pending.delete(operation);
       throw error;
+    } finally {
+      await settle(operation, key);
     }
   };
 }

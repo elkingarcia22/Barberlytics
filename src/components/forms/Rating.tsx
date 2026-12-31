@@ -1,4 +1,5 @@
 import * as React from "react"
+import { useT } from "@/i18n";
 import { Star } from "@/icons/glyphs/Star";
 
 import { cn } from "@/lib/utils"
@@ -72,6 +73,7 @@ export function Rating({
   className,
   "aria-describedby": ariaDescribedBy,
 }: RatingProps) {
+  const t = useT();
   const isControlled = value !== undefined
   const [uncontrolled, setUncontrolled] = React.useState(defaultValue ?? 0)
   const current = isControlled ? value : uncontrolled
@@ -187,9 +189,9 @@ export function Rating({
     >
       <div
         role={interactive ? "radiogroup" : "img"}
-        aria-label={label ?? (interactive ? "Puntuación" : score)}
+        aria-label={label ?? (interactive ? t("forms.rating") : score)}
         aria-describedby={ariaDescribedBy}
-        aria-readonly={readOnly || undefined}
+        aria-readonly={(interactive && readOnly) || undefined}
         onKeyDown={handleKeyDown}
         className={cn("inline-flex items-center", sizes.gap, interactive ? "cursor-pointer pointer-coarse:gap-0" : "cursor-default")}
       >

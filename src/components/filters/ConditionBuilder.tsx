@@ -76,7 +76,7 @@ export function ConditionBuilder({ fields, value, onChange, allowGroups = true, 
 function Connector({ index, match }: { index: number; match: Match }) {
   const { t } = useLocale();
   return (
-    <span className="flex h-9 w-4 shrink-0 items-center justify-center text-xs font-medium text-text-muted" aria-hidden={index === 0 || undefined}>
+    <span className="flex h-9 w-4 shrink-0 items-center justify-center text-ui font-medium text-text-muted" aria-hidden={index === 0 || undefined}>
       {index > 0 && t(match === "all" ? "conditions.and" : "conditions.or")}
     </span>
   );

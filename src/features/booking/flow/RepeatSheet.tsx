@@ -105,7 +105,7 @@ export function RepeatSheet({ reservation, open, onOpenChange }: { reservation: 
           <div className="flex flex-col gap-1.5">
             <Choice label={t("booking.repeat.every")} values={WEEKS} value={chosenWeeks} onChange={setWeeks} render={(value) => t("booking.confirmed.repeatWeeksShort", { count: value })} />
             {usual !== null && (
-              <Text size="xs" tone="muted">
+              <Text size="ui" tone="muted">
                 {t("booking.repeat.usual", { count: usual })}
               </Text>
             )}
@@ -126,7 +126,7 @@ export function RepeatSheet({ reservation, open, onOpenChange }: { reservation: 
                   <Text size="sm" tabular className="min-w-0 flex-1 first-letter:uppercase">
                     {fmt.when(date)}
                   </Text>
-                  <Text size="xs" tone="muted">
+                  <Text size="ui" tone="muted">
                     {index === 0 ? t("booking.confirmed.repeatThisOne") : t("booking.confirmed.repeatNew")}
                   </Text>
                 </li>
@@ -134,7 +134,7 @@ export function RepeatSheet({ reservation, open, onOpenChange }: { reservation: 
             </ol>
           </section>
 
-          <Text size="xs" tone="muted" className="flex items-start gap-2">
+          <Text size="ui" tone="muted" className="flex items-start gap-2">
             <ThemaIcon name="info" size="sm" />
             {t("booking.confirmed.repeatNote")}
           </Text>

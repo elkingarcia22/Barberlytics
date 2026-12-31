@@ -137,7 +137,7 @@ function Certificate({ data, branchId }: { data: IncomeCertificate; branchId: st
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-border/60 text-left text-xs text-text-muted">
+              <tr className="border-b border-border/60 text-left text-ui text-text-muted">
                 <th className="py-2 pr-3 font-medium">{t("payroll.certificate.month")}</th>
                 <th className="py-2 pr-3 text-right font-medium">{t("payroll.certificate.services")}</th>
                 <th className="py-2 pr-3 text-right font-medium">{t(rent ? "payroll.certificate.salesRent" : "payroll.certificate.salesPay")}</th>
@@ -173,10 +173,10 @@ function Certificate({ data, branchId }: { data: IncomeCertificate; branchId: st
           </table>
         </div>
         <footer className="space-y-1 border-t border-border/60 pt-4">
-          <Text size="xs" tone="muted">
+          <Text size="ui" tone="muted">
             {t(rent ? "payroll.certificate.howRent" : "payroll.certificate.howPay")}
           </Text>
-          <Text size="xs" tone="muted">
+          <Text size="ui" tone="muted">
             {t("payroll.certificate.note", { date: formatDate(new Date(data.generatedAt), DAY) })}
           </Text>
         </footer>

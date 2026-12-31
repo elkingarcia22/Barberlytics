@@ -25,7 +25,7 @@ export function CommissionSettings() {
   const t = useAppT();
   const formatMoney = useMoney();
   return (
-    <SettingsDocument section="commissions" schema={commissionsSchema}>
+    <SettingsDocument perBranch section="commissions" schema={commissionsSchema}>
       {({ draft, set }) => {
         const base = RULES.reduce((value, rule) => (draft[rule.key] ? value - rule.amount : value), EXAMPLE_PRICE);
         return (

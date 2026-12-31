@@ -25,6 +25,15 @@ import { ResizableGroup, ResizablePanel, ResizableHandle } from "@/components/la
 | `ResizableHandle — withGrip` | `boolean` | `false` | Dibuja el tirador central, para que se vea que el borde se puede arrastrar. |
 | `ResizableHandle — ...props` | `React.HTMLAttributes<"div">` |  | Atributos nativos del asa. Es un `role="separator"` enfocable: el grupo le inyecta los `aria-value*`, `aria-orientation` y los manejadores de puntero y teclado. |
 
+## Cuándo usarlo
+
+- La persona necesita repartir el espacio entre dos zonas, como lista y detalle.
+
+Es otra pieza si:
+
+- El reparto es fijo → `page-shell`
+- Solo hay que desplazarse por una zona → `scroll-area`
+
 ## Guías
 
 - Sí: Fija un `minSize` en cada panel para que ninguno desaparezca por accidente al arrastrar.

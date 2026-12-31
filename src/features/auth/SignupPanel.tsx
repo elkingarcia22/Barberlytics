@@ -1,5 +1,6 @@
 import * as React from "react";
 import { legalHref } from "@/features/legal/documents";
+import { Link } from "react-router";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "@/icons/glyphs/Loader2";
@@ -13,22 +14,23 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ThemaIcon } from "@/icons";
 import { describeError } from "@/lib/api";
 import { authApi } from "./api";
+import { markEntry } from "./entry";
 import { AuthField, BackButton, FormErrorAlert } from "./authFormParts";
 import { applyServerFieldErrors } from "./authErrors";
 import { describeTimezone, timezonesFor } from "./timezones";
-import { signupRequestSchema, type SignupRequest, type SignupSetup } from "./types";
+import { signupRequestSchema, type SignupPlan, type SignupRequest, type SignupSetup } from "./types";
 import { useAuth } from "./useAuth";
 import { rememberInitialBranch } from "@/features/branches/initialBranch";
 import { GATEWAY_SPECS, isGatewayProvider } from "@/features/settings/gatewayProviders";
 import type { AppMessageKey } from "@/app/i18n/types";
-import { toast } from "sonner";
 
 export interface SignupPanelProps {
   onBack: () => void;
+  /** Viene de «Planes» con uno elegido. */
+  plan?: SignupPlan;
+  /** La cuenta ya existe y la sesión está abierta. En la entrada no hace falta: ella sola lleva a la app. */
+  onDone?: () => void;
 }
-
-/** Lo que dura a la vista el resumen de lo que quedó listo. */
-const WELCOME_MS = 12_000;
 
 const COUNTRIES = [...PHONE_COUNTRIES].sort((a, b) => a.name.localeCompare(b.name, "es"));
 
@@ -61,7 +63,7 @@ function AcceptLegal() {
   );
 }
 
-export function SignupPanel({ onBack }: SignupPanelProps) {
+export function SignupPanel({ onBack, plan, onDone }: SignupPanelProps) {
   const t = useAppT();
   const { startSession } = useAuth();
   const [serverError, setServerError] = React.useState<string | null>(null);
@@ -101,11 +103,13 @@ export function SignupPanel({ onBack }: SignupPanelProps) {
         setCodeSent(true);
         return;
       }
-      const result = await authApi.signup(values);
+      const result = await authApi.signup(values, plan);
       rememberInitialBranch(result.setup.branchId);
-      toast.success(t("auth.signup.welcome", { company: values.company }), { description: welcomeOf(result.setup), duration: WELCOME_MS });
       // Con la sesión abierta, la página de entrada lleva sola a la app.
       startSession(result);
+      // La bienvenida sale adentro, con lo que quedó listo (`EntryFlow`).
+      markEntry({ kind: "signup", company: values.company, summary: welcomeOf(result.setup) });
+      onDone?.();
     } catch (error) {
       if (!applyServerFieldErrors(error, form.setError)) setServerError(describeError(error).description);
     }
@@ -261,6 +265,13 @@ export function SignupPanel({ onBack }: SignupPanelProps) {
           {t("auth.title")}
         </Button>
       </Text>
+      {!plan && (
+        <Text size="sm" className="mt-1 text-center">
+          <Link to="/planes" className="font-medium text-primary underline-offset-2 hover:underline">
+            {t("plan.see")}
+          </Link>
+        </Text>
+      )}
     </>
   );
 }

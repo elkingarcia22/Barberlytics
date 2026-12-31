@@ -127,6 +127,13 @@ export const emptyGalleryStateEntry = defineEntry({
     { name: "action", type: "ReactNode", description: "Botón o enlace que resuelve el vacío." },
     { name: "className", type: "string", description: "Clases extra; por defecto trae `min-h-[300px]` y borde discontinuo." },
   ],
+  choose: {
+    when: ["Una galería o una colección de imágenes todavía no tiene nada."],
+    instead: [
+      { need: "La sección vacía no es de imágenes", use: "empty-state" },
+      { need: "Se puede subir ahí mismo", use: "upload-zone" },
+    ],
+  },
   guidelines: {
     do: [
       "Adapta título y descripción al contexto (barbero, sucursal, filtros) en lugar de dejar el genérico.",

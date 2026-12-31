@@ -40,7 +40,7 @@ export function SelectableCard({
       disabled={isDisabled}
       onClick={() => onSelect?.(option.value)}
       className={cn(
-        'group relative flex flex-col text-left p-0 rounded-xl outline-none transition-all duration-200 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
+        'group relative flex flex-col text-left p-0 rounded-xl outline-none transition duration-moderate focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
         isDisabled && 'cursor-not-allowed',
         className
       )}
@@ -48,7 +48,7 @@ export function SelectableCard({
       role={mode === 'single' ? 'radio' : 'checkbox'}
     >
       <Card className={cn(
-        'flex flex-col w-full h-full p-5 border transition-all duration-200',
+        'flex flex-col w-full h-full p-5 border transition duration-moderate',
         selected 
           ? 'border-primary bg-primary/[0.02] ring-2 ring-primary/25' 
           : 'border-border/60 bg-surface hover:border-primary/30',
@@ -65,7 +65,7 @@ export function SelectableCard({
             {Icon ? <Icon className="h-5 w-5" /> : <CheckCircle2 className={cn('h-5 w-5', selected ? 'opacity-100' : 'opacity-20')} />}
           </div>
           {option.badge && (
-            <Badge variant={selected ? "default" : "outline"} className="mr-3 font-bold text-[10px]">
+            <Badge variant={selected ? "default" : "outline"} className="mr-3 font-bold text-micro">
               {option.badge}
             </Badge>
           )}
@@ -74,7 +74,7 @@ export function SelectableCard({
         {/* Content */}
         <div className="flex flex-col min-w-0 flex-1">
           {option.eyebrow && (
-            <span className="text-[10px] font-bold text-primary/70   mb-1">
+            <span className="text-micro font-bold text-primary   mb-1">
               {option.eyebrow}
             </span>
           )}
@@ -82,7 +82,7 @@ export function SelectableCard({
             {option.label}
           </h4>
           {option.description && (
-            <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed line-clamp-2">
+            <p className="text-ui text-muted-foreground mt-1.5 leading-relaxed line-clamp-2 lg:line-clamp-1">
               {option.description}
             </p>
           )}
@@ -90,7 +90,7 @@ export function SelectableCard({
 
         {/* Indicator */}
         <div className={cn(
-          "absolute top-2 right-2 flex items-center justify-center h-5 w-5 rounded-full shadow-card transition-all duration-200",
+          "absolute top-2 right-2 flex items-center justify-center h-5 w-5 rounded-full shadow-card transition duration-moderate",
           selected ? "bg-primary text-primary-foreground scale-100" : "bg-background border border-muted-foreground/70 text-transparent scale-90 opacity-0 group-hover:opacity-100 pointer-coarse:opacity-100 max-lg:opacity-100"
         )}>
           {mode === 'single' ? (

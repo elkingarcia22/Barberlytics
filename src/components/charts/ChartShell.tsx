@@ -1,5 +1,6 @@
 import * as React from "react"
 import { EChart } from "./EChart"
+import { useT } from "@/i18n"
 import { cn } from "@/lib/utils"
 import { SkeletonChartArea, type SkeletonChartShape } from "@/components/feedback/Skeletons"
 import type { EChartsOption, EChartsInstance } from "./types"
@@ -58,13 +59,15 @@ export function ChartShell({
   loadingShape = "bar",
   empty = false,
   error = null,
-  ariaLabel = "Gráfico",
+  ariaLabel: ariaLabelProp,
   summary,
   footer,
   children,
   className,
   onChartReady,
 }: ChartShellProps) {
+  const t = useT()
+  const ariaLabel = ariaLabelProp ?? t("chart.chart")
   const labelId = React.useId()
 
   return (
@@ -82,7 +85,7 @@ export function ChartShell({
             className="w-full h-full flex flex-col items-center justify-center gap-2 rounded-xl border border-destructive/40 bg-destructive/5 p-card text-center"
             style={{ height }}
           >
-            <span className="text-sm font-medium text-destructive">Error al cargar el gráfico</span>
+            <span className="text-sm font-medium text-destructive">{t("chart.error")}</span>
             <span className="text-xs text-muted-foreground">{error}</span>
           </div>
         ) : children && loading ? (

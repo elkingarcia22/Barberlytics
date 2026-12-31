@@ -81,6 +81,7 @@ export type IconName =
   | 'eyeOff'
   | 'smsCode'
   | 'refresh'
+  | 'offline'
   | 'google'
   | 'microsoft'
   | 'userAdd'

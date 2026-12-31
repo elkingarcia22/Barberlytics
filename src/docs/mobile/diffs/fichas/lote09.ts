@@ -206,7 +206,7 @@ export const SPECS_LOTE09: PieceSpecs = {
   "list-item": {
     aspects: {
       medidas: {
-        web: "Unos 56 px con `py-3` (`py-2` en `sm`), título de 14 y descripción de 12. En grupo, tarjetas `rounded-xl`; bajo 1024 px, un bloque `rounded-2xl` con 16 px dentro.",
+        web: "Unos 56 px con `py-3` (`py-2` en `sm`), título de 14 y descripción de 12. En grupo, tarjetas `rounded-xl`; bajo 1024 px, `rounded-2xl` con 16 px dentro.",
         app: "56 pt como mínimo (44 en `sm`) y 16 pt de relleno a cada lado. Título de 17 en una o dos líneas; descripción de 15.",
       },
       tocar: {
@@ -218,8 +218,8 @@ export const SPECS_LOTE09: PieceSpecs = {
         app: "Reposo, pulsada, elegida y desactivada. No hay encima ni foco visible.",
       },
       disposicion: {
-        web: "En `ListItemGroup`, cada fila es su tarjeta, separadas por 8 px. Bajo 1024 px pasan a un bloque con líneas, como en la app.",
-        app: "Filas seguidas con una línea fina, siempre dentro de un bloque: `ListSection` o `DataList`. El nombre solo comparte línea con la cifra; la insignia baja con el detalle, que es lo único que se corta.",
+        web: "En `ListItemGroup`, cada fila es su tarjeta, separadas por 8 px. Bajo 1024 px, un bloque con líneas o, con `records`, tarjetas con el estado al pie.",
+        app: "En `DataList` y en `ListSection records`, una tarjeta por registro, con el estado al pie. En las demás secciones, filas seguidas con una línea fina.",
       },
       lector: {
         web: "Lee el enlace o el botón de la fila; las acciones son controles aparte.",
@@ -300,7 +300,7 @@ export const SPECS_LOTE09: PieceSpecs = {
       },
       lector: {
         web: "«Acciones de Carlos Pérez» con `rowLabel`, o «Acciones de la fila».",
-        app: "«Más acciones» por defecto, o lo que diga `accessibilityLabel`.",
+        app: "«Más acciones» por defecto, o lo que diga `aria-label`.",
       },
       soloApp: {
         web: "No existen en la web: no hay submenús ni opción marcada en las acciones de fila.",

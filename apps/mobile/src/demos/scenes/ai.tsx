@@ -558,6 +558,7 @@ export const AI_SCENES = defineScenes({
       opportunity: { render: () => <AIInsightCard type="opportunity" title="12 clientes compran cera cada visita" description="Un paquete de 3 les ahorraría el viaje." /> },
     },
     casos: {
+      category: { skip: "En la app el tipo ya dice de qué trata: la esquina es para la confianza." },
       full: {
         note: "En qué se basa y qué cambia van uno debajo del otro; actionLabel añade la fila que se toca.",
         render: () => (

@@ -11,7 +11,8 @@ import { PLAY_REASONS } from "@/features/customers/engine";
 import { REASON_KEYS } from "./bookModel";
 import { followMessage } from "./followUpModel";
 import { momentIncluded } from "./followUpMoments";
-import { MOMENT_ICON, REASON_TONE, includedOf, momentSummaryOf, summaryOf, withOwnSenders } from "./followUpRulesSummary";
+import { MOMENT_ICON, REASON_TONE } from "./followUpRulesSummary";
+import { includedOf, momentSummaryOf, summaryOf, withOwnSenders } from "./followUpRulesText";
 import { MomentDetail } from "./FollowUpMomentDetail";
 import { FollowUpGeneralTab } from "./FollowUpGeneralTab";
 import { GENERAL_SECTION_META, type GeneralSectionId } from "./followUpGeneralSections";
@@ -157,7 +158,7 @@ function MotiveList({ rules, onOpen }: { rules: FollowUpRulesInput; onOpen: (id:
       />
       <div className="rounded-xl bg-surface-subtle p-3" data-testid="follow-up-moments-moved">
         <p className="text-sm font-medium text-text-primary">{t("book.fu.rulesModal.momentsMoved.title")}</p>
-        <p className="text-xs text-text-muted">{t("book.fu.rulesModal.momentsMoved.hint")}</p>
+        <p className="text-ui text-text-muted">{t("book.fu.rulesModal.momentsMoved.hint")}</p>
         <Button variant="link" size="sm" className="h-auto px-0" onClick={() => navigate("/fidelizacion/momentos?configurar=momentos")}>
           {t("book.fu.rulesModal.momentsMoved.go")} <ArrowUpRight />
         </Button>

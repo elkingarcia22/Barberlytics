@@ -73,7 +73,7 @@ export function ActionFooter({ actions, busy = false, moreLabel }: ActionFooterP
       <View className={cn("gap-2", !stacked && "flex-row items-center")}>
         {button(primary, "default", stacked ? undefined : "flex-1")}
         {secondary ? button(secondary, "outline") : null}
-        {items.length > 0 ? <Menu items={items} onSelect={select} accessibilityLabel={moreLabel} /> : null}
+        {items.length > 0 ? <Menu items={items} onSelect={select} aria-label={moreLabel} /> : null}
       </View>
     </KeyboardFooter>
   );

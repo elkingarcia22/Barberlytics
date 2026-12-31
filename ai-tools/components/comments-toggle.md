@@ -15,6 +15,15 @@ import { CommentsToggle } from "@/components/comments"
 | `iconOnly` | `boolean` | `false` | Muestra únicamente el icono de chat con el badge flotante. |
 | `className` | `string` |  | Clases adicionales para el botón. |
 
+## Cuándo usarlo
+
+- La cabecera necesita el botón que abre los comentarios y dice cuántos faltan por leer.
+
+Es otra pieza si:
+
+- Es el panel que se abre → `comments-panel`
+- Es un botón que se queda marcado para otra cosa → `toggle`
+
 ## Guías
 
 - Sí: Ubícalo en el header o barra de acciones de la página para que siempre esté accesible.

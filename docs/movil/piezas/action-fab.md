@@ -1,5 +1,8 @@
 # ActionFab en móvil
 
+> **Desde el 30 dic 2026 solo lo usa la agenda** (`roundPrimary`). En las demás pantallas la acción principal va en la fila de acciones:
+> [compact-actions-row.md](compact-actions-row.md).
+
 > **Desde el 22 dic 2026 manda `docs/movil/REGLAS.md`, reglas 3 y 4.** Lo de abajo es la investigación; donde la contradiga, vale esto:
 > botón redondo de 56 abajo a la derecha con la acción principal, igual en iOS, Android y web chica. No se extiende, no se encoge y no
 > despliega nada. Se esconde con el teclado, con una hoja abierta y al marcar filas. Las dudas del final están resueltas.

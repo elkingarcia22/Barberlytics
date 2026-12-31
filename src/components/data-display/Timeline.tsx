@@ -57,7 +57,7 @@ export function TimelineItem({ icon, tone = "default", title, time, description,
   const dot = (
     <span
       aria-hidden
-      className={cn("relative z-10 flex size-6 shrink-0 items-center justify-center rounded-full border [&>svg]:size-3", DOT_BY_TONE[tone])}
+      className={cn("relative z-raised flex size-6 shrink-0 items-center justify-center rounded-full border [&>svg]:size-3", DOT_BY_TONE[tone])}
     >
       {icon ?? <span className="size-2 rounded-full bg-current" />}
     </span>
@@ -67,9 +67,9 @@ export function TimelineItem({ icon, tone = "default", title, time, description,
     <div className="flex min-w-0 flex-1 flex-col gap-1">
       <div className={cn("flex items-baseline gap-3", isCompact && "flex-wrap gap-y-0", isAlternate ? "group-odd/item:flex-row-reverse" : "justify-between")}>
         <span className="text-sm font-medium text-text-primary">{title}</span>
-        {time && <span className="shrink-0 text-xs tabular-nums text-text-muted">{time}</span>}
+        {time && <span className="shrink-0 text-ui tabular-nums text-text-muted">{time}</span>}
       </div>
-      {description && <p className="text-xs leading-relaxed text-text-secondary">{description}</p>}
+      {description && <p className="text-ui leading-relaxed text-text-secondary">{description}</p>}
       {children && <div className="mt-1 text-sm text-text-primary">{children}</div>}
     </div>
   );

@@ -106,7 +106,7 @@ export function JourneyHistory({ entries, barbers, nameOf, showMoney, formatMone
         <div className="-mr-2 flex max-h-[36rem] flex-col gap-5 overflow-y-auto overscroll-contain pr-2" data-testid="journey-history">
           {groups.map((group) => (
             <section key={group.month} aria-labelledby={`month-${group.month}`}>
-              <h4 id={`month-${group.month}`} className="mb-2 flex items-baseline justify-between text-xs font-medium text-text-muted">
+              <h4 id={`month-${group.month}`} className="mb-2 flex items-baseline justify-between text-ui font-medium text-text-muted">
                 <span className="first-letter:uppercase">{formatDate(new Date(`${group.month}-15T12:00:00`), MONTH_TITLE)}</span>
                 <span>{t("book.v2.explorer.visitsCount", { count: group.entries.length })}</span>
               </h4>

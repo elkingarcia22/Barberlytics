@@ -1,3 +1,4 @@
+import type { BookingRestriction } from "@/features/services/bookingRestrictions";
 import { SERVICES } from "../calendar/seed";
 import { SERVICE_PHOTOS } from "../media";
 
@@ -29,8 +30,8 @@ export interface MockCatalogService {
   price: number;
   cost: number | null;
   durationMin: number;
-  /** Porcentaje (0–100) o `null` si no lleva impuesto. */
-  taxRate: number | null;
+  /** Su impuesto de Configuración, `"none"` si no lleva, o `null` si usa el de la sucursal. */
+  taxGroupId: string | null;
   /** El precio en cada sucursal que no usa el general (id de sucursal → precio). */
   branchPrices?: Record<string, number>;
   visibility: MockVisibility;
@@ -44,6 +45,10 @@ export interface MockCatalogService {
   includes: string[];
   /** La foto del servicio; `null` si aún no tiene. */
   imageUrl: string | null;
+  /** Su color en la agenda (`#RRGGBB`); sin él, el automático. */
+  color?: string | null;
+  /** Cuándo no se reserva en línea en cada sucursal (id de sucursal → franjas). */
+  branchRestrictions?: Record<string, BookingRestriction[]>;
   createdAt: string;
 }
 
@@ -117,8 +122,8 @@ const DESCRIPTIONS: Readonly<Record<string, string>> = {
 
 const CREATED_AT = "2026-06-04T15:00:00.000Z";
 
-const blank = (): Pick<MockCatalogService, "taxRate" | "visibility" | "activeBranchIds" | "multiservice" | "prep" | "giftCards" | "includes" | "imageUrl" | "createdAt"> => ({
-  taxRate: null,
+const blank = (): Pick<MockCatalogService, "taxGroupId" | "visibility" | "activeBranchIds" | "multiservice" | "prep" | "giftCards" | "includes" | "imageUrl" | "createdAt"> => ({
+  taxGroupId: null,
   visibility: "public",
   activeBranchIds: [...BRANCH_IDS],
   multiservice: false,
@@ -151,7 +156,7 @@ export function seedServices(): MockServicesState {
   /* Dos que la agenda no conoce: uno que solo se vende en el local y otro que
      esta sucursal aún no activó. Así la lista enseña los dos estados. */
   const extras: MockCatalogService[] = [
-    { ...blank(), id: "svc_tinte", kind: "service", name: "Tinte de cabello", description: "Color completo o cubrimiento de canas.", categoryId: "cat_extras", price: 70, cost: 30, durationMin: 60, visibility: "private", taxRate: 8, imageUrl: SERVICE_PHOTOS.svc_tinte ?? null },
+    { ...blank(), id: "svc_tinte", kind: "service", name: "Tinte de cabello", description: "Color completo o cubrimiento de canas.", categoryId: "cat_extras", price: 70, cost: 30, durationMin: 60, visibility: "private", taxGroupId: "tax_special", imageUrl: SERVICE_PHOTOS.svc_tinte ?? null },
     { ...blank(), id: "svc_cera", kind: "service", name: "Depilación con cera", description: "", categoryId: UNCATEGORIZED_ID, price: 20, cost: null, durationMin: 20, activeBranchIds: ["nc", "ri"] },
   ];
   return { categories: [...CATEGORIES], items: [...fromAgenda, ...extras], resources: seedResources() };

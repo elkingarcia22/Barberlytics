@@ -35,6 +35,7 @@ import { TaskCard, TaskPanel } from "@/components/blocks"
 |---|---|---|---|
 | `summary` | `{ label, value, quiet?, testId? } \| null` |  | El total, encima del botón. `quiet` lo deja pequeño: un impuesto. |
 | `action` | `{ label, icon?, onClick, disabled?, pending?, variant?, testId? } \| null` |  | El único botón principal. Sin él, el panel solo se lee. |
+| `secondary` | `{ label, icon?, onClick, disabled?, pending?, testId? } \| null` |  | Otra forma de terminar lo mismo, debajo del principal y en contorno: «Agendar y cobrar». |
 
 ### En pantalla chica
 

@@ -85,7 +85,7 @@ export function BookingHeader({ onBack, trailing }: BookingHeaderProps) {
   const progress = showProgress && (
     <div className={cn("flex min-w-0 items-center gap-3", isWide ? "flex-1" : "px-5 pb-3")}>
       <Progress value={((index + 1) / flow.length) * 100} className="flex-1" aria-label={stepLabel} />
-      <Text size="xs" tone="muted" tabular className="shrink-0">
+      <Text size="ui" tone="muted" tabular className="shrink-0">
         {stepLabel} · {steps[index]?.label}
       </Text>
     </div>

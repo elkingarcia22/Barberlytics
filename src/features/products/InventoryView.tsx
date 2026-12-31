@@ -157,6 +157,7 @@ function InventoryBody({ branchId, canEdit, status, items }: InventoryViewProps 
 
       <DataListBlock
         tableId="productos-existencias"
+        hostsScreenActions
         title={t("inventory.listTitle")}
         noun={t("products.noun")}
         gender="m"

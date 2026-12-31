@@ -23,6 +23,16 @@ import { MonthPicker } from "@/components/date"
 | `disabled` | `boolean` | `false` | Desactiva el campo. |
 | `className` | `string` |  | Clases extra para el contenedor y el botón. |
 
+## Cuándo usarlo
+
+- El dato es un mes entero: un cierre, una nómina, un informe mensual.
+
+Es otra pieza si:
+
+- Hace falta un día concreto → `date-picker`
+- Se trabaja por trimestres → `quarter-selector`
+- Se pasa de un mes al siguiente mirando los datos → `period-navigator`
+
 ## Guías
 
 - Sí: Úsalo para periodos mensuales: nóminas, cierres contables, informes.

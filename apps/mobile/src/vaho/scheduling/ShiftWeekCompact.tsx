@@ -61,7 +61,7 @@ export function ShiftWeekCompact({ days, rows, day: dayProp, onDayChange, today,
 
   return (
     <View className="gap-4">
-      <DayStrip first={days[0]} count={days.length} value={current} onChange={change} marked={noted} markedLabel="cierre o festivo" ariaLabel="Día de la semana" />
+      <DayStrip first={days[0]} count={days.length} value={current} onValueChange={change} marked={noted} markedLabel="cierre o festivo" aria-label="Día de la semana" />
       {note ? (
         <Alert tone={note.closed ? "warning" : "info"} title={note.name ?? (note.closed ? "Cerrado" : "Festivo")}>
           {note.closed ? "La sucursal no abre este día." : "La sucursal abre este día."}
@@ -91,7 +91,7 @@ export function ShiftWeekCompact({ days, rows, day: dayProp, onDayChange, today,
                 descriptionLines={2}
                 accessory={disabled ? "none" : "chevron"}
                 onPress={disabled ? undefined : () => onSelect(row, shift)}
-                accessibilityLabel={[row.name, longDate(current), text, changed].filter(Boolean).join(", ")}
+                aria-label={[row.name, longDate(current), text, changed].filter(Boolean).join(", ")}
               />
             );
           })}

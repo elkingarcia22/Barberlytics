@@ -56,6 +56,13 @@ export const tiltEntry = defineEntry({
     { name: "maxDegrees", type: "number", default: "6", description: "Grados máximos de inclinación en cada eje." },
     { name: "...props", type: 'React.ComponentProps<"div">', description: "Atributos del div envoltorio." },
   ],
+  choose: {
+    when: ["Una imagen o un panel de portada responde al ratón con profundidad."],
+    instead: [
+      { need: "La tarjeta se elige", use: "magic-card" },
+      { need: "Basta con que aparezca al llegar", use: "reveal" },
+    ],
+  },
   guidelines: {
     do: ["Envuelve la card o el panel completo; el hijo no debe tener `transform` propio.", "Reserva la inclinación fuerte para cards pequeñas en rejilla."],
     dont: ["No lo uses en controles (botones, campos): el foco y el clic se vuelven imprecisos.", "No lo pongas en listas largas: un tilt por fila es ruido."],

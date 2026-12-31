@@ -11,14 +11,14 @@ La ficha de investigación de cada pieza (`docs/movil/piezas/<id>.md`, fase 4) p
 
 ## Resumen
 
-**258 piezas del catálogo** y **16 nuevas solo de móvil**.
+**260 piezas del catálogo** y **16 nuevas solo de móvil**.
 
 | Clase | Piezas |
 |---|---|
 | Igual | 79 |
-| Se transforma | 114 |
+| Se transforma | 115 |
 | Nativa del sistema | 16 |
-| Solo web | 49 |
+| Solo web | 50 |
 | Solo móvil (nueva) | 16 |
 
 ### Por ola
@@ -31,7 +31,7 @@ La ficha de investigación de cada pieza (`docs/movil/piezas/<id>.md`, fase 4) p
 | D | Listas | 18 | 6 | 9 | 3 |
 | E | Fechas y agenda | 16 | 7 | 8 | 1 |
 | F | Datos y gráficas | 22 | 13 | 8 | 1 |
-| G | Paneles y bloques | 38 | 15 | 20 | 3 |
+| G | Paneles y bloques | 39 | 16 | 20 | 3 |
 | H | IA y chat | 14 | 5 | 6 | 3 |
 | I | Solo móvil | 15 | 4 | 9 | 2 |
 | J | Atmósfera | 11 | 9 | 1 | 1 |
@@ -86,7 +86,7 @@ Plataforma: la app de todos los roles. Reserva: la del cliente (hoy `src/booking
 
 | Alcance | Piezas | Solo ese |
 |---|---|---|
-| plataforma | 219 | 115 |
+| plataforma | 220 | 116 |
 | reserva | 109 | 5 |
 
 Sin alcance que la pida todavía: `barber-glyph`.
@@ -234,7 +234,7 @@ Sin alcance que la pida todavía: `barber-glyph`.
 | TimePicker `time-picker` | date | Se transforma | M | plataforma, reserva | La lista de horas de Vaho en una hoja: el selector del sistema no tiene paso ni horas bloqueadas | El TimePicker de hoy con su lista en la hoja inferior (su ficha prohíbe `<input type="time">`) |  |
 | DayStrip `day-strip` | scheduling | Igual | M | plataforma, reserva | Ya pensada para el dedo | Igual |  |
 | MonthOccupancyGrid `month-occupancy-grid` | scheduling | Se transforma | M | plataforma | Mes compacto; tocar un día abre su detalle | Como en la app |  |
-| ResourceDayGrid `resource-day-grid` | scheduling | Se transforma | L | plataforma | Un barbero por página, deslizar entre barberos con la tira de caras arriba. Mantener abre las acciones; mantener y mover cambia la hora | Como en la app |  |
+| ResourceDayGrid `resource-day-grid` | scheduling | Se transforma | L | plataforma | Todos lado a lado o un barbero a lo ancho, elegido en la tira de caras. Mantener abre las acciones; mantener y mover cambia la hora o la columna | Como en la app |  |
 | ShiftWeekCompact `shift-week-compact` | scheduling | Se transforma | M | plataforma | Los días en tira arriba y una fila por persona con sus horas de ese día | Como en la app |  |
 | TimeSlotGroups `time-slot-groups` | scheduling | Igual | S | plataforma, reserva | Mismas franjas | Igual |  |
 | TimeSlotPicker `time-slot-picker` | scheduling | Igual | M | plataforma, reserva | Mismo selector de día y hora | Igual | `day-strip`, `time-slot-groups` |
@@ -271,6 +271,7 @@ Sin alcance que la pida todavía: `barber-glyph`.
 
 | Pieza | Familia | Clase | Esf. | Alcance | En la app | En web, pantalla chica | Depende de |
 |---|---|---|---|---|---|---|---|
+| CompactActionsRow `compact-actions-row` | action-rail | Se transforma | S | plataforma | La misma fila de iconos; el campo de buscar lo pone la lista | Como en la app | `action-sheet` |
 | ActionFab `action-fab` | action-rail | Se transforma | S | plataforma | Botón redondo abajo a la derecha con la acción principal, igual en iOS, Android y web chica | Como en la app | `action-rail-shell` |
 | ActionRailShell `action-rail-shell` | action-rail | Se transforma | M | plataforma | Sin barra flotante: las acciones de pantalla van en la cabecera; al seleccionar filas, una barra de selección abajo | Como en la app | `bottom-sheet`, `rail-button` |
 | DataListActionRail `data-list-action-rail` | action-rail | Se transforma | M | plataforma | La barra de abajo de una lista; al seleccionar, sus acciones sustituyen a las de la pantalla | Como en la app | `action-rail-shell`, `list-item` |
@@ -371,7 +372,7 @@ Sin alcance que la pida todavía: `barber-glyph`.
 |---|---|---|---|---|---|---|---|
 | Utilidades de fecha `date-utils` | date | Igual | S | plataforma, reserva | Funciones puras: se comparten tal cual | Igual |  |
 
-## Solo web (49)
+## Solo web (50)
 
 No tienen versión en la app nativa. Si la app la necesita, se reclasifica. En la web en pantalla chica se resuelven así:
 
@@ -403,6 +404,7 @@ No tienen versión en la app nativa. Si la app la necesita, se reclasifica. En l
 | EventCalendar `event-calendar` | date | Sin uso: la agenda del producto es `resource-day-grid` y la vista Agenda | No se usa en el producto; en pantalla chica, la vista Agenda del calendario |
 | GuidedTour `guided-tour` | feedback-loop | Sin uso directo; Apple pide no encadenar avisos de bienvenida | No se muestra por debajo de 1024 px: la campaña se pide con una hoja, sin recorrido |
 | ConditionBuilder `condition-builder` | forms | Armar filtros con condiciones es trabajo de escritorio | Una condición por fila, en una hoja |
+| RichTextEditor `rich-text-editor` | forms | Redactar una política con títulos y listas es trabajo de escritorio; en la app se escribe texto corriente | El mismo editor; la barra es una fila que se desliza, con botones de 44 px |
 | AgentView `agent-view` | layout | La app no lo muestra; candidata a retirarse también en la web | Pantalla completa por debajo de 1024 px |
 | AppSidebar `app-sidebar` | layout | Lo sustituyen las pestañas de abajo | Lo sustituyen ThemaMobileTabBar y «Más» |
 | Header `header` | layout | Lo cubre la cabecera nativa | La cabecera compacta de pantalla |

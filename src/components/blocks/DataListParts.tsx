@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useT } from "@/i18n";
 import { ChevronRight } from "@/icons/glyphs/ChevronRight";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -51,25 +52,27 @@ export function DataListTotalsList({ columns, totals }: { columns: readonly Tabl
 
 /** El botón que abre y cierra el detalle de una fila. */
 export function DetailToggle({ open, label, controls, onToggle }: { open: boolean; label: string; controls: string; onToggle: () => void }) {
+  const t = useT();
   return (
-    <Button variant="ghost" size="icon-xs" aria-expanded={open} aria-controls={open ? controls : undefined} aria-label={`Detalle de ${label}`} onClick={onToggle}>
+    <Button variant="ghost" size="icon-xs" aria-expanded={open} aria-controls={open ? controls : undefined} aria-label={t("table.detailOf", { name: label })} onClick={onToggle}>
       <ChevronRight className={cn("transition-transform duration-fast motion-reduce:transition-none", open && "rotate-90")} />
     </Button>
   );
 }
 
 export function DataListPager({ page, pageCount, total, noun, onPage }: { page: number; pageCount: number; total: number; noun: string; onPage: (page: number) => void }) {
+  const t = useT();
   return (
     <>
-      <p className="text-xs text-text-muted">
-        Página {page + 1} de {pageCount} · {total} {noun}
+      <p className="text-ui text-text-muted">
+        {t("table.pageOf", { page: page + 1, pages: pageCount, total, noun })}
       </p>
       <div className="ml-auto flex gap-2">
         <Button size="xs" variant="outline" disabled={page === 0} onClick={() => onPage(page - 1)}>
-          Anterior
+          {t("common.previous")}
         </Button>
         <Button size="xs" variant="outline" disabled={page >= pageCount - 1} onClick={() => onPage(page + 1)}>
-          Siguiente
+          {t("common.next")}
         </Button>
       </div>
     </>

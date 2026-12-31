@@ -1,6 +1,6 @@
 # SidebarIconRail
 
-El rail de iconos de 64px que queda a la vista cuando el sidebar se pliega: no es el panel encogido, sino una capa propia que nunca cambia de ancho, así los iconos no viajan durante la transición. Cada raíz sin hijos navega directo; una sección con hijos abre su árbol a la derecha al pasar el puntero, con submenú para los nietos; los grupos se vuelven separadores y el conmutador Workspace / Agente IA se apila.
+El rail de iconos de 64px que queda a la vista cuando el sidebar se pliega: no es el panel encogido, sino una capa propia que nunca cambia de ancho, así los iconos no viajan durante la transición. Cada raíz sin hijos navega directo; una sección con hijos abre su árbol a la derecha al pasar el puntero, con submenú para los nietos; los grupos se vuelven separadores y el conmutador Workspace / Clipper se apila.
 
 Familia: Layout y shell · Doc: `/docs#/components/sidebar-icon-rail` · Fuente: `src/components/app-shell/SidebarIconRail.tsx`
 
@@ -18,12 +18,21 @@ import { SidebarIconRail } from "@/components/app-shell/SidebarIconRail"
 | `onSelectRoot` | `(item: NavRoot) => void` |  | Al pulsar una raíz sin hijos. |
 | `onSelectNode` | `(id: string) => void` |  | Al elegir un hijo o una hoja desde el desplegable de una sección. |
 | `mode` | `"workspace" \| "agent"` |  | Qué botón del conmutador apilado está pulsado. |
-| `onModeChange` | `(mode: ShellMode) => void` |  | Al pulsar Workspace o Agente IA. |
+| `onModeChange` | `(mode: ShellMode) => void` |  | Al pulsar Workspace o Clipper. |
 | `onExpand` | `() => void` |  | Al pulsar «Expandir menú», el botón superior. |
 | `onOpenFeedback` | `() => void` |  | Al pulsar «Comentarios» en el pie. |
 | `brandMark` | `React.ReactNode` |  | La marca; AppSidebar pasa `<BrandSlot variant="icon" />`: el isologo de la barbería o, sin él, la flecha de Barberlytics. El espacio activo (empresa, sucursal) se cambia desde la cabecera, no desde aquí. |
 | `brandLabel` | `string` |  | Nombre del producto, para el tooltip y el `aria-label` de la marca. |
 | `className` | `string` |  | Clases extra del `<nav>`. |
+
+## Cuándo usarlo
+
+- El menú lateral está plegado y las secciones deben seguir a un clic.
+
+Es otra pieza si:
+
+- Es el menú completo → `app-sidebar`
+- Son acciones de la pantalla, no destinos → `action-rail-shell`
 
 ## Guías
 

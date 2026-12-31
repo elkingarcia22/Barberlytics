@@ -1,6 +1,5 @@
 import * as React from "react";
 import { useAppT } from "@/app/i18n";
-import type { AppMessageKey } from "@/app/i18n/types";
 import { useLocale } from "@/i18n";
 import { MetricRing } from "@/components/charts";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
@@ -12,11 +11,10 @@ import { REASON_KEYS } from "../bookModel";
 import { FOLLOW_UP_ACTION_KEYS } from "../followUpModel";
 import { useClientTouchesQuery } from "../queries";
 import { promoAnswerOf, touchLogOf, type PromoResponse, type TouchKind, type TouchLog, type TouchLogRow, type TouchOutcome, type AttributableVisit } from "../touches";
-import { PROMO_ANSWER_KEYS } from "../touchesLabels";
+import { PROMO_ANSWER_KEYS, TOUCH_KIND_KEYS } from "../touchesLabels";
 import { StatusBadge } from "@/components/data-display";
 
 const KINDS: readonly TouchKind[] = ["campaign", "moment", "followUp"];
-const KIND_KEYS: Readonly<Record<TouchKind, AppMessageKey>> = { campaign: "book.touches.kind.campaign", moment: "book.touches.kind.moment", followUp: "book.touches.kind.followUp" };
 const KIND_ICONS: Readonly<Record<TouchKind, IconName>> = { campaign: "target", moment: "star", followUp: "phone" };
 const OUTCOME_VARIANT: Readonly<Record<TouchOutcome, "positive" | "neutral" | "outline">> = { brought: "positive", pending: "neutral", none: "outline" };
 const SHORT: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
@@ -47,7 +45,7 @@ export function ProfileTouches({ clientId, visits, now, visitPageOf }: ProfileTo
 
   return (
     <>
-      <MetricRow label={t("book.touches.section")} loading={!log} testId={log ? "profile-touches" : "profile-touches-loading"} items={KINDS.map((kind) => (log ? cardOf(kind, log, () => setOpen(kind)) : { label: t(KIND_KEYS[kind]), icon: KIND_ICONS[kind] }))} />
+      <MetricRow label={t("book.touches.section")} loading={!log} testId={log ? "profile-touches" : "profile-touches-loading"} items={KINDS.map((kind) => (log ? cardOf(kind, log, () => setOpen(kind)) : { label: t(TOUCH_KIND_KEYS[kind]), icon: KIND_ICONS[kind] }))} />
       {log && <TouchesDrawer log={log} filter={open} onFilter={setOpen} visits={visits} visitPageOf={visitPageOf} />}
     </>
   );
@@ -71,7 +69,7 @@ function useTouchCard() {
     const decided = rows.filter((row) => row.outcome !== "pending").length;
     const rate = decided > 0 ? Math.round((brought / decided) * 100) : null;
     const latest = rows[0];
-    const label = t(KIND_KEYS[kind]);
+    const label = t(TOUCH_KIND_KEYS[kind]);
     const date = latest ? formatDate(new Date(latest.touch.at), SHORT) : "";
     return {
       label,
@@ -113,7 +111,7 @@ function TouchesDrawer({ log, filter, onFilter, visits, visitPageOf }: { log: To
       }}
       title={t("book.touches.section")}
       description={t("book.touches.summary", { brought: formatNumber(log.brought), decided: formatNumber(log.decided) })}
-      tabs={[tabOf("all", t("book.stage.all"), log.rows), ...KINDS.map((kind) => tabOf(kind, t(KIND_KEYS[kind]), log.rows.filter((row) => row.touch.kind === kind)))]}
+      tabs={[tabOf("all", t("book.stage.all"), log.rows), ...KINDS.map((kind) => tabOf(kind, t(TOUCH_KIND_KEYS[kind]), log.rows.filter((row) => row.touch.kind === kind)))]}
       tab={filter}
       onTabChange={(next) => onFilter(next as TouchFilter)}
       empty={t("book.touches.none")}
@@ -129,7 +127,7 @@ export function TouchRow({ row, visits, onOpenVisit }: { row: TouchLogRow; visit
   const { formatDate } = useLocale();
   const { touch } = row;
   const short = (iso: string) => formatDate(new Date(iso), SHORT);
-  const what = touch.kind === "campaign" ? t("book.touches.campaign", { name: touch.campaignName ?? "—" }) : touch.reason ? t(REASON_KEYS[touch.reason]) : t(KIND_KEYS[touch.kind]);
+  const what = touch.kind === "campaign" ? t("book.touches.campaign", { name: touch.campaignName ?? "—" }) : touch.reason ? t(REASON_KEYS[touch.reason]) : t(TOUCH_KIND_KEYS[touch.kind]);
   const extra = touch.couponCode ? t("book.brought.coupon", { code: touch.couponCode }) : touch.action ? t(FOLLOW_UP_ACTION_KEYS[touch.action]) : null;
   const visit = row.visitId ? visits.find((item) => item.id === row.visitId) : undefined;
   const outcome = row.outcome === "brought" && visit ? t("book.touches.came", { date: short(visit.start) }) : t(row.outcome === "pending" ? "book.touches.pending" : "book.touches.noVisit");
@@ -138,7 +136,7 @@ export function TouchRow({ row, visits, onOpenVisit }: { row: TouchLogRow; visit
       data-testid="profile-touch"
       leading={<IconTile size="md" tone={row.outcome === "brought" ? "positive" : "neutral"} icon={<ThemaIcon name={KIND_ICONS[touch.kind]} />} />}
       title={what}
-      description={[short(touch.at), t(KIND_KEYS[touch.kind]), extra, touch.auto ? t("book.touches.auto") : null].filter(Boolean).join(" · ")}
+      description={[short(touch.at), t(TOUCH_KIND_KEYS[touch.kind]), extra, touch.auto ? t("book.touches.auto") : null].filter(Boolean).join(" · ")}
       badge={<StatusBadge vocabulary={OUTCOME_VARIANT} status={row.outcome} label={outcome} />}
       onClick={visit && onOpenVisit ? () => onOpenVisit(visit.id) : undefined}
     />

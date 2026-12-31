@@ -83,7 +83,7 @@ export const periodStepperEntry = defineEntry({
     { name: "onStep", type: "(direction: 1 | -1) => void", description: "Retrocede o avanza un periodo." },
     { name: "previousLabel, nextLabel", type: "string", description: "El nombre de cada flecha: «Semana anterior»." },
     { name: "nextDisabled", type: "boolean", default: "false", description: "Frena el avance; útil cuando lo que viene aún no tiene datos." },
-    { name: "picker", type: "{ selected, onSelect, ariaLabel, locale?, testId? }", description: "Convierte el periodo en un botón que abre el calendario." },
+    { name: "picker", type: "{ selected, onSelect, ariaLabel, locale?, testId?, panel? }", description: "Convierte el periodo en un botón que abre el calendario. Con `panel` (`{ id, open, onOpenChange }`) no flota: lo pintas tú debajo de la fila y empuja el contenido, como en la agenda del teléfono." },
     { name: "today", type: "{ label, onSelect, testId? }", description: "«Hoy». Pásalo solo cuando no se esté mirando hoy." },
     { name: "caption, badge", type: "string · ReactNode", description: "Una línea encima (en `spread`) y una marca junto al periodo, como un festivo." },
     { name: "variant", type: '"chip" | "toolbar" | "spread"', default: '"chip"', description: "Barra de tablero, barra de pantalla o ancho de cajón." },

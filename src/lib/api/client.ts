@@ -1,5 +1,5 @@
 import type { ZodType } from "zod";
-import { createAttempts } from "./attempts";
+import { createAttempts, type AttemptStore } from "./attempts";
 import { ApiError, codeFromStatus } from "./errors";
 
 /**
@@ -20,6 +20,8 @@ export interface RequestOptions<T> {
   timeoutMs?: number;
   /** No se puede guardar dos veces (dinero): un reintento sin respuesta previa no crea otro. Ver `attempts.ts`. */
   idempotent?: boolean;
+  /** La respuesta es un archivo (un Excel): se devuelve el `Blob` en vez de leer JSON. */
+  as?: "blob";
   /** Interno: mira la respuesta antes de leerla. */
   onResponse?: (response: Response) => void;
   /** Interno: ya se pidió confirmar la identidad para esta petición. */
@@ -53,6 +55,8 @@ export interface ApiClientOptions {
    * si vale la pena repetirla (se repite una sola vez).
    */
   recoverTransport?: () => Promise<boolean>;
+  /** Dónde guardar las claves de lo que no se puede repetir, para que aguanten un cierre de la app. */
+  attemptStore?: AttemptStore;
 }
 
 const DEFAULT_TIMEOUT_MS = 15_000;
@@ -75,7 +79,8 @@ function bypassedApi(response: Response): boolean {
   return contentType.includes("text/html") || (response.status === 404 && !contentType);
 }
 
-async function parseBody(response: Response): Promise<unknown> {
+async function parseBody(response: Response, as?: "blob"): Promise<unknown> {
+  if (as === "blob" && response.ok) return response.blob();
   if (response.status === 204) return undefined;
   const text = await response.text();
   if (!text) return undefined;
@@ -121,9 +126,9 @@ export interface ApiClient {
   delete<T>(path: string, options?: RequestOptions<T>): Promise<T>;
 }
 
-export function createApiClient({ baseUrl, auth, fetchImpl, recoverTransport }: ApiClientOptions): ApiClient {
+export function createApiClient({ baseUrl, auth, fetchImpl, recoverTransport, attemptStore }: ApiClientOptions): ApiClient {
   const doFetch = fetchImpl ?? ((...args: Parameters<typeof fetch>) => fetch(...args));
-  const once = createAttempts();
+  const once = createAttempts(Date.now, attemptStore);
 
   async function request<T>(method: string, path: string, body: unknown, options: RequestOptions<T> = {}): Promise<T> {
     const controller = new AbortController();
@@ -131,13 +136,18 @@ export function createApiClient({ baseUrl, auth, fetchImpl, recoverTransport }: 
     options.signal?.addEventListener("abort", () => controller.abort(), { once: true });
 
     const headers: Record<string, string> = { Accept: "application/json", ...options.headers };
-    if (body !== undefined) headers["Content-Type"] = "application/json";
+    // Con un archivo, el navegador pone el tipo y el separador de las partes.
+    const isForm = body instanceof FormData;
+    if (body !== undefined && !isForm) headers["Content-Type"] = "application/json";
     const token = auth?.getToken();
     if (token) headers.Authorization = `Bearer ${token}`;
     const stepUp = auth?.getStepUp?.();
     if (stepUp) headers["X-Step-Up"] = stepUp;
     const viewAs = auth?.getViewAs?.();
     if (viewAs) headers["X-View-As"] = viewAs;
+
+    const isAborted = (error: unknown) => controller.signal.aborted || (error instanceof Error && error.name === "AbortError");
+    const timedOut = () => new ApiError({ status: 0, code: "timeout", message: "El servidor tardó demasiado en responder. Inténtalo de nuevo." });
 
     const retryAfterRecovery = async (): Promise<T | undefined> => {
       if (options.retriedTransport || !recoverTransport || !(await recoverTransport())) return undefined;
@@ -149,28 +159,35 @@ export function createApiClient({ baseUrl, auth, fetchImpl, recoverTransport }: 
       response = await doFetch(buildUrl(baseUrl, path, options.query), {
         method,
         headers,
-        body: body === undefined ? undefined : JSON.stringify(body),
+        body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
         signal: controller.signal,
         credentials: "same-origin",
       });
     } catch (error) {
       clearTimeout(timeout);
-      if (error instanceof Error && error.name === "AbortError") {
-        throw new ApiError({ status: 0, code: "timeout", message: "El servidor tardó demasiado en responder. Inténtalo de nuevo." });
-      }
+      if (isAborted(error)) throw timedOut();
       const retried = await retryAfterRecovery();
       if (retried !== undefined) return retried;
       throw new ApiError({ status: 0, code: "network", message: "No se pudo conectar con el servidor." });
     }
-    clearTimeout(timeout);
     options.onResponse?.(response);
     // La API contesta JSON. Si llega la página de la app o un 404 sin cuerpo, la petición se saltó el backend.
     if (bypassedApi(response)) {
+      clearTimeout(timeout);
       const retried = await retryAfterRecovery();
       if (retried !== undefined) return retried;
     }
 
-    const parsed = await parseBody(response);
+    // El cuerpo también viaja por la red: puede cortarse o no llegar nunca. El tiempo corre hasta leerlo entero.
+    let parsed: unknown;
+    try {
+      parsed = await parseBody(response, options.as);
+    } catch (error) {
+      // Con un error del servidor basta el estado; si dijo que sí y no se pudo leer, no se sabe qué guardó.
+      if (response.ok) throw isAborted(error) ? timedOut() : new ApiError({ status: 0, code: "network", message: "No se pudo conectar con el servidor." });
+    } finally {
+      clearTimeout(timeout);
+    }
     if (!response.ok) {
       const apiError = toApiError(response.status, parsed);
       // Una respuesta que llega tarde es de la sesión anterior: no cierra la de quien acaba de entrar.

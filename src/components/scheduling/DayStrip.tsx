@@ -47,7 +47,6 @@ export function DayStrip({ first, count, value, onChange, marked, size = "defaul
             type="button"
             role="radio"
             aria-checked={selected}
-            aria-pressed={selected}
             tabIndex={selected || (!anySelected && index === 0) ? 0 : -1}
             aria-label={formatDate(day, { weekday: "long", day: "numeric", month: "long" })}
             onClick={() => onChange(day)}
@@ -58,7 +57,7 @@ export function DayStrip({ first, count, value, onChange, marked, size = "defaul
             )}
           >
             {/* Sobre el color principal va su propio texto (`primary-foreground`), no el «inverso»: así contrasta en todo tema. */}
-            <Text as="span" size="xs" weight="medium" tone={selected ? undefined : "muted"} className={cn("uppercase tracking-wide", selected && "text-primary-foreground/80")}>
+            <Text as="span" size="xs" weight="medium" tone={selected ? undefined : "muted"} className={cn("uppercase tracking-wide", selected && "text-primary-foreground")}>
               {isSameDay(day, today) ? t("schedule.today") : formatDate(day, { weekday: "short" }).replace(".", "")}
             </Text>
             <Text as="span" size="xl" weight="semibold" tabular className={selected ? "text-primary-foreground" : undefined}>

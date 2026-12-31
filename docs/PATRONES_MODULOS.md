@@ -147,7 +147,7 @@ Hay cinco mecanismos para lo mismo:
 | Cambiar de vista dentro de un panel | `ThemaTabs` (Cobros, Cliente) y `TabsList` del primitivo directo (`dayPanel/DayPanel.tsx:127-145`) | `ThemaTabs view` |
 | Vistas de una tabla con conteo | `DataListBlock views` ✅ | igual |
 | Lente de una gráfica | `SegmentedControl` (`CohortSection.tsx:162`) y `ToggleGroup` (`FollowUpMomentDetail.tsx`) | `SegmentedControl sm` en el hueco `filters` de `ChartCard` |
-| Secciones de Métricas | `OptionTile` en un radiogroup (`retention/MetricsMenu.tsx:39-56`) | `ThemaTabs view` o un índice (`Scrollspy`) |
+| Secciones de Métricas | selector «Vista», el primero de la tarjeta de filtros (`retention/MetricsMenu.tsx`) ✅ | igual |
 
 - 🛠 `DetailTabs` (`loyalty/summary/OpinionDetails.tsx:67-94`): pestañas con conteo que esconden
   las vacías y no pintan tira si queda una. Ya lo usa marketing. **Promover** como opción de

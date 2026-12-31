@@ -21,19 +21,19 @@ export function FormSection({
     <Card className={cn("border-border bg-surface shadow-card", className)} {...props}>
       {(title || description || actions) && (
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-6">
-          <div className="space-y-1">
+          <div className="min-w-0 space-y-1">
             {title && (
               <CardTitle className="text-lg font-bold text-text-primary">
                 {title}
               </CardTitle>
             )}
             {description && (
-              <CardDescription className="text-sm text-text-secondary">
+              <CardDescription className="text-sm text-text-secondary lg:line-clamp-1">
                 {description}
               </CardDescription>
             )}
           </div>
-          {actions && <div className="flex items-center space-x-2">{actions}</div>}
+          {actions && <div className="flex shrink-0 items-center space-x-2">{actions}</div>}
         </CardHeader>
       )}
       <CardContent className={cn("space-y-6", (title || description || actions) ? "pt-0" : "pt-6")}>

@@ -22,11 +22,12 @@ function AlertDialogTrigger({
 }
 
 function AlertDialogPortal({
+  container: ownContainer,
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Portal>) {
   const container = usePortalContainer()
   return (
-    <AlertDialogPrimitive.Portal data-slot="alert-dialog-portal" container={container ?? undefined} {...props} />
+    <AlertDialogPrimitive.Portal data-slot="alert-dialog-portal" container={ownContainer ?? container ?? undefined} {...props} />
   )
 }
 
@@ -38,7 +39,7 @@ function AlertDialogOverlay({
     <AlertDialogPrimitive.Overlay
       data-slot="alert-dialog-overlay"
       className={cn(
-        "fixed inset-0 z-50 bg-black/10 supports-[backdrop-filter]:backdrop-blur-[2px] data-open:animate-overlay-in data-closed:animate-overlay-out data-closed:!pointer-events-none",
+        "fixed inset-0 z-dialog bg-black/10 supports-[backdrop-filter]:backdrop-blur-[2px] data-open:animate-overlay-in data-closed:animate-overlay-out data-closed:!pointer-events-none",
         className
       )}
       {...props}
@@ -49,20 +50,27 @@ function AlertDialogOverlay({
 function AlertDialogContent({
   className,
   size = "default",
+  within,
   children,
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Content> & {
   size?: "default" | "sm"
+  /** La hoja que hace la pregunta: sale en su pie, como parte de ella, y no como otra ventana encima. */
+  within?: HTMLElement | null
 }) {
   const compact = useCompactViewport()
   return (
-    <AlertDialogPortal>
-      <AlertDialogOverlay />
+    <AlertDialogPortal container={within}>
+      <AlertDialogOverlay className={within ? "absolute bg-black/50 supports-[backdrop-filter]:backdrop-blur-none" : undefined} />
       <AlertDialogPrimitive.Content
         data-slot="alert-dialog-content"
         data-size={size}
+        data-within-sheet={within ? "" : undefined}
         className={cn(
-          "group/alert-dialog-content fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-5 overflow-y-auto rounded-xl bg-popover p-6 max-lg:rounded-3xl max-lg:p-5 sm:w-full text-popover-foreground ring-1 ring-foreground/10 outline-none data-[size=default]:max-w-xs data-[size=sm]:max-w-xs data-[size=default]:sm:max-w-sm data-open:animate-dialog-in data-closed:animate-dialog-out",
+          "group/alert-dialog-content z-dialog grid gap-5 overflow-y-auto bg-popover text-popover-foreground outline-none",
+          within
+            ? "absolute inset-x-0 bottom-0 max-h-full border-t border-border px-4 pb-[calc(0.75rem+var(--sheet-safe-bottom,0px))] pt-5 data-open:animate-in data-open:slide-in-from-bottom data-open:duration-normal data-open:ease-out-expo data-closed:animate-out data-closed:slide-out-to-bottom data-closed:duration-moderate"
+            : "fixed top-1/2 left-1/2 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 rounded-xl p-6 max-lg:rounded-3xl max-lg:p-5 sm:w-full ring-1 ring-foreground/10 data-[size=default]:max-w-xs data-[size=sm]:max-w-xs data-[size=default]:sm:max-w-sm data-open:animate-dialog-in data-closed:animate-dialog-out",
           className
         )}
         {...props}

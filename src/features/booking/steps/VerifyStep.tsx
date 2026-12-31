@@ -100,7 +100,7 @@ export function VerifyStep() {
           {t("booking.verify.changePhone")}
         </Button>
       </div>
-      <Text size="xs" tone="muted" className="flex items-start gap-1.5">
+      <Text size="ui" tone="muted" className="flex items-start gap-1.5">
         <ThemaIcon name="securityLock" size="xs" className="mt-0.5" />
         {t("booking.verify.why", { shop: shop.name })}
       </Text>

@@ -5,6 +5,7 @@ export const DEVICE_PIECES: readonly MobileOnlyPiece[] = [
   {
     id: "haptics",
     name: "Haptics",
+    group: "feedback",
     description: {
       es: "La vibración corta que acompaña un resultado. Seis momentos con nombre, para que «cobrado» se sienta igual en toda la app.",
       en: "The short vibration that goes with a result. Six named moments, so “paid” feels the same across the app.",
@@ -40,6 +41,7 @@ haptic("success");`,
   {
     id: "offline-banner",
     name: "OfflineBanner",
+    group: "feedback",
     description: {
       es: "La franja que sale bajo la cabecera cuando no hay internet. Dice de qué hora es lo que se ve y cuánto espera por enviarse.",
       en: "The strip below the header when there is no internet. It says how old the data is and how much is waiting to be sent.",
@@ -74,6 +76,7 @@ const blocked = useOfflineBlock("Cobrar");
   {
     id: "notification-prompt",
     name: "NotificationPrompt",
+    group: "feedback",
     description: {
       es: "La pantalla que explica para qué son los avisos antes de que el sistema pida el permiso, que solo se puede pedir una vez.",
       en: "The screen that explains what notifications are for before the system asks for permission, which it can do only once.",
@@ -105,6 +108,7 @@ await offerNotifications("agenda");`,
   {
     id: "biometric-gate",
     name: "BiometricGate",
+    group: "utility",
     description: {
       es: "Pide la cara o la huella cuando la app vuelve tras un rato fuera. Mientras está cerrada no se pinta nada de dentro.",
       en: "Asks for the face or fingerprint when the app comes back after a while. While it is locked, nothing inside is drawn.",
@@ -139,6 +143,7 @@ await offerNotifications("agenda");`,
   {
     id: "quick-actions",
     name: "QuickActions",
+    group: "navigation",
     description: {
       es: "Los atajos que salen al mantener pulsado el icono de la app. Cada rol tiene los suyos, hasta cuatro.",
       en: "The shortcuts shown when you hold the app icon. Each role has its own, up to four.",
@@ -171,6 +176,7 @@ useQuickActions(status === "authenticated" ? access.role : null);`,
   {
     id: "share-sheet",
     name: "ShareSheet",
+    group: "overlays",
     description: {
       es: "Compartir un enlace o un archivo con la hoja del sistema. Ahí están WhatsApp, el correo y también «Copiar».",
       en: "Share a link or a file with the system sheet. WhatsApp, email and “Copy” are all in there.",
@@ -205,6 +211,7 @@ await shareFile({ uri: receiptUri, mimeType: "application/pdf" });`,
   {
     id: "camera-capture",
     name: "CameraCapture",
+    group: "upload",
     description: {
       es: "Las fotos del corte, una casilla por toma: Frente, Lado y Atrás. Tocar una vacía abre la cámara del sistema.",
       en: "Photos of the cut, one slot per shot: Front, Side and Back. Tapping an empty one opens the system camera.",
@@ -243,6 +250,7 @@ const SHOTS = [
   {
     id: "home-widget",
     name: "HomeWidget",
+    group: "scheduling",
     description: {
       es: "«Mi agenda de hoy» en la pantalla de inicio del teléfono: la próxima cita y las que siguen, sin abrir la app.",
       en: "“My schedule today” on the phone's home screen: the next appointment and what follows, without opening the app.",
@@ -275,6 +283,7 @@ updateAgendaWidget({ visits, branchName: branch.name, accent });`,
   {
     id: "live-activity",
     name: "LiveActivity",
+    group: "scheduling",
     description: {
       es: "La cita en curso en la pantalla bloqueada: con quién, a qué hora termina y quién sigue. En Android es un aviso fijo.",
       en: "The appointment in progress on the lock screen: with whom, when it ends and who is next. On Android it is an ongoing notification.",

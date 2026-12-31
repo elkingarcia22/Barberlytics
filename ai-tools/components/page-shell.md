@@ -17,6 +17,15 @@ import { PageShell } from "@/components/layout"
 | `className` | `string` |  | Se mezcla con el `<main>` (`flex-1 overflow-y-auto bg-background p-8`). |
 | `...props` | `React.HTMLAttributes<HTMLDivElement>` |  | Atributos nativos del `<main>`. Reenvía `ref`. |
 
+## Cuándo usarlo
+
+- Se escribe el contenido de una página y hay que darle ancho y márgenes.
+
+Es otra pieza si:
+
+- Falta el marco de la aplicación, con menú y cabecera → `admin-shell`
+- La pantalla es de un módulo con pestañas y permisos → `module-shell`
+
 ## Guías
 
 - Sí: Usa `enterprise` para tablas anchas y dashboards; `constrained` cuando el contenido se lee de arriba abajo.

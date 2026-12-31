@@ -51,7 +51,7 @@ function AppointmentCard({ item, onSplit }: { item: DraftItem; /** Saca ese serv
               {fmt.when(parseStart(item.start))}
             </Text>
           )}
-          <Text size="xs" tone="muted" className="truncate">
+          <Text size="ui" tone="muted">
             {[barber?.name ?? t("booking.review.noPreference"), branch?.name].filter(Boolean).join(" · ")}
           </Text>
         </div>
@@ -66,7 +66,7 @@ function AppointmentCard({ item, onSplit }: { item: DraftItem; /** Saca ese serv
               <Text size="sm" className="min-w-0 flex-1 truncate">
                 {service.name}
               </Text>
-              <Text size="xs" tone="muted" tabular className="shrink-0">
+              <Text size="ui" tone="muted" tabular className="shrink-0">
                 {t("booking.review.minutes", { count: service.durationMin })}
               </Text>
               <Button type="button" variant="link" size="sm" className="h-auto shrink-0 px-0" onClick={() => onSplit(service.id)} aria-label={t("booking.visit.splitAria", { service: service.name })}>

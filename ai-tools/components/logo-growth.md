@@ -17,6 +17,15 @@ import { LogoGrowth } from "@/components/atmosphere"
 | `label` | `string` | `"Barberlytics"` | Nombre accesible del escenario. |
 | `className` | `string` |  | El alto del escenario (`h-80` por defecto). El ancho es el del contenedor. |
 
+## Cuándo usarlo
+
+- La marca se presenta una vez, en grande, y cuenta su idea.
+
+Es otra pieza si:
+
+- Es un gesto corto o una espera → `logo-motion`
+- El logo va quieto → `barberlytics-logo`
+
 ## Guías
 
 - Sí: Para el arranque de la app, la portada de una presentación o el inicio de un video.

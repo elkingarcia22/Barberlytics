@@ -14,11 +14,12 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { ActionTile } from "@/components/utility";
 import { IconTile } from "@/components/utility/IconTile";
-import { appointmentRange, appointmentTotal, findClient, servicesOf, type ModelContext } from "../calendarModel";
+import { appointmentRange, appointmentTotal, findBarber, findClient, servicesOf, type ModelContext } from "../calendarModel";
 import { ProductThumb, ServiceThumb } from "../calendarShared";
 import { CheckoutPrice } from "../CheckoutPrice";
 import { PanelQuestion } from "../appointmentPanel/bookingStyle";
 import type { Appointment } from "../types";
+import { BarberSwitch } from "./BarberSwitch";
 import type { CheckoutController } from "./useCheckout";
 import { useCurrencyInput } from "@/features/branches";
 import { PanelBox, PanelBoxHead } from "@/components/panel";
@@ -41,9 +42,9 @@ export function VisitSection({ checkout, appointment, ctx }: { checkout: Checkou
   return (
     <PanelQuestion title={t("calendar.checkout.visit")}>
       <ListItemGroup data-testid="checkout-visit">
-        <VisitRow appointment={appointment} ctx={ctx} current meta={ctx.formatMoney(checkout.services.reduce((sum, service, index) => sum + (checkout.servicePrices[index] ?? service.price), 0))} />
+        <VisitRow appointment={{ ...appointment, serviceIds: checkout.serviceIds, products: checkout.products }} ctx={ctx} current meta={ctx.formatMoney(checkout.ownSubtotal)} />
         {checkout.companions.map((item) => (
-          <VisitRow key={item.id} appointment={item} ctx={ctx} selected={checkout.companionIds.includes(item.id)} onClick={() => checkout.toggleCompanion(item.id)} />
+          <VisitRow key={item.id} appointment={item} ctx={ctx} selected={checkout.companionIds.includes(item.id)} onClick={() => checkout.toggleCompanion(item.id)} meta={ctx.formatMoney(checkout.subtotalOf(item))} actions={checkout.canChangeBarber ? <BarberSwitch compact barberId={item.barberId} subject={visitTitle(item, ctx)} disabled={checkout.splitting} ctx={ctx} onPick={(barberId) => void checkout.moveToBarber(item.id, barberId)} /> : undefined} />
         ))}
         {checkout.extras.map((item) => (
           <VisitRow
@@ -82,9 +83,12 @@ export function ServicesSection({ checkout, ctx }: { checkout: CheckoutControlle
             leading={<ServiceThumb service={service} />}
             title={service.name}
             description={
-              checkout.servicePrices[index] != null
-                ? `${t("calendar.field.minutes", { count: service.durationMin })} · ${t("calendar.checkout.listPrice", { price: ctx.formatMoney(service.price) })}`
-                : t("calendar.field.minutes", { count: service.durationMin })
+              <span className="flex min-w-0 flex-wrap items-center gap-x-1">
+                {checkout.servicePrices[index] != null
+                  ? `${t("calendar.field.minutes", { count: service.durationMin })} · ${t("calendar.checkout.listPrice", { price: ctx.formatMoney(service.price) })}`
+                  : t("calendar.field.minutes", { count: service.durationMin })}
+                {checkout.canChangeBarber && checkout.barber && <BarberSwitch barberId={checkout.barber.id} subject={service.name} disabled={checkout.splitting} ctx={ctx} onPick={(barberId) => void checkout.changeServiceBarber(index, barberId)} />}
+              </span>
             }
             meta={<CheckoutPrice value={checkout.servicePrices[index] ?? service.price} listPrice={service.price} editable={canEditPrices} label={service.name} format={ctx.formatMoney} onChange={(next) => checkout.setServicePrice(index, next)} />}
             actions={
@@ -144,6 +148,10 @@ export function ProductsSection({ checkout, ctx }: { checkout: CheckoutControlle
   );
 }
 
+/** Una cita en una línea: lo que se hizo y, si lleva, lo que se vendió. */
+const visitTitle = (appointment: Appointment, ctx: ModelContext): string =>
+  [...servicesOf(ctx.catalog, appointment).map((service) => service.name), ...appointment.products.flatMap((line) => ctx.catalog.products.find((item) => item.id === line.productId)?.name ?? [])].join(" + ") || "—";
+
 function VisitRow({ appointment, ctx, current = false, selected = false, onClick, actions, meta }: { appointment: Appointment; ctx: ModelContext; current?: boolean; selected?: boolean; onClick?: () => void; actions?: React.ReactNode; meta?: string }) {
   const services = servicesOf(ctx.catalog, appointment);
   const client = findClient(ctx.catalog, appointment.clientId);
@@ -153,8 +161,8 @@ function VisitRow({ appointment, ctx, current = false, selected = false, onClick
       selected={current || selected}
       onClick={onClick}
       leading={<ServiceThumb service={services[0]} />}
-      title={services.map((service) => service.name).join(" + ") || "—"}
-      description={[appointmentRange(appointment, ctx.intl), client?.name].filter(Boolean).join(" · ")}
+      title={visitTitle(appointment, ctx)}
+      description={[appointmentRange(appointment, ctx.intl), findBarber(ctx.catalog, appointment.barberId)?.name, client?.name].filter(Boolean).join(" · ")}
       meta={meta ?? ctx.formatMoney(appointmentTotal(ctx.catalog, appointment))}
       actions={actions}
       data-testid="checkout-visit-item"

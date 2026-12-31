@@ -5,6 +5,7 @@ import type { AppMessageKey } from "@/app/i18n/types";
 import { Field, NumberField } from "@/components/forms";
 import { ThemaTabs } from "@/components/navigation";
 import { CardSelection } from "@/components/selection";
+import { SegmentedControl } from "@/components/selection/SegmentedControl";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Text } from "@/components/typography";
@@ -39,7 +40,7 @@ export function TipsSettings() {
   };
 
   return (
-    <SettingsDocument section="tips" schema={tipsSchema} validate={validate}>
+    <SettingsDocument perBranch section="tips" schema={tipsSchema} validate={validate}>
       {({ draft, set, errors }) => {
         const update = (id: string, patch: Partial<TipOption>) => set("options", draft.options.map((option) => (option.id === id ? { ...option, ...patch } : option)));
         const remove = (id: string) => {
@@ -110,6 +111,18 @@ export function TipsSettings() {
 
             <SettingsCard title={t("cfg.tips.checkout")} description={t("cfg.tips.checkoutHint")}>
               <CardSelection columns={2} value={draft.checkout} onChange={(value) => set("checkout", value as Tips["checkout"])} options={CHECKOUT.map((item) => ({ value: item.id, label: t(item.label), description: t(item.hint) }))} />
+              {draft.checkout === "both" && (
+                <SegmentedControl
+                  label={t("cfg.tips.firstTab")}
+                  ariaLabel={t("cfg.tips.firstTab")}
+                  value={draft.firstTab ?? "percent"}
+                  onChange={(value) => set("firstTab", value as NonNullable<Tips["firstTab"]>)}
+                  options={[
+                    { value: "percent", label: t("cfg.percent") },
+                    { value: "amount", label: t("cfg.fixedAmount") },
+                  ]}
+                />
+              )}
             </SettingsCard>
           </>
         );

@@ -38,7 +38,7 @@ FlashList.
   selección en Android. La web usa clic, el «más» de la fila y el clic derecho.
 - **Estados.** Los dos: cargando, vacío, sin resultados, error y seleccionando. La app suma «tirando
   para actualizar». La web suma paginado con «Página 1 de 4» en escritorio.
-- **Disposición.** Siempre un bloque de filas a 16 del borde, igual con 3 que con 300. En la app la búsqueda
+- **Disposición.** Una tarjeta por registro a 16 del borde y 10 entre ellas, igual con 3 que con 300. En la app la búsqueda
   va en la cabecera del sistema y los filtros en una hoja. La web elige entre tabla y lista según el ancho;
   bajo 1024 px deja una línea: buscador y «Filtros» con su cifra. Vistas, orden y «Seleccionar» van en la hoja.
 - **Lector.** La fila se lee de una vez, juntando título, detalle y cifra. La selección y el total se

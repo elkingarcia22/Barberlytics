@@ -191,7 +191,7 @@ export function ToneBoard({ name }: { name: IconName }) {
               <ThemaIcon name={tone.id === "default" ? name : tone.icon} size="lg" tone={tone.id} />
             </span>
             <span className={cn("text-sm font-semibold", inverse ? "text-primary-foreground" : "text-text-primary")}>{tone.example}</span>
-            <span className={cn("font-mono text-[11px]", inverse ? "text-primary-foreground/80" : "text-text-muted")}>
+            <span className={cn("font-mono text-[11px]", inverse ? "text-primary-foreground" : "text-text-muted")}>
               tone="{tone.id}" · {tone.token}
             </span>
           </li>

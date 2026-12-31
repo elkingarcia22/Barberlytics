@@ -20,7 +20,7 @@ Decisiones tomadas aquí, para no volver a discutirlas:
 | pieza | respuesta de la regla 1 | qué estaba mal | qué se hizo | estado |
 |---|---|---|---|---|
 | Transacciones | Ver qué falta por cobrar y cobrarlo | Tres filtros y tres botones a la vista antes de la primera cuenta | Filtros en «Filtros» con su cifra; Libro de pagos, Cierre de caja y Actualizar en el «⋯»; insignia solo si no está cobrada | hecho |
-| Transacciones · cifras | Saber cómo va el día | Cuatro tarjetas altas, una por fila: las cuentas quedan abajo | Nada: es de `MetricRow`, la pieza general | pendiente: lo decide `movil-datos` |
+| Transacciones · cifras | Saber cómo va el día | Cuatro tarjetas altas, una por fila: las cuentas quedan abajo | Nada: es de `MetricRow`, la pieza general | hecho (24 dic): van de dos en dos |
 | Cierre de caja | Contar el efectivo y cerrar | «Cerrar el día» quedaba al final de un conteo largo; al deslizar se perdía lo contado | Hoja completa, botón fijo abajo y pregunta antes de descartar; ya cerrada, se consulta | hecho |
 | Libro de pagos | Buscar un movimiento | La insignia de cada tipo descuadraba los nombres | Pantalla con «Volver»; el tipo va escrito debajo | hecho |
 | Cuenta | Ver qué se cobró | Se abría como hoja | Pantalla con «Volver» | hecho |
@@ -37,7 +37,7 @@ Decisiones tomadas aquí, para no volver a discutirlas:
 | Gastos | Anotar un gasto y ver el mes | Botones a la vista; insignia de tipo en cada fila | Botón redondo; insignia fuera en el teléfono | hecho |
 | Gastos · Por pagar | Pagar lo que vence | Acciones apiladas | «⋯» y lista | hecho |
 | Gastos · Proveedores | Encontrar a quién se le paga | Botón arriba | Botón redondo; el detalle todavía se corta en una línea | hecho |
-| Registrar gasto | Llenarlo | Las dos tarjetas de tipo ocupan media pantalla | Nada: es de `CardSelection` | pendiente: pieza general |
+| Registrar gasto | Llenarlo | Las dos tarjetas de tipo ocupan media pantalla | Nada: es de `CardSelection` | hecho (24 dic): `CardSelection` va en fila |
 | Nómina | Aprobar y pagar | El aviso repartía texto y botón en una fila apretada; periodo y exportar a la vista | «Aprobar» a lo ancho y arriba; el resto en el «⋯» | hecho |
 | Nómina · una persona | Entender lo que se le paga | Tabla de 803 px dentro de 330; «Faltante de caja» no se veía; Préstamos en una columna estrecha | Lista de lo que gana y de qué venta sale; el tipo de ajuste es un campo; «Nuevo préstamo» a lo ancho | hecho |
 | Mi pago (comisión) | Saber cuánto llevo | Nada: su primera cifra ya era esa | — | no hacía falta |
@@ -64,8 +64,8 @@ Decisiones tomadas aquí, para no volver a discutirlas:
 | Fila de turnos | Ordenar quién sigue | Título largo; la numeración crecía al volver a pintar | Título corto, numeración corregida, guardar solo si cambió | hecho |
 | Orden de barberos | Cambiar el orden | Sin «Atrás» y descripción larga | «Atrás», línea corta, guardar solo si cambió | hecho |
 | Ficha de la persona | Ver sus datos y cambiarlos | Tablas de permisos y de servicios cortadas; pie de guardar pequeño | Listas: qué puede hacer y qué precio propio tiene; pie a lo ancho | hecho |
-| Ficha · pestañas | Cambiar de tema | La tira se desliza y esconde las últimas | Nada: es de `ThemaTabs` | pendiente: `movil-hojas` |
-| Crear miembro | Darlo de alta | Tarjetas de rol muy altas | Nada: es de `CardSelection` | pendiente: pieza general |
+| Ficha · pestañas | Cambiar de tema | La tira se desliza y esconde las últimas | Nada: es de `ThemaTabs` | hecho (24 dic): la tira se desvanece por donde sigue |
+| Crear miembro | Darlo de alta | Tarjetas de rol muy altas | Nada: es de `CardSelection` | hecho (24 dic): `CardSelection` va en fila |
 | Cargar miembros | Pegar la lista | Nada: es tarea de computadora, pero cabe | — | no hacía falta |
 | Activar en la sucursal | Encender o apagar a alguien | El rol se repetía en cada fila y partía los nombres | El rol sale solo en el filtro | hecho |
 
@@ -83,9 +83,9 @@ Decisiones tomadas aquí, para no volver a discutirlas:
 | Facturación | Descargar una factura | Tabla cortada | Lista | hecho |
 | Mis preferencias | Elegir el formato de hora | Tira apretada | Un campo | hecho |
 | Personalización | Cambiar el aspecto | Ofrecía dónde va la barra de acciones, que ahí no existe | Escondido bajo 1024 px | hecho |
-| Reserva en línea | Cambiar cómo se reserva | A 320 una tira se desliza | Nada: es de `ThemaTabs` | pendiente: `movil-hojas` |
+| Reserva en línea | Cambiar cómo se reserva | A 320 una tira se desliza | Nada: es de `ThemaTabs` | hecho (24 dic): la tira se desvanece por donde sigue |
 | Empresa, Negocio, Marketing, Nómina, Comisiones, Precios, Tarifa de tarjeta, Inicio de sesión, Eliminar cuenta | Cambiar un dato | Nada propio: campos en una columna | Reciben el pie de guardar nuevo | no hacía falta |
-| Tarjeta de tratamiento de datos | Firmarlo o descargarlo | Botones pequeños | — | pendiente: vive en `features/legal` |
+| Tarjeta de tratamiento de datos | Firmarlo o descargarlo | Botones pequeños | — | hecho (24 dic): los botones se tocan en 44 px |
 
 ## App
 

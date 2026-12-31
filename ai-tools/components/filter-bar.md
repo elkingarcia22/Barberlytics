@@ -16,7 +16,7 @@ import { FilterBar, type ActiveFilter } from "@/components/filters"
 |---|---|---|---|
 | `searchValue` | `string` |  | Valor controlado del campo de búsqueda. |
 | `onSearchChange` | `(value: string) => void` |  | Al escribir. Sin él, el campo de búsqueda no se muestra. |
-| `searchPlaceholder` | `string` | `"Buscar..."` | Placeholder del campo de búsqueda. |
+| `searchPlaceholder` | `string` | `"Buscar…"` | Placeholder del campo de búsqueda. |
 
 ### Filtros
 

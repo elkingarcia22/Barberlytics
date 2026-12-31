@@ -55,7 +55,7 @@ function OpenRowMenu() {
   return (
     <View className="flex-1 bg-background p-page">
       <ListSection>
-        <ListItem title="Santiago Pérez" description="10:00 · Corte y barba" onPress={say("Abre la cita de Santiago")} actions={<Menu items={APPOINTMENT_ACTIONS} onSelect={sayAction} accessibilityLabel="Acciones de Santiago Pérez" />} />
+        <ListItem title="Santiago Pérez" description="10:00 · Corte y barba" onPress={say("Abre la cita de Santiago")} actions={<Menu items={APPOINTMENT_ACTIONS} onSelect={sayAction} aria-label="Acciones de Santiago Pérez" />} />
       </ListSection>
     </View>
   );
@@ -117,7 +117,7 @@ const isTaken = (date: Date) => date.getHours() === 10 && date.getMinutes() === 
 function StripFromToday() {
   const [first] = React.useState(() => startOfDay(new Date()));
   const [day, setDay] = React.useState(() => addDays(first, 2));
-  return <DayStrip first={first} count={14} value={day} onChange={setDay} marked={new Set([toIsoDate(addDays(first, 1))])} />;
+  return <DayStrip first={first} count={14} value={day} onValueChange={setDay} marked={new Set([toIsoDate(addDays(first, 1))])} />;
 }
 
 const shiftRow = (id: string, name: string, start: string, end: string): ShiftRow => ({ id, name, days: WEEK.map((date) => ({ date, range: { start, end } })) });
@@ -147,7 +147,7 @@ export const DATA_PARTS = defineScenes({
               description="30 min"
               meta="$35.000"
               onPress={say("Abre Corte clásico")}
-              actions={<Menu items={[{ id: "edit", label: "Editar" }]} onSelect={say("Abre el servicio para editarlo")} accessibilityLabel="Acciones de Corte clásico" />}
+              actions={<Menu items={[{ id: "edit", label: "Editar" }]} onSelect={say("Abre el servicio para editarlo")} aria-label="Acciones de Corte clásico" />}
             />
           </ListSection>
         ),
@@ -365,7 +365,7 @@ export const DATA_PARTS = defineScenes({
         render: () => (
           <View>
             <TicketCard
-              accessibilityLabel="Parte 1 de 3 de tu visita"
+              aria-label="Parte 1 de 3 de tu visita"
               stub={
                 <>
                   <Text size="xs" weight="semibold">Parte</Text>
@@ -411,7 +411,7 @@ export const DATA_PARTS = defineScenes({
             ]}
             outLabel="Se alejan desde cualquier etapa"
             backLabel="Vuelven al camino"
-            accessibilityLabel="El camino del cliente"
+            aria-label="El camino del cliente"
           />
         ),
       },
@@ -475,7 +475,7 @@ export const DATA_PARTS = defineScenes({
           { mark: "Una hora ocupada o fuera de horario: tachada, y no responde.", at: "10:30 a. m. ^1" },
           { mark: "La elegida, teñida y con su check.", at: "11:00 a. m. ^1" },
         ],
-        render: () => <Live start={at(11)}>{(value, setValue) => <TimeSlotPicker startDate={TODAY} value={value} onChange={setValue} startHour={10} endHour={14} isSlotDisabled={isTaken} isDayDisabled={(day) => day.getDay() === 6} />}</Live>,
+        render: () => <Live start={at(11)}>{(value, setValue) => <TimeSlotPicker startDate={TODAY} value={value} onValueChange={setValue} startHour={10} endHour={14} isSlotDisabled={isTaken} isDayDisabled={(day) => day.getDay() === 6} />}</Live>,
       },
     },
     tamanos: {
@@ -483,7 +483,7 @@ export const DATA_PARTS = defineScenes({
         label: "Único",
         note: "Días de 64 × 80 px y horas de 44; en Android, de 48",
         lead: "En la app hay un solo tamaño, y ya es el del dedo.",
-        render: () => <Live start={at(11)}>{(value, setValue) => <TimeSlotPicker startDate={TODAY} value={value} onChange={setValue} startHour={10} endHour={14} />}</Live>,
+        render: () => <Live start={at(11)}>{(value, setValue) => <TimeSlotPicker startDate={TODAY} value={value} onValueChange={setValue} startHour={10} endHour={14} />}</Live>,
       },
       lg: { skip: "En la app hay un solo tamaño, y ya es el del dedo." },
     },
@@ -505,7 +505,7 @@ export const DATA_PARTS = defineScenes({
         label: "Único",
         note: "64 × 80 px por día",
         lead: "En la app hay un solo tamaño, y ya es el del dedo.",
-        render: () => <Live start={TODAY}>{(value, setValue) => <DayStrip first={TODAY} count={14} value={value} onChange={setValue} />}</Live>,
+        render: () => <Live start={TODAY}>{(value, setValue) => <DayStrip first={TODAY} count={14} value={value} onValueChange={setValue} />}</Live>,
       },
       lg: { skip: "En la app hay un solo tamaño, y ya es el del dedo." },
     },

@@ -144,6 +144,14 @@ const [range, setRange] = React.useState<{ from?: Date; to?: Date }>()
     { name: "disabled", type: "boolean", default: "false", description: "Desactiva toda la barra." },
     { name: "className", type: "string", description: "Clases extra para el contenedor flex." },
   ],
+  choose: {
+    when: ["Una pantalla o un tablero se filtra por fecha desde arriba."],
+    instead: [
+      { need: "La fecha es un campo de un formulario", use: "date-picker" },
+      { need: "Se recorre el tiempo hacia atrás y hacia adelante", use: "period-navigator" },
+      { need: "También se filtra por otras cosas", use: "filter-bar" },
+    ],
+  },
   guidelines: {
     do: ["Úsala como cabecera de filtros en dashboards e informes.", "Conserva los tres valores en el padre para que cambiar de modo no pierda lo elegido."],
     dont: ["No la uses en formularios: sus etiquetas fijas y su disposición horizontal son de filtro.", "No la coloques en contenedores estrechos (<420px): los controles se apilan y pierden la lectura horizontal."],

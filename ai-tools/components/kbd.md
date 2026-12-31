@@ -23,6 +23,15 @@ import { Kbd, KbdGroup } from "@/components/ui/kbd"
 |---|---|---|---|
 | `separator` | `React.ReactNode \| null` | `"+"` | Se intercala entre teclas y queda oculto para lectores de pantalla. `null` las pega sin separador. |
 
+## Cuándo usarlo
+
+- Se enseña un atajo de teclado junto a su acción o en la ayuda.
+
+Es otra pieza si:
+
+- Es una etiqueta y no una tecla → `tag`
+- El atajo se explica al pasar por encima → `tooltip`
+
 ## Guías
 
 - Sí: Usa el símbolo del sistema de quien lo ve (⌘ en macOS, Ctrl en el resto) y resuélvelo en tiempo de ejecución.

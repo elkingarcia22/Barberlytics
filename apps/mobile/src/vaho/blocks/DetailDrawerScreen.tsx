@@ -1,18 +1,16 @@
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import * as React from "react";
-import { BackHandler, ScrollView, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { BackHandler, View } from "react-native";
 
 import { EmptyState, Skeleton } from "~/vaho/feedback";
 import { ThemaTabs } from "~/vaho/navigation";
-import { Menu } from "~/vaho/overlays";
+import { KeyboardFooter, Menu, ScreenScroll } from "~/vaho/overlays";
 import { Button } from "~/vaho/primitives";
 import { MAX_SCALE, Text } from "~/vaho/typography";
 import { cn } from "~/vaho/utils";
+import { goBack } from "~/vaho/navigation/goBack";
 
 import { useDetailEntry, type DetailDestination, type DetailHero, type DetailTab } from "./detailStore";
-
-const MIN_FOOTER_PADDING = 16;
 
 function Hero({ eyebrow, value, lead, trend, stats = [] }: DetailHero) {
   return (
@@ -71,7 +69,6 @@ function LoadingDetail() {
 /** La pantalla del detalle: la cifra arriba y sus listas debajo, con el «Atrás» del sistema. */
 export function DetailDrawerScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { bottom } = useSafeAreaInsets();
   const entry = useDetailEntry(id);
   // Aquí y no en las pestañas: al volver de una persona siguen donde estaban.
   const [tab, setTab] = React.useState<string | null>(null);
@@ -85,7 +82,7 @@ export function DetailDrawerScreen() {
     });
     return () => listener.remove();
   }, [onBack]);
-  if (!entry) return <EmptyState icon="info" title="Este detalle ya no está abierto" action={<Button onPress={() => router.back()}>Cerrar</Button>} />;
+  if (!entry) return <EmptyState icon="info" title="Este detalle ya no está abierto" action={<Button onPress={goBack}>Cerrar</Button>} />;
 
   const { title, description, hero, chart, tabs, empty = "No hay nada que mostrar aquí", destination, moreDestinations = [], actions, subpage, loading, children } = entry;
   // Primero se cierra el detalle: «Atrás» desde el destino vuelve a la pantalla de la cifra.
@@ -114,7 +111,7 @@ export function DetailDrawerScreen() {
             moreDestinations.length > 0 && !subpage
               ? () => (
                   <Menu
-                    accessibilityLabel="Más sitios donde verlo"
+                    aria-label="Más sitios donde verlo"
                     items={moreDestinations.map((item) => ({ id: item.id, label: item.label }))}
                     onSelect={(picked) => {
                       const target = moreDestinations.find((item) => item.id === picked);
@@ -125,7 +122,7 @@ export function DetailDrawerScreen() {
               : undefined,
         }}
       />
-      <ScrollView key={subpage ? "subpage" : "detail"} contentContainerClassName="gap-6 p-page">
+      <ScreenScroll scrollKey={subpage ? "subpage" : "detail"} footer={footer ? <KeyboardFooter>{footer}</KeyboardFooter> : null}>
         {subpage ? (
           subpage.content
         ) : loading ? (
@@ -139,12 +136,7 @@ export function DetailDrawerScreen() {
             {tabs ? <Tabs tabs={tabs} empty={empty} picked={tab} onPick={setTab} /> : null}
           </>
         )}
-      </ScrollView>
-      {footer ? (
-        <View className="border-t border-border/60 px-page pt-3" style={{ paddingBottom: Math.max(bottom, MIN_FOOTER_PADDING) }}>
-          {footer}
-        </View>
-      ) : null}
+      </ScreenScroll>
     </View>
   );
 }

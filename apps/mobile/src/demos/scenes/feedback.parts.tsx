@@ -9,7 +9,7 @@ import { Text } from "~/vaho/typography";
 import { AttachmentList, FilePreview, FileUpload, UploadProgress, type FileItem } from "~/vaho/upload";
 
 import { Live } from "../Live";
-import { CLASSIC_PHOTO, FADE_PHOTO, MATEO_PHOTO, SHARP_FADE_PHOTO, SHOP_PHOTO, TAPER_PHOTO } from "../photos";
+import { CLASSIC_PHOTO, FADE_PHOTO, SHARP_FADE_PHOTO, SHOP_PHOTO, TAPER_PHOTO } from "../photos";
 import { say } from "../samples";
 import { defineScenes } from "./types";
 
@@ -28,7 +28,6 @@ const TOPICS: readonly AttentionTopic[] = [
 
 const PRICES: FileItem = { id: "precios", name: "lista-de-precios.pdf", size: 420 * 1024, type: "application/pdf" };
 const PHOTO: FileItem = { id: "fachada", name: "fachada-sede-centro.png", size: 1340 * 1024, type: "image/png", uri: SHOP_PHOTO };
-const PORTRAIT: FileItem = { id: "perfil", name: "perfil.jpg", size: 312 * 1024, type: "image/jpeg", uri: MATEO_PHOTO };
 const PHOTO_2: FileItem = { id: "fade", name: "fade-bajo.jpg", size: 620 * 1024, type: "image/jpeg", uri: SHARP_FADE_PHOTO };
 
 const SECTIONS = [

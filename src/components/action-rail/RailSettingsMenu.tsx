@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useT } from "@/i18n";
 import { Check } from "@/icons/glyphs/Check";
 import { LayoutPanelTop } from "@/icons/glyphs/LayoutPanelTop";
 import { Minimize2 } from "@/icons/glyphs/Minimize2";
@@ -28,6 +29,7 @@ import { RailActionsEditor } from "./RailActionsEditor";
  * which a lone pin icon never had.
  */
 export function RailSettingsMenu() {
+  const t = useT();
   const [autoHide, setAutoHide] = useRailAutoHide();
   const [orientation, setOrientation] = useRailOrientation();
   const [placement, setPlacement] = useActionsPlacement();
@@ -44,7 +46,7 @@ export function RailSettingsMenu() {
           <PopoverTrigger asChild>
             <button
               type="button"
-              aria-label="Ajustes de la barra"
+              aria-label={t("rail.settings")}
               className={cn(
                 "dock-item relative flex h-10 w-10 items-center justify-center rounded-xl text-nav-foreground/60 transition-colors hover:bg-nav-foreground/10 hover:text-nav-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nav-foreground/30",
                 open && "bg-nav-foreground/10 text-nav-foreground"
@@ -54,7 +56,7 @@ export function RailSettingsMenu() {
             </button>
           </PopoverTrigger>
         </TooltipTrigger>
-        <TooltipContent side={side}>Ajustes de la barra</TooltipContent>
+        <TooltipContent side={side}>{t("rail.settings")}</TooltipContent>
       </Tooltip>
 
       <PopoverContent
@@ -67,10 +69,10 @@ export function RailSettingsMenu() {
       >
         {/* Solo en una barra de pantalla: elegir la principal y las tres a la vista. */}
         {layout && (
-          <SettingGroup label="Acciones" className="mb-1.5">
+          <SettingGroup label={t("common.actions")} className="mb-1.5">
             <ChoiceRow
               icon={<SlidersHorizontal className="h-[18px] w-[18px]" strokeWidth={2} />}
-              label="Editar acciones"
+              label={t("rail.editActions")}
               onClick={() => {
                 setOpen(false);
                 setEditing(true);
@@ -79,47 +81,47 @@ export function RailSettingsMenu() {
           </SettingGroup>
         )}
 
-        <SettingGroup label="Orientación">
+        <SettingGroup label={t("rail.orientation")}>
           <ChoiceRow
             icon={<PanelBottom className="h-[18px] w-[18px]" strokeWidth={2} />}
-            label="Horizontal"
+            label={t("rail.horizontal")}
             active={orientation === "horizontal"}
             onClick={() => setOrientation("horizontal" satisfies RailOrientation)}
           />
           <ChoiceRow
             icon={<PanelRight className="h-[18px] w-[18px]" strokeWidth={2} />}
-            label="Vertical"
+            label={t("rail.vertical")}
             active={orientation === "vertical"}
             onClick={() => setOrientation("vertical" satisfies RailOrientation)}
           />
         </SettingGroup>
 
-        <SettingGroup label="Visibilidad" className="mt-1.5">
+        <SettingGroup label={t("rail.visibility")} className="mt-1.5">
           <ChoiceRow
             icon={<Pin className="h-[18px] w-[18px]" strokeWidth={2} />}
-            label="Mantener abierta"
+            label={t("rail.keepOpen")}
             active={!autoHide}
             onClick={() => setAutoHide(false)}
           />
           <ChoiceRow
             icon={<Minimize2 className="h-[18px] w-[18px]" strokeWidth={2} />}
-            label="Ocultar sola"
+            label={t("rail.autoHide")}
             active={autoHide}
             onClick={() => setAutoHide(true)}
           />
         </SettingGroup>
 
         {/* Pasarlas a la pantalla apaga esta barra; se vuelve a encender en «Personalización». */}
-        <SettingGroup label="Dónde van las acciones" className="mt-1.5">
+        <SettingGroup label={t("rail.placement")} className="mt-1.5">
           <ChoiceRow
             icon={<PanelBottomDashed className="h-[18px] w-[18px]" strokeWidth={2} />}
-            label="En esta barra"
+            label={t("rail.inBar")}
             active={placement === "rail"}
             onClick={() => setPlacement("rail")}
           />
           <ChoiceRow
             icon={<LayoutPanelTop className="h-[18px] w-[18px]" strokeWidth={2} />}
-            label="En la pantalla"
+            label={t("rail.inPage")}
             active={placement === "inline"}
             onClick={() => {
               setOpen(false);
@@ -145,7 +147,7 @@ function SettingGroup({
 }) {
   return (
     <div className={className}>
-      <p className="px-2.5 pb-1 pt-1 text-[11px] font-semibold uppercase tracking-wide text-nav-foreground/35">
+      <p className="px-2.5 pb-1 pt-1 text-caption font-semibold uppercase tracking-wide text-nav-foreground/35">
         {label}
       </p>
       <div className="flex flex-col">{children}</div>
@@ -197,7 +199,7 @@ function ChoiceRow({
       </span>
       <span
         className={cn(
-          "text-[13px] font-semibold tracking-tight",
+          "text-ui font-semibold tracking-tight",
           active ? "text-nav-foreground" : "text-nav-foreground/70"
         )}
       >

@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { NoteInput } from "@/features/calendar/types";
 import { customersApi } from "./api";
-import type { CustomerDetail, CustomerInput, GuestInput } from "./types";
+import type { BlockChange, CustomerDetail, CustomerInput, GuestConvertInput, GuestInput } from "./types";
 
 export const customerKeys = {
   all: ["customers"] as const,
@@ -23,6 +23,8 @@ function useStoreDetail() {
   return (customer: CustomerDetail) => {
     queryClient.setQueryData(customerKeys.detail(customer.id), customer);
     void queryClient.invalidateQueries({ queryKey: customerKeys.list() });
+    // Su nombre, su foto o su bloqueo también se ven al agendar.
+    void queryClient.invalidateQueries({ queryKey: ["calendar", "catalog"] });
   };
 }
 
@@ -38,7 +40,7 @@ export function useUpdateCustomer() {
 
 export function useSetCustomerBlocked() {
   const store = useStoreDetail();
-  return useMutation({ mutationFn: ({ id, blocked }: { id: string; blocked: boolean }) => customersApi.setBlocked(id, blocked), onSuccess: store });
+  return useMutation({ mutationFn: ({ id, change }: { id: string; change: BlockChange }) => customersApi.setBlocked(id, change), onSuccess: store });
 }
 
 export function useDeleteCustomer() {
@@ -68,6 +70,34 @@ export function useAddCustomerNote() {
 export function useAddGuest() {
   const store = useStoreDetail();
   return useMutation({ mutationFn: ({ id, input }: { id: string; input: GuestInput }) => customersApi.addGuest(id, input), onSuccess: store });
+}
+
+/** Su nombre también se lee en la agenda. */
+export function useUpdateGuest() {
+  const queryClient = useQueryClient();
+  const store = useStoreDetail();
+  return useMutation({
+    mutationFn: ({ id, guestId, input }: { id: string; guestId: string; input: GuestInput }) => customersApi.updateGuest(id, guestId, input),
+    onSuccess: (customer) => {
+      store(customer);
+      void queryClient.invalidateQueries({ queryKey: ["calendar"] });
+    },
+  });
+}
+
+/** Sus citas cambian de cliente: se refrescan la agenda y todas las fichas. */
+export function useConvertGuest() {
+  const queryClient = useQueryClient();
+  const store = useStoreDetail();
+  return useMutation({
+    mutationFn: ({ id, guestId, input }: { id: string; guestId: string; input: GuestConvertInput }) => customersApi.convertGuest(id, guestId, input),
+    onSuccess: ({ customer }) => {
+      store(customer);
+      void queryClient.invalidateQueries({ queryKey: ["calendar"] });
+      void queryClient.invalidateQueries({ queryKey: customerKeys.all });
+      void queryClient.invalidateQueries({ queryKey: ["book"] });
+    },
+  });
 }
 
 export function useRemoveGuest() {

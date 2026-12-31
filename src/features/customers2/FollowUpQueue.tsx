@@ -178,6 +178,7 @@ export function FollowUpQueue({ data, nameOf, onOpen, onWrite, blocked, viewProp
     <section aria-label={t("book.fu.queueTitle")} className="mb-section flex shrink-0 flex-col gap-card">
       <DataListBlock
         tableId="clientes-2-seguimiento"
+        hostsScreenActions
         fit
         fitMinWidth={QUEUE_FIT_MIN_WIDTH}
         title={viewProps.tableTitle ?? t("book.fu.tableTitle")}

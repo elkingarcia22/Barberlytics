@@ -57,6 +57,13 @@ export const rotatingSealEntry = defineEntry({
     { name: "size", type: "number", default: "128", description: "Lado del sello en px; el texto y el centro escalan con él." },
     { name: "className", type: "string", description: "Márgenes y posición." },
   ],
+  choose: {
+    when: ["Una portada o una invitación necesita un sello de marca."],
+    instead: [
+      { need: "Es la foto de una persona", use: "avatar" },
+      { need: "Es solo el logo", use: "barberlytics-logo" },
+    ],
+  },
   guidelines: {
     do: ["Uno por página, en la portada o en la invitación.", "Escribe el mismo mensaje como texto real justo debajo."],
     dont: ["No lo uses como avatar ni como botón.", "No cambies la velocidad: 28 s es lo que hace que se note sin distraer."],

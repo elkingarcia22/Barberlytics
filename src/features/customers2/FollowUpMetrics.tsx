@@ -1,6 +1,6 @@
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { BarList, HeatmapMatrix, MetricRing, useChartPalette, type HeatmapColumn, type HeatmapRow } from "@/components/charts";
+import { HeatmapMatrix, MetricRing, useChartPalette, type HeatmapColumn, type HeatmapRow } from "@/components/charts";
 import { MetricRow } from "@/components/blocks";
 import { EmptyState } from "@/components/feedback";
 import { useCustomerPermissions } from "@/features/customers/customerAccess";
@@ -11,9 +11,9 @@ import { FOLLOW_UP_ACTION_KEYS } from "./followUpModel";
 import type { ResultCase } from "./followUpTypes";
 import { followUpMetricsOf, whatWorksOf, type WorkGroup, type WorkAction } from "./whatWorksModel";
 import { InfoCard } from "@/components/layout";
+import { ChannelReturns, OwnerReturns, RETURN_CHARTS_GRID } from "./FollowUpReturnCharts";
 
 const BASELINE = "baseline";
-const CHANNEL_KEYS = { message: "book.fu.metrics.channel.message", call: "book.fu.metrics.channel.call" } as const;
 
 export interface FollowUpMetricsProps {
   cases: readonly ResultCase[];
@@ -32,7 +32,6 @@ export function FollowUpMetrics({ cases, nameOf }: FollowUpMetricsProps) {
     return <EmptyState icon="chart" title={t("book.fu.panel.metrics")} description={t("book.fu.metrics.empty")} />;
   }
   const groups = whatWorksOf(cases);
-  const percent = (value: number) => `${value} %`;
   return (
     <div className="mb-section flex flex-col gap-section" data-testid="follow-up-metrics">
       <MetricsKpis metrics={metrics} />
@@ -41,22 +40,9 @@ export function FollowUpMetrics({ cases, nameOf }: FollowUpMetricsProps) {
           <WorksMatrix groups={groups} />
         </InfoCard>
       )}
-      <div className="grid grid-cols-1 gap-stack lg:grid-cols-2">
-        <BarList
-          title={t("book.fu.metrics.byChannel")}
-          description={t("book.fu.metrics.byChannelHint")}
-          items={metrics.byChannel.map((row) => ({ id: row.id, label: t(CHANNEL_KEYS[row.id as keyof typeof CHANNEL_KEYS]), value: row.rate, meta: t("book.works.count", { returned: row.returned, closed: row.closed }) }))}
-          formatValue={percent}
-          emptyLabel={t("book.fu.metrics.empty")}
-        />
-        <BarList
-          title={t("book.fu.metrics.byOwner")}
-          description={t("book.fu.metrics.byOwnerHint")}
-          items={metrics.byOwner.map((row) => ({ id: row.id, label: row.id === "desk" ? t("book.fu.assignee.desk") : (nameOf(row.id) ?? row.id), value: row.rate, meta: t("book.works.count", { returned: row.returned, closed: row.closed }) }))}
-          formatValue={percent}
-          limit={8}
-          emptyLabel={t("book.fu.metrics.empty")}
-        />
+      <div className={RETURN_CHARTS_GRID}>
+        <ChannelReturns rows={metrics.byChannel} />
+        <OwnerReturns rows={metrics.byOwner} nameOf={nameOf} />
       </div>
     </div>
   );

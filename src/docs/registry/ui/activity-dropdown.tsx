@@ -128,6 +128,13 @@ export const activityDropdownEntry = defineEntry({
     { name: "emptyLabel", type: "string", description: "Texto cuando no hay actividad." },
     { name: "className", type: "string", description: "Para el layout de afuera: ancho y márgenes." },
   ],
+  choose: {
+    when: ["Se resume lo último que pasó dentro de una tarjeta que se despliega."],
+    instead: [
+      { need: "Son las notificaciones de la cabecera", use: "popover" },
+      { need: "Es el historial completo de algo", use: "timeline" },
+    ],
+  },
   guidelines: {
     do: [
       "Formatea `time` antes de pasarlo: el componente no calcula fechas relativas.",

@@ -27,7 +27,7 @@ function SurfaceStack() {
             key={item.cls}
             onPointerEnter={() => setHover(i)}
             onPointerLeave={() => setHover(null)}
-            className={cn("absolute inset-x-[6%] h-[150px] rounded-3xl border border-border/70 shadow-premium transition-all duration-500 ease-out-expo", item.cls)}
+            className={cn("absolute inset-x-[6%] h-[150px] rounded-3xl border border-border/70 shadow-premium transition duration-500 ease-out-expo", item.cls)}
             style={{
               top: 20 + i * 44,
               transform: `rotateX(52deg) rotateZ(-8deg) translateZ(${hover === i ? 40 : 0}px)`,
@@ -45,7 +45,7 @@ function SurfaceStack() {
             key={item.cls}
             onPointerEnter={() => setHover(i)}
             onPointerLeave={() => setHover(null)}
-            className={cn("flex items-center gap-4 rounded-2xl border p-3 transition-all", hover === i ? "border-primary/60 bg-surface" : "border-transparent")}
+            className={cn("flex items-center gap-4 rounded-2xl border p-3 transition", hover === i ? "border-primary/60 bg-surface" : "border-transparent")}
           >
             <span className={cn("size-10 shrink-0 rounded-xl border border-border/70", item.cls)} />
             <span className="min-w-0 flex-1">
@@ -71,7 +71,7 @@ const RULES = [
   {
     title: "Tokens, nunca hex",
     good: { node: <code className="rounded-lg bg-surface-subtle px-3 py-2 font-mono text-sm text-text-primary">bg-primary</code>, note: "Cambia con el tema y el modo." },
-    bad: { node: <code className="rounded-lg bg-surface-subtle px-3 py-2 font-mono text-sm text-text-primary">bg-[#0C5BEF]</code>, note: "Queda azul en el tema Oro." },
+    bad: { node: <code className="rounded-lg bg-surface-subtle px-3 py-2 font-mono text-sm text-text-primary">bg-[#0C57E4]</code>, note: "Queda azul en el tema Oro." },
   },
   {
     title: "Una sola tinta de marca por bloque",

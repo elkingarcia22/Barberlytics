@@ -1,10 +1,9 @@
 import * as React from "react";
-import { useShellConfig } from "@/components/app-shell";
 import { useLocale } from "@/i18n";
 import { useSettingsList } from "@/features/settings/settingsQueries";
 import { branchSchema } from "@/features/settings/settingsTypes";
 import { wallClock } from "@/lib/time/zoned";
-import { DEFAULT_BRANCH_ID } from "./branches";
+import { useActiveBranchId } from "./activeBranch";
 import { useBranchCurrency } from "./useBranchCurrency";
 
 /**
@@ -23,8 +22,7 @@ export function useCurrencyInput(): { symbol: string; decimals: number; currency
 
 /** El día de hoy en la sucursal activa («AAAA-MM-DD»), con su zona y no la del dispositivo. */
 export function useBranchToday(): string {
-  const { activeCompanyId } = useShellConfig();
-  const branchId = activeCompanyId ?? DEFAULT_BRANCH_ID;
+  const branchId = useActiveBranchId();
   const branches = useSettingsList("branches", branchSchema);
   const timeZone = branches.data?.items.find((branch) => branch.id === branchId)?.timezone;
   // «Hoy» se fija al montar: no cambia mientras se llena un formulario.

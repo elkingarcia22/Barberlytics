@@ -16,7 +16,7 @@ import { SingleSelect } from "@/components/forms/SingleSelect"
 | `value` | `string` |  | Valor seleccionado (controlado). |
 | `onValueChange` | `(value: string) => void` |  | Se llama al elegir; el popover se cierra solo. |
 | `placeholder` | `string` | `"Seleccionar..."` | Texto del trigger sin selección. |
-| `searchPlaceholder` | `string` | `"Buscar..."` | Placeholder del campo de búsqueda del popover. |
+| `searchPlaceholder` | `string` | `"Buscar…"` | Placeholder del campo de búsqueda del popover. |
 | `emptyMessage` | `string` | `"No se encontraron resultados."` | Mensaje cuando la lista queda vacía. |
 | `disabled` | `boolean` | `false` | Deshabilita el trigger. |
 | `className` | `string` |  | Clases extra para el trigger. |

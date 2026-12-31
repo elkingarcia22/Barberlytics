@@ -1,4 +1,4 @@
-import { router, Stack, useLocalSearchParams } from "expo-router";
+import { Stack, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import * as React from "react";
 import { FlatList, StyleSheet, useWindowDimensions, View } from "react-native";
@@ -9,6 +9,7 @@ import { EmptyState } from "~/vaho/feedback";
 import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
 import { Button, VahoPressable } from "~/vaho/primitives";
 import { Text } from "~/vaho/typography";
+import { goBack } from "~/vaho/navigation/goBack";
 
 import { ZoomableImage } from "./ZoomableImage";
 import { shareUrl, useMediaRequest, type MediaItem } from "./mediaStore";
@@ -121,7 +122,7 @@ export function MediaViewer({ items, initialIndex = 0, onClose }: { items: reado
 export function MediaViewerScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const request = useMediaRequest(id);
-  const close = () => router.back();
+  const close = goBack;
   return (
     <View className="flex-1">
       <Stack.Screen options={{ headerShown: false }} />

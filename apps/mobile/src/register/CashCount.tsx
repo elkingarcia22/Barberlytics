@@ -59,7 +59,7 @@ export function CashCount({ mode, onModeChange, counts, onCountsChange, total, o
 
   return (
     <View className="gap-4" testID="cierre-conteo">
-      {denominations ? <SegmentedControl options={MODES} value={mode} onChange={(value) => onModeChange(value as CountMode)} accessibilityLabel="Cómo contar" /> : null}
+      {denominations ? <SegmentedControl options={MODES} value={mode} onValueChange={(value) => onModeChange(value as CountMode)} aria-label="Cómo contar" /> : null}
       {isByBills ? (
         <>
           {group("Billetes", "bill")}

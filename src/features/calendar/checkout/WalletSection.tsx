@@ -43,7 +43,7 @@ export function WalletSection({ checkout, ctx }: { checkout: CheckoutController;
               <Text as="span" size="sm" weight="medium">
                 {t("calendar.checkout.wallet.courtesy", { reward: courtesy.reward })}
               </Text>
-              <Text as="span" size="xs" tone="muted">
+              <Text as="span" size="ui" tone="muted">
                 {wallet.courtesyAmount > 0 ? t("calendar.checkout.wallet.coversThis", { amount: ctx.formatMoney(wallet.courtesyAmount) }) : t("calendar.checkout.wallet.courtesyLeft", { count: courtesy.available })}
               </Text>
             </span>
@@ -60,7 +60,7 @@ export function WalletSection({ checkout, ctx }: { checkout: CheckoutController;
               <Text as="span" size="sm" weight="medium">
                 {t("calendar.checkout.wallet.package", { name: item.name })}
               </Text>
-              <Text as="span" size="xs" tone="muted">
+              <Text as="span" size="ui" tone="muted">
                 {checkout.packageId === item.id && wallet.packageAmount > 0
                   ? t("calendar.checkout.wallet.coversThis", { amount: ctx.formatMoney(wallet.packageAmount) })
                   : t("calendar.checkout.wallet.packageLeft", { count: item.remaining, total: item.total, service: item.service })}
@@ -85,7 +85,7 @@ export function WalletSection({ checkout, ctx }: { checkout: CheckoutController;
                 <Text as="span" size="sm" weight="medium">
                   {t("calendar.checkout.wallet.credit")}
                 </Text>
-                <Text as="span" size="xs" tone="muted">
+                <Text as="span" size="ui" tone="muted">
                   {t("calendar.checkout.wallet.creditLeft", { amount: ctx.formatMoney(credit) })}
                 </Text>
               </span>
@@ -96,7 +96,7 @@ export function WalletSection({ checkout, ctx }: { checkout: CheckoutController;
             <div className="pl-7">
               <NumberField value={checkout.creditWanted} onValueChange={(value) => checkout.setCreditWanted(value === null ? null : Math.min(credit, Math.max(0, value)))} min={0} max={credit} step={1} prefix={symbol} size="sm" aria-label={t("calendar.checkout.wallet.creditAmount")} data-testid="checkout-wallet-credit-amount" />
               {wallet.creditAmount > 0 && wallet.creditAmount < (checkout.creditWanted ?? 0) && (
-                <Text size="xs" tone="muted" className="mt-1">
+                <Text size="ui" tone="muted" className="mt-1">
                   {t("calendar.checkout.wallet.creditCapped", { amount: ctx.formatMoney(wallet.creditAmount) })}
                 </Text>
               )}

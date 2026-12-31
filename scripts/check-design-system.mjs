@@ -36,6 +36,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { catalogSourceHash } from "./catalog-source.mjs";
 import { FOREIGN_UI, RAW_COLOR, RAW_FONT_SIZE, RAW_PALETTE, RAW_SVG, RAW_Z, RULE_MESSAGES } from "./lib/design-rules.mjs";
+import { longDescriptions } from "./lib/description-lines.mjs";
 import { looseScreenMargins } from "./lib/screen-margins.mjs";
 import { reviewEntry } from "./lib/voice.mjs";
 
@@ -72,9 +73,9 @@ const QUIET = args.has("--quiet");
 const BRAND_AND_EFFECT = [
   /^src\/components\/app-shell\/appShellData\.ts$/,
   /^src\/components\/app-shell\/CompanyMenu\.tsx$/,
-  /^src\/icons\/GlassIcon\.tsx$/,
+  /^src\/icons\/(GlassIcon\.tsx|glass\.ts)$/,
   /^src\/components\/ui\/(moving-)?border-beam\.tsx$/,
-  /^src\/components\/atmosphere\/Hair(Canvas|Burst)\.tsx$/,
+  /^src\/components\/atmosphere\/(Hair(Canvas|Burst)\.tsx|hairStrands\.ts)$/,
   /^src\/components\/ui\/barberlyticsBrandColors\.ts$/,
   /^src\/components\/forms\/ColorPicker\.tsx$/,
 ];
@@ -82,9 +83,11 @@ const BRAND_AND_EFFECT = [
 const ALLOW = {
   color: [/^src\/styles\//, /^src\/themes\//, /^src\/components\/charts\//, /^src\/docs\//, /^src\/lib\/tone\.ts$/, /\.css$/, /\.test\.tsx?$/, ...BRAND_AND_EFFECT],
   palette: [/^src\/docs\//, /^src\/components\/charts\/theme\.ts$/, /\.test\.tsx?$/, ...BRAND_AND_EFFECT],
-  fontSize: [/^src\/docs\//, /^src\/components\//, /^src\/themes\//, /\.test\.tsx?$/],
+  fontSize: [/^src\/docs\//, /^src\/themes\//, /\.test\.tsx?$/],
+  // En los componentes lo vigila `src/components/componentTokens.test.ts`: ahí `z-[1]` sí vale.
   z: [/^src\/docs\//, /^src\/components\//],
-  svg: [/^src\/icons\//, /^src\/components\//, /^src\/docs\//],
+  // El puntero del ratón solo admite un SVG suelto en `cursor: url()`: no puede ser un ThemaIcon.
+  svg: [/^src\/themes\/cursors\.ts$/, /^src\/icons\//, /^src\/components\//, /^src\/docs\//],
   /** Los snippets de la doc enseñan a propósito nombres que no existen (el fallback). */
   iconName: [/^src\/docs\//],
 };
@@ -279,6 +282,33 @@ for (const full of targets) {
     const label = m[1] ? esMessages.get(m[1]) : m[2];
     if (label && label.length > BUTTON_MAX) report(m.index, label);
   }
+}
+
+/*
+ * --- Una descripción, una línea. --- La que va bajo un título (página, sección, tarjeta, cajón, modal, gráfica,
+ * opción) lleva `lg:line-clamp-1`. Quedan fuera lo que se lee entero para decidir o para salir de un apuro
+ * (confirmaciones, vacíos, avisos, entrar con código), lo que es contenido (novedades, hitos, hallazgos de Clipper) y la
+ * ayuda de un campo; y la reserva y el centro de ayuda, que son del cliente y se leen.
+ */
+const FULL_DESCRIPTION = [
+  /^src\/features\/booking\//,
+  /^src\/help\//,
+  /^src\/features\/auth\//,
+  /^src\/components\/(forms\/Field|date\/DatePicker|date\/DateRangePicker|range\/RangeSlider)\.tsx$/,
+  /^src\/components\/ui\/(alert|alert-dialog|command)\.tsx$/,
+  /^src\/components\/overlays\/ConfirmDialog\.tsx$/,
+  /^src\/components\/action-rail\/(ConfirmActionPopover|SheetActionRow)\.tsx$/,
+  /^src\/components\/feedback\/(?!AttentionCenter)/,
+  /^src\/components\/upload\/(UploadZone|FileUpload|ImportCsvPanel)\.tsx$/,
+  /^src\/components\/data-display\/(Timeline|Kanban)\.tsx$/,
+  /^src\/components\/ai-interaction\//,
+  /^src\/components\/(ai\/AIInsightCard|chat\/ChatQuestionCard|feedback-loop\/GuidedTour|templates\/TemplateCatalogDrawer)\.tsx$/,
+  /^src\/components\/app-shell\/(NotificationList|NewsMenu|AppSidebar)\.tsx$/,
+];
+for (const full of targets) {
+  const file = rel(full);
+  if (!/^src\/(components|features|app)\//.test(file) || !file.endsWith(".tsx") || /\.test\.tsx$/.test(file) || allowed(file, FULL_DESCRIPTION)) continue;
+  for (const { line } of longDescriptions(readFileSync(full, "utf8"))) add(file, line, "descripcion-larga", "Una descripción va en una línea: añade `lg:line-clamp-1`. El texto completo sale solo en el tooltip.");
 }
 
 /*

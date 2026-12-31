@@ -7,6 +7,44 @@ const POLARIS = "https://github.com/Shopify/polaris/blob/main/polaris.shopify.co
 
 /** Lote 02: la barra de acciones y el cajón del agente. Investigación en `docs/movil/piezas/<id>.md`. */
 export const SPECS_LOTE02: PieceSpecs = {
+  "compact-actions-row": {
+    aspects: {
+      medidas: {
+        web: "Iconos de 44 px y 8 entre ellos, a la derecha del título. El campo de buscar, debajo, también de 44.",
+        app: "Iconos de 44 pt (48 dp en Android), a la derecha del recuento.",
+      },
+      tocar: {
+        web: "Tocar la principal la hace. «⋮» abre una hoja por grupos y la lupa, el campo.",
+        app: "Igual: la principal se hace, «⋮» abre la hoja y la lupa, el campo.",
+      },
+      estados: {
+        web: "Disponible, apagada con su motivo y, en los filtros, con cifra.",
+        app: "Disponible, apagada con su motivo, en curso y, en los filtros, con un punto.",
+      },
+      disposicion: {
+        web: "Dentro de la pantalla: encima de la lista, o bajo las pestañas. En una ficha, antes de las pestañas.",
+        app: "En el mismo sitio. Al seleccionar filas se va y sale la barra de abajo.",
+      },
+      lector: {
+        web: "Cada botón dice su nombre; «⋮» se llama «Más acciones».",
+        app: "Igual. Si no se puede, el motivo se lee como pista.",
+      },
+      soloApp: {
+        web: "No existe en la web: los filtros llegan siempre por `filters`.",
+        app: "La acción con id `filters` sale con su icono al final de la fila.",
+      },
+      soloWeb: {
+        web: "`search` trae el campo: la fila lo abre y lo guarda.",
+        app: "No existe en la app: `search` es solo el icono y el campo lo pone `DataList`.",
+      },
+    },
+    references: [
+      { system: "Apple HIG", how: "Una sola acción principal; lo menos importante en el menú «Más».", url: `${HIG}/toolbars` },
+      { system: "Material 3", how: "El FAB es la acción principal, flotante. Vaho lo deja solo en la agenda: en las demás pantallas va con los otros iconos y no tapa la lista.", url: `${MDC}/FloatingActionButton.md` },
+      { system: "Polaris", how: "Las acciones en lote solo se quitan en pantallas chicas si no son esenciales. Aquí ninguna se quita: pasan a «⋮».", url: `${POLARIS}/tables/index-table.mdx` },
+    ],
+  },
+
   "action-fab": {
     aspects: {
       medidas: {
@@ -60,7 +98,7 @@ export const SPECS_LOTE02: PieceSpecs = {
         app: "Oculta sin selección, visible al marcar, con una acción bloqueada y con una acción en curso. No gira ni se recoge.",
       },
       disposicion: {
-        web: "Flota abajo al centro, o a un lado en vertical. Bajo 1024 px la sustituye `ActionFab`.",
+        web: "Flota abajo al centro, o a un lado en vertical. Bajo 1024 px la sustituye `CompactActionsRow`.",
         app: "Abajo, en lugar de las pestañas mientras dura la selección. Tres botones en iPhone, cuatro en Android y el resto en «⋯».",
       },
       lector: {
@@ -128,11 +166,11 @@ export const SPECS_LOTE02: PieceSpecs = {
     aspects: {
       medidas: {
         web: "La barra de 56 px de `ActionRailShell`, con botones de 40 y la principal de 40 con texto de 13.",
-        app: "Sin selección, el botón redondo de 56 y el «⋯» de 44. Con ella, la barra de selección.",
+        app: "Sin selección, una fila de 44 encima de la lista. Con ella, la barra de selección.",
       },
       tocar: {
-        web: "Clic en cada acción; las que no caben van al «⋯». Bajo 1024 px, la principal es `ActionFab` y el resto va al «⋯» de la cabecera.",
-        app: "Toque en el botón redondo o en el «⋯», que abre una hoja por grupos. Mantener pulsada una fila entra en selección.",
+        web: "Clic en cada acción; las que no caben van al «⋯». Bajo 1024 px, una fila de iconos: la principal a la derecha y el resto en «⋮».",
+        app: "Toque en la principal o en «⋮», que abre una hoja por grupos. Mantener pulsada una fila entra en selección.",
       },
       estados: {
         web: "Sin selección, con selección, bloqueada por una hoja (`isBlocked`) y con acciones en el «⋯».",
@@ -140,7 +178,7 @@ export const SPECS_LOTE02: PieceSpecs = {
       },
       disposicion: {
         web: "Barra flotante abajo de la lista, que en selección sustituye las acciones de pantalla por las del lote.",
-        app: "`ModuleScreen` baja la principal al botón redondo y deja el resto en «⋯»; al marcar filas, `SelectionToolbar` ocupa el sitio de las pestañas.",
+        app: "`ModuleScreen` pone la principal a la derecha y el resto en «⋮»; al marcar filas, `SelectionToolbar` ocupa el sitio de las pestañas.",
       },
       lector: {
         web: "Cada botón dice su nombre; el «⋯» se llama «Más acciones».",
@@ -148,7 +186,7 @@ export const SPECS_LOTE02: PieceSpecs = {
       },
       soloApp: {
         web: "No existe en la web: en escritorio la acción principal es un botón más de la barra.",
-        app: "`group` y `value` ordenan la hoja del «⋯»: lo que cambia la vista, lo que se hace y los ajustes.",
+        app: "`group` y `value` ordenan la hoja de «⋮»: lo que cambia la vista, lo que se hace y los ajustes.",
       },
       soloWeb: {
         web: "`isBlocked`, que atenúa la barra, y `layoutKey`, que guarda «Editar acciones».",

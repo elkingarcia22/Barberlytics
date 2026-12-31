@@ -182,6 +182,14 @@ toast.dismiss(id);`,
     { name: "toast.promise(promise, { loading, success, error })", type: "función", description: "Encadena los tres estados en un mismo toast." },
     { name: "<Toaster />", type: "componente", description: "El contenedor de `@/components/ui/sonner`. Ya está montado a través de ThemaToaster; no montes otro." },
   ],
+  choose: {
+    when: ["Se ajusta la pieza que pinta los avisos breves."],
+    instead: [
+      { need: "Se monta el sitio de los avisos en la aplicación", use: "thema-toaster" },
+      { need: "El aviso tiene que quedarse en la pantalla", use: "alert" },
+      { need: "Hay que responder antes de seguir", use: "alert-dialog" },
+    ],
+  },
   guidelines: {
     do: ["Confirma lo que acaba de ocurrir en una línea; usa la descripción para el detalle.", "Ofrece «Deshacer» en lugar de pedir confirmación previa cuando la acción es reversible.", "Reutiliza el `id` para actualizar un toast de carga en vez de apilar dos."],
     dont: ["No montes un segundo `<Toaster />`: cada toast saldría duplicado.", "No uses toasts para errores que bloquean el flujo; ahí va Alert o AlertDialog.", "No abuses de `duration: Infinity`; solo para avisos que requieren acción."],

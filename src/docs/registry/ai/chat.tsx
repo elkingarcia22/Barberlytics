@@ -147,6 +147,13 @@ export const chatComposerEntry = defineEntry({
     { name: "onRemoveContext", type: "() => void", description: "Quita el contexto adjunto. Sin él, la ficha del contexto no ofrece quitarlo." },
     { name: "disclaimer", type: "boolean", default: "true", description: "Muestra bajo el campo el aviso de que el agente puede cometer errores." },
   ],
+  choose: {
+    when: ["La persona escribe al agente, adjunta archivos o dicta."],
+    instead: [
+      { need: "Es un campo de texto normal", use: "textarea" },
+      { need: "Hace falta el chat entero", use: "chat-panel" },
+    ],
+  },
   guidelines: {
     do: ["Una sola caja por pantalla: es la misma en el panel, en pantalla completa y al volver de la voz.", "Deja el aviso «puede cometer errores» salvo en un pie muy apretado."],
     dont: ["No metas el aviso de novedad en el panel: ahí no cabe; va en la pantalla completa.", "No la uses como buscador: para buscar está GlobalSearch."],
@@ -211,6 +218,13 @@ export const chatThreadEntry = defineEntry({
     { name: "conversation", type: "Conversation", description: "La conversación a mostrar (del almacén del ChatProvider)." },
     { name: "onMore", type: "(messageId, action) => void", description: "El menú «Más» de cada respuesta: compartir, crear tarea, reportar." },
   ],
+  choose: {
+    when: ["Se pintan las preguntas y las respuestas dentro de un chat propio."],
+    instead: [
+      { need: "Falta también donde escribir y el marco", use: "chat-panel" },
+      { need: "Son comentarios entre personas", use: "comments-panel" },
+    ],
+  },
   guidelines: {
     do: ["Deja que el hilo siga el final solo mientras la persona lo mira; si subió a releer, no la muevas.", "Solo la última respuesta enseña sugerencias y deja contestar su pregunta."],
     dont: ["No pongas títulos ni tablas en una respuesta: es un mensaje, no un documento."],
@@ -233,7 +247,7 @@ export const chatPanelEntry = defineEntry({
   tags: ["ia", "chat", "portal", "shell"],
   playground: definePlayground({
     controls: {
-      title: { type: "text", label: "Título", default: "", placeholder: "Agente IA" },
+      title: { type: "text", label: "Título", default: "", placeholder: "Clipper" },
       subtitle: { type: "text", label: "Subtítulo", default: "", placeholder: "Asistente de la plataforma" },
       open: { type: "boolean", label: "Abierto al empezar", default: true },
     },
@@ -265,9 +279,16 @@ export const chatPanelEntry = defineEntry({
   ],
   props: [
     { name: "open / onOpenChange", type: "boolean / (open) => void", description: "Abierto o cerrado; Escape cierra." },
-    { name: "title / subtitle", type: "string", default: "«Agente IA» / «Asistente de la plataforma»", description: "La cabecera; el chat de ayuda pone «Ayuda»." },
+    { name: "title / subtitle", type: "string", default: "«Clipper» / «Asistente de la plataforma»", description: "La cabecera; el chat de ayuda pone «Ayuda»." },
     { name: "onMore", type: '(messageId: string, action: "share" | "task" | "report") => void', description: "Las opciones del menú «Más» de cada respuesta." },
   ],
+  choose: {
+    when: ["Se conversa con el agente sin dejar la pantalla en la que se está."],
+    instead: [
+      { need: "La conversación es lo principal", use: "chat-screen" },
+      { need: "Se habla en vez de escribir", use: "chat-voice-mode" },
+    ],
+  },
   guidelines: {
     do: ["Monta un solo ChatProvider en la app: el panel y la pantalla completa comparten conversaciones e historial."],
     dont: ["No abras el panel y el modo agente a la vez: es el mismo chat en dos sitios."],
@@ -281,8 +302,8 @@ export const chatScreenEntry = defineEntry({
   name: "ChatScreen",
   group: "ai",
   description: {
-    es: "El chat a pantalla completa: lo que AdminShell enseña en modo «Agente IA» cuando la app lo pasa en `config.agentView`. A la izquierda, el historial con «Nuevo chat» (ChatHistoryPanel), que se pliega a una tira; una conversación nueva arranca en la portada de Clipper —la misma de la reserva—: rejilla de puntos, orbe, nombre y saludo, la caja y las ideas numeradas debajo (ChatIdeas); con hilo, los mensajes ocupan la pantalla y la caja se queda abajo.",
-    en: "The full-screen chat: what AdminShell shows in “AI Agent” mode when the app passes it in `config.agentView`. A new conversation starts on Clipper's cover —the same as online booking—: dot grid, orb, name and greeting, the box and numbered ideas below (ChatIdeas); with a thread, the messages fill the screen and the box stays at the bottom. History lives in the sidebar (ChatHistoryList).",
+    es: "El chat a pantalla completa: lo que AdminShell enseña en modo «Clipper» cuando la app lo pasa en `config.agentView`. A la izquierda, el historial con «Nuevo chat» (ChatHistoryPanel), que se pliega a una tira; una conversación nueva arranca en la portada de Clipper —la misma de la reserva—: rejilla de puntos, orbe, nombre y saludo, la caja y las ideas numeradas debajo (ChatIdeas); con hilo, los mensajes ocupan la pantalla y la caja se queda abajo.",
+    en: "The full-screen chat: what AdminShell shows in “Clipper” mode when the app passes it in `config.agentView`. A new conversation starts on Clipper's cover —the same as online booking—: dot grid, orb, name and greeting, the box and numbered ideas below (ChatIdeas); with a thread, the messages fill the screen and the box stays at the bottom. History lives in the sidebar (ChatHistoryList).",
   },
   importPath: 'import { ChatScreen, ChatHistoryList } from "@/components/chat"',
   sourcePath: "src/components/chat/ChatScreen.tsx",
@@ -313,6 +334,13 @@ export const chatScreenEntry = defineEntry({
     { name: "history", type: "boolean", default: "true", description: "El historial a la izquierda, con «Nuevo chat»; se pliega y recuerda cómo lo dejaste." },
     { name: "onMore", type: "(messageId, action) => void", description: "El menú «Más» de cada respuesta." },
   ],
+  choose: {
+    when: ["Conversar con el agente es lo único que se hace, con su historial."],
+    instead: [
+      { need: "Se consulta mientras se trabaja en otra pantalla", use: "chat-panel" },
+      { need: "Solo falta la bienvenida", use: "agent-view" },
+    ],
+  },
   guidelines: {
     do: ["Con `agentSidebar: \"navigation\"` la barra lateral sigue llevando a las pantallas y el historial vive junto al chat; tocar una pantalla sale del modo agente."],
     dont: ["No hagas una página con ruta para el chat: es un modo del shell, y la URL se queda donde estaba."],
@@ -372,6 +400,13 @@ export const chatVoiceModeEntry = defineEntry({
     { name: "secret", type: "boolean", default: "false", description: "Muestra lo dicho con puntos: un código o una tarjeta." },
     { name: "opening", type: "() => Promise<ChatReply>", description: "En conversación, el saludo con el que el asistente abre antes de escuchar." },
   ],
+  choose: {
+    when: ["La persona habla con el agente y escucha la respuesta."],
+    instead: [
+      { need: "Escribe o solo dicta un mensaje", use: "chat-composer" },
+      { need: "Consulta sin dejar la pantalla", use: "chat-panel" },
+    ],
+  },
   guidelines: {
     do: ["Usa `lang` del ChatProvider (`es-CO`, `en-US`): es el idioma en que escucha y en que lee en voz alta."],
     dont: ["No lo abras desde el panel en un contenedor angosto sin sitio: es a pantalla completa."],
@@ -508,6 +543,13 @@ export const chatQuestionCardEntry = defineEntry({
     { name: "active", type: "boolean", description: "Se puede responder: es la última pregunta de la conversación." },
     { name: "onAnswer", type: "(option: string) => void", description: "La opción elegida; con multiple, las elegidas unidas por « · » (CHAT_MULTIPLE_SEPARATOR)." },
   ],
+  choose: {
+    when: ["El agente necesita un dato y hay respuestas probables."],
+    instead: [
+      { need: "Propone un cambio para aplicar", use: "chat-action-card" },
+      { need: "Es un formulario normal", use: "radio-card-group" },
+    ],
+  },
   guidelines: {
     do: ["Úsala para cada elección dentro de una conversación: es más chat que meter un formulario en el hilo.", "Pon buscador cuando la lista pase de unas ocho opciones.", "Lo que se escribe (un teléfono, un código, un nombre) va en la caja del chat, no en la tarjeta."],
     dont: ["No metas formularios dentro de la tarjeta: para datos sensibles (una tarjeta de pago) abre una hoja aparte.", "No repitas la pregunta en un mensaje y en el título: el título ya es la pregunta."],
@@ -608,6 +650,13 @@ export const chatActionCardEntry = defineEntry({
     { name: "onDiscard", type: "() => void", description: "Descartar la propuesta." },
     { name: "onNavigate", type: "(href: string) => void", description: "El enlace «Ver» al resultado, si trae `href`." },
   ],
+  choose: {
+    when: ["El agente propone un cambio y la persona decide si se aplica."],
+    instead: [
+      { need: "El agente hace una pregunta", use: "chat-question-card" },
+      { need: "Es un hallazgo sin nada que aplicar", use: "ai-insight-card" },
+    ],
+  },
   guidelines: {
     do: ["Una tarjeta por cambio: si el agente propone tres, son tres tarjetas que se aplican por separado.", "Pon en los avisos lo que cambia la decisión (un choque, un dato de salud, un pago en línea)."],
     dont: ["No apliques nada sin el toque de la persona: la tarjeta es la confirmación.", "No escondas el antes: sin él no se puede revisar ni deshacer con confianza."],

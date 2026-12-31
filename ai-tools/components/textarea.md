@@ -26,6 +26,7 @@ import { Textarea } from "@/components/ui/textarea"
 Es otra pieza si:
 
 - Es una sola línea → `input`
+- Lleva títulos, negrita, listas o enlaces → `rich-text-editor`
 - Es un mensaje a la IA → `chat-composer`
 
 ## Guías

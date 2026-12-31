@@ -10,8 +10,8 @@ import { normalizeSearch } from "./personSearch";
 const SUFFIXES = ["amientos", "imientos", "amiento", "imiento", "aciones", "iciones", "uciones", "adores", "adoras", "ablemente", "acion", "icion", "ucion", "mente", "ando", "iendo", "ador", "adora", "ados", "adas", "idos", "idas", "aron", "ieron", "arse", "erse", "irse", "arlo", "arla", "ado", "ada", "ido", "ida", "aba", "ar", "er", "ir", "an", "en", "es", "as", "os", "a", "e", "o", "s"];
 /** Lo que queda después de quitar la terminación no puede ser tan corto que ya no diga nada. */
 const MIN_STEM = 3;
-/** Palabras que al quitarles la terminación se confunden con otra: «tres puntos» no es `Tree` ni «pagado» es `Page`. */
-const WHOLE_WORDS = new Set(["tres", "tree", "page", "pages"]);
+/** Palabras que al quitarles la terminación se confunden con otra: «tres puntos» no es `Tree`, «pagado» no es `Page` ni «datos» son fechas. */
+const WHOLE_WORDS = new Set(["tres", "tree", "page", "pages", "date"]);
 
 export function stem(word: string): string {
   if (word.length <= MIN_STEM || /\d/.test(word) || WHOLE_WORDS.has(word)) return word;

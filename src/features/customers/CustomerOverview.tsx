@@ -20,6 +20,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/typography";
 import { CONDUCT_REASON_KEYS, NOTE_KIND_KEYS, noteKindSchema, type NoteKind } from "@/features/calendar/types";
+import { useCustomerPermissions } from "./customerAccess";
 import { ClientNoteList, NoteKindChips } from "@/features/calendar/clientNotes/ClientNotes";
 import { InfoRow } from "@/features/team/teamShared";
 import { CustomerContactLog, CustomerWallet } from "./CustomerRelationship";
@@ -205,7 +206,7 @@ export function CustomerContactCard({ customer, onEdit, showContact = true, sinc
               <li key={report.id}>
                 <span className="font-medium text-status-negative">{report.reasons.map((reason) => t(CONDUCT_REASON_KEYS[reason])).join(" · ")}</span>
                 {report.text && <> — {report.text}</>}
-                <span className="block text-xs text-text-muted">{t("calendar.conduct.meta", { by: report.by, date: formatDate(new Date(report.createdAt), DATE_LONG) })}</span>
+                <span className="block text-ui text-text-muted">{t("calendar.conduct.meta", { by: report.by, date: formatDate(new Date(report.createdAt), DATE_LONG) })}</span>
               </li>
             ))}
           </ul>
@@ -314,7 +315,7 @@ function EmbeddedNotesFrame({ description, actions, children }: { title: string;
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-text-muted">{description}</p>
+        <p className="min-w-0 flex-1 text-sm text-text-muted lg:line-clamp-1">{description}</p>
         {actions}
       </div>
       {children}
@@ -324,6 +325,7 @@ function EmbeddedNotesFrame({ description, actions, children }: { title: string;
 
 export function CustomerNotes({ customer, onAddNote, showMedical, healthConsent, embedded = false }: { customer: CustomerDetail; onAddNote: (kind?: NoteKind) => void; showMedical: boolean; healthConsent?: React.ReactNode; embedded?: boolean }) {
   const t = useAppT();
+  const perms = useCustomerPermissions();
   const [kind, setKind] = React.useState<NoteKind>("note");
   const kinds: readonly NoteKind[] = showMedical ? noteKindSchema.options : ["note"];
   const visible = customer.notes.filter((note) => kinds.includes(note.kind));
@@ -337,7 +339,7 @@ export function CustomerNotes({ customer, onAddNote, showMedical, healthConsent,
       description={t("customers.overview.notesHint")}
       actions={
         // Si el tipo que se mira está vacío, el botón va en el vacío mismo: no dos veces en la tarjeta.
-        hasKind ? (
+        hasKind && perms.canCreateNotes ? (
           <Button size="xs" variant="outline" onClick={() => onAddNote(kind)} data-testid="customer-add-note">
             <Plus /> {t("calendar.notes.add")}
           </Button>
@@ -352,10 +354,12 @@ export function CustomerNotes({ customer, onAddNote, showMedical, healthConsent,
         ) : (
           // Vacío con su acción: anotar justo el tipo que se está mirando.
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-dashed border-border px-3 py-2.5" data-testid="customer-notes-empty">
-            <p className="text-sm text-text-muted">{t("calendar.notes.empty")}</p>
-            <Button size="xs" variant="ghost" onClick={() => onAddNote(kind)} data-testid="customer-add-note">
-              <Plus /> {t("calendar.notes.add")}
-            </Button>
+            <p className="text-sm text-text-muted">{t(perms.canSeeNotes ? "calendar.notes.empty" : "calendar.notes.noAccess")}</p>
+            {perms.canCreateNotes && (
+              <Button size="xs" variant="ghost" onClick={() => onAddNote(kind)} data-testid="customer-add-note">
+                <Plus /> {t("calendar.notes.add")}
+              </Button>
+            )}
           </div>
         )}
       </div>

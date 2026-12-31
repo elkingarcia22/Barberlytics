@@ -8,6 +8,7 @@ import { haptic } from "~/vaho/haptics/haptics";
 import { Heading, Text } from "~/vaho/typography";
 
 import { ChartEntrance } from "./ChartEntrance";
+import { ChartShell, type ChartStates } from "./ChartShell";
 import { ChartLegend } from "./ChartLegend";
 import { formatNumber, shareAt, shareText } from "./geometry";
 import { useChartColors } from "./useChartColors";
@@ -21,7 +22,7 @@ export interface DistributionSegment {
   hint?: string;
 }
 
-export interface DistributionBarProps {
+export interface DistributionBarProps extends ChartStates {
   /** Con título es su propia tarjeta; sin él, la barra con su leyenda. */
   title?: string;
   description?: string;
@@ -32,10 +33,12 @@ export interface DistributionBarProps {
   actions?: React.ReactNode;
   emptyLabel?: string;
   /** Abre el detalle de un tramo. */
-  onSegmentPress?: (id: string) => void;
+  onItemPress?: (id: string) => void;
 }
 
 /** Un tramo de 1 % se tiene que ver: esto es lo mínimo que mide. */
+/** Lo que ocupa mientras carga: la barra y su leyenda. */
+const LOADING_HEIGHT = 72;
 const MIN_SEGMENT = 4;
 const SEGMENT_GAP = 2;
 const DIMMED = 0.4;
@@ -43,7 +46,7 @@ const DIMMED = 0.4;
 const TOUCH_AIR = { top: 16, bottom: 8 };
 
 /** DistributionBar: un total en pocos tramos que tienen orden (mañana, tarde, noche). La barra da la forma; la leyenda, los datos. Tocar un tramo destaca su fila. */
-export function DistributionBar({ title, description, segments, formatValue = formatNumber, unit, actions, emptyLabel = "Sin datos en este periodo", onSegmentPress }: DistributionBarProps) {
+export function DistributionBar({ title, description, segments, formatValue = formatNumber, unit, actions, emptyLabel = "Sin datos en este periodo", onItemPress, loading, error, onRetry, staleLabel }: DistributionBarProps) {
   const colors = useChartColors();
   const [focus, setFocus] = React.useState<string | null>(null);
   const total = segments.reduce((sum, segment) => sum + segment.value, 0);
@@ -57,7 +60,7 @@ export function DistributionBar({ title, description, segments, formatValue = fo
     setFocus(part.id === focus ? null : part.id);
   };
   const tap = useTapGesture({ testID: "chart-tap", onActivate: (event) => scheduleOnRN(pick, event.x) });
-  const body =
+  const content =
     total <= 0 ? (
       <Text size="sm" tone="muted">
         {emptyLabel}
@@ -83,7 +86,7 @@ export function DistributionBar({ title, description, segments, formatValue = fo
           </View>
         </GestureDetector>
         <ChartLegend
-          accessibilityLabel={title}
+          aria-label={title}
           items={parts.map((part) => ({
             id: part.id,
             label: part.hint ? `${part.label} · ${part.hint}` : part.label,
@@ -94,10 +97,15 @@ export function DistributionBar({ title, description, segments, formatValue = fo
           }))}
           focusId={focus}
           onFocusChange={setFocus}
-          onSelect={onSegmentPress}
+          onSelect={onItemPress}
         />
       </View>
     );
+  const body = (
+    <ChartShell loading={loading} loadingShape="line" height={LOADING_HEIGHT} error={error} onRetry={onRetry} staleLabel={staleLabel}>
+      {content}
+    </ChartShell>
+  );
   if (!title) return body;
   return (
     <View role="group" accessibilityLabel={title} className="gap-3 rounded-2xl border border-border/60 bg-card p-4">

@@ -13,9 +13,9 @@ import type { Payout, PayrollMember } from "./types";
 type Translate = (key: AppMessageKey, params?: Readonly<Record<string, string | number>>) => string;
 
 const COLUMN_IDS: Readonly<Record<Payout, readonly string[]>> = {
-  commission: ["member", "services", "serviceSales", "productSales", "serviceCommission", "productCommission", "tips", "net"],
+  commission: ["member", "services", "serviceSales", "productSales", "serviceCommission", "productCommission", "taxes", "tips", "net"],
   rent: ["member", "services", "serviceSales", "tips", "rent", "deductions", "net"],
-  salary: ["member", "services", "productSales", "productCommission", "tips", "salary", "net"],
+  salary: ["member", "services", "productSales", "productCommission", "taxes", "tips", "salary", "net"],
 };
 
 const COLUMN_KEYS: Readonly<Record<string, AppMessageKey>> = {
@@ -25,6 +25,7 @@ const COLUMN_KEYS: Readonly<Record<string, AppMessageKey>> = {
   productSales: "payroll.column.productSales",
   serviceCommission: "payroll.column.serviceCommission",
   productCommission: "payroll.column.productCommission",
+  taxes: "payroll.column.taxes",
   tips: "payroll.column.tips",
   salary: "payroll.column.salary",
   rent: "payroll.column.rent",
@@ -52,6 +53,8 @@ export function columnValue(member: PayrollMember, id: string): number {
       return member.serviceCommission;
     case "productCommission":
       return member.productCommission;
+    case "taxes":
+      return member.taxes ?? 0;
     case "tips":
       return member.tips;
     case "salary":
@@ -69,9 +72,11 @@ export interface PayrollCellContext {
   formatMoney: (value: number) => string;
   formatNumber: (value: number) => string;
   onOpen: (member: PayrollMember) => void;
+  /** Dónde trabajó, al mirar todas las sucursales; vacío con una sola. */
+  branchNames?: (member: PayrollMember) => string;
 }
 
-export function payrollCells(t: Translate, payout: Payout, { formatMoney, formatNumber, onOpen }: PayrollCellContext): TableColumnCells<PayrollMember> {
+export function payrollCells(t: Translate, payout: Payout, { formatMoney, formatNumber, onOpen, branchNames }: PayrollCellContext): TableColumnCells<PayrollMember> {
   /** Una cifra de la nómina: la misma lectura en la fila y en el total. */
   const format = (id: string, value: number) => {
     const isMoney = id !== "services";
@@ -91,9 +96,12 @@ export function payrollCells(t: Translate, payout: Payout, { formatMoney, format
             {row.avatarUrl && <AvatarImage src={row.avatarUrl} alt="" />}
             <AvatarFallback>{initialsOf(row.name)}</AvatarFallback>
           </Avatar>
-          <button type="button" onClick={() => onOpen(row)} className="truncate rounded-sm text-left font-semibold text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
-            {row.name}
-          </button>
+          <span className="flex min-w-0 flex-col items-start">
+            <button type="button" onClick={() => onOpen(row)} className="max-w-full truncate rounded-sm text-left font-semibold text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
+              {row.name}
+            </button>
+            {branchNames?.(row) && <span className="text-ui text-text-muted">{branchNames(row)}</span>}
+          </span>
         </span>
       ),
     },
@@ -101,7 +109,7 @@ export function payrollCells(t: Translate, payout: Payout, { formatMoney, format
   for (const id of COLUMN_IDS[payout]) {
     if (id === "member") continue;
     cells[id] = {
-      head: t(COLUMN_KEYS[id]),
+      head: id === "taxes" ? <span title={t("payroll.column.taxesHint")}>{t(COLUMN_KEYS[id])}</span> : t(COLUMN_KEYS[id]),
       headClassName: "text-right",
       cell: (row) => format(id, columnValue(row, id)),
       foot: (rows) => format(id, rows.reduce((total, row) => total + columnValue(row, id), 0)),

@@ -12,7 +12,7 @@ import { Text } from "~/vaho/typography";
  */
 export interface RatingProps {
   value: number;
-  onChange?: (value: number) => void;
+  onValueChange?: (value: number) => void;
   max?: number;
   size?: "sm" | "lg";
   /** Junto a la nota: «4,8 · 120 reseñas». */
@@ -22,19 +22,19 @@ export interface RatingProps {
 
 const STAR = { sm: 16, lg: 44 } as const;
 
-export function Rating({ value, onChange, max = 5, size = onChange ? "lg" : "sm", caption, "aria-label": ariaLabel = "Calificación" }: RatingProps) {
+export function Rating({ value, onValueChange, max = 5, size = onValueChange ? "lg" : "sm", caption, "aria-label": ariaLabel = "Calificación" }: RatingProps) {
   const { theme } = useVahoTheme();
-  const editable = Boolean(onChange);
+  const editable = Boolean(onValueChange);
   const width = React.useRef(0);
   const last = React.useRef(value);
 
   const fromTouch = (event: GestureResponderEvent) => {
-    if (!onChange || !width.current) return;
+    if (!onValueChange || !width.current) return;
     const star = Math.min(max, Math.max(1, Math.ceil((event.nativeEvent.locationX / width.current) * max)));
     if (star !== last.current) {
       last.current = star;
       haptic("selection");
-      onChange(star);
+      onValueChange(star);
     }
   };
 
@@ -72,7 +72,7 @@ export function Rating({ value, onChange, max = 5, size = onChange ? "lg" : "sm"
       accessibilityLabel={ariaLabel}
       accessibilityValue={{ text: `${value} de ${max} estrellas` }}
       accessibilityActions={editable ? [{ name: "increment" }, { name: "decrement" }] : undefined}
-      onAccessibilityAction={(e) => onChange?.(Math.min(max, Math.max(1, value + (e.nativeEvent.actionName === "increment" ? 1 : -1))))}
+      onAccessibilityAction={(e) => onValueChange?.(Math.min(max, Math.max(1, value + (e.nativeEvent.actionName === "increment" ? 1 : -1))))}
     >
       {stars}
       {caption ? (

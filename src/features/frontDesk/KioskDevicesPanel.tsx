@@ -32,14 +32,14 @@ function PairingCode({ device }: { device: KioskDevice }) {
   if (!device.pairingCode) return null;
   return (
     <div className="rounded-lg bg-surface-subtle px-3 py-2" data-testid="kiosk-pairing">
-      <Text as="p" size="xs" tone="muted">
+      <Text as="p" size="ui" tone="muted">
         {t("frontDesk.devices.codeHint", { url: `${window.location.origin}/kiosco` })}
       </Text>
       <p className="mt-1 font-mono text-2xl font-semibold tracking-[0.3em] text-text-primary" data-testid="kiosk-pairing-code">
         {device.pairingCode}
       </p>
       {device.pairingExpiresAt && (
-        <Text as="p" size="xs" tone="muted">
+        <Text as="p" size="ui" tone="muted">
           {t("frontDesk.devices.codeExpires", { time: formatDate(new Date(device.pairingExpiresAt), { hour: "numeric", minute: "2-digit" }) })}
         </Text>
       )}
@@ -115,7 +115,7 @@ export function KioskDevicesPanel() {
                 </Badge>
               </div>
               {device.status === "active" && (
-                <Text as="p" size="xs" tone="muted">
+                <Text as="p" size="ui" tone="muted">
                   {device.lastSeenAt ? t("frontDesk.devices.lastSeen", { when: formatDate(new Date(device.lastSeenAt), WHEN) }) : t("frontDesk.devices.neverSeen")}
                 </Text>
               )}

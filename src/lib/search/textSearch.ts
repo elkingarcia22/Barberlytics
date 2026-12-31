@@ -36,6 +36,8 @@ export interface TextQuery<T extends TextDoc> {
   /** Qué parte de la nota del primero hace falta para salir; `MIN_RELATIVE` si no se dice. */
   minRelative?: (doc: T) => number;
   limit?: number;
+  /** Solo palabras que existen: ni a medias ni corregidas. */
+  exact?: boolean;
 }
 
 export interface TextResult<T extends TextDoc> {
@@ -86,18 +88,61 @@ export interface TextIndex<T extends TextDoc> {
 
 /** `synonyms`: grupos de palabras que valen lo mismo; pueden tener más de una («ventana emergente»). */
 export function createTextIndex<T extends TextDoc>(docs: readonly T[], synonyms: readonly (readonly string[])[] = []): TextIndex<T> {
-  const postings = new Map<string, Map<number, number>>();
+  const steps = indexSteps(docs, synonyms);
+  for (;;) {
+    const step = steps.next();
+    if (step.done) return step.value;
+  }
+}
+
+/** Lo que trabaja seguido antes de soltar el hilo: poco para no trabar el tecleo, bastante para no perder el tiempo entre rato y rato. */
+const SLICE_MS = 30;
+
+/** El mismo índice, armado por ratos: mientras tanto se puede seguir escribiendo y moviendo la pantalla. */
+export async function createTextIndexInSlices<T extends TextDoc>(docs: readonly T[], synonyms: readonly (readonly string[])[] = [], pause: () => Promise<void> = breathe): Promise<TextIndex<T>> {
+  const steps = indexSteps(docs, synonyms);
+  let until = performance.now() + SLICE_MS;
+  for (;;) {
+    const step = steps.next();
+    if (step.done) return step.value;
+    if (performance.now() < until) continue;
+    await pause();
+    until = performance.now() + SLICE_MS;
+  }
+}
+
+/** Vuelve en cuanto el navegador atendió lo pendiente. `setTimeout` encadenado espera 4 ms cada vez y aquí se suman. */
+export const breathe = (): Promise<void> =>
+  new Promise((resolve) => {
+    const { port1, port2 } = new MessageChannel();
+    port1.onmessage = () => {
+      port1.close();
+      resolve();
+    };
+    port2.postMessage(null);
+  });
+
+const DOCS_PER_STEP = 40;
+
+function* indexSteps<T extends TextDoc>(docs: readonly T[], synonyms: readonly (readonly string[])[]): Generator<void, TextIndex<T>, void> {
+  const postings = new Map<string, Posting>();
   /** Las palabras reales de cada raíz: con ellas se corrige lo mal escrito y se dice qué se corrigió. */
   const surface = new Map<string, Set<string>>();
-  docs.forEach((doc, index) => addDoc(doc, index, postings, surface));
+  const write = createWriter(postings, surface);
+  for (let index = 0; index < docs.length; index += 1) {
+    write(docs[index], index);
+    if (index % DOCS_PER_STEP === 0) yield;
+  }
   const vocabulary = [...postings.keys()].sort();
   const groups = buildSynonyms(synonyms);
   const titles = docs.map((doc) => normalizeSearch(doc.title));
-  const readable = docs.map((doc) => plain([doc.title, doc.body].filter(Boolean).join(" ")));
-  const verbatim = docs.map((doc) => (doc.verbatim ? plain(doc.verbatim) : ""));
-  const idf = (term: string) => Math.log(1 + docs.length / (1 + (postings.get(term)?.size ?? 0)));
+  // Solo hace falta al pegar una frase: se prepara la primera vez y no al abrir la búsqueda.
+  let whole: { readable: string; verbatim: string }[] | undefined;
+  const wholeTexts = () =>
+    (whole ??= docs.map((doc) => ({ readable: plain([doc.title, doc.body].filter(Boolean).join(" ")), verbatim: doc.verbatim ? plain(doc.verbatim) : "" })));
+  const idf = (term: string) => Math.log(1 + docs.length / (1 + (postings.get(term)?.docs.length ?? 0)));
 
-  const search = ({ text, optional, boost, pin, minRelative, limit = 60 }: TextQuery<T>): TextResult<T> => {
+  const search = ({ text, optional, boost, pin, minRelative, limit = 60, exact }: TextQuery<T>): TextResult<T> => {
     const folded = applyPhrases(normalizeSearch(text), groups.phrases);
     const all = [...new Set(wordsOf(folded))];
     const meaningful = all.filter((word) => !STOPWORDS.has(word));
@@ -111,13 +156,14 @@ export function createTextIndex<T extends TextDoc>(docs: readonly T[], synonyms:
     words.forEach((word, position) => {
       const root = stem(word);
       const isOptional = optional?.has(root) ?? false;
-      const alternatives = alternativesFor(word, root, { postings, vocabulary, surface, related: groups.related, completes: typing && position === words.length - 1 });
+      const alternatives = alternativesFor(word, root, { postings, vocabulary, surface, related: groups.related, completes: typing && position === words.length - 1, exact });
       if (alternatives.corrected) corrections.set(word, alternatives.corrected);
       const best = new Map<number, number>();
       for (const [term, weight] of alternatives.terms) {
         terms.add(term);
         const rarity = idf(term);
-        postings.get(term)?.forEach((value, index) => best.set(index, Math.max(best.get(index) ?? 0, value * weight * rarity)));
+        const posting = postings.get(term);
+        posting?.docs.forEach((index, at) => best.set(index, Math.max(best.get(index) ?? 0, posting.values[at] * weight * rarity)));
       }
       if (!isOptional) needed += 1;
       best.forEach((value, index) => {
@@ -130,8 +176,8 @@ export function createTextIndex<T extends TextDoc>(docs: readonly T[], synonyms:
     const chunks = all.length >= QUOTE_WORDS || corrections.size > 0 || terms.size === 0 ? chunksOf(plain(text)) : [];
     const quoted = new Map<number, number>();
     if (chunks.length) {
-      docs.forEach((_, index) => {
-        const bonus = Math.max(QUOTE_BONUS * shareOf(chunks, readable[index]), VERBATIM_BONUS * shareOf(chunks, verbatim[index]));
+      wholeTexts().forEach(({ readable, verbatim }, index) => {
+        const bonus = Math.max(QUOTE_BONUS * shareOf(chunks, readable), VERBATIM_BONUS * shareOf(chunks, verbatim));
         if (bonus > 0) quoted.set(index, bonus);
       });
     }
@@ -189,24 +235,78 @@ const titleBonus = (title: string, phrase: string): number => {
   return phrase.length > 3 && title.includes(phrase) ? 1.25 : 1;
 };
 
-function addDoc(doc: TextDoc, index: number, postings: Map<string, Map<number, number>>, surface: Map<string, Set<string>>): void {
-  for (const field of FIELDS) {
-    const words = wordsOf(doc[field] ?? "");
-    const counts = new Map<string, number>();
-    for (const word of words) {
-      const root = stem(word);
-      counts.set(root, (counts.get(root) ?? 0) + 1);
-      surface.set(root, (surface.get(root) ?? new Set()).add(word));
+/** En qué documentos está una raíz y cuánto pesa en cada uno: dos listas a la par, en el orden de los documentos. */
+interface Posting {
+  docs: number[];
+  values: number[];
+}
+
+/** Las raíces de un texto y cuántas veces sale cada una. */
+interface ReadText {
+  postings: readonly Posting[];
+  counts: readonly number[];
+  length: number;
+}
+
+/**
+ * Llena el índice partiendo cada cosa una sola vez: los documentos comparten la página y las palabras clave,
+ * y casi todo el vocabulario se repite. Es lo que más se nota al abrir la búsqueda en un teléfono.
+ */
+function createWriter(postings: Map<string, Posting>, surface: Map<string, Set<string>>) {
+  const pieces = new Map<string, readonly Posting[]>();
+  const texts = new Map<string, ReadText>();
+
+  const postingFor = (word: string): Posting => {
+    const root = stem(word);
+    const written = surface.get(root);
+    if (written) written.add(word);
+    else surface.set(root, new Set([word]));
+    let posting = postings.get(root);
+    if (!posting) postings.set(root, (posting = { docs: [], values: [] }));
+    return posting;
+  };
+
+  const readPiece = (piece: string): readonly Posting[] => {
+    let found = pieces.get(piece);
+    if (!found) pieces.set(piece, (found = wordsOf(piece).map(postingFor)));
+    return found;
+  };
+
+  const readText = (text: string): ReadText => {
+    const known = texts.get(text);
+    if (known) return known;
+    const counts = new Map<Posting, number>();
+    let length = 0;
+    for (const piece of text.split(/\s+/)) {
+      for (const posting of readPiece(piece)) {
+        counts.set(posting, (counts.get(posting) ?? 0) + 1);
+        length += 1;
+      }
     }
-    // En un campo largo, una palabra suelta dice menos.
-    const length = 1 + words.length / (field === "body" ? 60 : 6);
-    counts.forEach((count, root) => {
-      const entry = postings.get(root) ?? new Map<number, number>();
-      const value = (FIELD_WEIGHT[field] * count) / (count + 0.6 * length);
-      entry.set(index, (entry.get(index) ?? 0) + value);
-      postings.set(root, entry);
-    });
-  }
+    const read = { postings: [...counts.keys()], counts: [...counts.values()], length };
+    texts.set(text, read);
+    return read;
+  };
+
+  return (doc: TextDoc, index: number): void => {
+    for (const field of FIELDS) {
+      const text = doc[field];
+      if (!text) continue;
+      const read = readText(text);
+      // En un campo largo, una palabra suelta dice menos.
+      const length = 1 + read.length / (field === "body" ? 60 : 6);
+      read.postings.forEach((posting, at) => {
+        const count = read.counts[at];
+        const value = (FIELD_WEIGHT[field] * count) / (count + 0.6 * length);
+        const last = posting.docs.length - 1;
+        if (posting.docs[last] === index) posting.values[last] += value;
+        else {
+          posting.docs.push(index);
+          posting.values.push(value);
+        }
+      });
+    }
+  };
 }
 
 interface Synonyms {
@@ -238,13 +338,15 @@ interface Lookup {
   related: Synonyms["related"];
   /** Es la palabra que se está escribiendo: puede estar a medias. */
   completes: boolean;
+  exact?: boolean;
 }
 
 function alternativesFor(word: string, root: string, lookup: Lookup): { terms: Map<string, number>; corrected?: string } {
-  const { postings, vocabulary, related, completes } = lookup;
+  const { postings, vocabulary, related, completes, exact } = lookup;
   const terms = new Map<string, number>();
   if (postings.has(root)) terms.set(root, 1);
   related.get(root)?.forEach((term) => terms.set(term, Math.max(terms.get(term) ?? 0, SYNONYM)));
+  if (exact) return { terms };
   // Una raíz muy corta abre demasiado: «pagado» (pag-) no es «página».
   const prefix = root.length > 3 ? root : word;
   if (prefix.length >= 3 || completes) {

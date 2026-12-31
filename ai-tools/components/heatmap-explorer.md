@@ -49,6 +49,15 @@ import { HeatmapExplorer } from "@/components/charts"
 | `…` | `HeatmapMatrixProps` |  | Lo demás (`columns`, `rows`, `bands`, `totalColumn`, `onCellClick`, `formatValue`…) pasa a la matriz. |
 | `data-testid` | `string` |  | Identificador para pruebas (`data-testid`) del contenedor. |
 
+## Cuándo usarlo
+
+- El mapa de calor es la pantalla y se filtra, se amplía o se personaliza.
+
+Es otra pieza si:
+
+- Es solo la tabla, sin controles → `heatmap-matrix`
+- Es un gráfico más del tablero → `heatmap-chart`
+
 ## Guías
 
 - Sí: Pon en `actions` solo lo que cambia lo que se mide (ver por, filtros); lo que solo cambia cómo se ve ya está en Personalizar.

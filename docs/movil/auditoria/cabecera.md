@@ -16,9 +16,9 @@
 | Migas | La reemplaza otra | Se veían recortadas | «Atrás» y el título | hecho |
 | Botón de menú lateral | No va | Repetía «Más» | Fuera de la app; la doc lo conserva porque no tiene pestañas | hecho |
 | Descripción de página | Se usa igual | Se cortaba con «…» y el tooltip no abre con el dedo | Salta de línea y se lee entera | hecho |
-| Barra de acciones de escritorio y su lugar (barra o pantalla) | No va | El ajuste no tiene efecto en el teléfono | En pantalla chica siempre manda el botón redondo. El control sigue a la vista en Personalización | pendiente: esconderlo ahí |
-| Botón redondo bloqueado (web chica) | Se usa igual | El motivo va en el `title`, que no abre con el dedo | La app ya lo dice con un aviso | pendiente: el mismo aviso en la web |
-| Transacciones (web chica) | Se transforma | «Libro de pagos», «Cierre de caja» y «Actualizar» siguen en la página | Nada: la pantalla es de otro chat | pendiente: pasarlas al «⋯» |
+| Barra de acciones de escritorio y su lugar (barra o pantalla) | No va | El ajuste no tiene efecto en el teléfono | En pantalla chica siempre manda el botón redondo. El control ya no sale en Personalización | hecho |
+| Botón redondo bloqueado (web chica) | Se usa igual | El motivo va en el `title`, que no abre con el dedo | Al tocarlo, un aviso dice el motivo, como en la app. También en la barra de selección | hecho |
+| Transacciones (web chica) | Se transforma | «Libro de pagos», «Cierre de caja» y «Actualizar» siguen en la página | Nada: la pantalla es de otro chat | hecho: ver `pantallas-operacion.md` |
 | Caja del dueño (app) | Se transforma | Era pestaña y deja su sitio a Clipper | Está en «Más» (`/mas/caja`), se llega también desde Inicio («Cobrado hoy») y con el atajo «Cobrar» | hecho |
 
 ## Lo que cambió al construir

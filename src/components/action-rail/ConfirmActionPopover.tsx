@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useT } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -56,6 +57,7 @@ export function ConfirmActionPopover({
    */
   tooltip?: React.ReactNode;
 }) {
+  const t = useT();
   const railSide = useRailPopoutSide();
   // Con el dedo no hay globo al lado: la pregunta es la alerta, igual que en la app.
   if (useCompactViewport())
@@ -92,21 +94,21 @@ export function ConfirmActionPopover({
         collisionPadding={16}
         className="w-72 flex-col gap-0 rounded-2xl border border-primary/15 bg-surface-nav p-3.5 text-nav-foreground shadow-rail"
       >
-        <p className="text-[13px] font-semibold">{title}</p>
-        <p className="mt-1 text-[12px] leading-relaxed text-nav-foreground/60">{description}</p>
+        <p className="text-ui font-semibold">{title}</p>
+        <p className="mt-1 text-label leading-relaxed text-nav-foreground/60">{description}</p>
         <div className="mt-3 flex justify-end gap-2">
           <button
             type="button"
             onClick={() => onOpenChange(false)}
-            className="rounded-lg px-3 py-1.5 text-[12px] font-semibold text-nav-foreground/70 transition-colors hover:bg-nav-foreground/10 hover:text-nav-foreground"
+            className="rounded-lg px-3 py-1.5 text-label font-semibold text-nav-foreground/70 transition-colors hover:bg-nav-foreground/10 hover:text-nav-foreground"
           >
-            Cancelar
+            {t("common.cancel")}
           </button>
           <button
             type="button"
             onClick={onConfirm}
             className={cn(
-              "rounded-lg px-3 py-1.5 text-[12px] font-semibold transition-colors",
+              "rounded-lg px-3 py-1.5 text-label font-semibold transition-colors",
               tone === "destructive" &&
                 "bg-status-negative/15 text-status-negative hover:bg-status-negative/25",
               tone === "warning" &&
@@ -133,7 +135,7 @@ export function railButtonClass(
   iconOnly: boolean
 ): string {
   return cn(
-    "flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl text-[12.5px] font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nav-foreground/30 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40",
+    "flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl text-ui font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nav-foreground/30 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40",
     iconOnly ? "w-9 justify-center" : "px-3",
     variant === "primary" && "bg-primary text-primary-foreground hover:bg-primary/90",
     variant === "warning" && "bg-status-warning/15 text-status-warning hover:bg-status-warning/25",

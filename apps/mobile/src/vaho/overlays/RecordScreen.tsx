@@ -1,10 +1,12 @@
 import { Stack } from "expo-router";
 import * as React from "react";
-import { AccessibilityInfo, ScrollView, View } from "react-native";
+import { AccessibilityInfo, View } from "react-native";
 
 import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
 import { Button } from "~/vaho/primitives";
 import { Heading, Text } from "~/vaho/typography";
+
+import { ScreenScroll } from "./ScreenScroll";
 
 /**
  * RecordScreen: la ficha de un registro, que en la web es `RecordModal` (ola G). Es una pantalla de la
@@ -61,7 +63,7 @@ export function RecordScreen({ ids, openId, onOpenChange, title, titleLeading, d
         }}
       />
       {/* Otro registro empieza arriba, no donde se quedó el anterior. */}
-      <ScrollView key={openId} contentInsetAdjustmentBehavior="automatic" contentContainerClassName="gap-6 p-page">
+      <ScreenScroll scrollKey={openId} footer={footer}>
         <View className="flex-row items-center gap-3">
           {titleLeading}
           <View className="flex-1 gap-0.5">
@@ -70,8 +72,7 @@ export function RecordScreen({ ids, openId, onOpenChange, title, titleLeading, d
           </View>
         </View>
         {children}
-      </ScrollView>
-      {footer}
+      </ScreenScroll>
     </View>
   );
 }

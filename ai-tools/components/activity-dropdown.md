@@ -20,6 +20,15 @@ import { ActivityDropdown, type ActivityItem } from "@/components/ui/activity-dr
 | `emptyLabel` | `string` |  | Texto cuando no hay actividad. |
 | `className` | `string` |  | Para el layout de afuera: ancho y márgenes. |
 
+## Cuándo usarlo
+
+- Se resume lo último que pasó dentro de una tarjeta que se despliega.
+
+Es otra pieza si:
+
+- Son las notificaciones de la cabecera → `popover`
+- Es el historial completo de algo → `timeline`
+
 ## Guías
 
 - Sí: Formatea `time` antes de pasarlo: el componente no calcula fechas relativas.

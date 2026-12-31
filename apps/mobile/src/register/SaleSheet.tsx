@@ -95,7 +95,7 @@ export function SaleSheet() {
                 searchPlaceholder: t("calendar.quickSale.search"),
                 options: products.map(({ id, name, category, price }) => ({ value: id, label: name, section: category || undefined, detail: formatMoney(price) })),
                 value: lines.map(({ productId }) => productId),
-                onChange: (value) => pick(Array.isArray(value) ? value : [value]),
+                onValueChange: (value) => pick(Array.isArray(value) ? value : [value]),
               }}
             />
             {lines.map(({ productId, qty }) => {
@@ -116,7 +116,7 @@ export function SaleSheet() {
                 inSheet: true,
                 options: [{ value: NO_SELLER, label: t("calendar.quickSale.noSeller") }, ...catalog.barbers.map(({ id, name }) => ({ value: id, label: name }))],
                 value: sellerId,
-                onChange: (value) => setSellerId(String(value)),
+                onValueChange: (value) => setSellerId(String(value)),
               }}
             />
           </PanelQuestion>

@@ -19,7 +19,7 @@ export function PanelCardHead({ eyebrow, title, lead, aside }: { eyebrow: string
           {title}
         </Heading>
         {lead && (
-          <Text size="sm" tone="secondary">
+          <Text size="sm" tone="secondary" className="lg:line-clamp-1">
             {lead}
           </Text>
         )}
@@ -40,10 +40,11 @@ const PANEL_TINT: Record<PanelCardTone, string> = {
   danger: "from-destructive/15 via-destructive/5",
 };
 
-/** La tarjeta teñida que lleva todo. `tone` cambia el tinte según el momento; `primary` por defecto. */
+/** La tarjeta teñida que lleva todo. `tone` cambia el tinte según el momento; `primary` por defecto.
+ * Dentro de un panel lateral o de un cajón no pinta caja: el tinte lo lleva el contenedor entero (`atmosphere.css`). */
 export function PanelCard({ testId, tone = "primary", className, children }: { testId?: string; tone?: PanelCardTone; className?: string; children: React.ReactNode }) {
   return (
-    <section data-tone={tone} className={cn("flex flex-col gap-4 rounded-2xl bg-gradient-to-b to-transparent p-4", PANEL_TINT[tone], className)} data-testid={testId}>
+    <section data-slot="panel-card" data-tone={tone} className={cn("flex flex-col gap-4 rounded-2xl bg-gradient-to-b to-transparent p-4", PANEL_TINT[tone], className)} data-testid={testId}>
       {children}
     </section>
   );

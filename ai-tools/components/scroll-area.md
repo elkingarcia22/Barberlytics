@@ -24,6 +24,15 @@ import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area"
 |---|---|---|---|
 | `orientation` | `"vertical" \| "horizontal"` | `"vertical"` | La vertical ya viene incluida; añade una horizontal cuando el contenido desborde en ancho. |
 
+## Cuándo usarlo
+
+- Una zona de alto fijo se desplaza por dentro, como una lista o un panel.
+
+Es otra pieza si:
+
+- La persona ajusta el tamaño de la zona → `resizable`
+- El contenido va en un panel lateral → `drawer-shell`
+
 ## Guías
 
 - Sí: Fija la altura en el ScrollArea, no en el contenido.

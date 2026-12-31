@@ -115,9 +115,11 @@ export function EventCalendar({
   // El día con foco sigue al periodo visible mientras nadie navegue con el
   // teclado; si no, volver de «Hoy» dejaría el tabindex en un mes que ya no
   // está en pantalla.
-  React.useEffect(() => {
-    setFocusedDate((current) => (isSameMonth(current, date) ? current : date));
-  }, [date]);
+  const [shownTime, setShownTime] = React.useState(date.getTime());
+  if (!Object.is(shownTime, date.getTime())) {
+    setShownTime(date.getTime());
+    if (!isSameMonth(focusedDate, date)) setFocusedDate(date);
+  }
 
   React.useEffect(() => {
     const key = pendingFocus.current;
@@ -237,7 +239,7 @@ export function EventCalendar({
         <EmptyState
           icon="calendar"
           title={t("date.nothingScheduled")}
-          description={`No encontramos eventos en ${title.toLowerCase()}. Cambia de periodo o crea el primero desde un hueco del calendario.`}
+          description={t("date.noEvents", { period: title.toLowerCase() })}
         />
       ) : view === "month" ? (
         <MonthView

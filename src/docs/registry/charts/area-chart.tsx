@@ -123,6 +123,14 @@ export const areaChartEntry = defineEntry({
     ...PRESET_HEADER_PROPS,
     ...PRESET_STATE_PROPS,
   ],
+  choose: {
+    when: ["Se muestra una tendencia en la que importa la cantidad acumulada."],
+    instead: [
+      { need: "Es un porcentaje o se comparan varias líneas", use: "line-chart" },
+      { need: "Se comparan categorías", use: "bar-chart" },
+      { need: "Va pequeña junto a un número", use: "sparkline-chart" },
+    ],
+  },
   guidelines: {
     do: [
       "Úsalo para series acumulativas o de volumen (totales, citas, ingresos).",

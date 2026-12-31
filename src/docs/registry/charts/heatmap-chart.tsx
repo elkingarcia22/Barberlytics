@@ -195,6 +195,13 @@ const barberos = ["Andrés", "Mateo", "Julián", "Daniela"];
     ...PRESET_HEADER_PROPS,
     ...PRESET_STATE_PROPS,
   ],
+  choose: {
+    when: ["Se cruzan dos cosas, como día y hora, para ver dónde se concentra."],
+    instead: [
+      { need: "Las filas se despliegan o llevan total", use: "heatmap-matrix" },
+      { need: "Es la ocupación de un mes", use: "month-occupancy-grid" },
+    ],
+  },
   guidelines: {
     do: [
       "Fija `min` y `max` cuando el mapa se compara con otro o se actualiza en el tiempo.",

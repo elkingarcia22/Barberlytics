@@ -38,14 +38,14 @@ export interface TreeProps {
   defaultSelectedIds?: readonly string[];
   onSelectedChange?: (ids: string[]) => void;
   /** Qué contiene, para el lector: «Sedes y equipo». */
-  accessibilityLabel?: string;
+  "aria-label"?: string;
   emptyLabel?: string;
   className?: string;
 }
 
 const OPEN_MS = 200;
 
-export function Tree({ nodes, defaultExpandedIds = [], selectable = "none", selectedIds, defaultSelectedIds = [], onSelectedChange, accessibilityLabel, emptyLabel = "Sin elementos", className }: TreeProps) {
+export function Tree({ nodes, defaultExpandedIds = [], selectable = "none", selectedIds, defaultSelectedIds = [], onSelectedChange, "aria-label": accessibilityLabel, emptyLabel = "Sin elementos", className }: TreeProps) {
   const [expanded, setExpanded] = React.useState<readonly string[]>(defaultExpandedIds);
   const [own, setOwn] = React.useState<readonly string[]>(defaultSelectedIds);
   const selected = new Set(selectedIds ?? own);
@@ -102,10 +102,27 @@ function TreeItem({ node, level, expanded, selected, selectable, onToggle, onSel
   const canSelect = selectable !== "none" && !isBranch;
   const press = isBranch ? () => onToggle(node.id) : canSelect ? () => onSelect(node) : undefined;
   const count = node.count === undefined ? "" : `, ${node.count}`;
+  const label = `${node.label}${count}, nivel ${level}`;
+  const rowClass = cn("min-h-12 flex-1 flex-row items-center gap-3 py-2.5 pr-4", isMultiple && isBranch ? "pl-0" : "pl-3");
+  const row = (
+    <>
+      {isMultiple && !isBranch ? <SelectMark kind="checkbox" checked={state === "checked"} /> : null}
+      {node.icon ? <ThemaIcon name={node.icon} size="sm" tone={isPicked ? "primary" : "muted"} /> : null}
+      <Text weight={isBranch || isPicked ? "semibold" : "normal"} className="flex-1">
+        {node.label}
+      </Text>
+      {node.count === undefined ? null : (
+        <Text size="sm" tone="muted" tabular>
+          {node.count}
+        </Text>
+      )}
+      {isBranch ? <Chevron isOpen={isOpen} isStill={isStill} /> : selectable === "single" && isPicked ? <ThemaIcon name="check" size="sm" tone="primary" /> : null}
+    </>
+  );
 
   return (
     <Animated.View layout={isStill ? undefined : LinearTransition.duration(OPEN_MS)}>
-      <View className={cn("flex-row items-center", node.disabled && "opacity-50")}>
+      <View className="flex-row items-center">
         {/* En una rama la casilla marca todo lo de dentro y el resto de la fila abre: son dos toques distintos. */}
         {isMultiple && isBranch ? (
           <VahoPressable
@@ -121,29 +138,26 @@ function TreeItem({ node, level, expanded, selected, selectable, onToggle, onSel
             <SelectMark kind="checkbox" checked={state === "indeterminate" ? "indeterminate" : state === "checked"} />
           </VahoPressable>
         ) : null}
-        <VahoPressable
-          onPress={press}
-          disabled={node.disabled || !press}
-          accessibilityRole={isBranch ? "button" : isMultiple ? "checkbox" : canSelect ? "radio" : "text"}
-          accessibilityLabel={`${node.label}${count}, nivel ${level}`}
-          accessibilityState={{ expanded: isBranch ? isOpen : undefined, checked: canSelect ? state === "checked" : undefined, disabled: node.disabled }}
-          aria-expanded={isBranch ? isOpen : undefined}
-          aria-checked={canSelect ? state === "checked" : undefined}
-          className={cn("min-h-12 flex-1 flex-row items-center gap-3 py-2.5 pr-4", isMultiple && isBranch ? "pl-0" : "pl-3")}
-          pressedClassName="active:bg-muted"
-        >
-          {isMultiple && !isBranch ? <SelectMark kind="checkbox" checked={state === "checked"} /> : null}
-          {node.icon ? <ThemaIcon name={node.icon} size="sm" tone={isPicked ? "primary" : "muted"} /> : null}
-          <Text weight={isBranch || isPicked ? "semibold" : "normal"} className="flex-1">
-            {node.label}
-          </Text>
-          {node.count === undefined ? null : (
-            <Text size="sm" tone="muted" tabular>
-              {node.count}
-            </Text>
-          )}
-          {isBranch ? <Chevron isOpen={isOpen} isStill={isStill} /> : selectable === "single" && isPicked ? <ThemaIcon name="check" size="sm" tone="primary" /> : null}
-        </VahoPressable>
+        {press ? (
+          <VahoPressable
+            onPress={press}
+            disabled={node.disabled}
+            accessibilityRole={isBranch ? "button" : isMultiple ? "checkbox" : "radio"}
+            accessibilityLabel={label}
+            accessibilityState={{ expanded: isBranch ? isOpen : undefined, checked: canSelect ? state === "checked" : undefined, disabled: node.disabled }}
+            aria-expanded={isBranch ? isOpen : undefined}
+            aria-checked={canSelect ? state === "checked" : undefined}
+            className={rowClass}
+            pressedClassName="active:bg-muted"
+          >
+            {row}
+          </VahoPressable>
+        ) : (
+          // Solo para leer: un botón sin acción sale apagado y el lector lo anuncia como deshabilitado.
+          <View accessible accessibilityRole="text" accessibilityLabel={label} accessibilityState={node.disabled ? { disabled: true } : undefined} className={cn(rowClass, node.disabled && "opacity-50")}>
+            {row}
+          </View>
+        )}
       </View>
       {isOpen ? (
         <Animated.View entering={isStill ? undefined : FadeIn.duration(OPEN_MS)} exiting={isStill ? undefined : FadeOut.duration(120)}>

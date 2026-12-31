@@ -403,8 +403,8 @@ export function reviewText(text, { moment, locale = "es" } = {}) {
   const findings = [];
   const add = (rule, message, at = 0, level = "aviso", length = 0) => findings.push({ rule, message, at, length, level });
   const value = String(text ?? "");
-  // Lo que va entre llaves es una variable ({link}, {name}): no lo lee nadie. Se tapa con espacios para no mover las posiciones.
-  const prose = value.replace(/\{[^{}]*\}/g, (slot) => " ".repeat(slot.length));
+  // Lo que va entre llaves es una variable ({link}, {name}) y lo que va entre `comillas de código`, un nombre del código: no es voz. Se tapa con espacios para no mover las posiciones.
+  const prose = value.replace(/\{[^{}]*\}|`[^`]*`/g, (slot) => " ".repeat(slot.length));
 
   for (const { entry, re } of compiled.vocabulary) for (const match of prose.matchAll(re)) add("vocabulario", msg.vocabulary(match[0], entry.use, entry.note), match.index, "aviso", match[0].length);
   for (const { entry, re } of compiled.glossary) {
@@ -429,7 +429,7 @@ export function reviewText(text, { moment, locale = "es" } = {}) {
   if (exclamations > 1) add("exclamacion", msg.exclaimMany(exclamations), value.indexOf(rules.exclaim));
   else if (exclamations === 1 && momentInfo && !momentInfo.exclaim) add("exclamacion", msg.exclaimMoment(momentInfo.name), value.indexOf(rules.exclaim));
 
-  for (const sentence of value.split(/(?<=[.?!…])\s+/)) {
+  for (const sentence of value.split(/(?<=[.?!…])\s+|\s+(?=• )/)) {
     const count = sentence.split(/\s+/).filter(Boolean).length;
     if (count > SENTENCE_MAX) add("frase-larga", msg.longSentence(count), value.indexOf(sentence));
   }

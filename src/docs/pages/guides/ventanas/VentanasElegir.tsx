@@ -134,7 +134,7 @@ function Schematic({ kind }: { kind: Kind }) {
           <span className="text-[11px] font-medium text-text-primary">Recordatorio enviado por SMS</span>
         </div>
       )}
-      {kind === "agente" && <Sheet title="Agente IA" ai className="w-[40%]" />}
+      {kind === "agente" && <Sheet title="Clipper" ai className="w-[40%]" />}
     </div>
   );
 }

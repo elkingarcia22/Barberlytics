@@ -40,9 +40,9 @@ describe("todas las sucursales, lo que gana hoy, tarjeta de regalo y dispositivo
 
   test("la tarjeta de regalo manda su código por WhatsApp y se puede reenviar desde la ficha", async () => {
     const buyer = db.calendar.clients.find((item) => item.id !== "cli_walkin")!;
-    const card = createGiftCard({ initial: 50, buyerId: buyer.id, recipientName: "Laura Gómez", recipientContact: "+57 300 111 2233", message: "" });
+    const card = createGiftCard({ initial: 50, buyerId: buyer.id, recipientName: "Carolina Gómez", recipientContact: "+57 300 111 2233", message: "" });
     const id = sendGiftCard(card, buyer.name, "ma", buyer.name);
-    expect(db.booking.outbox?.find((item) => item.id === id)).toMatchObject({ kind: "giftCard", to: "+573001112233", status: "scheduled", params: ["Laura", buyer.name.split(" ")[0], expect.stringContaining("50"), card.code] });
+    expect(db.booking.outbox?.find((item) => item.id === id)).toMatchObject({ kind: "giftCard", to: "+573001112233", status: "scheduled", params: ["Carolina", buyer.name.split(" ")[0], expect.stringContaining("50"), card.code] });
     const relationship = await (await call(RECEPTION, `/customers/${buyer.id}/relationship`)).json();
     expect(relationship.giftCards.find((item: { code: string }) => item.code === card.code).sent).toMatchObject({ status: "scheduled" });
     const resent = await call(RECEPTION, `/customers/${buyer.id}/gift-cards/${card.code}/resend`, post({}));

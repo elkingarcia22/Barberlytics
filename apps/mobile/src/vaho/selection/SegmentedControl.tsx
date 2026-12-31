@@ -13,7 +13,7 @@ import type { SegmentedControlProps } from "./segmentedTypes";
  * Web (Expo web y la doc): no hay control del sistema, así que se dibuja como el `solid` de la web:
  * pista `tab-track` y el segmento activo por encima de ella: tarjeta en claro, un tono más claro en oscuro. Cada segmento mide 36 y su toque llega a 44.
  */
-export function SegmentedControl({ options, value, onChange, accessibilityLabel, disabled = false }: SegmentedControlProps) {
+export function SegmentedControl({ options, value, onValueChange, "aria-label": accessibilityLabel, disabled = false }: SegmentedControlProps) {
   const { theme } = useVahoTheme();
   const raised = theme.mode === "dark" ? "bg-text-primary/20" : "bg-card shadow-sm";
   // Con cifras o con cuatro opciones, cada segmento toma lo que pide su texto; si no, partes iguales.
@@ -36,7 +36,7 @@ export function SegmentedControl({ options, value, onChange, accessibilityLabel,
             onPress={() => {
               if (active) return;
               haptic("selection");
-              onChange(option.value);
+              onValueChange(option.value);
             }}
             className={cn("h-9 flex-row items-center justify-center gap-1.5 rounded-md px-2", share, active && raised)}
           >

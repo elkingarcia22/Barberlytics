@@ -23,7 +23,7 @@ export function CardFeeSettings() {
   };
 
   return (
-    <SettingsDocument section="cardFee" schema={cardFeeSchema} validate={validate}>
+    <SettingsDocument perBranch section="cardFee" schema={cardFeeSchema} validate={validate}>
       {({ draft, set, errors }) => {
         const fee = draft.type === "percent" ? (EXAMPLE_BILL * draft.rate) / 100 : draft.rate;
         return (

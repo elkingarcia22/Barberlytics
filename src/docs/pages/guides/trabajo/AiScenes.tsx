@@ -61,7 +61,7 @@ export function SkillsPicker() {
               aria-checked={isSelected}
               onClick={() => setSelected(item.id)}
               className={cn(
-                "dos-rise flex flex-col gap-3 rounded-3xl border p-4 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "dos-rise flex flex-col gap-3 rounded-3xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 isSelected ? "border-primary/70 bg-surface shadow-glow-brand" : "border-border/60 bg-card/60 hover:-translate-y-1 hover:border-border-strong motion-reduce:hover:translate-y-0"
               )}
               style={{ "--i": i } as React.CSSProperties}
@@ -127,7 +127,7 @@ export function SourcesHub() {
                 onClick={() => setSelected(item.id)}
                 aria-pressed={isSelected}
                 className={cn(
-                  "dos-rise flex flex-col items-center gap-2 rounded-2xl border p-3 text-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "dos-rise flex flex-col items-center gap-2 rounded-2xl border p-3 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   isSelected ? "border-primary/70 bg-surface shadow-glow-brand" : "border-border/60 bg-card/80 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0"
                 )}
                 style={{ "--i": i } as React.CSSProperties}
@@ -181,7 +181,7 @@ export function HooksTimeline() {
               aria-pressed={i === active}
               aria-label={item.when}
               className={cn(
-                "relative z-[1] flex size-10 items-center justify-center rounded-full border transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "relative z-[1] flex size-10 items-center justify-center rounded-full border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 i <= active ? "border-primary bg-primary text-primary-foreground" : "border-border/60 bg-surface text-text-muted hover:text-text-primary",
                 i === active && "scale-110"
               )}

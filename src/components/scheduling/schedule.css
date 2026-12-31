@@ -24,6 +24,22 @@
 .schedule-color-12 { --schedule-color: 304 calc(52% * var(--schedule-chroma, 1)) 54%; }
 
 /*
+ * Un color propio (el que se le puso al servicio) llega por estilo (`scheduleColorProps`) y se mezcla como
+ * los demás. Los claros se perderían sobre blanco y brillarían sobre carbón: en claro entra más color y el
+ * texto del estilo vivo lleva menos; en oscuro, al revés, entra menos.
+ */
+.schedule-color-pale {
+  --schedule-pastel-strength: 36%;
+  --schedule-vivid-strength: 52%;
+  --schedule-ink-strength: 30%;
+}
+.dark .schedule-color-pale {
+  --schedule-pastel-strength: 18%;
+  --schedule-vivid-strength: 28%;
+  --schedule-ink-strength: 62%;
+}
+
+/*
  * Los tonos de estado como color de agenda: salen de los semánticos del tema
  * (que en Oro claro son esmeralda, granate, terracota, zafiro…), así el
  * pastel de una cita cobrada es el verde de ese tema y no uno fijo.
@@ -103,7 +119,7 @@ html:not(.dark) .schedule-card-fill:not(.shadow-lg):hover {
   box-shadow: inset 0 3px 0 var(--schedule-fill, hsl(var(--schedule-color)));
 }
 .schedule-vivid .schedule-pastel [data-card-ink] {
-  color: color-mix(in srgb, var(--schedule-fill, hsl(var(--schedule-color))) 62%, hsl(var(--foreground)));
+  color: color-mix(in srgb, var(--schedule-fill, hsl(var(--schedule-color))) var(--schedule-ink-strength, 62%), hsl(var(--foreground)));
 }
 
 /*

@@ -5,7 +5,8 @@ import { clearServerSession, obtainStaffSession } from "@/lib/api/serverSession"
 import { authApi } from "./api";
 import { requestProviderCredential } from "./providers";
 import { sessionTokenStorage, type TokenStorage } from "./tokenStorage";
-import type { AuthProvider as AuthProviderName, AuthStatus, AuthUser, OtpRequest, OtpVerify } from "./types";
+import { markEntry } from "./entry";
+import type { AccountCompany, AuthProvider as AuthProviderName, AuthStatus, AuthUser, EmailOtpRequest, EmailOtpVerify, OtpRequest, OtpVerify, PasswordLogin, Session } from "./types";
 import { AuthContext, type AuthContextValue } from "./authContext";
 
 export interface AuthProviderProps {
@@ -22,11 +23,13 @@ export function AuthProvider({ children, storage = sessionTokenStorage }: AuthPr
   const queryClient = useQueryClient();
   const [status, setStatus] = React.useState<AuthStatus>(() => (storage.get() ? "loading" : "anonymous"));
   const [user, setUser] = React.useState<AuthUser | null>(null);
+  const [pendingCompanies, setPendingCompanies] = React.useState<readonly AccountCompany[]>([]);
 
   const clearSession = React.useCallback(() => {
     storage.clear();
     clearServerSession();
     setUser(null);
+    setPendingCompanies([]);
     setStatus("anonymous");
     queryClient.clear();
   }, [storage, queryClient]);
@@ -82,8 +85,10 @@ export function AuthProvider({ children, storage = sessionTokenStorage }: AuthPr
   }, [storage, clearSession]);
 
   const openSession = React.useCallback(
-    (session: { accessToken: string; user: AuthUser }) => {
+    (session: Session) => {
       storage.set(session.accessToken);
+      setPendingCompanies(session.companies && session.companies.length > 1 ? session.companies : []);
+      markEntry();
       setUser(session.user);
       setStatus("authenticated");
       return session.user;
@@ -91,14 +96,14 @@ export function AuthProvider({ children, storage = sessionTokenStorage }: AuthPr
     [storage]
   );
 
-  const requestCode = React.useCallback((body: OtpRequest) => authApi.requestCode(body), []);
+  const requestCode = React.useCallback((body: OtpRequest | EmailOtpRequest) => authApi.requestCode(body), []);
 
   const verifyCode = React.useCallback(
-    async (body: OtpVerify) => {
+    async (body: OtpVerify | EmailOtpVerify) => {
       const user = openSession(await authApi.verifyCode(body));
       // La sesión firmada de las funciones pagas (voz, Clipper, narración, WhatsApp): con el mismo
       // celular y código. No se espera: si no llega, esas funciones responden su respaldo.
-      void obtainStaffSession({ phone: body.phone, code: body.code });
+      if ("phone" in body) void obtainStaffSession({ phone: body.phone, code: body.code });
       return user;
     },
     [openSession]
@@ -110,6 +115,24 @@ export function AuthProvider({ children, storage = sessionTokenStorage }: AuthPr
       return openSession(await authApi.loginWithProvider(provider, credential));
     },
     [openSession]
+  );
+
+  const loginWithPassword = React.useCallback(async (body: PasswordLogin) => openSession(await authApi.loginWithPassword(body)), [openSession]);
+
+  const chooseCompany = React.useCallback(async (companyId: string) => {
+    await authApi.chooseCompany(companyId);
+    // El plan y todo lo demás es de la empresa elegida.
+    await queryClient.invalidateQueries();
+    setPendingCompanies([]);
+  }, [queryClient]);
+
+  const switchProfile = React.useCallback(
+    async (role: NonNullable<AuthUser["teamRole"]>) => {
+      setUser(await authApi.switchProfile(role));
+      // Todo lo que está en pantalla se recortó con el rol anterior.
+      await queryClient.invalidateQueries();
+    },
+    [queryClient]
   );
 
   const logout = React.useCallback(async () => {
@@ -127,8 +150,8 @@ export function AuthProvider({ children, storage = sessionTokenStorage }: AuthPr
     setUser(profile);
   }, []);
 
-  const value = React.useMemo<AuthContextValue>(() => ({ status, user, requestCode, verifyCode, loginWithProvider, startSession: openSession, logout, refresh }),
-    [status, user, requestCode, verifyCode, loginWithProvider, openSession, logout, refresh]
+  const value = React.useMemo<AuthContextValue>(() => ({ status, user, requestCode, verifyCode, loginWithPassword, pendingCompanies, chooseCompany, switchProfile, loginWithProvider, startSession: openSession, logout, refresh }),
+    [status, user, requestCode, verifyCode, loginWithPassword, pendingCompanies, chooseCompany, switchProfile, loginWithProvider, openSession, logout, refresh]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

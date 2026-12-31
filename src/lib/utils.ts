@@ -1,5 +1,6 @@
 import { clsx, type ClassValue } from "clsx"
 import { extendTailwindMerge } from "tailwind-merge"
+import { scopeClasses, unscopeClasses } from "@/lib/classScope"
 
 /**
  * The design system adds named elevations (`shadow-card`, `shadow-drawer`, …)
@@ -11,14 +12,19 @@ const twMerge = extendTailwindMerge({
   extend: {
     classGroups: {
       shadow: [{ shadow: ["card", "drawer", "premium", "ai-premium"] }],
-      // Los punteros propios: sin registrarlos, `cursor-book` no reemplazaría a un `cursor-pointer` anterior.
-      cursor: [{ cursor: ["inherit", "book"] }],
+      // Sin registrarlo, `cursor-inherit` no reemplazaría a un `cursor-pointer` anterior.
+      cursor: [{ cursor: ["inherit"] }],
+      // Sin registrarlos, `text-caption` se toma por un color y borra al `text-primary` que va al lado.
+      "font-size": [{ text: ["micro", "caption", "label", "ui", "field", "figure", "hero"] }],
+      z: [{ z: ["base", "raised", "sticky", "rail", "sidebar", "header", "drawer", "overlay", "dialog", "popover", "toast"] }],
+      duration: [{ duration: ["instant", "fast", "moderate", "normal", "slow"] }],
+      ease: [{ ease: ["out-expo", "standard", "in-standard"] }],
     },
   },
 })
 
 export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs))
+  return scopeClasses(twMerge(unscopeClasses(clsx(inputs))))
 }
 
 /** «lunes 3» → «Lunes 3»: las fechas en español salen en minúscula. */

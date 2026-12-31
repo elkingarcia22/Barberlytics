@@ -125,7 +125,7 @@ export function ModalShell({
               {titleLeading}
               <div className={cn("flex min-w-0 flex-col", isFull ? "gap-1" : "gap-2")}>
                 {title && <DialogTitle className={cn(isFull && "truncate text-lg")}>{title}</DialogTitle>}
-                {description && <DialogDescription>{description}</DialogDescription>}
+                {description && <DialogDescription className="lg:line-clamp-1">{description}</DialogDescription>}
               </div>
             </div>
             {(headerActions || (isFull && showCloseButton)) && (
@@ -133,7 +133,7 @@ export function ModalShell({
                 {headerActions}
                 {isFull && showCloseButton && (
                   <DialogClose asChild>
-                    <Button variant="outline" size="icon-sm" aria-label="Cerrar">
+                    <Button variant="outline" size="icon-sm" aria-label={t("common.close")}>
                       <X />
                     </Button>
                   </DialogClose>
@@ -155,7 +155,7 @@ export function ModalShell({
             {titleLeading}
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               {title && <DialogTitle className="leading-snug">{title}</DialogTitle>}
-              {description && !compactCancelLabel && <DialogDescription>{description}</DialogDescription>}
+              {description && !compactCancelLabel && <DialogDescription className="lg:line-clamp-1">{description}</DialogDescription>}
             </div>
             {compactCancelLabel ? (
               <Button type="button" variant="ghost" className="-my-1 -mr-2 shrink-0 self-start text-base text-text-secondary" disabled={closeDisabled} onClick={() => guard(false)}>
@@ -172,7 +172,7 @@ export function ModalShell({
                 </DialogClose>
               )
             )}
-            {description && compactCancelLabel && <DialogDescription className="basis-full">{description}</DialogDescription>}
+            {description && compactCancelLabel && <DialogDescription className="basis-full lg:line-clamp-1">{description}</DialogDescription>}
             {headerActions && <div className="flex basis-full flex-wrap items-center gap-2">{headerActions}</div>}
           </DialogHeader>
         )}
@@ -180,7 +180,7 @@ export function ModalShell({
         {isFull ? (
           <ShellRailSlotProvider value={railHost}>
             <div className={cn("min-h-0 flex-1 px-4 pt-5 sm:px-6", scroll === "content" ? "flex flex-col overflow-hidden pb-5" : "overflow-y-auto pb-28")}>{children}</div>
-            <div ref={setRailHost} className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex justify-center" />
+            <div ref={setRailHost} className="pointer-events-none absolute inset-x-0 bottom-0 z-raised flex justify-center" />
           </ShellRailSlotProvider>
         ) : (
           <div className={compactSheet ? "min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4" : "py-2"}>{children}</div>

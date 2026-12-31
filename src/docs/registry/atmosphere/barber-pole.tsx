@@ -48,6 +48,14 @@ export const barberPoleEntry = defineEntry({
     },
   ],
   props: [{ name: "className", type: "string", description: "Alto y posición. El ancho es fijo (44px); el alto lo pone el contenedor, desde unos 96px." }],
+  choose: {
+    when: ["Una portada necesita el símbolo del oficio en grande."],
+    instead: [
+      { need: "Va detrás de un titular, como fondo", use: "pole-ring" },
+      { need: "Es otro objeto de la barbería", use: "barber-piece" },
+      { need: "Indica que algo carga", use: "spinner" },
+    ],
+  },
   guidelines: {
     do: ["Uno por pantalla, de pie junto a un titular o a un panel.", "Escóndelo en pantallas angostas (`hidden xl:flex`): ahí no hay margen para él."],
     dont: ["No lo uses como icono ni como indicador de carga.", "No le cambies los colores a mano: las franjas y el metal siguen al tema.", "No lo pongas por debajo de 96px de alto: los remates se comen el tubo."],

@@ -2,12 +2,13 @@ import { router } from "expo-router";
 
 import { MOBILE_TABS } from "@/features/access/mobileTabs";
 import { tr } from "~/i18n";
+import { TAB_ROUTES } from "~/search/useSearchScreens";
 import { toast } from "~/vaho/feedback";
 import type { SearchNavigateItem, SearchObjectItem } from "~/vaho/search";
 
 /**
- * Lo que hay para buscar mientras la app no tiene datos reales (fase 5): unos clientes y las pestañas.
- * Cuando lleguen, `app/buscar.tsx` lo pide al núcleo.
+ * Lo que hay para buscar en las piezas de la doc, que no tienen servidor. Con la sesión abierta manda
+ * `~/search/AppSearch`.
  */
 const CLIENTS = [
   { id: "c1", name: "Carlos Pérez", phone: "+57 300 100 4000", last: "Hace 12 días" },
@@ -26,17 +27,6 @@ export const DEMO_SEARCH_OBJECTS: readonly SearchObjectItem[] = CLIENTS.map((c) 
   group: "Clientes",
   onSelect: () => toast(`Abrir la ficha de ${c.name}`),
 }));
-
-const TAB_ROUTES = {
-  inicio: "/inicio",
-  agenda: "/agenda",
-  clientes: "/clientes",
-  caja: "/caja",
-  cartera: "/cartera",
-  pago: "/pago",
-  clipper: "/clipper",
-  mas: "/mas",
-} as const;
 
 export const DEMO_SEARCH_NAVIGATE: readonly SearchNavigateItem[] = [
   ...Object.values(MOBILE_TABS).map((tab) => ({

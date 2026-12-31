@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useT } from "@/i18n";
 import { ArrowUp } from "@/icons/glyphs/ArrowUp";
 import { Plus } from "@/icons/glyphs/Plus";
 import { MovingBorderBeam } from "@/components/ui/moving-border-beam";
@@ -11,6 +12,7 @@ import { useShellConfig } from "./shellConfig";
  * behavior — the suggestions simply fill the input.
  */
 export const AgentView: React.FC = () => {
+  const t = useT();
   const [prompt, setPrompt] = React.useState("");
   const inputRef = React.useRef<HTMLTextAreaElement>(null);
   const { user, agentSuggestions, onAgentPrompt } = useShellConfig();
@@ -18,18 +20,18 @@ export const AgentView: React.FC = () => {
 
   return (
     <div className="flex h-full flex-col items-center overflow-y-auto px-6">
-      <div className="m-auto flex w-full max-w-[820px] flex-col py-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
-        <h1 className="mb-8 text-center text-3xl font-semibold tracking-tight text-text-primary lg:text-[40px] lg:leading-tight">
+      <div className="m-auto flex w-full max-w-[820px] flex-col py-6 animate-in fade-in slide-in-from-bottom-2 duration-normal">
+        <h1 className="mb-8 text-center text-3xl font-semibold tracking-tight text-text-primary lg:text-hero lg:leading-tight">
           <span
             className="bg-clip-text text-transparent"
             style={{ backgroundImage: AI_GRADIENT }}
           >
-            ¡Buenos días,
+            {t("ai.goodMorning")}
           </span>{" "}
           {firstName}!
         </h1>
 
-        <div className="group relative rounded-[22px] bg-surface p-4 z-0 shadow-card transition-shadow focus-within:shadow-[0_0_20px_rgba(45,92,247,0.1)]">
+        <div className="group relative rounded-[22px] bg-surface p-4 z-base shadow-card transition-shadow focus-within:shadow-[0_0_20px_rgba(45,92,247,0.1)]">
           {/* AI Light Border */}
           <MovingBorderBeam 
             duration={6000} 
@@ -45,27 +47,27 @@ export const AgentView: React.FC = () => {
             rows={2}
             value={prompt}
             onChange={(event) => setPrompt(event.target.value)}
-            placeholder="Cuéntame en qué te ayudo"
-            className="relative z-10 min-h-12 w-full resize-none bg-transparent text-base leading-normal text-text-primary outline-none placeholder:text-text-muted"
+            placeholder={t("ai.prompt")}
+            className="relative z-raised min-h-12 w-full resize-none bg-transparent text-base leading-normal text-text-primary outline-none placeholder:text-text-muted"
           />
-          <div className="relative z-10 mt-2 flex items-center justify-between">
-              <button
+          <div className="relative z-raised mt-2 flex items-center justify-between">
+              <button type="button"
                 className="tap-target flex h-10 w-10 items-center justify-center rounded-full border border-border/70 bg-surface text-text-secondary transition-colors hover:bg-background"
-                title="Agregar"
-                aria-label="Agregar"
+                title={t("common.add")}
+                aria-label={t("common.add")}
               >
                 <Plus className="h-4 w-4" strokeWidth={2} />
               </button>
-              <button
+              <button type="button"
                 onClick={() => {
                   if (!prompt.trim()) return;
                   onAgentPrompt?.(prompt.trim());
                   setPrompt("");
                 }}
-                className="tap-target flex h-10 w-10 items-center justify-center rounded-full text-white transition-all hover:brightness-110"
+                className="tap-target flex h-10 w-10 items-center justify-center rounded-full text-white transition hover:brightness-110"
                 style={{ background: AI_GRADIENT }}
-                title="Enviar"
-                aria-label="Enviar"
+                title={t("common.send")}
+                aria-label={t("common.send")}
               >
                 <ArrowUp className="h-4 w-4" strokeWidth={2.5} />
               </button>
@@ -73,18 +75,18 @@ export const AgentView: React.FC = () => {
         </div>
 
         <p className="mt-3 text-center text-xs text-text-muted">
-          Clipper puede cometer errores, verifica las respuestas.
+          {t("ai.disclaimer")}
         </p>
 
         <div className="mt-6 grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-3">
           {agentSuggestions.map((suggestion) => (
-            <button
+            <button type="button"
               key={suggestion}
               onClick={() => {
                 setPrompt(suggestion);
                 inputRef.current?.focus();
               }}
-              className="rounded-2xl border border-border/70 bg-surface p-4 text-left text-[13px] [overflow-wrap:anywhere] font-medium leading-snug text-text-secondary transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:text-text-primary hover:shadow-card"
+              className="rounded-2xl border border-border/70 bg-surface p-4 text-left text-ui [overflow-wrap:anywhere] font-medium leading-snug text-text-secondary transition hover:-translate-y-0.5 hover:border-primary/40 hover:text-text-primary hover:shadow-card"
             >
               {suggestion}
             </button>

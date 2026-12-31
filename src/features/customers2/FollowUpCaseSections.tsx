@@ -100,7 +100,7 @@ export function CaseNow({ mode, title, lead, item, round }: CaseNowProps) {
       {window && (
         <div className="flex flex-col gap-1.5">
           <Progress value={(window.day / window.total) * 100} aria-label={t("book.case.window", { day: window.day, total: window.total })} />
-          <Text size="xs" tone="muted">
+          <Text size="ui" tone="muted">
             {t("book.case.window", { day: window.day, total: window.total })}
           </Text>
         </div>
@@ -196,7 +196,7 @@ export function CaseWorks({ insight, loyalty = null }: { insight: CaseInsight; l
           <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
             {stats.map((stat) => (
               <div key={stat.label} className="flex min-w-0 flex-col">
-                <Text as="dt" size="xs" tone="muted">
+                <Text as="dt" size="ui" tone="muted">
                   {stat.label}
                 </Text>
                 <Text as="dd" weight="semibold" className="tabular-nums">
@@ -209,7 +209,7 @@ export function CaseWorks({ insight, loyalty = null }: { insight: CaseInsight; l
         {insight.byWay.length > 0 && <WayBars rows={insight.byWay.map((row) => ({ key: row.way, label: wayLabel(row.way), hits: row.returned, tries: row.tries }))} />}
         {loyaltyWays.length > 0 && (
           <div className="flex flex-col gap-2.5" data-testid="follow-up-case-works-loyalty-ways">
-            <Text size="xs" weight="medium" tone="muted">
+            <Text size="ui" weight="medium" tone="muted">
               {t("book.case.works.fromLoyalty")}
             </Text>
             <WayBars rows={loyaltyWays.map((way) => ({ key: way.key, label: loyaltyWayName(way), hits: way.brought, tries: way.tries }))} />
@@ -231,7 +231,7 @@ function WayBars({ rows }: { rows: readonly { key: string; label: string; hits: 
             {row.label}
           </Text>
           <Progress value={(row.hits / row.tries) * 100} className="flex-1" aria-label={row.label} />
-          <Text size="xs" tone="muted" className="w-12 shrink-0 text-right tabular-nums">
+          <Text size="ui" tone="muted" className="w-12 shrink-0 text-right tabular-nums">
             {t("book.case.works.rate", { returned: row.hits, tries: row.tries })}
           </Text>
         </li>
@@ -278,12 +278,12 @@ function RoundRow({ entry, defaultOpen }: { entry: RoundWithContacts; defaultOpe
             <Text size="sm" weight="medium">
               {formatDate(new Date(round.startedAt), LONG)}
             </Text>
-            <Text size="xs" tone="muted" truncate>
+            <Text size="ui" tone="muted" truncate>
               {meta}
             </Text>
           </div>
           {round.revenue !== null && round.revenue > 0 && (
-            <Text size="xs" tone="secondary" className="shrink-0 tabular-nums">
+            <Text size="ui" tone="secondary" className="shrink-0 tabular-nums">
               {t("book.case.round.revenue", { amount: money(round.revenue) })}
             </Text>
           )}

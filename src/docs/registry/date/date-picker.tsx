@@ -216,6 +216,14 @@ const [date, setDate] = React.useState<Date | undefined>(addDays(today, 3))
     { name: "locale", type: "string", default: '"en-US"', description: "Código Intl para formatear el valor; con `es*` el calendario también se traduce." },
     { name: "className", type: "string", description: "Clases extra para el contenedor." },
   ],
+  choose: {
+    when: ["Se elige un solo día en un formulario o en un filtro."],
+    instead: [
+      { need: "Son dos fechas, desde y hasta", use: "date-range-picker" },
+      { need: "También importa la hora", use: "time-slot-picker" },
+      { need: "Basta con el mes y el año", use: "month-picker" },
+    ],
+  },
   guidelines: {
     do: ["Pasa `locale=\"es-ES\"` en producto para que campo y calendario hablen el mismo idioma.", "Limita con `minDate`/`maxDate` cuando el dominio lo exige (fechas futuras, cierre de periodo).", "Usa `error` con un mensaje accionable, no solo un borde rojo."],
     dont: ["No lo uses para rangos: existe DateRangePicker.", "No mezcles el formato Intl del campo con otro formato en el resto de la pantalla."],

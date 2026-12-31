@@ -4,6 +4,7 @@ import { ANNIVERSARY_MILESTONES, EXPIRING_KINDS, MAX_EXPIRING_DAYS, VISIT_MILEST
 import { REASON_KEYS } from "./bookModel";
 import { followMessage, milestoneLabel } from "./followUpModel";
 import { momentEnterText, type MomentId } from "./followUpMoments";
+import { MOMENT_INCLUDE } from "./followUpRulesText";
 import type { FollowUpPlayInput, FollowUpRulesInput } from "./followUpTypes";
 import { MotiveCard, MotiveHeader, MotiveSendSections } from "./FollowUpMotiveParts";
 import { QuickNumberField } from "./FollowUpRuleFields";
@@ -11,7 +12,6 @@ import { SettingsBlock, SettingsRow, SettingsSwitch } from "@/components/forms";
 
 /** En un saludo se puede regalar, pero no tiene sentido preguntar qué pasó. */
 const MOMENT_ACTIONS: readonly FollowUpAction[] = ["reminder", "discount", "gift", "product", "credit"];
-const INCLUDE_KEY = { expiring: "includeExpiring", firstThanks: "includeFirstThanks", birthday: "includeBirthday", anniversary: "includeAnniversary", visitMilestone: "includeVisitMilestone", unreliable: "includeUnreliable" } as const;
 const BIRTHDAY_PRESETS = [0, 3, 7] as const;
 const FIRST_THANKS_PRESETS = [1, 3, 7] as const;
 const EXPIRING_PRESETS = [3, 7, 14] as const;
@@ -32,7 +32,7 @@ export interface MomentDetailProps {
  */
 export function MomentDetail({ moment, rules, set }: MomentDetailProps) {
   const t = useAppT();
-  const included = rules[INCLUDE_KEY[moment]];
+  const included = rules[MOMENT_INCLUDE[moment]];
   const message = moment !== "unreliable";
   const play = moment === "expiring" ? rules.expiring.play : moment === "firstThanks" ? rules.firstThanks.play : moment === "birthday" ? rules.birthday.play : moment === "anniversary" ? rules.anniversary.play : rules.visitMilestone.play;
   const setPlay = (change: Partial<FollowUpPlayInput>) => {
@@ -46,7 +46,7 @@ export function MomentDetail({ moment, rules, set }: MomentDetailProps) {
   };
   return (
     <MotiveCard label={t(REASON_KEYS[moment])} testId={`follow-up-moment-${moment}`}>
-      <MotiveHeader title={t(REASON_KEYS[moment])} enter={momentEnterText(t, moment, rules)} note={<p className="text-xs text-text-muted">{t(HINT_KEYS[moment])}</p>} include={{ checked: included, onChange: (value) => set(INCLUDE_KEY[moment], value) }} includeTestId="follow-up-moment-include" />
+      <MotiveHeader title={t(REASON_KEYS[moment])} enter={momentEnterText(t, moment, rules)} note={<p className="text-ui text-text-muted">{t(HINT_KEYS[moment])}</p>} include={{ checked: included, onChange: (value) => set(MOMENT_INCLUDE[moment], value) }} includeTestId="follow-up-moment-include" />
       <fieldset disabled={!included} className="flex min-w-0 flex-col gap-6 disabled:opacity-50">
         <SettingsBlock title={t("book.fu.rulesModal.section.enter")}>
           <MomentEnter moment={moment} rules={rules} set={set} />

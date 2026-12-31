@@ -2,7 +2,7 @@
 
 | Categoría | Starter actual | Comparativo | Legacy David | Oficial Thema | Decisión final | Motivo |
 |---|---|---|---|---|---|---|
-| **Brand Primary** | `#0c5bef` | `#0C5BEF` | `#0c5bef` | `#0C5BEF` | `#0C5BEF` | Consenso total. |
+| **Brand Primary** | `#0c57e4` | `#0C57E4` | `#0c57e4` | `#0C57E4` | `#0C57E4` | Consenso total. |
 | **Brand Hover** | `#0a4dcc` | `#1E4ABF` | N/A | N/A | `#1E4ABF` | Adoptar lógica del Comparativo (más probada). |
 | **Brand Pressed** | `#083faa` | `#223A91` | N/A | N/A | `#223A91` | Adoptar lógica del Comparativo. |
 | **Surface App** | `#f3f3f4` | `#F4F6F8` | `#F3F3F4` | `#F4F6F8` | **`#F4F6F8`** | DS Oficial gana sobre legacy. |
@@ -14,7 +14,7 @@
 | **Positive** | `#10b981` | `#17B16D` | `#328e2c` | `#17B16D` | `#17B16D` | DS Oficial (Verde fuerte). |
 | **Negative** | `#ef4444` | `#CF0E34` | `#e9343c` | `#CF0E34` | `#CF0E34` | DS Oficial (Rojo fuerte). |
 | **Warning** | `#f59e0b` | `#FFA920` | N/A | `#FFA920` | `#FFA920` | DS Oficial. |
-| **Info** | `#3b82f6` | `#0C5BEF` | N/A | N/A | `#0C5BEF` | Marca domina sobre colores genéricos. |
+| **Info** | `#3b82f6` | `#0C57E4` | N/A | N/A | `#0C57E4` | Marca domina sobre colores genéricos. |
 | **AI Background** | N/A | `#F3F2FF` | N/A | `#F3F2FF` | `#F3F2FF` | DS Oficial. |
 | **AI Border** | N/A | `#97A5FD` | N/A | `#97A5FD` | `#97A5FD` | DS Oficial. |
 | **Heatmap Pos** | N/A | `#17B16D` | N/A | `#17B16D` | `#17B16D` | DS Oficial. |

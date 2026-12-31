@@ -52,19 +52,19 @@ export const HeaderChip = React.forwardRef<HTMLButtonElement, HeaderChipProps>(f
     >
       {leading}
       <span className="flex min-w-0 flex-1 items-center gap-1.5 max-sm:hidden">
-        <span className="min-w-0 truncate text-[13px] font-semibold text-text-primary">{value}</span>
+        <span className="min-w-0 truncate text-ui font-semibold text-text-primary">{value}</span>
         {meta && (
           <>
-            <span aria-hidden className="text-[13px] text-text-muted max-md:hidden">
+            <span aria-hidden className="text-ui text-text-muted max-md:hidden">
               ·
             </span>
-            <span className="min-w-0 truncate text-[12px] font-medium text-text-muted max-md:hidden">{meta}</span>
+            <span className="min-w-0 truncate text-label font-medium text-text-muted max-md:hidden">{meta}</span>
           </>
         )}
       </span>
       <ChevronDown
         className={cn(
-          "size-3.5 shrink-0 text-text-muted transition-transform duration-200 max-sm:hidden",
+          "size-3.5 shrink-0 text-text-muted transition-transform duration-moderate max-sm:hidden",
           open && "rotate-180"
         )}
         strokeWidth={2.5}

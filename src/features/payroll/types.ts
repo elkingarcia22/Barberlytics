@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { AppMessageKey } from "@/app/i18n/types";
+import { productCommissionTypeSchema, scaleModeSchema, scaleTierSchema } from "./scale";
 
 /** Cómo se le paga a cada barbero: comisión por servicio, renta de su puesto o salario. */
 export const payoutSchema = z.enum(["commission", "rent", "salary"]);
@@ -17,8 +18,20 @@ export const payrollLineSchema = z.object({
   rule: ruleSchema,
   /** Porcentaje aplicado; `null` si no cobra por comisión. */
   rate: z.number().nullable(),
+  /** La base: lo que queda del precio después de lo que se descuenta. Sobre ella se calcula la comisión. */
   sale: z.number(),
+  /** El precio, antes de descontar nada; de ahí a la base van los cuatro siguientes. */
+  gross: z.number().optional(),
+  discount: z.number().optional(),
+  tax: z.number().optional(),
+  cost: z.number().optional(),
+  refunded: z.number().optional(),
+  /** Lo que gana por esa cita, con la comisión extra ya sumada. */
   commission: z.number(),
+  /** En qué sucursal fue; solo al mirar todas. */
+  branchId: z.string().optional(),
+  /** La parte de `commission` que es comisión extra por el servicio (Equipo › Servicios). */
+  extra: z.number().default(0),
   tip: z.number(),
   /** La parte de la propina que se dejó en efectivo. */
   tipCash: z.number().default(0),
@@ -39,7 +52,12 @@ export const commissionRulesSchema = z.object({
   newClient: z.number().nullable(),
   newToBarber: z.number().nullable().default(null),
   productPercent: z.number().nullable(),
-  scale: z.array(z.object({ from: z.number(), percent: z.number() })),
+  scale: z.array(scaleTierSchema),
+  scaleMode: scaleModeSchema.default("zero"),
+  productType: productCommissionTypeSchema.default("percent"),
+  productAmount: z.number().nullable().default(null),
+  productScale: z.array(scaleTierSchema).default([]),
+  productScaleMode: scaleModeSchema.default("zero"),
 });
 export type CommissionRules = z.infer<typeof commissionRulesSchema>;
 
@@ -85,6 +103,8 @@ export type PayrollAdjustment = z.infer<typeof adjustmentSchema>;
 export const payrollMemberSchema = z.object({
   memberId: z.string(),
   name: z.string(),
+  /** Las sucursales que se suman en su fila; solo al mirar todas. */
+  branchIds: z.array(z.string()).optional(),
   avatarUrl: z.string().nullable(),
   payout: payoutSchema,
   rules: commissionRulesSchema.nullable(),
@@ -98,6 +118,10 @@ export const payrollMemberSchema = z.object({
   chairExpenses: z.object({ fixed: z.number(), variable: z.number(), total: z.number() }).optional(),
   profit: z.number().optional(),
   services: z.number(),
+  /** Qué se quita del precio antes de calcular (Configuración › Comisiones). `apart`: el impuesto va encima del precio. */
+  deducts: z.object({ discounts: z.boolean(), taxes: z.enum(["yes", "no", "apart"]), serviceCost: z.boolean() }).optional(),
+  /** El impuesto cobrado en sus ventas. Informa: no cambia el pago. */
+  taxes: z.number().optional(),
   serviceSales: z.number(),
   productSales: z.number(),
   serviceCommission: z.number(),
@@ -150,15 +174,32 @@ export const payrollRunSchema = z.object({
 export type PayrollRun = z.infer<typeof payrollRunSchema>;
 export const payrollHistorySchema = z.object({ at: z.string(), actor: z.string(), event: z.enum(["approved", "paid", "reopened"]), reason: z.string().nullable() });
 
+/** Lo que viene en el periodo de quien va por comisión: las citas por atender y con cuánto cerraría. */
+export const payrollOutlookSchema = z.object({
+  appointments: z.number(),
+  sales: z.number(),
+  commission: z.number(),
+  /** De sus últimas citas, qué parte terminó cobrada (0 a 1), y sobre cuántas se midió. */
+  completionRate: z.number(),
+  sample: z.number(),
+  projected: z.number(),
+});
+export type PayrollOutlook = z.infer<typeof payrollOutlookSchema>;
+
 export const payrollResponseSchema = z.object({
   from: z.string(),
   to: z.string(),
   weeks: z.number(),
   run: payrollRunSchema.nullable().optional(),
   history: z.array(payrollHistorySchema).optional(),
+  /** Solo al pedir a una persona por comisión en un periodo abierto que aún no termina. */
+  outlook: payrollOutlookSchema.nullable().optional(),
   members: z.array(payrollMemberSchema),
 });
 export type PayrollResponse = z.infer<typeof payrollResponseSchema>;
+
+/** «Todas las sucursales»: solo el dueño, si todas cobran en la misma moneda. Es de consulta. */
+export const ALL_BRANCHES = "all";
 
 export interface PayrollParams {
   branchId: string;
@@ -166,6 +207,8 @@ export interface PayrollParams {
   to: string;
   /** Solo la nómina de esta persona (el pago del propio barbero). */
   memberId?: string;
+  /** Dos fechas libres: cuenta también los ajustes de los periodos que caben enteros en ellas. */
+  range?: "free";
 }
 
 /** El nombre de cada tipo de ajuste. */

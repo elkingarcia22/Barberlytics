@@ -6,10 +6,11 @@ import { accountById, db } from "../db";
 import { isManager, sessionOf } from "../session";
 import { appointmentsOn } from "../calendar/handlers";
 import { dateKey, type MockAppointment } from "../calendar/seed";
-import { cycleWindow } from "../payroll/compute";
+import { cycleSettings, cycleWindow } from "../payroll/compute";
 import { periodPayroll } from "../payroll/handlers";
 import { stockLevel, stockStatus } from "../inventory/stock";
 import { mockLatency } from "../latency";
+import { ownProfiles } from "../team/payoutSchedule";
 
 /**
  * La bandeja de avisos (docs/API_CONTRACT.md, «Avisos»). No hay tabla de avisos: salen de lo que ya
@@ -109,7 +110,7 @@ function appointmentEvents(branchId: string, now: Date): MockNotification[] {
       at: entry.createdAt,
       href: slot ? `/calendario?fecha=${slot.date}` : "/calendario",
       tone: "info",
-      params: { client: clientName(entry.clientId), service, day: slot?.date ?? "", time: slot?.time ?? "" },
+      params: { client: clientName(entry.clientId), service, day: slot?.date ?? "", window: slot?.window ?? "any" },
       roles: FRONT,
       memberId: entry.barberId,
     });
@@ -158,8 +159,8 @@ function registerEvents(branchId: string, now: Date): MockNotification[] {
 function payrollEvents(branchId: string, now: Date): MockNotification[] {
   const items: MockNotification[] = [];
   // El ciclo que ya terminó y nadie aprobó.
-  const current = cycleWindow(now);
-  const previous = cycleWindow(new Date(current.from.getTime() - DAY_MS));
+  const current = cycleWindow(now, cycleSettings(branchId));
+  const previous = cycleWindow(new Date(current.from.getTime() - DAY_MS), cycleSettings(branchId));
   const from = dateKey(previous.from);
   const to = dateKey(previous.to);
   if (!db.payroll.runs.some((run) => run.branchId === branchId && run.from === from && run.to === to)) items.push({ id: `payroll-due:${branchId}:${from}`, kind: "payrollDue", at: `${dateKey(current.from)}T08:00:00`, href: `/nomina`, tone: "info", params: { from, to }, roles: MANAGERS });
@@ -188,7 +189,7 @@ function barberMoneyEvents(branchId: string, now: Date): MockNotification[] {
     items.push({ id: `adjustment:${item.id}`, kind: "payAdjustment", at: item.createdAt, href: `/mi-pago?fecha=${item.from}`, tone: item.kind === "bonus" ? "positive" : "info", params: { note: item.note, amount: item.amount, sign: item.kind === "bonus" ? "+" : "−", from: item.from, to: item.to }, roles: BARBERS, memberId: item.memberId });
   }
   // El de renta que va debiendo cuando el ciclo está por cerrar.
-  const window = cycleWindow(now);
+  const window = cycleWindow(now, cycleSettings(branchId));
   const from = dateKey(window.from);
   const to = dateKey(window.to);
   const warnFrom = dateKey(new Date(window.to.getTime() - RENT_DUE_DAYS * DAY_MS));
@@ -319,9 +320,15 @@ export const notificationsHandlers = [
     const session = sessionOf(request)!;
     const role = isManager(session) ? parseRole(params.get("role") ?? session.teamRole) : session.teamRole;
     const memberId = isManager(session) ? (params.get("memberId") ?? session.memberId) : session.memberId;
-    const items = notificationsFor(params.get("branchId") ?? "ma", role, memberId, new Date(), account.id);
+    const branchId = params.get("branchId") ?? "ma";
+    const now = new Date();
+    // Con varios perfiles llegan los de todos, y cada uno dice de cuál es; mirando como otro rol, solo los de ese.
+    const profiles = role === session.teamRole ? ownProfiles(account) : [];
+    const others = profiles.filter((profile) => profile !== role).flatMap((profile) => notificationsFor(branchId, profile, session.memberId, now).map((item) => ({ ...item, profile })));
+    const mine = notificationsFor(branchId, role, memberId, now, account.id).map((item) => ({ ...item, profile: role }));
+    const items = [...mine, ...others.filter((item) => !mine.some((own) => own.id === item.id))].sort((a, b) => b.at.localeCompare(a.at)).slice(0, MAX_ITEMS);
     const read = new Set(db.notificationsRead.filter((key) => key.startsWith(`${account.id}:`)).map((key) => key.slice(account.id.length + 1)));
-    const view = items.map((item) => ({ id: item.id, kind: item.kind, at: item.at, href: item.href, tone: item.tone, params: item.params, read: read.has(item.id) }));
+    const view = items.map((item) => ({ id: item.id, kind: item.kind, at: item.at, href: item.href, tone: item.tone, params: item.params, read: read.has(item.id), ...(profiles.length > 1 && item.accountId === undefined ? { profile: item.profile } : {}) }));
     return HttpResponse.json({ items: view, unread: view.filter((item) => !item.read).length });
   }),
 

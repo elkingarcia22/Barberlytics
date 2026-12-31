@@ -80,7 +80,7 @@ export const sidePanelShellEntry = defineEntry({
   name: "SidePanelShell",
   group: "overlays",
   description:
-    "Un panel de trabajo que se abre al lado del contenido en vez de encima. Entra por la derecha y empuja la página, que se estrecha y sigue usable. Es el gesto del panel del Agente IA, para tareas que se hacen mirando lo de atrás. Por ejemplo, el detalle de una cita con la agenda al lado, un cobro o un bloqueo. Tiene la misma anatomía y props que DrawerShell. Cae sola a una hoja que sube desde abajo cuando no hay sitio para dos columnas (celular y tablet). También cuando no hay shell alrededor, como en las ventanas de la reserva en línea.",
+    "Un panel de trabajo que se abre al lado del contenido en vez de encima. Entra por la derecha y empuja la página, que se estrecha y sigue usable. Es el gesto del panel de Clipper, para tareas que se hacen mirando lo de atrás. Por ejemplo, el detalle de una cita con la agenda al lado, un cobro o un bloqueo. Tiene la misma anatomía y props que DrawerShell. Cae sola a una hoja que sube desde abajo cuando no hay sitio para dos columnas (celular y tablet). También cuando no hay shell alrededor, como en las ventanas de la reserva en línea.",
   importPath: 'import { SidePanelShell } from "@/components/overlays"',
   sourcePath: "src/components/overlays/SidePanelShell.tsx",
   status: "beta",
@@ -137,6 +137,7 @@ export const sidePanelShellEntry = defineEntry({
     { name: "title / description", type: "string", description: "Cabecera; el título es también el nombre accesible del panel." },
     { name: "leading", type: "React.ReactNode", description: "Avatar o icono a la izquierda del título: quién o qué se abrió (el cliente de una cita, por ejemplo)." },
     { name: "headerActions", type: "React.ReactNode", description: "Botones de icono en la cabecera, antes del cierre: terciarios (`ghost`, `icon-sm`) y con su tooltip. El panel de una cita pone aquí la actividad y Clipper." },
+    { name: "tabs", type: "React.ReactNode", description: "Pestañas fijas bajo el título. No bajan con el contenido: siempre se puede cambiar." },
     { name: "children", type: "React.ReactNode", description: "Cuerpo con scroll propio. Solo se monta mientras está abierto." },
     { name: "actions", type: "React.ReactNode", description: "Botones del pie, alineados a la derecha." },
     { name: "footer", type: "React.ReactNode", description: "Pie completamente personalizado; reemplaza a `actions`." },
@@ -159,7 +160,7 @@ export const sidePanelShellEntry = defineEntry({
     pitfalls: ["Por debajo de 1024 px, o sin el shell alrededor, se vuelve una hoja que tapa la página. Si es un detalle, usa `compactAs=\"page\"`: ocupa la pantalla, con «Volver»."],
   },
   guidelines: {
-    do: ["Úsalo cuando la tarea necesita ver la página de atrás: una agenda, una lista, un tablero.", "Mantén un solo panel abierto a la vez: abrir otro cierra el anterior y el hueco no salta.", "Compón el cuerpo con `DrawerSection`, igual que en un drawer.", "Envuelve la acción principal en `PanelFooter`: queda fija abajo, como pie, aunque viva dentro de una página del cuerpo."],
+    do: ["Úsalo cuando la tarea necesita ver la página de atrás: una agenda, una lista, un tablero.", "No cierres tú el panel anterior: abrir otro lo cierra solo, en toda la app.", "Compón el cuerpo con `DrawerSection`, igual que en un drawer.", "Envuelve la acción principal en `PanelFooter`: queda fija abajo, como pie, aunque viva dentro de una página del cuerpo."],
     dont: ["No pongas dentro confirmaciones destructivas: abre un `ConfirmDialog` encima.", "No fijes anchos propios: el panel decide cuánto le quita a la página.", "No dejes el botón principal al final del cuerpo con scroll: se pierde de vista."],
   },
   visual: sidePanelShellVisual,

@@ -4,7 +4,10 @@ import { Platform, useWindowDimensions, View } from "react-native";
 import { SafeAreaView } from "react-native-screens/experimental";
 
 import type { ChatMessage } from "@/lib/chat/types";
-import { HeaderActions, type RailAction } from "~/vaho/actions";
+
+import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
+import { HeaderAccount } from "~/vaho/navigation/headerAccount";
+import { Button } from "~/vaho/primitives";
 
 import { ChatComposer } from "./ChatComposer";
 import { ChatThread } from "./ChatThread";
@@ -74,15 +77,20 @@ export function ChatScreen({ offline = false, onHistory = openHistory, onVoice =
     actions.newConversation();
   };
 
-  const headerActions: readonly RailAction[] = [
-    ...(conversation ? [{ id: "new", label: "Nuevo chat", icon: "edit" as const, scope: ["screen" as const], onSelect: startNew }] : []),
-    { id: "history", label: "Conversaciones anteriores", icon: "clock", scope: ["screen"], onSelect: onHistory },
-  ];
-
   return (
     <Dock style={{ flex: 1 }} {...DOCK_EDGES}>
       <View ref={box} onLayout={measure} collapsable={false} className="flex-1 bg-background">
-        <Stack.Screen options={{ title: "Clipper", headerRight: () => <HeaderActions title="Clipper" actions={headerActions} /> }} />
+        <Stack.Screen options={{ title: "Clipper", headerRight: () => <HeaderAccount /> }} />
+        <View className="flex-row justify-end gap-2 px-page py-2">
+          <Button variant="outline" size="icon" aria-label="Conversaciones anteriores" onPress={onHistory}>
+            <ThemaIcon name="clock" />
+          </Button>
+          {conversation ? (
+            <Button variant="outline" onPress={startNew}>
+              Nuevo chat
+            </Button>
+          ) : null}
+        </View>
         {conversation ? (
           <ChatThread
             conversation={conversation}

@@ -65,7 +65,7 @@ export function AgendaProductField({ labelledBy }: { labelledBy: string }) {
       <div className="flex min-w-0 flex-1 flex-col" aria-live="polite">
         {count > 0 ? (
           <>
-            <Text size="xs" tone="muted">
+            <Text size="ui" tone="muted">
               {t("booking.agenda.productsCount", { count })}
             </Text>
             <Text weight="semibold" tabular>
@@ -98,7 +98,7 @@ export function AgendaProductField({ labelledBy }: { labelledBy: string }) {
         leading={<IconTile size="md" src={chosen[0]?.imageUrl} icon={<ThemaIcon name={chosen.length > 0 ? "layers" : "plus"} />} />}
         title={<span className="block truncate">{chosen.length > 0 ? names : t("booking.agenda.productsAdd")}</span>}
         description={
-          <span id={hintId} className="block truncate tabular-nums">
+          <span id={hintId} className="line-clamp-2 whitespace-normal tabular-nums">
             {chosen.length > 0 ? fmt.money(amountOf(state.products)) : t("booking.agenda.productsHint", { count: products.length })}
           </span>
         }
@@ -134,7 +134,7 @@ export function AgendaProductField({ labelledBy }: { labelledBy: string }) {
                       {product.name}
                     </Text>
                     {product.description && (
-                      <Text as="span" size="xs" tone="muted" className="line-clamp-1">
+                      <Text as="span" size="ui" tone="muted" className="line-clamp-1">
                         {product.description}
                       </Text>
                     )}

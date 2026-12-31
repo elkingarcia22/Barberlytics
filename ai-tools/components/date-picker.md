@@ -27,6 +27,16 @@ import { DatePicker } from "@/components/date"
 | `locale` | `string` | `"en-US"` | Código Intl para formatear el valor; con `es*` el calendario también se traduce. |
 | `className` | `string` |  | Clases extra para el contenedor. |
 
+## Cuándo usarlo
+
+- Se elige un solo día en un formulario o en un filtro.
+
+Es otra pieza si:
+
+- Son dos fechas, desde y hasta → `date-range-picker`
+- También importa la hora → `time-slot-picker`
+- Basta con el mes y el año → `month-picker`
+
 ## Guías
 
 - Sí: Pasa `locale="es-ES"` en producto para que campo y calendario hablen el mismo idioma.

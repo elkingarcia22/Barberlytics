@@ -240,7 +240,7 @@ function KeepByRating({ report, clients, open }: { report: RetentionReport; clie
                   />
                   <span className="flex flex-col items-center">
                     <span className={exception ? "text-2xl font-semibold tabular-nums text-status-negative" : "text-2xl font-semibold tabular-nums text-text-primary"}>{pct(band.share)}</span>
-                    <span className="text-xs text-text-muted">{t("book.met.ratings.meta", { count: formatNumber(band.ids.length) })}</span>
+                    <span className="text-ui text-text-muted">{t("book.met.ratings.meta", { count: formatNumber(band.ids.length) })}</span>
                   </span>
                 </button>
               </li>
@@ -248,7 +248,7 @@ function KeepByRating({ report, clients, open }: { report: RetentionReport; clie
           })}
         </ul>
       )}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-text-muted" aria-hidden>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-ui text-text-muted" aria-hidden>
         <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-[3px]" style={{ backgroundColor: goldCss(0) }} />{t("book.ret.pulse.active")}</span>
         <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-[3px]" style={{ backgroundColor: GONE_COLOR }} />{t("book.met.ratings.notActive")}</span>
         <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-[3px] bg-status-negative" />{t("book.met.ratings.goneBad")}</span>

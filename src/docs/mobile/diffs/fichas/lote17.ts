@@ -95,7 +95,7 @@ export const SPECS_LOTE17: PieceSpecs = {
       },
       disposicion: {
         web: "Logo, raya, título y acciones en una fila; a 375 px no caben.",
-        app: "Título de la pantalla y, a la derecha, una acción y el «⋯». La marca va en el arranque y en Cuenta.",
+        app: "Solo el título de la pantalla. La marca va en el arranque y en Cuenta.",
       },
       lector: {
         web: "`header` con un `h1`; el logo se lee como imagen.",
@@ -133,7 +133,7 @@ export const SPECS_LOTE17: PieceSpecs = {
         app: "Activa, con contador y con punto de novedades. No hay «encima» ni aviso con número.",
       },
       disposicion: {
-        web: "Rejilla a lo ancho, al texto (`fitContent`) o deslizable (`scrollable`). Bajo 1024 px pasa sola a deslizable.",
+        web: "Rejilla a lo ancho, al texto (`fitContent`) o deslizable (`scrollable`). Bajo 1024 px pasa sola a deslizable y se desvanece por donde sigue.",
         app: "Lo decide la pieza: segmentado hasta cinco que quepan, y tira deslizable con más, con letra grande o con punto.",
       },
       lector: {

@@ -1,3 +1,4 @@
+import { useT } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { EmptyState } from '@/components/feedback/EmptyState'
 import type { EmptyGalleryStateProps } from './mediaTypes'
@@ -6,11 +7,14 @@ import type { EmptyGalleryStateProps } from './mediaTypes'
  * EmptyGalleryState - Specialized empty state for media collections.
  */
 export function EmptyGalleryState({
-  title = "Sin elementos multimedia",
-  description = "No se han encontrado recursos en esta colección. Sube archivos o ajusta los filtros.",
+  title: titleProp,
+  description: descriptionProp,
   action,
   className,
 }: EmptyGalleryStateProps) {
+  const t = useT()
+  const title = titleProp ?? t("media.empty")
+  const description = descriptionProp ?? t("media.emptyHint")
   return (
     <EmptyState 
       icon="image"

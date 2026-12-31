@@ -50,5 +50,8 @@ export const metricSummaryVisual: DocVisual = {
       good: { note: "Una línea, y la lista empieza enseguida.", render: () => <Miniature width={343} height={620} scale={0.5}><StripOverList /></Miniature> },
     },
   ],
-  history: [{ date: "23 dic 2026", title: "Nace MetricSummary", body: "Clientes, Seguimiento, Por barbero, Momentos y Campañas apilaban sus cifras en el teléfono y empujaban la lista fuera de la primera pantalla." }],
+  history: [
+    { date: "29 dic 2026", title: "Menos alto en el teléfono", body: "`phone=\"none\"` quita las cifras de la lista cuando ya están en Métricas: Clientes, Campañas, Servicios, Productos y Equipo. En Transacciones, Gastos y Nómina van en una línea, con las tres primeras." },
+    { date: "23 dic 2026", title: "Nace MetricSummary", body: "Clientes, Seguimiento, Por barbero, Momentos y Campañas apilaban sus cifras en el teléfono y empujaban la lista fuera de la primera pantalla." },
+  ],
 };

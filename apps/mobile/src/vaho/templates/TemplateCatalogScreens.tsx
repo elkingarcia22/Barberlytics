@@ -6,11 +6,12 @@ import { IconTile, SectionHeader } from "~/vaho/data-display";
 import { EmptyState, Skeleton } from "~/vaho/feedback";
 import { ListItem, ListSection } from "~/vaho/lists";
 import { screenHeaderOptions } from "~/vaho/navigation";
-import { KeyboardFooter } from "~/vaho/overlays";
+import { KeyboardFooter, ScreenScroll } from "~/vaho/overlays";
 import { Button } from "~/vaho/primitives";
 import { SearchField, useAnnounceCount } from "~/vaho/search";
 import { useVahoTheme } from "~/vaho/theme";
 import { Heading, Text } from "~/vaho/typography";
+import { goBack } from "~/vaho/navigation/goBack";
 
 import { TemplateStage, TemplateTile } from "./TemplateTile";
 import { featuredTemplate, findTemplate, matchesTemplateQuery, useTemplateEntry, type TemplateDefinition, type TemplateGroup } from "./templateStore";
@@ -29,7 +30,7 @@ export function TemplateCatalogLayout() {
 }
 
 function Closed() {
-  return <EmptyState icon="templates" title="Este catálogo ya no está abierto" action={<Button onPress={() => router.back()}>Cerrar</Button>} />;
+  return <EmptyState icon="templates" title="Este catálogo ya no está abierto" action={<Button onPress={goBack}>Cerrar</Button>} />;
 }
 
 function Shelf({ group, onOpen }: { group: TemplateGroup; onOpen: (template: TemplateDefinition) => void }) {
@@ -47,6 +48,7 @@ function Shelf({ group, onOpen }: { group: TemplateGroup; onOpen: (template: Tem
 
 /** La galería: la recomendada a lo ancho y un estante por categoría. Buscando, una sola columna. */
 export function TemplateCatalogScreen() {
+  const { theme } = useVahoTheme();
   const { id, template: initial } = useLocalSearchParams<{ id: string; template?: string }>();
   const entry = useTemplateEntry(id);
   const [query, setQuery] = React.useState("");
@@ -68,13 +70,13 @@ export function TemplateCatalogScreen() {
         options={{
           title,
           headerLeft: () => (
-            <Button variant="ghost" size="sm" onPress={() => router.back()}>
+            <Button variant="ghost" size="sm" onPress={goBack}>
               Cerrar
             </Button>
           ),
         }}
       />
-      <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerClassName="gap-section pb-8 pt-3">
+      <ScreenScroll keyboardDismissMode="on-drag" contentContainerStyle={{ gap: theme.space.section, paddingHorizontal: 0, paddingTop: 12 }}>
         <View className="gap-3 px-page">
           <SearchField value={query} onChangeText={setQuery} placeholder="Buscar una plantilla" />
           {description && !term ? <Text variant="muted">{description}</Text> : null}
@@ -102,7 +104,7 @@ export function TemplateCatalogScreen() {
             ))}
           </>
         )}
-      </ScrollView>
+      </ScreenScroll>
     </View>
   );
 }

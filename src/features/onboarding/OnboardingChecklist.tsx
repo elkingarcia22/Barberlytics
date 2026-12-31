@@ -1,4 +1,3 @@
-import * as React from "react";
 import { useNavigate } from "react-router";
 import { ChevronRight } from "@/icons/glyphs/ChevronRight";
 import { CircleCheck } from "@/icons/glyphs/CircleCheck";
@@ -8,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Text } from "@/components/typography";
-import { readHidden, STEP_KEYS, useOnboarding, writeHidden } from "./onboarding";
+import { setOnboardingHidden, STEP_KEYS, useOnboarding, useOnboardingHidden } from "./onboarding";
 import { InfoCard } from "@/components/layout";
 
 /**
@@ -18,7 +17,7 @@ import { InfoCard } from "@/components/layout";
 export function OnboardingChecklist({ branchId }: { branchId: string }) {
   const t = useAppT();
   const navigate = useNavigate();
-  const [hidden, setHidden] = React.useState(readHidden);
+  const hidden = useOnboardingHidden();
   const query = useOnboarding(branchId, !hidden);
   const data = query.data;
   if (hidden || !data || data.done === data.total) return null;
@@ -31,10 +30,7 @@ export function OnboardingChecklist({ branchId }: { branchId: string }) {
         <Button
           variant="ghost"
           size="xs"
-          onClick={() => {
-            writeHidden();
-            setHidden(true);
-          }}
+          onClick={() => setOnboardingHidden(true)}
         >
           {t("onboarding.hide")}
         </Button>

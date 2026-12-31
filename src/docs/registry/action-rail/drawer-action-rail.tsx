@@ -241,6 +241,13 @@ export const drawerActionRailEntry = defineEntry({
     { name: "DrawerRailButton.variant", type: '"ghost" | "primary" | "warning" | "danger"', default: '"ghost"', description: "Intención del botón; una sola `primary` por barra." },
     { name: "DrawerRailButton.iconOnly", type: "boolean", default: "false", description: "Cuadrado de 36px con el rótulo en tooltip." },
   ],
+  choose: {
+    when: ["Un panel por pasos tiene herramientas además de avanzar y cerrar."],
+    instead: [
+      { need: "Solo hay que guardar o cancelar", use: "action-footer" },
+      { need: "Es una pantalla, no un panel", use: "data-list-action-rail" },
+    ],
+  },
   guidelines: {
     do: [
       "Colócala en la franja del pie del drawer, no sobre el contenido: así nada queda tapado y la lista no salta al recogerse.",

@@ -112,7 +112,7 @@ export function WaitlistCard({ day, hasSlots = false, defaultOpen = false }: Wai
         </div>
       </div>
       <div className="flex flex-col gap-1.5">
-        <Text size="xs" tone="muted">
+        <Text size="ui" tone="muted">
           {t("booking.waitlist.window")}
         </Text>
         <SegmentedControl

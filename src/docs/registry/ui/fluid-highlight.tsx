@@ -216,6 +216,13 @@ ${rows}
     { name: "data-variant", type: '"destructive"', description: "En el ítem activo: la píldora se tiñe con `bg-destructive/10`." },
     { name: "Ítems", type: "requisito", description: "Deben llevar `relative z-[1]` para quedar por encima de la píldora y no pintar su propio fondo de hover/focus." },
   ],
+  choose: {
+    when: ["Una lista propia necesita que el fondo siga al elemento activo."],
+    instead: [
+      { need: "Es un menú de acciones, que ya lo trae", use: "dropdown-menu" },
+      { need: "Es un buscador de comandos, que ya lo trae", use: "command" },
+    ],
+  },
   guidelines: {
     do: ["Deja que DropdownMenu, Select y Command la monten por ti; no la dupliques dentro de ellos.", "En listas propias, quita `hover:bg-*` / `focus:bg-*` de los ítems para que se vea el recorrido.", "Mantén el `border-radius` en el ítem: la píldora lo copia."],
     dont: ["No la montes fuera de un contenedor `relative`; se posicionaría respecto a otro ancestro.", "No la uses en listas virtualizadas con ítems que se desmontan mientras están activos.", "No la coloques después de los ítems en el DOM: quedaría por encima del texto."],

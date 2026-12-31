@@ -4,7 +4,7 @@ export { BarList, type BarListItem, type BarListProps } from "./BarList";
 export { CartesianChart, type CartesianChartProps } from "./CartesianChart";
 export { ChartCard, type ChartCardProps } from "./ChartCard";
 export { ChartLegend, type ChartLegendItem, type ChartLegendProps } from "./ChartLegend";
-export { ChartShell, type ChartShellProps } from "./ChartShell";
+export { ChartShell, type ChartShellProps, type ChartStates } from "./ChartShell";
 export { CompositionDonut, type CompositionDonutProps, type CompositionSlice } from "./CompositionDonut";
 export { DeltaPill, type DeltaPillProps } from "./DeltaPill";
 export { DistributionBar, type DistributionBarProps, type DistributionSegment } from "./DistributionBar";

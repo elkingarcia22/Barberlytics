@@ -137,6 +137,14 @@ const [value, setValue] = React.useState({ year: now.getFullYear(), month: now.g
     { name: "disabled", type: "boolean", default: "false", description: "Desactiva el campo." },
     { name: "className", type: "string", description: "Clases extra para el contenedor y el botón." },
   ],
+  choose: {
+    when: ["El dato es un mes entero: un cierre, una nómina, un informe mensual."],
+    instead: [
+      { need: "Hace falta un día concreto", use: "date-picker" },
+      { need: "Se trabaja por trimestres", use: "quarter-selector" },
+      { need: "Se pasa de un mes al siguiente mirando los datos", use: "period-navigator" },
+    ],
+  },
   guidelines: {
     do: ["Úsalo para periodos mensuales: nóminas, cierres contables, informes.", "Acota los años al rango con datos reales para evitar navegación inútil."],
     dont: ["No lo uses si el usuario necesita un día concreto: usa DatePicker.", "No olvides que `month` es base cero al construir un `Date`."],

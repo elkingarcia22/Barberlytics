@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import type { Barber } from "../types";
-import { blockAppliesOn, coverageFor, daysOf, isAbsenceBlock, isShortHanded, previewSpanOn } from "./timeOffModel";
+import { blockAppliesOn, isBlockSeries, seriesFrom, singleDayBlock, coverageFor, daysOf, isAbsenceBlock, isShortHanded, previewSpanOn } from "./timeOffModel";
 
 const weekdays = { "1": [{ start: "09:00", end: "18:00" }], "2": [{ start: "09:00", end: "18:00" }], "3": [{ start: "09:00", end: "18:00" }] };
 const barber = (id: string, name: string): Barber => ({ id, branchId: "ma", name, avatarUrl: null, level: null, workingHours: weekdays, acceptsWalkIns: true });
@@ -71,5 +71,47 @@ describe("lo que se está creando, en la agenda", () => {
     expect(previewSpanOn(preview, new Date(2026, 9, 27), hours)).toEqual({ start: "13:00", end: "14:00" });
     expect(previewSpanOn(preview, new Date(2026, 9, 28), hours)).toBeNull();
     expect(previewSpanOn({ ...preview, startTime: "15:00", endTime: "14:00" }, new Date(2026, 9, 20), hours)).toBeNull();
+  });
+});
+
+describe("bloqueos por días y series", () => {
+  const custom = {
+    id: "blk_1",
+    branchId: "ma",
+    barberId: "team-04",
+    category: "meeting" as const,
+    repeat: "custom" as const,
+    startDate: "2026-10-05",
+    endDate: "2026-10-30",
+    startTime: "10:00",
+    endTime: "11:00",
+    description: null,
+    days: [
+      { weekday: 1, startTime: "10:00", endTime: "11:00" },
+      { weekday: 3, startTime: "15:00", endTime: "16:30" },
+    ],
+  };
+
+  test("la repetición personalizada solo cae en sus días y se salta los que se quitaron", () => {
+    expect(blockAppliesOn(custom, new Date(2026, 9, 5))).toBe(true);
+    expect(blockAppliesOn(custom, new Date(2026, 9, 7))).toBe(true);
+    expect(blockAppliesOn(custom, new Date(2026, 9, 6))).toBe(false);
+    expect(blockAppliesOn({ ...custom, skipDates: ["2026-10-05"] }, new Date(2026, 9, 5))).toBe(false);
+  });
+
+  test("lo que se marca en la agenda usa las horas de ese día", () => {
+    const preview = { barberId: "team-04", label: "Reunión", startDate: custom.startDate, endDate: custom.endDate, repeat: custom.repeat, days: custom.days, startTime: "10:00", endTime: "11:00" };
+    expect(previewSpanOn(preview, new Date(2026, 9, 7), [])).toEqual({ start: "15:00", end: "16:30" });
+    expect(previewSpanOn(preview, new Date(2026, 9, 6), [])).toBeNull();
+  });
+
+  test("«solo este» es un bloqueo de un día; «los siguientes», la serie desde ahí con ese día cambiado", () => {
+    expect(isBlockSeries(custom)).toBe(true);
+    const single = singleDayBlock(custom, "2026-10-12");
+    expect(single).toMatchObject({ repeat: "none", startDate: "2026-10-12", endDate: "2026-10-12" });
+    expect(isBlockSeries(single)).toBe(false);
+    const rest = seriesFrom(custom, "2026-10-12", { startTime: "12:00", endTime: "13:00" });
+    expect(rest).toMatchObject({ repeat: "custom", startDate: "2026-10-12", endDate: "2026-10-30" });
+    expect(rest.days).toEqual([{ weekday: 1, startTime: "12:00", endTime: "13:00" }, custom.days[1]]);
   });
 });

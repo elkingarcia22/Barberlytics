@@ -50,11 +50,11 @@ function read(isDark: boolean): ThemePalette {
   const css = typeof window === "undefined" ? null : getComputedStyle(document.documentElement);
   const get = (name: string, fallback: string) => css?.getPropertyValue(name).trim() || fallback;
   return {
-    brandFrom: get(VARS.brandFrom, "#0c5bef"),
+    brandFrom: get(VARS.brandFrom, "#0c57e4"),
     brandVia: get(VARS.brandVia, "#3d7bff"),
     brandTo: get(VARS.brandTo, "#7a5cff"),
-    brand: get(VARS.brand, "#0c5bef"),
-    aiStart: get(VARS.aiStart, "#0c5bef"),
+    brand: get(VARS.brand, "#0c57e4"),
+    aiStart: get(VARS.aiStart, "#0c57e4"),
     aiEnd: get(VARS.aiEnd, "#b14cff"),
     surface: get(VARS.surface, isDark ? "#14161c" : "#ffffff"),
     app: get(VARS.app, isDark ? "#0c0d11" : "#f5f6f8"),

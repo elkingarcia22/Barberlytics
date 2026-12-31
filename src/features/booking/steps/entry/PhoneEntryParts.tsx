@@ -26,7 +26,7 @@ export function PhoneEntryActions({ entry }: { entry: PhoneEntry }) {
         {t("booking.phone.continue")}
         {!entry.isPending && <ThemaIcon name="arrowRight" />}
       </Button>
-      <Text size="xs" tone="muted" className="text-center">
+      <Text size="ui" tone="muted" className="text-center">
         {t("booking.phone.consent")}
       </Text>
     </div>

@@ -52,6 +52,13 @@ export const waffleChartEntry = defineEntry({
     { name: "onFocusChange", type: "(id | null) => void", description: "Al pasar el ratón por una parte, o al salir." },
     { name: "onSelect", type: "(id) => void", description: "Al tocar una parte." },
   ],
+  choose: {
+    when: ["Se quiere que un porcentaje se entienda contando cuadritos."],
+    instead: [
+      { need: "El espacio es poco", use: "distribution-bar" },
+      { need: "Hay que leer cada cifra", use: "composition-donut" },
+    ],
+  },
   guidelines: {
     do: ["Úsalo para dos a cuatro partes de un total, con su leyenda al lado.", "Alterna con el anillo en un tablero que ya tiene varios."],
     dont: ["No lo uses sin leyenda: va `aria-hidden` y no dice cifras.", "No lo uses para comparar periodos: para eso, una línea o barras apiladas."],

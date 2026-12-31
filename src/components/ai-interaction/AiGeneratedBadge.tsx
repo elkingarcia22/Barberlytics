@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { ClipperOrb } from "./ClipperOrb";
 import { useTapTooltip } from "@/hooks/useTapTooltip";
@@ -19,16 +20,17 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
  * palabra para quien la necesite.
  */
 export function AiGeneratedBadge({ className }: { className?: string }) {
+  const t = useT();
   const tap = useTapTooltip();
   return (
     <Tooltip {...tap.rootProps}>
       <TooltipTrigger asChild>
         <span className={cn("tap-target inline-flex shrink-0 items-center", className)} {...tap.triggerProps}>
           <ClipperOrb bare size={14} />
-          <span className="sr-only">Generado por Clipper</span>
+          <span className="sr-only">{t("ai.generatedBy")}</span>
         </span>
       </TooltipTrigger>
-      <TooltipContent side="top">Generado por Clipper</TooltipContent>
+      <TooltipContent side="top">{t("ai.generatedBy")}</TooltipContent>
     </Tooltip>
   );
 }

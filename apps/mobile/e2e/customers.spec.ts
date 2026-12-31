@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { ADMIN, COMMISSION_BARBER, FRONT_DESK, OWNER, RENT_BARBER, signIn } from "./session";
+import { ADMIN, API_URL, COMMISSION_BARBER, FRONT_DESK, OWNER, RENT_BARBER, signIn } from "./session";
 
 const FIRST = { timeout: 30_000 };
 const summary = (page: Page) => page.getByText(/^(\d+ de )?\d+ clientes?$/).first();
@@ -122,6 +122,9 @@ test("crear, anotar, bloquear y borrar un cliente", async ({ page }, info) => {
 
   await more.click();
   await page.getByText("Bloquear", { exact: true }).click();
+  // Bloquear pide el motivo desde que se guarda en la ficha.
+  await page.getByLabel(/^Motivo/).fill("Faltó tres veces sin avisar");
+  await page.getByRole("button", { name: "Bloquear", exact: true }).last().click();
   await page.getByText("Resumen", { exact: true }).last().click();
   await expect(page.getByText("Nada: está bloqueado")).toBeVisible();
 
@@ -133,7 +136,7 @@ test("crear, anotar, bloquear y borrar un cliente", async ({ page }, info) => {
 test("un celular repetido ofrece abrir la ficha de quien ya lo tiene", async ({ page }) => {
   await signIn(page, FRONT_DESK);
   const token = await page.evaluate(() => sessionStorage.getItem("vaho.sesion.token"));
-  const { items } = await (await page.request.get("http://localhost:8795/api/customers-v2", { headers: { Authorization: `Bearer ${token}` } })).json();
+  const { items } = await (await page.request.get(`${API_URL}/customers-v2`, { headers: { Authorization: `Bearer ${token}` } })).json();
   await page.goto("/cliente/nuevo");
   await page.getByTestId("cliente-firstName").fill("Otro", FIRST);
   await page.getByTestId("cliente-lastName").fill("Cliente");
@@ -147,13 +150,37 @@ test("un celular repetido ofrece abrir la ficha de quien ya lo tiene", async ({ 
 test("una ficha ajena no se abre para el barbero", async ({ page }) => {
   await signIn(page, OWNER);
   const token = await page.evaluate(() => sessionStorage.getItem("vaho.sesion.token"));
-  const { items } = await (await page.request.get("http://localhost:8795/api/customers-v2", { headers: { Authorization: `Bearer ${token}` } })).json();
+  const { items } = await (await page.request.get(`${API_URL}/customers-v2`, { headers: { Authorization: `Bearer ${token}` } })).json();
   await signIn(page, COMMISSION_BARBER);
   const mine = await page.evaluate(() => sessionStorage.getItem("vaho.sesion.token"));
-  const own = await (await page.request.get("http://localhost:8795/api/customers-v2", { headers: { Authorization: `Bearer ${mine}` } })).json();
+  const own = await (await page.request.get(`${API_URL}/customers-v2`, { headers: { Authorization: `Bearer ${mine}` } })).json();
   const ownIds = new Set(own.items.map(({ id }: { id: string }) => id));
   const foreign = items.find(({ id }: { id: string }) => !ownIds.has(id));
   await page.goto(`/cartera/${foreign.id}`);
   await expect(page.getByText("Ese cliente no es tuyo").or(page.getByText(/no tienes|no puedes|permiso/i)).first()).toBeVisible(FIRST);
   await expect(page.getByText(foreign.name)).toHaveCount(0);
+});
+
+test("al crear un cliente con datos mal, el foco va al primer campo con error", async ({ page }, info) => {
+  await signIn(page, OWNER);
+  await page.goto("/cliente/nuevo");
+  await page.getByTestId("cliente-firstName").fill("Mateo", FIRST);
+  await page.getByRole("button", { name: "Crear cliente" }).click();
+  await expect(page.getByTestId("cliente-lastName")).toBeFocused();
+  await settle(page);
+  await page.screenshot({ path: info.outputPath("primer-error.png") });
+});
+
+test("los chips quedan al centro de una tira que mide el blanco táctil", async ({ page }, info) => {
+  await openList(page, OWNER, "/clientes");
+  const gaps = (name: RegExp) =>
+    page.getByRole("radio", { name }).first().evaluate((chip) => {
+      let row = chip.parentElement!;
+      while (getComputedStyle(row).overflowX !== "auto") row = row.parentElement!;
+      const [outer, inner] = [row.getBoundingClientRect(), chip.getBoundingClientRect()];
+      return { row: outer.height, above: inner.top - outer.top, below: outer.bottom - inner.bottom };
+    });
+  expect(await gaps(/^Al día/)).toEqual({ row: 44, above: 6, below: 6 });
+  await settle(page);
+  await page.screenshot({ path: info.outputPath("tira.png") });
 });

@@ -37,4 +37,28 @@ describe("JourneyLoop", () => {
     // Lo que no se abre no se anuncia como botón
     expect(screen.queryByRole("button", { name: "Nuevo, 120" })).not.toBeInTheDocument();
   });
+
+  it("de cada etapa salen los que se fueron ahí, y se abren", async () => {
+    // Arrange
+    const onLeft = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <JourneyLoop
+        path={[
+          { id: "new", label: "Nuevo", value: "120", exit: { amount: 6, value: "6", label: "se salieron", ariaLabel: "Se salieron en Nuevo", onSelect: onLeft } },
+          { id: "vip", label: "VIP", value: "18", exit: { amount: 0, value: "0", label: "se salieron" } },
+        ]}
+        loop={[{ id: "lost", label: "Perdidos", value: "9" }]}
+        outLabel="Se alejan"
+        backLabel="Vuelven"
+        ariaLabel="El camino del cliente"
+      />
+    );
+    // Act
+    await user.click(screen.getByTestId("journey-loop-exit-new"));
+    // Assert
+    expect(onLeft).toHaveBeenCalledOnce();
+    expect(screen.getByTestId("journey-loop-exit-new")).toHaveAccessibleName("Se salieron en Nuevo, 6");
+    expect(screen.getByTestId("journey-loop-exit-vip")).toHaveAttribute("role", "img");
+  });
 });

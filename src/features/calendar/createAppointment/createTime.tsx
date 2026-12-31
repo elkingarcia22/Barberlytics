@@ -12,6 +12,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AvatarGroup } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ThemaIcon } from "@/icons";
+import { earliestBooking } from "../calendarModel";
 import { PersonAvatar } from "../calendarShared";
 import type { Barber } from "../types";
 import { useDaySlots, type FreeTime } from "./useDaySlots";
@@ -45,8 +46,8 @@ export function TimeChooser({ draft, branchId, anyBarber = false, onPick, bare =
   const t = useAppT();
   const { formatDate } = useLocale();
   const [day, setDay] = React.useState(() => draft.firstDay);
-  const barbers = React.useMemo<readonly Barber[]>(() => (anyBarber || !draft.barber ? draft.ctx.catalog.barbers : [draft.barber]), [anyBarber, draft.barber, draft.ctx.catalog.barbers]);
-  const slots = useDaySlots({ branchId, day, barbers, durationMin: draft.durationMin, now: draft.now });
+  const barbers = React.useMemo<readonly Barber[]>(() => (anyBarber || !draft.barber ? draft.ableBarbers : [draft.barber]), [anyBarber, draft.barber, draft.ableBarbers]);
+  const slots = useDaySlots({ branchId, day, barbers, durationMin: draft.durationMin, now: earliestBooking(draft.now), held: draft.held });
   const byId = new Map(draft.ctx.catalog.barbers.map((barber) => [barber.id, barber]));
   const faces = (time: FreeTime) =>
     anyBarber ? (
@@ -57,9 +58,11 @@ export function TimeChooser({ draft, branchId, anyBarber = false, onPick, bare =
         })}
       </AvatarGroup>
     ) : undefined;
+  // Las caras no se leen: con «cualquiera», la hora dice también con quién puede ser.
+  const spoken = (time: FreeTime) => (anyBarber ? [formatClock(time.start, draft.ctx.intl), ...time.barberIds.flatMap((id) => byId.get(id)?.name ?? [])].join(", ") : undefined);
   // La hora del hueco que se tocó siempre está, aunque la agenda aún no haya llegado.
   const times = draft.start && isSameDay(draft.start, day) && !slots.times.some((time) => time.start.getTime() === draft.start?.getTime()) && draft.barberId ? [...slots.times, { minute: minutesOfDay(draft.start), start: draft.start, barberIds: [draft.barberId] }].sort((a, b) => a.minute - b.minute) : slots.times;
-  const groups = groupTimes(times, (time) => formatClock(time.start, draft.ctx.intl), draft.start, faces, (id) => t(`schedule.${id}` as "schedule.morning"));
+  const groups = groupTimes(times, (time) => formatClock(time.start, draft.ctx.intl), draft.start, faces, (id) => t(`schedule.${id}` as "schedule.morning"), spoken);
   const pick = (minute: string) => {
     const time = times.find((item) => String(item.minute) === minute);
     if (!time) return;

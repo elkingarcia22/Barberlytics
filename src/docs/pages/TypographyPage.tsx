@@ -65,12 +65,14 @@ const RULES: DosCase[] = [
 
 const DOES = [
   "Usa `<Heading>` y `<Text>`: la escala cambia en un solo sitio.",
-  "12 px (`size=\"xs\"`) es el mínimo para algo que se lee en una pantalla.",
+  "Lo que se lee debajo de un nombre va a 13 px (`size=\"ui\"`): descripciones, notas y datos de una lista.",
+  "Deja 12 px (`size=\"xs\"`) para insignias, ejes de gráficas y celdas del calendario.",
   "Pon `tabular` en precios, horas y totales que se comparan en columna.",
   "Deja el color al `tone`: `muted` para metadatos, `secondary` para el detalle.",
 ];
 const DONTS = [
-  "No escribas `text-[19px]` en una pantalla: `npm run check` lo marca.",
+  "No escribas `text-[19px]`: `npm run check` lo marca, también dentro de un componente.",
+  "Por debajo de `text-sm` hay cuatro tamaños de marco: `text-micro` (10), `text-caption` (11), `text-label` (12) y `text-ui` (13).",
   "No uses 10 u 11 px fuera del marco: son de la barra lateral, el pie y los menús.",
   "No pases de 24 px en un título de producto: lo grande es de portada.",
   "No mezcles una tercera familia en la misma tarjeta.",

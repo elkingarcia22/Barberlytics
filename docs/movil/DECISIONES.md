@@ -91,7 +91,7 @@ abierto con un valor por defecto**. Todo se puede cambiar; nada de esto ha llega
 | --- | --- | --- |
 | `KeyboardFooter` con `KeyboardStickyView` de react-native-keyboard-controller 1.22.7 (`KeyboardProvider` en la raíz) | La referencia de Expo del SDK 58 dice «Included in Expo Go»: no hace falta *development build*. Al principio usé `useAnimatedKeyboard` (obsoleto) creyendo lo contrario | — |
 | `ModuleScreen` sirve para module-shell y page-header | En el teléfono son lo mismo: título en la cabecera, descripción y pestañas debajo | — |
-| La acción principal es el botón redondo de abajo, igual en iOS, Android y web chica; el resto va al «⋯» (22 dic 2026; antes, un botón de texto arriba) | El pulgar no llega a la cabecera y el título se cortaba (`REGLAS.md`, 3 y 4) | — |
+| Las acciones van en una fila de iconos a la derecha del título: buscar, filtros, «⋮» y la principal; el botón redondo queda solo en la agenda (30 dic 2026; antes, botón redondo y «⋯» en la cabecera) | Lo decidió el usuario: todo junto, como en el calendario, y sin gastar alto (`REGLAS.md`, 3 y 4) | — |
 | ThemaTabs pasa a la tira deslizable si un nombre no cabe en su segmento | El segmentado del sistema corta el texto («Seguimi…») | Medir en un iPhone SE |
 | Sin permiso: estado vacío con el motivo y sin acciones en la cabecera | Igual que `forbidden` en la web | — |
 | La cuenta es una hoja con la sucursal y el rol; «Ver como» se mudó ahí desde «Más» | Es lo que hace account-menu en la web; en el teléfono no cabe en un menú | Cuando haya login: «Ver como» solo en demo |
@@ -360,8 +360,6 @@ Ninguna frena el trabajo de hoy: cada una tiene una opción por defecto en su in
 - **Sin sesión no se abre nada de la barbería**, tampoco con un enlace. Las piezas sí, y la doc sigue sin pedirla.
 - **«Ver la app como» es solo para mirar**, con los roles que permite el de cada quien, igual que en la web.
 - **Entrar con otro número o crear la cuenta** se hace en la web. La entrada lo dice.
-- **Antes de conectar comentarios y búsqueda:** la cola de comentarios y los recientes de la búsqueda todavía no
-  separan por persona. Hoy el envío es simulado y la búsqueda usa datos de ejemplo.
 - **Necesita un teléfono:** el llavero, Face ID al volver y el código que el teclado propone.
 
 ## Clientes (22 dic 2026)
@@ -382,7 +380,7 @@ Ninguna frena el trabajo de hoy: cada una tiene una opción por defecto en su in
 
 ## Agenda (22 dic 2026)
 
-- **Un día y un barbero a la vez**, para los cinco roles. El barbero ve solo su columna. Semana y mes siguen en la web.
+- **Un día, con quien trabaja lado a lado** (desde el 29 dic 2026; antes, un barbero a la vez). El barbero ve solo su columna.
 - **El día se cambia con flechas y calendario**, no con la tira de días: la tira le quitaba dos citas a la vista.
 - **Las canceladas y las que no vinieron no ocupan sitio.** Se ven con el filtro «Anuladas», que sale si hay alguna.
 - **La cita dice primero lo que cuida la salud** (alergia, medicamento) y después qué toca. El pie trae esa acción.
@@ -394,10 +392,21 @@ Ninguna frena el trabajo de hoy: cada una tiene una opción por defecto en su in
 - **Un solo aviso a la vez.** El nuevo quita el anterior: su «Deshacer» ya no volvería a donde dice.
 - **El cobro es el de todos los días:** una cita, con propina, en efectivo, tarjeta o transferencia. Cupones, saldo,
   tarjetas de regalo, pagos en partes y visitas de varias citas se cobran en la web. La hoja lo dice.
-- **Los bloqueos son de una vez.** Los que se repiten se crean en la web. El barbero por comisión no bloquea.
+- **Los bloqueos** pueden ser de un rato, durar varios días o repetirse; al repetir se propone un año. De un solo día, las citas de
+  debajo se mueven antes; en los demás solo se avisa cuántas hay en los primeros 30 días. Los edita quien arregla la agenda
+  (dueño, administración y recepción). El barbero en renta quita los suyos; el de comisión no bloquea.
+- **Una hora sin equipo no se ofrece.** Si el vaporizador ya lo tiene otra cita, esa hora no sale, aunque el barbero esté libre.
+  El barbero no ve las citas de los demás: si choca, lo dice el servidor al guardar.
+- **Lo filtrado se ve en fichas** y sigue puesto al cambiar de día o de vista. En la rejilla, lo que no cumple se apaga; en la lista,
+  no sale. Semana y mes no filtran por servicio, equipo ni cliente: sus cifras son de todas las citas.
+- **Las citas enlazadas llevan el icono y «1/2» con el color de su grupo**, en la rejilla y en la lista. La cita las enseña todas con su total.
+- **Enlazar y separar están en el «⋯» de la cita**, no en su pantalla: se hace pocas veces. Se elige entre las del día, buscando
+  por cliente o barbero. Se guardan todas o ninguna, y se puede deshacer. Una cobrada no se enlaza.
+- **«Ver en el calendario»** lleva de una ausencia o un bloqueo a su día: queda solo, con las citas apagadas y una ficha para
+  quitarlo. La que espera aprobación se pinta como propuesta. Elegir otro filtro la quita.
+- **El asistente del día es una pantalla del «⋯».** Escribir la cita solo llena el alta: se revisa y se crea ahí.
 - **En la agenda se escribe por SMS**, como en la web. En Clientes, por WhatsApp.
-- **Fuera de la app, por ahora:** repetir una cita, citas enlazadas nuevas, productos, precios a mano y las sugerencias
-  de IA. A un cliente nuevo se le crea la ficha y desde ahí la cita.
+- **Fuera de la app, por ahora:** repetir una cita, productos y precios a mano. A un cliente nuevo se le crea la ficha y desde ahí la cita.
 - **Sin conexión se ve el último día cargado** y se puede llamar. Crear, cambiar y cobrar esperan a tener internet.
 - **Necesita un teléfono:** arrastrar una cita, llamar, los atajos del icono y el teclado al escribir el efectivo.
 
@@ -435,3 +444,161 @@ Ninguna frena el trabajo de hoy: cada una tiene una opción por defecto en su in
 - **Quedan en español** las demos de la doc y los widgets, que corren fuera de la app.
 - **Para revisar:** el inglés lo escribió la IA con la voz de Vaho. Falta que lo lea alguien que trabaje en inglés.
 - **Necesita un teléfono:** los avisos de permisos en inglés, que solo salen en la app instalada.
+
+## Lo que se lee, se ve y no se pierde (24 dic 2026)
+
+- **El contraste se ajusta en la app, menos el gris del texto, que sale de `buildTokens` para la app y la web.** `readable.ts`
+  mueve solo lo que no llega, y lo justo, en los diez temas y los dos modos: 4,5 el texto y 3 el borde de un campo o casilla.
+- **La marca como letra o icono es `primaryText`** (`text-primary-text`). `primary` queda para rellenos: en varios temas no se
+  leía como texto.
+- **Los bordes de los campos se ven más que en la web.** Estaban en 1,3 y un campo vacío casi no se distinguía.
+- **La clave de un cobro se guarda en el teléfono antes de enviarlo.** Si la app se cierra a la mitad, al repetirlo el
+  servidor lo reconoce. Vale 24 horas, como en el servidor, y no lleva datos del cliente ni de la venta.
+- **Una respuesta que se corta a la mitad cuenta como «sin respuesta»**, en la app y en la web.
+- **Toda pantalla empujada que se desplaza usa `ScreenScroll`** (`~/vaho/overlays`): el campo sube con el teclado y lo último
+  no queda tras la barra de Android. El pie va en su prop `footer`.
+- **Todo lo que se toca en Android responde con su onda**, también las filas y tarjetas que no pedían color.
+- **Si una pantalla falla sale `ErrorScreen`, no se cierra la app.** Los errores llegan a `reportCrash`, sin correos ni
+  cifras largas.
+- **Los errores van a Sentry** (`crashService.ts`). Sale el error, dónde pasó y el modelo del equipo; no quién usa la app, ni
+  direcciones, ni lo que hizo antes. Mientras se desarrolla no se envía nada.
+- **Para encenderlo, al compilar:** `EXPO_PUBLIC_SENTRY_DSN`. Para que el error diga archivo y línea, también `SENTRY_ORG`,
+  `SENTRY_PROJECT` y `SENTRY_AUTH_TOKEN` (este es secreto: va en EAS, nunca en el repo). Sin la primera no llega ninguno.
+- **Necesita un teléfono:** la onda en las esquinas redondeadas, el teclado sobre los paneles y la barra de tres botones.
+
+## Listas y revisión del código (24 dic 2026)
+
+- **Lo marcado sigue marcado al buscar otra cosa.** La barra cuenta y actúa sobre lo mismo, se vea o no. «Todos» suma lo que
+  se ve a lo que ya estaba marcado.
+- **El atrás de Android sale primero de la selección.** Con una hoja encima, el atrás es de la hoja.
+- **El lector dice el estado de la fila** («Bloqueado») al final. Sale solo de `StatusBadge` o `Badge`; con otra cosa en
+  `badge`, hace falta `badgeLabel`.
+- **Marcar una fila repinta solo esa.**
+- **Una fila deslizada se cierra cuando la lista la reutiliza** para otro registro (`rowId` en `SwipeRow`).
+- **`npm run lint` y `npm run check:compiler` van en `verify`** y no admiten avisos. El compilador de React se salta en
+  silencio lo que no entiende; ahora falla. Quedan doce pantallas anotadas en `scripts/check-compiler.mjs`, casi todas de
+  agenda y caja: la lista solo se acorta.
+- **No hay regla automática de accesibilidad:** `eslint-plugin-react-native-a11y` aún no admite ESLint 9. Se revisa en las pruebas.
+
+## Sin sucursal no se carga para siempre (24 dic 2026)
+
+- **Si la lista de sucursales falla, lo que depende de una sucursal lo dice** y «Intentar de nuevo» vuelve a pedirla. Toda
+  consulta de sucursal pasa por `useBranchQuery` (`src/data/branchQuery.ts`); una nueva también debe hacerlo.
+- **No se tapa la app entera.** Clientes, Más y Tu cuenta funcionan sin sucursal, y la sesión no se cierra.
+- **Un negocio sin sucursales activas también lo dice**, en vez de quedarse cargando.
+- **Vender, anotar un movimiento, cerrar la caja y devolver** no abren el formulario sin sucursal.
+- **En `Tree`, una hoja solo de lectura es texto, no un botón.** Lo apagado se atenúa una vez, no dos.
+
+## Formularios: el error se encuentra y el número no se sale (24 dic 2026)
+
+- **Si guardar falla y hay campos con error, `FormSheet` va al primero** y dice cuántos son. La pantalla solo pone el `error`
+  de cada `Field` y deja que `onSubmit` falle, como ya hacía. En uno de texto abre el teclado; en un Select, una casilla o
+  una fecha trae el campo a la vista y lleva ahí al lector.
+- **Un control nuevo que no sea de texto pone `ref={field?.targetRef}`** en lo que se toca. Sin él, el campo se trae a la vista
+  y el error se anuncia, pero en Android el lector no llega solo al control.
+- **El primero es el de más arriba en pantalla**, no el que se montó antes.
+- **Con error, el lector dice el error antes que la ayuda** en Checkbox, Switch y RadioGroup.
+- **`NumberField` entrega siempre un valor entre `min` y `max`.** Pasarse del máximo se corrige al escribir. Quedarse por debajo
+  del mínimo se corrige al salir, porque puede faltar una cifra: en «25», el «2» aún no llega a 10.
+- **Con `readOnly` o `disabled`, el lector tampoco cambia el número.**
+
+## Fidelización: los filtros de la respuesta (24 dic 2026)
+
+- **Tema, canal, etapa, ritmo y reseña de Google solo filtran Satisfacción**, como en la web. Métricas no se calcula con ellos, así
+  que allí ni se ofrecen ni se enseñan sus fichas. Siguen puestos al volver.
+- **«Quitar filtros» los quita todos**, los comunes y los de la respuesta. El de la hoja deja el periodo, que se elige fuera de ella.
+
+## «Atrás» dos veces seguidas (24 dic 2026)
+
+- **Dos toques seguidos en «Cancelar» o «Cerrar» cuentan como uno.** Antes el segundo cerraba también la pantalla de detrás. Todo
+  botón que sale llama a `goBack()` de `~/vaho/navigation`, no a `router.back()`.
+- **La pregunta de descartar sale una vez**, aunque se pida salir dos veces mientras está abierta.
+
+
+## Tiras de chips y límites de fecha (24 dic 2026)
+
+- **Una fila de chips que se desliza es `ChipRow`**, no un `ScrollView` suelto. El `ScrollView` recorta el `hitSlop`, y los
+  chips de 32 se quedaban en 32. `ChipRow` mide 44 en iOS y 48 en Android, y en pantalla ocupa lo mismo que antes.
+  La usan `FilterTiles`, `FilterChips`, las sugerencias del chat y los filtros de fidelización.
+- **Lo que va encima o debajo de la tira queda a 8 o más**: ese espacio también es de los chips.
+- **Los límites de iOS pasan por `systemRange`**, a días enteros. Con el mínimo después del máximo, Swift cierra la app, y
+  bastaba con dos horas del mismo día.
+- **En `DateRangePicker`, una fecha fuera de `minDate` y `maxDate` no le pone tope a la otra.** Se ve vacía y se elige de nuevo.
+
+
+## Fotos: recortar, subir y ver muchas (25 dic 2026)
+
+- **Más de 30 fotos van en `ImageGridList`**, que es la pantalla entera y solo monta las que se ven. `ImageGrid` queda para
+  unas pocas dentro de otra pantalla, porque las monta todas.
+- **`MediaItem` tiene `thumb`**: la foto en pequeño, de unos 400 px. Sin ella, la rejilla descarga la foto completa. La API
+  tiene que mandarla; hoy no lo hace.
+- **El recorte se mide sobre la foto de verdad.** Android carga la de pantalla reducida, así que `ImageCropValue` lleva en
+  `photo` el tamaño en el que se midió, y `cropImage` lo pasa al del archivo. El trozo nunca se sale de la foto.
+- **`FileUpload` suma a lo que hay al terminar**, no a lo que había al abrir el selector: lo quitado mientras tanto no vuelve.
+
+## La app instalable (25 dic 2026)
+
+- **No pide avisos de un servidor** (`aps-environment`): los de hoy salen del propio teléfono, y ese permiso impide instalarla con
+  una cuenta de Apple gratuita. Lo quita `app.config.js`; cuando el servidor mande avisos, se vuelve a pedir.
+
+## Agenda: ausencias de varios días y bloqueos de fuera de hora (25 dic 2026, web y app)
+
+- **Una ausencia de varios días tapa todos sus días** en la rejilla, no solo el primero, y cuenta como choque en todos.
+  `layoutEvents` recibe el día de la columna para saber qué parte le toca.
+- **Un bloqueo que cruza las horas visibles se corta**; no se corre a otra hora. La tarjeta sigue diciendo su hora completa.
+- **Un bloqueo del todo fuera amplía las horas** (`hoursWithBlocks`). Uno que las cruza no: uno de todo el día estiraría la
+  agenda a 24 horas.
+- **Las citas siguen igual.** Siempre amplían las horas, y nunca se dejan de dibujar.
+
+## Un mismo contrato para todas las piezas (25 dic 2026)
+
+- **Los nombres se unificaron de una vez, sin dejar los viejos**: `onChange` → `onValueChange`, `accessibilityLabel` y
+  `ariaLabel` → `aria-label`, `onItemClick`, `onSliceClick` y `onSegmentPress` → `onItemPress`. La app es la única que usa estas
+  piezas; tener dos nombres sería peor que cambiarlos. La web conserva los suyos.
+- **Vacío es `null`**, y solo lo entrega la pieza que se puede vaciar. Antes llegaba `undefined` de una fecha y `""` de una hora.
+- **No se añade un `ref` a cada control**: el foco ya lo lleva `Field`.
+- Las reglas están en `REGLAS.md`, punto 8.
+
+## Lo que todavía no está conectado no finge que sí (25 dic 2026)
+
+- **Clipper no se ve en una sesión de verdad**: ni la pestaña, ni la voz, ni «Preguntar a Clipper» en la búsqueda, y un enlace
+  guardado lleva al inicio. Sigue en las piezas de la doc. Se enciende en `clipperAccess.ts` cuando `AgentProvider` hable con el
+  servidor. El asistente del día se queda: usa las reglas de la agenda y no inventa nada.
+- **Los comentarios se guardan en el teléfono y la app lo dice.** El botón es «Guardar», y «Más» cuenta los que esperan. Saldrán
+  solos cuando `send` exista en `src/system/feedbackOutbox.ts`.
+- **Son de cada persona y no se borran al salir**, porque nadie más los tiene. Los adjuntos se copian a la carpeta de la app: los
+  de la carpeta temporal los borra el sistema.
+- **`POST /feedback` no sirve tal cual:** solo acepta la campaña que esté activa y peticiones desde la web.
+
+## La búsqueda busca clientes de verdad (25 dic 2026)
+
+- **Usa la misma lista que «Clientes»** (`useCustomers`): la misma caché y los mismos permisos. El barbero encuentra los suyos,
+  y sin permiso de contacto el celular ni se enseña ni se busca. Los de ejemplo quedan solo en las piezas de la doc.
+- **Se busca por nombre, celular y correo.** Lo que se lee debajo (`detail`) no: «visita» los traería a todos.
+- **Las pantallas son las que esa persona puede abrir**: sus pestañas y las de «Más», de la misma lista (`useMoreModules`).
+- **Salen cinco clientes y se dice cuántos hay** («5 de 12»): con más, se sigue escribiendo.
+- **Al abrir algo la búsqueda se cierra**, y «Atrás» desde la ficha lleva a la lista.
+- **Los recientes son de cada persona** (`vaho.search.recents.<id>`). Solo guardan el tipo y el id, así que se quedan al salir.
+- **`/buscar` pide sesión.** Antes se abría sin ella.
+- **La lupa va en la cabecera de las pestañas** (28 dic 2026), junto al avatar y para todos los roles. No en Clientes ni en Mi
+  cartera, que ya tienen su buscador. La agenda conserva «Buscar una cita» en su «⋯»: busca otra cosa.
+
+## Preparar la publicación (28 dic 2026)
+
+- **La app se llama Barberlytics**, que es el nombre que conocen las barberías. Vaho es el sistema de diseño. El identificador
+  es `com.barberlytics.app`, y no cambia después de la primera subida. El enlace interno `vaho://` sigue igual: la gente no lo ve.
+- **Compila EAS, y el número de compilación lo lleva EAS.** `preview` y `production` no salen sin la dirección del servidor y de la web.
+- **Sin Clipper no hay micrófono.** Se quita también la librería, no solo el texto: Apple rechaza una app que la trae sin explicar para qué.
+  Una prueba avisa si vuelve uno sin el otro.
+- **Sin leer todas las fotos en Android.** Lo pedía la librería de capturas, solo en Android 13: ahí la app ya no se entera de una captura.
+- **Las pantallas de prueba solo existen al desarrollar y en la doc.**
+- **La política de privacidad se abre desde «Tu cuenta».** Es la de la web, que sigue en borrador.
+- Los pasos y lo que se responde en las tiendas: `PUBLICAR.md`.
+- **La primera versión es solo para iPhone.** En iPad no se ha probado y, una vez publicado, Apple no deja quitarlo. En un iPad se instala
+  igual, en tamaño de teléfono. Las tabletas Android siguen: Google no pide quitarlas.
+
+## Listas en tarjetas · 29 dic 2026
+
+- **Un registro, una tarjeta.** En el teléfono, un bloque con líneas se leía como la tabla del escritorio. Cambia lo decidido el 22 dic.
+- **Las opciones siguen en bloque:** menús, ajustes, selectores y búsqueda.
+- **Lo que casi todos cumplen no se dice.** En Servicios y Productos la insignia sale solo en lo inactivo.

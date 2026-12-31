@@ -33,7 +33,7 @@ export function inventoryCells(t: Translate, { formatAgo }: { formatAgo: (iso: s
           <ProductGlyph imageUrl={row.imageUrl} />
           <span className="flex min-w-0 flex-col">
             <span className="truncate font-semibold text-text-primary">{row.name}</span>
-            <span className="truncate text-xs text-text-muted">
+            <span className="truncate text-ui text-text-muted">
               {row.lastMovementAt
                 ? t("inventory.lastMovement", {
                     when: formatAgo(row.lastMovementAt),
@@ -75,7 +75,7 @@ export function inventoryCells(t: Translate, { formatAgo }: { formatAgo: (iso: s
     sku: {
       head: t("products.column.sku"),
       cell: (row) => row.sku ?? muted,
-      cellClassName: "font-mono text-xs text-text-secondary",
+      cellClassName: "font-mono text-ui text-text-secondary",
     },
   };
 }

@@ -37,7 +37,7 @@ export type ProfileSection = (typeof PROFILE_SECTIONS)[keyof typeof PROFILE_SECT
  * Visitas arranca así (se vuelve a montar con cada pedido) y en todo su tiempo, para que lo pedido siempre esté.
  */
 export interface VisitsIntent {
-  subTab?: "citas" | "barberos" | "servicios" | "productos";
+  subTab?: "citas" | "barberos" | "servicios" | "productos" | "pagos";
   statuses?: readonly ("completed" | "cancelled" | "noShow" | "booked")[];
   openId?: string;
 }

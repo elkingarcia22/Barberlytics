@@ -21,6 +21,15 @@ import { RailSettingsMenu, useRailOrientation, useRailAutoHide, useRailPosition 
 | `«Editar acciones»` | `RailLayoutContext` |  | Sale solo dentro de una barra que lo provee (`DataListActionRail`). Abre `RailActionsEditor` en un drawer lateral: principal + hasta 3 a la vista; lo demás se pliega y los filtros no elegidos no salen. Se guarda en `thema.actionRail.layout.v1:<ruta>`; «Restablecer» vuelve a lo que declaró la pantalla. |
 | `useRailPopoutSide()` | `() => "top" \| "left"` |  | Hacia dónde abrir tooltips y popovers, siempre lejos de la barra. |
 
+## Cuándo usarlo
+
+- La persona cambia cómo se comporta la barra: su orientación o si se oculta.
+
+Es otra pieza si:
+
+- Son acciones sobre el contenido → `rail-overflow-menu`
+- Son los ajustes de la tabla → `table-config`
+
 ## Guías
 
 - Sí: Deja que el shell monte el menú; una pantalla solo aporta acciones.

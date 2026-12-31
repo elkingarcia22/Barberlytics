@@ -24,31 +24,33 @@ const show = () =>
   );
 
 describe("PageActions en escritorio", () => {
-  test("todas son botones a la vista, también la apagada, y la descripción sale", () => {
+  test("la principal y una secundaria a la vista; el resto en «⋮», también la apagada", async () => {
+    const user = userEvent.setup();
     show();
     expect(screen.getByRole("button", { name: "Copiar semana" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Guardar" })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Guardar" })).toBeNull();
     expect(screen.getByRole("button", { name: "Nuevo horario" })).toBeInTheDocument();
     expect(screen.getByText("Quién trabaja cada día.")).toBeInTheDocument();
     expect(document.querySelector("[data-action-fab]")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Más acciones" }));
+    expect(screen.getByRole("menuitem", { name: "Guardar" })).toHaveAttribute("aria-disabled", "true");
   });
 });
 
 describe("PageActions en el teléfono", () => {
   useCompactViewportInTests();
 
-  test("la principal es el botón redondo, el resto va en el «⋯» y lo apagado sin motivo no se ofrece", async () => {
+  test("la principal y la otra van en una fila sobre el contenido, y lo apagado sin motivo no se ofrece", async () => {
     const user = userEvent.setup();
     show();
     expect(screen.queryByText("Quién trabaja cada día.")).toBeNull();
-    expect(screen.queryByRole("button", { name: "Copiar semana" })).toBeNull();
-    const fab = await screen.findByRole("button", { name: "Nuevo horario" });
-    expect(fab.closest("[data-action-fab]")).not.toBeNull();
-    await user.click(fab);
+    const primary = await screen.findByRole("button", { name: "Nuevo horario" });
+    expect(primary.closest("[data-slot=module-shell]")).not.toBeNull();
+    expect(document.querySelector("[data-action-fab]")).toBeNull();
+    await user.click(primary);
     expect(create).toHaveBeenCalledTimes(1);
-    await user.click(await screen.findByTestId("screen-menu"));
-    expect(screen.queryByText("Guardar")).toBeNull();
-    await user.click(await screen.findByText("Copiar semana"));
+    expect(screen.queryByRole("button", { name: "Guardar" })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Copiar semana" }));
     expect(copy).toHaveBeenCalledTimes(1);
   });
 });

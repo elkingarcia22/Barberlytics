@@ -1,4 +1,3 @@
-import { Ellipsis } from "@/icons/glyphs/Ellipsis";
 import * as React from "react";
 import { ThemaIcon, type IconName } from "@/icons";
 import { cn } from "@/lib/utils";
@@ -85,23 +84,28 @@ export function ConfirmStill() {
   );
 }
 
+const DATE_TOOLS: readonly IconName[] = ["filter", "sliders", "more"];
 const PHONE_TABS: readonly IconName[] = ["home", "calendar", "sparkles", "users", "more"];
 
-/** Dónde vive el botón en pantalla chica: 1 el botón, 2 el «⋯» de la cabecera, 3 el menú de abajo. */
+/** Dónde vive el botón en pantalla chica: 1 el botón, 2 los botones junto a la fecha, 3 el menú de abajo. */
 export function FabPlaceStill() {
   return (
     <div className="relative h-[300px] w-[260px] overflow-hidden rounded-2xl border border-border/60 bg-surface" aria-hidden="true">
       <div className="flex h-12 items-center justify-between px-4">
-        <span className="font-heading text-base font-semibold text-text-primary">Clientes</span>
-        <span data-anatomy-part="2" className="flex size-9 items-center justify-center rounded-full text-text-primary">
-          <Ellipsis className="size-5" />
+        <span className="font-heading text-base font-semibold text-text-primary">Hoy, 30 dic</span>
+        <span data-anatomy-part="2" className="flex items-center gap-1 text-text-primary">
+          {DATE_TOOLS.map((icon) => (
+            <span key={icon} className="flex size-8 items-center justify-center rounded-full border border-border/60">
+              <ThemaIcon name={icon} className="size-4" />
+            </span>
+          ))}
         </span>
       </div>
       <div className="space-y-3 px-4 pt-2">
         {["w-32", "w-24", "w-28", "w-20"].map((width) => <span key={width} className={cn("block h-3 rounded-full bg-surface-subtle", width)} />)}
       </div>
       <span data-anatomy-part="1" className="absolute bottom-16 right-4 flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-rail">
-        <ThemaIcon name="userAdd" className="text-current size-6" />
+        <ThemaIcon name="calendarAdd" className="text-current size-6" />
       </span>
       <div data-anatomy-part="3" className="absolute inset-x-0 bottom-0 flex h-12 items-center justify-around border-t border-border/60 bg-surface text-text-muted">
         {PHONE_TABS.map((icon) => <ThemaIcon key={icon} name={icon} className="size-5" />)}

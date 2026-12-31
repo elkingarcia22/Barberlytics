@@ -1,5 +1,4 @@
 import { Image } from "expo-image";
-import { router } from "expo-router";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -13,6 +12,7 @@ import { Text } from "~/vaho/typography";
 import { AttachmentList } from "~/vaho/upload/AttachmentList";
 import type { FileItem } from "~/vaho/upload/fileItem";
 import { pickImages, shrinkToFit } from "~/vaho/upload/pickFiles";
+import { goBack } from "~/vaho/navigation/goBack";
 
 import type { FeedbackRequest } from "./feedbackStore";
 
@@ -26,7 +26,24 @@ const TYPE_OPTIONS = FEEDBACK_TYPES.map(({ value }) => ({ value, label: FEEDBACK
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
 
-export function FeedbackDialog({ sections = [], defaultSection, context, capture, onSubmit, minLength = 5, maxLength = 1000 }: FeedbackDialogProps) {
+const maxBytes = (file: FileItem) => (file.type.startsWith("video/") ? MAX_VIDEO_BYTES : MAX_IMAGE_BYTES);
+
+async function pickReady(room: number): Promise<FileItem[]> {
+  const picked = await pickImages({ multiple: true, limit: room, video: true });
+  return Promise.all(picked.slice(0, room).map((file) => shrinkToFit(file, MAX_IMAGE_BYTES)));
+}
+
+function announceSent(outcome: Awaited<ReturnType<FeedbackRequest["onSubmit"]>>, canSend: boolean): void {
+  if (!canSend) toast.success("Comentario guardado en este teléfono", { description: "Todavía no se puede enviar. Queda guardado hasta entonces." });
+  else if (outcome === "queued") toast.success("Comentario guardado", { description: "Sin conexión: se envía al volver el internet." });
+  else toast.success(FEEDBACK_TEXT.successTitle, { description: FEEDBACK_TEXT.successDescription });
+}
+
+const NOT_SAVED = "No se pudo guardar. Tu comentario sigue aquí; inténtalo de nuevo.";
+/** Guardar falla con un texto del sistema, en inglés: solo se enseña el del servidor. */
+const reasonOf = (cause: unknown, canSend: boolean) => (!canSend ? NOT_SAVED : cause instanceof Error && cause.message ? cause.message : FEEDBACK_TEXT.genericError);
+
+export function FeedbackDialog({ sections = [], defaultSection, context, capture, canSend = true, onSubmit, minLength = 5, maxLength = 1000 }: FeedbackDialogProps) {
   const [type, setType] = React.useState<FeedbackType>("improvement");
   const [section, setSection] = React.useState(defaultSection ?? sections[0]?.value ?? "");
   const [comment, setComment] = React.useState("");
@@ -42,20 +59,16 @@ export function FeedbackDialog({ sections = [], defaultSection, context, capture
 
   // Se cierra cuando la hoja ya sabe que no hay nada que perder; si no, preguntaría si descartar.
   React.useEffect(() => {
-    if (status === "sent") router.back();
+    if (status === "sent") goBack();
   }, [status]);
 
   const addFiles = async () => {
     setFileError("");
-    try {
-      const picked = await pickImages({ multiple: true, limit: room, video: true });
-      const ready = await Promise.all(picked.slice(0, room).map((file) => shrinkToFit(file, MAX_IMAGE_BYTES)));
-      const tooBig = ready.find((file) => file.size > (file.type.startsWith("video/") ? MAX_VIDEO_BYTES : MAX_IMAGE_BYTES));
-      if (tooBig) setFileError(`${tooBig.name} pesa demasiado. Elige uno más corto.`);
-      else setFiles((current) => [...current, ...ready]);
-    } catch {
-      setFileError("No se pudo abrir el archivo. Inténtalo de nuevo.");
-    }
+    const ready = await pickReady(room).catch(() => null);
+    if (!ready) return setFileError("No se pudo abrir el archivo. Inténtalo de nuevo.");
+    const tooBig = ready.find((file) => file.size > maxBytes(file));
+    if (tooBig) setFileError(`${tooBig.name} pesa demasiado. Elige uno más corto.`);
+    else setFiles((current) => [...current, ...ready]);
   };
 
   const submit = async () => {
@@ -65,21 +78,22 @@ export function FeedbackDialog({ sections = [], defaultSection, context, capture
     }
     setError("");
     setStatus("sending");
+    const attachments = shot ? [shot, ...files] : files;
+    const withPage = includePage && Boolean(context);
     try {
-      const outcome = await onSubmit({ type, section, comment: trimmed, attachments: shot ? [shot, ...files] : files, includePage: includePage && Boolean(context), canContact });
-      if (outcome === "queued") toast.success("Comentario guardado", { description: "Sin conexión: se envía al volver el internet." });
-      else toast.success(FEEDBACK_TEXT.successTitle, { description: FEEDBACK_TEXT.successDescription });
+      const outcome = await onSubmit({ type, section, comment: trimmed, attachments, includePage: withPage, canContact });
+      announceSent(outcome, canSend);
       setStatus("sent");
     } catch (cause) {
       setStatus("idle");
-      setError(cause instanceof Error && cause.message ? cause.message : FEEDBACK_TEXT.genericError);
+      setError(reasonOf(cause, canSend));
       throw cause;
     }
   };
 
   return (
-    <FormSheet title="Contar algo" description={FEEDBACK_TEXT.description} submitLabel="Enviar" onSubmit={submit} pending={status === "sending"} dirty={status === "idle" && (Boolean(trimmed) || files.length > 0)}>
-      <SegmentedControl options={TYPE_OPTIONS} value={type} onChange={(next) => setType(next as FeedbackType)} accessibilityLabel="Tipo de comentario" disabled={status !== "idle"} />
+    <FormSheet title="Contar algo" description={FEEDBACK_TEXT.description} submitLabel={canSend ? "Enviar" : "Guardar"} onSubmit={submit} pending={status === "sending"} dirty={status === "idle" && (Boolean(trimmed) || files.length > 0)}>
+      <SegmentedControl options={TYPE_OPTIONS} value={type} onValueChange={(next) => setType(next as FeedbackType)} aria-label="Tipo de comentario" disabled={status !== "idle"} />
       {sections.length > 1 ? (
         <Field label="Sobre qué">
           <Select options={sections} value={section} onValueChange={setSection} inSheet />
@@ -123,7 +137,7 @@ export function FeedbackDialog({ sections = [], defaultSection, context, capture
           </Text>
         ) : null}
       </View>
-      <SettingsBlock title="Al enviar" footer="Lo lee el equipo de producto.">
+      <SettingsBlock title={canSend ? "Al enviar" : "Al guardar"} footer={canSend ? "Lo lee el equipo de producto." : "Se guarda en este teléfono. El equipo de producto lo leerá cuando se pueda enviar."}>
         {context ? <SettingsSwitch label="Decir dónde estabas" hint={context} checked={includePage} onCheckedChange={setIncludePage} /> : null}
         <SettingsSwitch label="Pueden escribirme sobre esto" checked={canContact} onCheckedChange={setCanContact} />
       </SettingsBlock>

@@ -22,7 +22,13 @@ function read(): boolean {
 }
 
 let autoHide = read();
-const listeners = new Set<(value: boolean) => void>();
+const listeners = new Set<() => void>();
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+};
 
 export function setRailAutoHide(value: boolean): void {
   if (value === autoHide) return;
@@ -32,21 +38,11 @@ export function setRailAutoHide(value: boolean): void {
   } catch {
     // Storage blocked — the session still works, just without persistence.
   }
-  listeners.forEach((listener) => listener(value));
+  listeners.forEach((listener) => listener());
 }
 
 /** The shared preference, and the setter every rail's toggle calls. */
 export function useRailAutoHide(): readonly [boolean, (value: boolean) => void] {
-  const [value, setValue] = React.useState(autoHide);
-
-  React.useEffect(() => {
-    listeners.add(setValue);
-    // A rail mounting after another one changed it must not show a stale value.
-    setValue(autoHide);
-    return () => {
-      listeners.delete(setValue);
-    };
-  }, []);
-
+  const value = React.useSyncExternalStore(subscribe, () => autoHide, () => autoHide);
   return [value, setRailAutoHide];
 }

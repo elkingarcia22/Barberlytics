@@ -9,6 +9,9 @@
  * descuento sobre el total se reparte entre todas sin preguntar a cuál toca.
  */
 
+/** En un servicio o producto, «no lleva impuesto» (ni el de la sucursal). `null` es «el de la sucursal». */
+export const NO_TAX_GROUP = "none";
+
 export interface TaxedLine {
   amount: number;
   percent: number;

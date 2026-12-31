@@ -85,7 +85,7 @@ export function LedgerDrawer({ open, onOpenChange, branchId, from, to, formatMon
                     )}
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-text-primary">{entry.concept || t("transactions.counterSale")}</p>
-                      <p className="text-xs text-text-muted">
+                      <p className="text-ui text-text-muted">
                         {/* En el teléfono el tipo va escrito: como insignia, cada nombre empezaba en un sitio distinto. */}
                         {compact && `${t(LEDGER_KIND_KEYS[entry.kind])} · `}
                         {formatDate(new Date(entry.at), WHEN)} · {methodLabel(entry.method)}

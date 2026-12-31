@@ -23,6 +23,15 @@ import { FeedbackCampaign, type FeedbackCampaignConfig } from "@/components/feed
 | `dialogLabels` | `Partial<FeedbackDialogLabels>` |  | Textos del diálogo que quieras cambiar. |
 | `tourLabels` | `Partial<GuidedTourLabels>` |  | Textos del recorrido que quieras cambiar. |
 
+## Cuándo usarlo
+
+- Se lanzó algo nuevo y se pide opinión a todo el equipo.
+
+Es otra pieza si:
+
+- Solo se explica cómo funciona → `guided-tour`
+- Basta con el formulario → `feedback-dialog`
+
 ## Guías
 
 - Sí: Cambia el `id` al lanzar otra cosa: así todos ven el nuevo recorrido.

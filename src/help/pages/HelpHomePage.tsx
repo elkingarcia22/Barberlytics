@@ -86,7 +86,7 @@ function StepRow({ position, article }: { position: number; article: HelpArticle
     <li>
       <Link
         to={helpPath(article.id)}
-        className="group flex items-start gap-4 rounded-2xl border border-border/60 bg-surface p-4 shadow-card transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+        className="group flex items-start gap-4 rounded-2xl border border-border/60 bg-surface p-4 shadow-card transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
       >
         <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">{position}</span>
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">

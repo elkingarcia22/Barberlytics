@@ -12,6 +12,13 @@ import type { PaymentMethod, PaymentPart } from "../types";
 export type PayMode = "cash" | "card" | "link" | "transfer" | "gift" | "mixed" | "parts";
 export type LineMethod = "cash" | "card" | "link" | "transfer" | "gift";
 
+/** Un enlace de pago creado: por cuánto es y a dónde lleva. */
+export interface PayLinkRef {
+  token: string;
+  url: string;
+  amount: number;
+}
+
 export interface PayLine {
   method: LineMethod;
   amount: number;
@@ -19,6 +26,10 @@ export interface PayLine {
   deviceId?: string;
   /** Con link: ya se le mandó. */
   sent?: boolean;
+  /** Con link: el que se compartió. */
+  link?: PayLinkRef;
+  /** Con link: la pasarela confirmó que ya pagó. */
+  paid?: boolean;
 }
 
 export const cents = (value: number): number => Math.round(value * 100) / 100;

@@ -2,6 +2,7 @@ import { createApiClient, type ApiAuthBridge } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/errors";
 
 import { API_URL } from "./apiUrl";
+import { attemptStore } from "./attemptStore";
 
 /** Lo que la sesión le presta al cliente. `SessionProvider` lo rellena; sin sesión, las peticiones salen sin token. */
 export const apiAuth: ApiAuthBridge = { getToken: () => null };
@@ -11,6 +12,7 @@ const notConfigured: typeof fetch = () => Promise.reject(new ApiError({ status: 
 /** El cliente de toda la app: el mismo de la web, con la dirección de la app. */
 export const api = createApiClient({
   baseUrl: API_URL ?? "",
+  attemptStore,
   fetchImpl: API_URL ? undefined : notConfigured,
   auth: {
     getToken: () => apiAuth.getToken(),

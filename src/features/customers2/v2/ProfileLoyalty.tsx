@@ -1,67 +1,31 @@
 import * as React from "react";
-import { CirclePause } from "@/icons/glyphs/CirclePause";
 import { Copy } from "@/icons/glyphs/Copy";
 import { CreditCard } from "@/icons/glyphs/CreditCard";
 import { Gift } from "@/icons/glyphs/Gift";
-import { Hourglass } from "@/icons/glyphs/Hourglass";
-import { Lightbulb } from "@/icons/glyphs/Lightbulb";
-import { MessageCircle } from "@/icons/glyphs/MessageCircle";
 import { Package } from "@/icons/glyphs/Package";
-import { Phone } from "@/icons/glyphs/Phone";
 import { Wallet } from "@/icons/glyphs/Wallet";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { cn } from "@/lib/utils";
-import { describeError } from "@/lib/api";
-import { ListItem, ListItemGroup } from "@/components/data-display";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { LoadingRegion, SkeletonList } from "@/components/feedback";
-import { MESSAGE_KIND_KEYS } from "@/features/calendar/messages";
-import { CustomerGuestsTab } from "@/features/customers/CustomerHistoryTabs";
+import { CustomerGuestsTab } from "@/features/customers/CustomerGuests";
+import { useCustomerPermissions } from "@/features/customers/customerAccess";
 import { GiftSent } from "@/features/customers/CustomerRelationship";
-import { branchName } from "@/features/customers/customersUtils";
-import { useCustomerRelationship, type CustomerRelationship } from "@/features/customers/relationship";
+import { useCustomerMessages, useCustomerRelationship, type CustomerRelationship } from "@/features/customers/relationship";
 import type { CustomerDetail } from "@/features/customers/types";
-import { FOLLOW_UP_ACTION_KEYS, OUTCOME_KEYS, PAUSE_DAYS, pauseUntil } from "../followUpModel";
-import type { ClientFollowUp } from "../followUpTypes";
-import type { BookVisit } from "../types";
-import { followUpCasesOf, type CaseVisit } from "@/features/customers/engine";
-import { useClientFollowUpQuery, useClientTouchesQuery, usePauseFollowUp } from "../queries";
+import { useClientFollowUpQuery, useClientTouchesQuery } from "../queries";
 import { useClientSatisfaction } from "../satisfaction/useClientSatisfaction";
 import { touchLogOf } from "../touches";
 import type { ProfileV2TabProps } from "./ProfileV2Tabs";
-import { EmptyLine, FieldAction } from "./profileActions";
 import { LoyaltyRatings, LoyaltyTouches } from "./ProfileLoyaltyFeedback";
-import { ProfileBlockFrame, ProfileTabbedCard } from "./ProfileTabbedCard";
+import { ProfileContactLog } from "./ProfileContactLog";
+import { ProfileTabbedCard } from "./ProfileTabbedCard";
 import { PROFILE_SECTIONS } from "./profileActionsModel";
-import { useProfileActions } from "./profileActionsModel";
 import { InfoCard, InfoCardSkeleton } from "@/components/layout";
 
 const DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
-const DAY_TIME: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" };
-const UNTIL: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long" };
-
-const ACTION_KEYS = FOLLOW_UP_ACTION_KEYS;
-
-/**
- * Lo que le ha funcionado a este cliente: de sus seguimientos ya cerrados con acción, con cuál volvió y con cuál no
- * (reunión con Gilbert: «a este cliente no le funcionan las promociones»). `null` si aún no hay de dónde decirlo.
- */
-function useWhatWorkedLine(contacts: ClientFollowUp["contacts"], visits: readonly BookVisit[], now: Date): string | null {
-  const t = useAppT();
-  const { formatNumber } = useLocale();
-  const cases = followUpCasesOf(contacts, visits as readonly CaseVisit[], now).filter((item) => item.action !== null && item.status !== "waiting");
-  if (cases.length === 0) return null;
-  const actions = [...new Set(cases.map((item) => item.action as NonNullable<(typeof cases)[number]["action"]>))];
-  const parts = actions.map((action) => {
-    const own = cases.filter((item) => item.action === action);
-    return t("book.works.clientItem", { action: t(ACTION_KEYS[action]), returned: formatNumber(own.filter((item) => item.status === "returned").length), closed: formatNumber(own.length) });
-  });
-  return t("book.works.client", { list: parts.join(" · ") });
-}
-
 
 /**
  * «Fidelidad», con el lenguaje del resumen y de Visitas: a la izquierda lo que tiene a su favor (membresía, paquetes,
@@ -73,6 +37,7 @@ export function ProfileLoyalty({ detail, customer, showMoney, showContact, forma
   const t = useAppT();
   const relationship = useCustomerRelationship(detail.item.id);
   const followUp = useClientFollowUpQuery(detail.item.id);
+  const messages = useCustomerMessages(detail.item.id);
   const data = relationship.data;
   // Cuántos hay en cada pestaña de «Lo que ha vivido con la barbería», como en las de Visitas.
   const satisfaction = useClientSatisfaction(detail.item.id);
@@ -81,9 +46,9 @@ export function ProfileLoyalty({ detail, customer, showMoney, showContact, forma
     () => ({
       ratings: satisfaction.items.length,
       touches: touches.data ? touchLogOf(detail.visits, touches.data.touches, now).rows.filter((row) => row.touch.kind !== "followUp").length : 0,
-      messages: (data?.messages.length ?? 0) + (followUp.data?.contacts.length ?? 0),
+      messages: (messages.data?.items.length ?? 0) + (followUp.data?.contacts.length ?? 0),
     }),
-    [satisfaction.items, touches.data, detail.visits, now, data, followUp.data],
+    [satisfaction.items, touches.data, detail.visits, now, messages.data, followUp.data],
   );
   return (
     <div className="flex flex-col gap-stack" data-testid="profile-v2-relationship">
@@ -94,7 +59,7 @@ export function ProfileLoyalty({ detail, customer, showMoney, showContact, forma
             counts={counts}
             ratings={<LoyaltyRatings clientId={detail.item.id} embedded />}
             touches={<LoyaltyTouches clientId={detail.item.id} visits={detail.visits} now={now} embedded />}
-            messages={data ? <ContactTimeline clientId={detail.item.id} data={data} followUp={followUp.data} pending={followUp.isPending} visits={detail.visits} now={now} embedded /> : <LoadingRegion><SkeletonList rows={5} /></LoadingRegion>}
+            messages={<ProfileContactLog clientId={detail.item.id} messages={messages} followUp={followUp} waitlist={data?.waitlist ?? []} visits={detail.visits} now={now} />}
           />
         </div>
         <aside className="flex min-w-0 flex-col gap-stack">
@@ -192,12 +157,12 @@ function LoyaltyWallet({ customerId, data, showMoney, showContact, formatMoney }
             {gifts.map((card) => (
               <WalletRow key={card.code} icon={<Gift />} title={t("customers.rel.giftFor", { name: card.recipientName })} detail={<GiftSent customerId={customerId} code={card.code} sent={card.sent ?? null} canResend={card.balance > 0} />}>
                 <span className="text-sm font-semibold tabular-nums text-text-primary">{formatMoney(card.balance)}</span>
-                <span className="text-xs text-text-muted">{t("book.v2.loyalty.giftOf", { initial: formatMoney(card.initial) })}</span>
+                <span className="text-ui text-text-muted">{t("book.v2.loyalty.giftOf", { initial: formatMoney(card.initial) })}</span>
               </WalletRow>
             ))}
             {cards.map((card) => (
               <WalletRow key={card.id} icon={<CreditCard />} title={`${card.brand} ·· ${card.last4}`} detail={t("book.v2.loyalty.cardSaved")}>
-                <span className="text-xs text-text-muted">{t("book.v2.loyalty.cardExpires", { date: `${String(card.expMonth).padStart(2, "0")}/${String(card.expYear).slice(-2)}` })}</span>
+                <span className="text-ui text-text-muted">{t("book.v2.loyalty.cardExpires", { date: `${String(card.expMonth).padStart(2, "0")}/${String(card.expYear).slice(-2)}` })}</span>
               </WalletRow>
             ))}
           </ul>
@@ -217,7 +182,7 @@ function WalletRow({ icon, title, detail, children }: { icon: React.ReactNode; t
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="truncate text-sm font-medium text-text-primary">{title}</span>
-        {detail && <span className="text-xs text-text-muted">{detail}</span>}
+        {detail && <span className="text-ui text-text-muted">{detail}</span>}
       </span>
       <span className="flex shrink-0 flex-col items-end gap-1">{children}</span>
     </li>
@@ -227,6 +192,7 @@ function WalletRow({ icon, title, detail, children }: { icon: React.ReactNode; t
 /** Su código para invitar (con copiar), a cuántos trajo y quién lo trajo; debajo, quién viene con él. */
 function ReferralsAndGuests({ customer }: { customer: CustomerDetail }) {
   const t = useAppT();
+  const perms = useCustomerPermissions();
   const referral = customer.referral;
   const copy = async () => {
     if (!referral) return;
@@ -261,10 +227,12 @@ function ReferralsAndGuests({ customer }: { customer: CustomerDetail }) {
             <PeopleRow label={t("customers.referral.referredBy")}>{referral.referredBy?.name ?? t("book.v2.loyalty.nobody")}</PeopleRow>
           </dl>
         )}
-        <section aria-label={t("book.loyalty.guests")} className="flex flex-col gap-3">
-          <h4 className="font-body text-sm font-semibold text-text-primary">{t("book.loyalty.guests")}</h4>
-          <CustomerGuestsTab customer={customer} />
-        </section>
+        {perms.canSeeGuests && (
+          <section aria-label={t("book.loyalty.guests")} className="flex flex-col gap-3">
+            <h4 className="font-body text-sm font-semibold text-text-primary">{t("book.loyalty.guests")}</h4>
+            <CustomerGuestsTab customer={customer} />
+          </section>
+        )}
       </div>
     </InfoCard>
   );
@@ -277,119 +245,8 @@ function PeopleRow({ label, detail, children }: { label: string; detail?: string
       <dt className="shrink-0 text-sm text-text-muted">{label}</dt>
       <dd className="min-w-0 text-right">
         <span className="block text-sm font-medium text-text-primary">{children}</span>
-        {detail && <span className="block text-xs text-text-muted">{detail}</span>}
+        {detail && <span className="block text-ui text-text-muted">{detail}</span>}
       </dd>
     </div>
-  );
-}
-
-type TimelineItem = { id: string; at: string; kind: "message" | "call" | "followUp"; title: string; detail: string; failed: boolean };
-
-/**
- * «Lo que se le escribió», en una sola línea del más nuevo al más viejo: los avisos de sus citas y el seguimiento
- * (mensajes y llamadas, con quién lo hizo). Arriba, si hay una llamada pendiente o está pausado, y «Pausar un mes».
- * Al final, los huecos que está esperando (sus calificaciones tienen su tarjeta).
- */
-function ContactTimeline({ clientId, data, followUp, pending, visits, now, embedded = false }: { clientId: string; data: CustomerRelationship; followUp: ClientFollowUp | undefined; pending: boolean; visits: readonly BookVisit[]; now: Date; embedded?: boolean }) {
-  const t = useAppT();
-  const act = useProfileActions();
-  const { formatDate } = useLocale();
-  const pause = usePauseFollowUp();
-  const open = followUp?.case ?? null;
-  const pausedUntil = open?.pausedUntil ?? null;
-  const items: TimelineItem[] = [
-    ...data.messages.map((message) => ({
-      id: message.id,
-      at: message.at,
-      kind: "message" as const,
-      title: t(MESSAGE_KIND_KEYS[message.kind]),
-      detail: [message.channel === "sms" ? "SMS" : "WhatsApp", t(message.status === "failed" ? "calendar.messages.status.failed" : message.simulated ? "calendar.messages.status.simulated" : "calendar.messages.status.sent"), message.by].filter(Boolean).join(" · "),
-      failed: message.status === "failed",
-    })),
-    ...(followUp?.contacts ?? []).map((contact) => ({
-      id: contact.id,
-      at: contact.at,
-      kind: contact.channel === "call" ? ("call" as const) : ("followUp" as const),
-      title: [t("book.v2.loyalty.followUp"), t(OUTCOME_KEYS[contact.outcome]), contact.action ? t(ACTION_KEYS[contact.action]) : null, contact.auto ? t("book.fu.plays.auto") : null].filter(Boolean).join(" · "),
-      detail: [contact.by, contact.body].filter(Boolean).join(" · "),
-      failed: false,
-    })),
-  ].sort((a, b) => b.at.localeCompare(a.at));
-  const worked = useWhatWorkedLine(followUp?.contacts ?? [], visits, now);
-  const setPause = (until: string | null) =>
-    pause.mutate(
-      { clientId, pausedUntil: until },
-      {
-        onSuccess: () => toast.success(until ? t("book.fu.pause.done") : t("book.fu.pause.resumed")),
-        onError: (error) => toast.error(describeError(error).title, { description: describeError(error).description }),
-      }
-    );
-
-  return (
-    <ProfileBlockFrame
-      embedded={embedded}
-      title={t("book.v2.loyalty.timelineTitle")}
-      description={t("book.v2.loyalty.timelineHint")}
-      actions={
-        pausedUntil ? (
-          <Button size="sm" variant="outline" disabled={pause.isPending} onClick={() => setPause(null)}>
-            {t("book.fu.pause.resume")}
-          </Button>
-        ) : (
-          <Button size="sm" variant="ghost" disabled={pause.isPending} onClick={() => setPause(pauseUntil(PAUSE_DAYS.month))}>
-            <CirclePause /> {t("book.fu.pause.month")}
-          </Button>
-        )
-      }
-    >
-      <div className="flex flex-col gap-4" data-testid="book-follow-up">
-        {open?.status === "calling" && <p className="text-sm font-medium text-status-warning">{t("book.profile.calling")}</p>}
-        {pausedUntil && <p className="text-sm text-text-secondary">{t("book.profile.pausedUntil", { date: formatDate(new Date(pausedUntil), UNTIL) })}</p>}
-        {worked && (
-          <p className="flex items-start gap-2 text-sm text-text-secondary" data-testid="profile-what-worked">
-            <Lightbulb className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden /> {worked}
-          </p>
-        )}
-        {pending ? (
-          <LoadingRegion>
-            <SkeletonList rows={3} />
-          </LoadingRegion>
-        ) : items.length === 0 ? (
-          <EmptyLine text={t("book.v2.loyalty.timelineEmpty")} action={<FieldAction kind="add" label={t("book.act.write")} onClick={act.write} testId="profile-messages-write" />} />
-        ) : (
-          <ListItemGroup className="max-h-[28rem] overflow-y-auto overscroll-contain" data-testid="customer-messages">
-            {items.map((item) => (
-              <ListItem
-                key={item.id}
-                leading={
-                  <span aria-hidden className={cn("flex size-8 items-center justify-center rounded-full [&>svg]:size-4", item.failed ? "bg-status-negative/10 text-status-negative" : item.kind === "message" ? "bg-surface-subtle text-text-secondary" : "bg-primary/15 text-primary")}>
-                    {item.kind === "call" ? <Phone /> : <MessageCircle />}
-                  </span>
-                }
-                title={item.title}
-                description={item.detail}
-                meta={<span className={item.failed ? "text-status-negative" : undefined}>{formatDate(new Date(item.at), DAY_TIME)}</span>}
-              />
-            ))}
-          </ListItemGroup>
-        )}
-        {data.waitlist.length > 0 && (
-          <section aria-label={t("customers.rel.waitlist")} className="flex flex-col gap-2 border-t border-border/60 pt-4" data-testid="customer-waitlist">
-            <h4 className="font-body text-sm font-semibold text-text-primary">{t("customers.rel.waitlist")}</h4>
-            <ListItemGroup>
-              {data.waitlist.map((entry) => (
-                <ListItem
-                  key={entry.id}
-                  size="sm"
-                  leading={<Hourglass className="size-4 text-text-muted" aria-hidden />}
-                  title={`${entry.service} · ${entry.barber ?? t("customers.noPreference")}`}
-                  description={`${branchName(entry.branchId)} · ${entry.slots.map((slot) => `${formatDate(new Date(`${slot.date}T12:00:00`), DAY)} ${slot.time}`).join(", ")}`}
-                />
-              ))}
-            </ListItemGroup>
-          </section>
-        )}
-      </div>
-    </ProfileBlockFrame>
   );
 }

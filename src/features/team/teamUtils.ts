@@ -1,25 +1,32 @@
 import { addDays, format, startOfWeek } from "date-fns";
 import type { Locale } from "date-fns";
-import { useShellConfig } from "@/components/app-shell";
-import { BRANCHES, DEFAULT_BRANCH_ID } from "@/features/branches";
+import { BRANCHES, useActiveBranchId } from "@/features/branches";
 import { workedMinutes } from "./shiftRanges";
-import type { ServiceOverride, TeamMember, WeekSchedule } from "./types";
+import type { ServiceOverride, SkillOption, TeamMember, WeekSchedule } from "./types";
 
 /** Las ayudas sin JSX del módulo de equipo. */
 export function useBranchId(): string {
-  const { activeCompanyId } = useShellConfig();
-  return activeCompanyId ?? DEFAULT_BRANCH_ID;
+  return useActiveBranchId();
 }
 
 export const branchName = (id: string): string => BRANCHES.find((branch) => branch.id === id)?.name ?? id;
+
+/** Una habilidad en el idioma de quien mira; si no está en la lista, como se escribió. */
+export const skillLabel = (name: string, options: readonly SkillOption[] | undefined, locale: string): string =>
+  locale === "en" ? (options?.find((skill) => skill.name === name)?.nameEn ?? name) : name;
 
 export const WEEKDAYS: readonly string[] = ["0", "1", "2", "3", "4", "5", "6"];
 
 /** Los barberos que atienden en la sucursal, en el orden guardado (los nuevos, al final). */
 export function orderedBarbers(members: readonly TeamMember[], branchId: string, order: readonly string[]): TeamMember[] {
   const pool = members.filter((member) => (member.role === "barbero-comision" || member.role === "barbero-renta" || member.isAlsoBarber) && member.status !== "inactive" && member.branchIds.includes(branchId));
+  return rankedBy(pool, order);
+}
+
+/** Lo mismo, en otro orden: primero lo que está en `order` y al final lo que no. */
+export function rankedBy<T extends { id: string }>(items: readonly T[], order: readonly string[]): T[] {
   const rank = new Map(order.map((id, index) => [id, index]));
-  return [...pool].sort((a, b) => (rank.get(a.id) ?? Number.MAX_SAFE_INTEGER) - (rank.get(b.id) ?? Number.MAX_SAFE_INTEGER));
+  return [...items].sort((a, b) => (rank.get(a.id) ?? Number.MAX_SAFE_INTEGER) - (rank.get(b.id) ?? Number.MAX_SAFE_INTEGER));
 }
 
 /** Los siete días en orden lunes → domingo, con su clave («1»…«0»). */

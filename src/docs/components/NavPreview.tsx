@@ -1,6 +1,7 @@
 import { createPortal } from "react-dom";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 import { useLocalizer } from "@/i18n";
+import { PLATFORM_LABEL, platformOf } from "../componentFilter";
 import { routeFromNavId } from "../docsNavigation";
 import { useNavHover } from "../hooks/useNavHover";
 import { LivePreview } from "../pages/dos/LivePreview";
@@ -62,6 +63,7 @@ export function NavPreview() {
           <p className="truncate text-xs text-text-muted">
             <span className="font-semibold text-text-primary">{entry.name}</span>
             {group && ` · ${tr(group.label)}`}
+            {` · ${tr(PLATFORM_LABEL[platformOf(entry.id)])}`}
           </p>
           <p className="mt-1 line-clamp-3 text-sm leading-snug text-text-secondary">{tr(entry.description)}</p>
         </div>

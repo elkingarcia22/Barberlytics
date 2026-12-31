@@ -42,7 +42,7 @@ interface PickerFieldProps {
 /** El nombre del campo, encima de lo elegido. */
 function Eyebrow({ text }: { text: string }) {
   return (
-    <Text as="span" size="xs" tone="muted" className="truncate">
+    <Text as="span" size="ui" tone="muted" className="truncate">
       {text}
     </Text>
   );
@@ -90,7 +90,7 @@ export function PickerField({ labelledBy, imageUrl, icon, round = false, value, 
               {value}
             </Text>
             {detail && (
-              <Text as="span" size="xs" tone="muted" tabular className="truncate">
+              <Text as="span" size="ui" tone="muted" tabular className="truncate">
                 {detail}
               </Text>
             )}
@@ -232,7 +232,7 @@ function InlinePanel({ title, description, heading, footer, onClose, onShown, ch
             {title}
           </Text>
           {description && (
-            <Text as="span" size="xs" tone="muted">
+            <Text as="span" size="ui" tone="muted">
               {description}
             </Text>
           )}

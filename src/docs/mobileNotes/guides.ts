@@ -35,12 +35,12 @@ export const GUIDE_NOTES: Readonly<Record<string, PageMobileNotes>> = {
     ],
   },
   botones: {
-    lead: "El principal baja a la zona del pulgar; arriba solo quedan el título y el «⋯».",
+    lead: "En la cabecera solo queda el título; las acciones van juntas, dentro de la pantalla.",
     items: [
       { id: "principal", title: "El principal", web: "Al final de la fila, con 32 px de alto.", app: "En el pie, a lo ancho y con 44. Con el teclado abierto, sube con él.", piece: "keyboard-footer", webPiece: "action-footer" },
-      { id: "cabecera", title: "Acciones de la pantalla", web: "Varias en la cabecera.", app: "Todas en el «⋯», que abre una hoja por grupos: ver, hacer y ajustes. Igual en la web chica.", piece: "page-header", scene: "tipos.actions" },
+      { id: "cabecera", title: "Acciones de la pantalla", web: "Varias en la cabecera.", app: "En iconos, a la derecha: buscar, filtros, «⋮» con las demás y la principal. Igual en la web chica.", piece: "page-header", scene: "tipos.actions" },
       { id: "fila", title: "Editar desde la lista", web: "El lápiz de cada fila.", app: "Tocar la fila abre lo suyo para cambiarlo. A la derecha queda solo lo que no se adivina, como borrar. Igual en la web chica.", piece: "list-item", scene: "tipos.clickable" },
-      { id: "crear", title: "Crear", web: "«Nueva cita» arriba a la derecha.", app: "Un botón redondo abajo a la derecha, igual en iPhone, en Android y en la web chica.", piece: "action-fab", scene: "tipos.primary" },
+      { id: "crear", title: "Crear", web: "«Nueva cita» arriba a la derecha.", app: "En su icono, con color, al final de la fila. En la agenda, un botón redondo abajo a la derecha.", piece: "compact-actions-row", scene: "tipos.screen" },
       { id: "cargando", title: "Mientras guarda", web: "El botón gira y no responde.", app: "Igual, con su texto: «Cobrando…». El resultado vibra; el botón, no.", piece: "button", scene: "estados.loading" },
       { id: "ia", title: "El botón de IA", web: "Con destello y degradado.", app: "El mismo, con 44 de alto.", piece: "ai-button", scene: "tipos.primary" },
     ],
@@ -52,7 +52,7 @@ export const GUIDE_NOTES: Readonly<Record<string, PageMobileNotes>> = {
       { id: "cajon", title: "Cajón", web: "A la derecha. Bajo 1024 px, hoja si se llena y pantalla con «Volver» si solo se mira.", app: "Un formulario es una hoja completa. Un detalle es una pantalla con «Atrás».", piece: "detail-drawer", scene: "casos.single" },
       { id: "confirmar", title: "Confirmar", web: "Diálogo con el verbo en el botón.", app: "La alerta del sistema, con el mismo verbo. Si algo se borra, vibra «aviso».", piece: "confirm-dialog", scene: "casos.destructive" },
       { id: "menu", title: "Menú", web: "Se abre pegado a su botón. Bajo 1024 px, hoja de acciones.", app: "Menú del sistema en iPhone; hoja de acciones en Android.", piece: "action-sheet", webPiece: "dropdown-menu" },
-      { id: "sin-guardar", title: "Cambios sin guardar", web: "Pregunta al cerrar.", app: "También pregunta si tiras de la hoja: «¿Descartar los cambios?».", piece: "form-drawer" },
+      { id: "sin-guardar", title: "Cambios sin guardar", web: "Pregunta al cerrar.", app: "También pregunta si tiras de la hoja: «¿Descartar los cambios?». Dos toques seguidos en «Cancelar» cuentan como uno.", piece: "form-drawer" },
       { id: "segundo-paso", title: "Un segundo paso", web: "Una página dentro del mismo cajón. Bajo 1024 px, otra ventana reemplaza a la primera, con «Volver».", app: "Nunca una hoja sobre otra: el paso nuevo ocupa su sitio, con «Atrás». Solo la alerta y la hoja de acciones salen encima.", piece: "panel-subpage", scene: "tipos.flow" },
       { id: "cancelar", title: "Dónde va «Cancelar»", web: "En el pie. Bajo 1024 px, arriba a la derecha: la izquierda es de «Volver».", app: "Arriba a la izquierda, como en el resto del teléfono.", piece: "form-drawer" },
       { id: "pie", title: "El pie", web: "Los botones, a la derecha. Bajo 1024 px, una línea: el principal se lleva el ancho.", app: "Un solo botón a lo ancho. Sube con el teclado.", piece: "keyboard-footer", webPiece: "action-footer" },
@@ -88,11 +88,11 @@ export const GUIDE_NOTES: Readonly<Record<string, PageMobileNotes>> = {
     lead: "El menú lateral son pestañas abajo; las del módulo quedan bajo el título.",
     items: [
       { id: "menu", title: "El menú", web: "Lateral; bajo 1024 px, pestañas abajo.", app: "De cuatro a cinco pestañas según el rol; el resto, en «Más».", piece: "thema-mobile-tab-bar", scene: "casos.basic" },
-      { id: "titulo", title: "El título", web: "Arriba, con las migas.", app: "Entero, en la cabecera, con «Atrás» si hay de dónde volver, el avatar y el «⋯». No hay migas ni botón de menú.", piece: "module-shell", scene: "tipos.module" },
+      { id: "titulo", title: "El título", web: "Arriba, con las migas.", app: "Entero, en la cabecera, con «Atrás» si hay de dónde volver o la cuenta en las pestañas. No hay migas ni botón de menú.", piece: "module-shell", scene: "tipos.module" },
       { id: "pestanas", title: "Las pestañas del módulo", web: "Una tira bajo el título.", app: "Un segmentado si caben; si no, una tira que se desliza.", piece: "thema-tabs", scene: "tipos.toned" },
       { id: "agenda-dia", title: "La agenda: el día", web: "Todo el equipo en columnas; la fecha, la vista y los filtros en la barra.", app: "Una fila con la fecha. Tocarla abre el calendario y deslizar la agenda pasa de día.", piece: "period-stepper", webScene: "tipos.toolbar" },
       { id: "agenda-persona", title: "La agenda: de quién", web: "Una columna por barbero y un selector de equipo.", app: "Una persona a la vez, elegida en la tira. El barbero no la tiene: solo ve su día.", piece: "resource-day-grid" },
-      { id: "agenda-filtro", title: "La agenda: un filtro puesto", web: "El número en el botón «Filtros».", app: "Un chip sobre la agenda que se quita de un toque. Sin él, la agenda atenuada parece vacía.", piece: "filter-bar", scene: "tipos.active" },
+      { id: "agenda-filtro", title: "La agenda: un filtro puesto", web: "El número en el botón «Filtros».", app: "Un chip sobre la agenda que se quita de un toque. Sin él, la agenda atenuada parece vacía. Lo que se abre desde otra pantalla, como «Solo esta ausencia», también lleva el suyo.", piece: "filter-bar", scene: "tipos.active" },
       { id: "vistas", title: "Más de cuatro opciones", web: "Todas en la tira, a la vista.", app: "Un campo que dice cuál está abierta: roles, públicos, periodos. En una tira, las últimas no se ven. Igual en la web chica.", piece: "select", scene: "tipos.simple", webPiece: "thema-tabs" },
       { id: "linea", title: "La línea bajo el título", web: "Para qué sirve la pantalla.", app: "Solo si cuenta algo que no se ve, como cuántos faltan. En la web chica la cambia o la quita `phoneDescription`.", piece: "module-shell", scene: "tipos.module" },
       { id: "sin-permiso", title: "Sin permiso", web: "Un candado con el motivo.", app: "La pestaña no sale. Si llegas por un enlace, dice el motivo.", piece: "module-shell", scene: "estados.forbidden" },
@@ -112,7 +112,7 @@ export const GUIDE_NOTES: Readonly<Record<string, PageMobileNotes>> = {
   tableros: {
     lead: "Las cifras primero, un tema a la vez y todos los filtros en un botón.",
     items: [
-      { id: "filtros", title: "Los filtros del tablero", web: "Sucursal, periodo y barbero, a la vista.", app: "Un botón «Filtros» con cuántos hay puestos abre una hoja. Al lado, una línea dice de qué son las cifras.", piece: "filter-panel", scene: "estados.open" },
+      { id: "filtros", title: "Los filtros del tablero", web: "Sucursal, periodo y barbero, a la vista.", app: "Un botón «Filtros» con cuántos hay puestos abre una hoja. Al lado, una línea dice de qué son las cifras. Un filtro que no cambia las cifras no se enseña.", piece: "filter-panel", scene: "estados.open" },
       { id: "partes", title: "Un tablero largo", web: "Todos los temas, uno debajo de otro.", app: "En el teléfono, un tema a la vez, con sus pestañas debajo de las cifras.", stage: "tablero.partes" },
       { id: "resumen", title: "Cifras encima de una lista", web: "Una fila de tarjetas.", app: "En el teléfono, una línea que se toca y abre las tarjetas en una hoja: la lista empieza en la primera pantalla.", stage: "tablero.resumen" },
       { id: "ancha", title: "Una tabla ancha", web: "El nombre es la primera columna.", app: "En el teléfono, el nombre va encima de sus celdas: caben todas sin deslizar de lado y se siguen comparando hacia abajo.", stage: "tablero.ancha" },

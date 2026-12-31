@@ -20,6 +20,15 @@ import { FilePreview } from "@/components/upload"
 | `error` | `string` |  | Mensaje de error por archivo; cambia el borde y el icono. |
 | `className` | `string` |  | Clases extra (p. ej. un ancho fijo). |
 
+## Cuándo usarlo
+
+- Se muestra un archivo con su nombre, su tamaño y su tipo.
+
+Es otra pieza si:
+
+- Son varios → `attachment-list`
+- Hay que ver la imagen en grande → `media-preview`
+
 ## Guías
 
 - Sí: Usa `row` en listas verticales y `compact` cuando el espacio es un resumen o un chip de filtro.

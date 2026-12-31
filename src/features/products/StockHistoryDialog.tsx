@@ -102,14 +102,14 @@ export function StockHistoryDialog({ open, onOpenChange, branchId, item, canEdit
               <li key={movement.id} className="flex items-baseline justify-between gap-3 py-2">
                 <span className="min-w-0">
                   <span className="text-text-primary">{t(STOCK_REASON_KEYS[movement.reason])}</span>
-                  <span className="block truncate text-xs text-text-muted">
+                  <span className="block truncate text-ui text-text-muted">
                     {formatDate(new Date(movement.at), WHEN)} · {movement.by}
                     {movement.note ? ` · ${movement.note}` : ""}
                   </span>
                 </span>
                 <span className="shrink-0 text-right tabular-nums">
                   <span className={cn("font-semibold", movement.delta < 0 ? "text-status-negative" : "text-status-positive")}>{movement.delta > 0 ? `+${movement.delta}` : movement.delta}</span>
-                  <span className="block text-xs text-text-muted">{t("inventory.history.left", { count: movement.onHand })}</span>
+                  <span className="block text-ui text-text-muted">{t("inventory.history.left", { count: movement.onHand })}</span>
                 </span>
               </li>
             ))}

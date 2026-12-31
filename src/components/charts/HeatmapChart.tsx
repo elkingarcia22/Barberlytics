@@ -1,4 +1,5 @@
 import * as React from "react"
+import { useT } from "@/i18n"
 import { useCompactViewport } from "@/lib/viewport"
 import { ChartCard } from "./ChartCard"
 import { brandScale } from "./theme"
@@ -93,7 +94,7 @@ export function HeatmapChart({
   xLabels,
   yLabels,
   data,
-  seriesName = "Value",
+  seriesName: seriesNameProp,
   min,
   max,
   height = 300,
@@ -108,6 +109,8 @@ export function HeatmapChart({
   className,
   onChartReady,
 }: HeatmapChartProps) {
+  const t = useT()
+  const seriesName = seriesNameProp ?? t("chart.value")
   const isCompact = useCompactViewport()
   // En el teléfono, unos nombres de columna largos se montaban unos sobre otros: se inclinan y se leen todos.
   const isTight = isCompact && xLabels.some((label) => label.length * LETTER_WIDTH > COMPACT_PLOT_WIDTH / xLabels.length)
@@ -138,7 +141,7 @@ export function HeatmapChart({
         const computed = getComputedStyle(document.documentElement)
         const value = computed.getPropertyValue(cssVar).trim()
         return value || "rgba(100, 100, 100, 0.5)"
-      } catch (_) {
+      } catch {
         return "rgba(100, 100, 100, 0.5)"
       }
     }
@@ -163,7 +166,7 @@ export function HeatmapChart({
         backgroundColor: surfaceColor,
         borderColor: borderColor,
         borderWidth: 1,
-        formatter: (params: any) => {
+        formatter: (params: { value?: [number, number, number] }) => {
           if (params.value === undefined) return ""
           const [xIdx, yIdx, value] = params.value
           const xLabel = xLabels[xIdx] || ""

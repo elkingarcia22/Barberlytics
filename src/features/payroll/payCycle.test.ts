@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { cyclesBetween, payCycleWindow, shiftPayCycle } from "./payCycle";
+import { cyclesBetween, payCycleWindow, recentPayCycles, shiftPayCycle } from "./payCycle";
 
 const iso = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 const range = (window: { from: Date; to: Date }) => `${iso(window.from)}..${iso(window.to)}`;
@@ -33,5 +33,10 @@ describe("ciclo de pago", () => {
     expect(cyclesBetween(day("2026-10-03"), day("2026-10-14"), quincena)).toBe(0);
     expect(cyclesBetween(day("2026-10-03"), day("2026-11-02"), quincena)).toBe(2);
     expect(cyclesBetween(day("2026-10-20"), day("2026-10-03"), quincena)).toBe(-1);
+  });
+
+  test("los últimos ciclos van del actual hacia atrás, sin huecos", () => {
+    const cycles = recentPayCycles(day("2026-03-03"), { cycle: "biweekly", startDay: 1 }, 3).map(range);
+    expect(cycles).toEqual(["2026-03-01..2026-03-15", "2026-02-16..2026-02-28", "2026-02-01..2026-02-15"]);
   });
 });

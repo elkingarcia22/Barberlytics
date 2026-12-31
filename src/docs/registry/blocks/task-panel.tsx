@@ -71,6 +71,7 @@ export const taskPanelEntry = defineEntry({
     { name: "tone", type: '"primary" | "info" | "success" | "warning" | "danger"', default: '"primary"', description: "El color de la tarjeta, según el momento." },
     { name: "summary", type: "{ label, value, quiet?, testId? } | null", description: "El total, encima del botón. `quiet` lo deja pequeño: un impuesto." },
     { name: "action", type: "{ label, icon?, onClick, disabled?, pending?, variant?, testId? } | null", description: "El único botón principal. Sin él, el panel solo se lee." },
+    { name: "secondary", type: "{ label, icon?, onClick, disabled?, pending?, testId? } | null", description: "Otra forma de terminar lo mismo, debajo del principal y en contorno: «Agendar y cobrar»." },
     { name: "subpage", type: "ReactNode", description: "Una página que ocupa el panel en lugar de la tarea. Con PanelSubpage." },
     { name: "loading", type: "boolean", default: "false", description: "La cabecera se queda y el cuerpo es la silueta." },
     { name: "size", type: 'SidePanelShellProps["size"]', default: '"lg"', description: "El ancho del panel." },

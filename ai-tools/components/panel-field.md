@@ -1,6 +1,6 @@
 # PanelField (beta)
 
-El campo del panel: se lee como un select con foto, con el nombre del campo, lo elegido y un detalle. Al tocarlo abre su lista en su sitio (InlineList). Es la pieza de «Crear cita», del panel de la cita y de la ficha del cliente. Un dato que se puede cambiar se ve así en todo el producto.
+El campo del panel: se lee como un select con foto, con el nombre del campo, lo elegido y un detalle. Al tocarlo, la misma tarjeta se abre con su lista (InlineList). Es la pieza de «Crear cita», del panel de la cita y de la ficha del cliente. Un dato que se puede cambiar se ve así en todo el producto.
 
 Familia: Selección · Doc: `/docs#/components/panel-field` · Fuente: `src/components/panel/PanelField.tsx`
 
@@ -21,6 +21,7 @@ import { PanelField, InlineList } from "@/components/panel"
 | `open / onOpen` | `boolean / () => void` |  | Si su lista está abierta y cómo abrirla. Sin `onOpen` es solo lectura. |
 | `locked / lockedHint` | `boolean / string` |  | Ya no se puede cambiar: candado y su porqué. |
 | `action` | `ReactNode` |  | Una acción a la derecha cuando el campo no se abre (sin `onOpen`): lo que se hace con ese dato —«Ver historial», «Agregar»—. El campo sigue leyéndose como dato, no como botón. |
+| `children` | `ReactNode` |  | Lo que se abre, dentro de la misma tarjeta: su InlineList. Solo se pinta con `open`. |
 | `testId` | `string` |  | Identificador para pruebas (`data-testid`) del campo. |
 
 ## Cuándo usarlo
@@ -34,7 +35,7 @@ Es otra pieza si:
 
 ## Guías
 
-- Sí: Abre la lista justo debajo con InlineList, no en un modal.
+- Sí: Pon la lista como `children`: la tarjeta crece y no hace falta otra cabecera.
 - Sí: Pon la acción que confirma en el pie de la lista, con el verbo y lo elegido.
 - No: No lo uses para datos que no se pueden cambiar ni abrir: ahí va un texto o un InfoRow.
 

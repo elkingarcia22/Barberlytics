@@ -168,6 +168,13 @@ export const previewCardEntry = defineEntry({
     { name: "actions", type: "ReactNode", description: "Botones en el pie; no propagan el click a la tarjeta." },
     { name: "className", type: "string", description: "Clases extra (p. ej. un ancho fijo)." },
   ],
+  choose: {
+    when: ["Un recurso va como tarjeta dentro de un carrusel o de una cuadrícula propia."],
+    instead: [
+      { need: "La cuadrícula es la de siempre", use: "image-grid" },
+      { need: "No es una imagen ni un archivo", use: "card" },
+    ],
+  },
   guidelines: {
     do: [
       "Usa botones `size=\"xs\"` en `actions` para respetar la densidad de la tarjeta.",

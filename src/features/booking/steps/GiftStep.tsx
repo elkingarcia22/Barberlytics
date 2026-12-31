@@ -190,7 +190,7 @@ function GiftBody() {
             {fieldErrors?.card?.[0] ?? describeError(buy.error).description}
           </Text>
         )}
-        <Text size="xs" tone="muted" className="flex items-center gap-1.5">
+        <Text size="ui" tone="muted" className="flex items-center gap-1.5">
           <ThemaIcon name="securityLock" size="xs" />
           {t("booking.payment.secure")}
         </Text>

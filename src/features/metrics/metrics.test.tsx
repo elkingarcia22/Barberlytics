@@ -48,6 +48,30 @@ function mount(route = "/metricas", role: TeamRole = "owner") {
 }
 
 describe("Métricas", () => {
+  test("la lista completa de horas suma todas las citas del periodo", async () => {
+    mount("/metricas?period=week&date=2026-09-21");
+    const expected = buildBusinessMetrics({ granularity: "week", date: "2026-09-21", barberId: "all" });
+    const user = userEvent.setup();
+    await user.click(await screen.findByTestId("traffic-all-hours", undefined, { timeout: PULSE_TIMEOUT }));
+    const list = await screen.findByTestId("traffic-hours");
+    expect(within(list).getAllByRole("listitem")).toHaveLength(expected.appointments.byHour.length);
+    expect(expected.appointments.byHour.reduce((sum, row) => sum + row.count, 0)).toBe(expected.appointments.total);
+  }, TABS_TEST_TIMEOUT);
+
+  test("lo vendido en el local cuenta productos y tarjetas de regalo sin inflar las ventas", () => {
+    db.reset();
+    const query = { granularity: "week", date: "2026-09-21", barberId: "all" };
+    const before = buildBusinessMetrics(query);
+    const paid = db.calendar.appointments.find((item) => item.branchId === "ma" && item.status === "paid" && item.payment && item.start.slice(0, 10) >= before.period.from && item.start.slice(0, 10) <= before.period.to)!;
+    expect(paid).toBeDefined();
+    db.calendar.appointments = db.calendar.appointments.map((item) => (item.id === paid.id ? { ...item, payment: { ...item.payment!, giftSale: { code: "BL-1", amount: 40 } } } : item));
+    const after = buildBusinessMetrics(query);
+    expect(after.inPerson.giftCards).toEqual({ units: before.inPerson.giftCards.units + 1, amount: before.inPerson.giftCards.amount + 40 });
+    expect(after.inPerson.products.units).toBe(after.products.reduce((sum, row) => sum + row.count, 0));
+    expect(after.kpis.sales.value).toBe(before.kpis.sales.value);
+    db.reset();
+  });
+
   test("pinta el pulso del periodo con las cifras del backend", async () => {
     mount("/metricas?period=week&date=2026-09-21");
     const expected = buildBusinessMetrics({ granularity: "week", date: "2026-09-21", barberId: "all" });

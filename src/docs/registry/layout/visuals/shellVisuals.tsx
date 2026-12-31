@@ -211,9 +211,9 @@ export const adminShellVisual: DocVisual = {
     { id: "scroll", title: "Un solo scroll", detail: "Con tabla y barra, `scrollContent={false}` y la barra en ShellRailSlot.", code: "<AdminShell scrollContent={false}>" },
     { id: "panel", title: "Panel que cede ancho", detail: "Lo lateral va en ShellAgentPanelSlot, no como overlay encima.", code: "<ShellAgentPanelSlot>…</ShellAgentPanelSlot>" },
     { id: "landmarks", title: "Regiones con nombre", detail: "Menú en <nav>, cabecera en <header>, contenido en <main>: el lector salta entre ellas.", code: "<main>…</main>" },
-    { id: "mobile", title: "A 375 px", detail: "La cabecera queda en título, avatar y «⋯»; Clipper está en el centro del menú de abajo.", code: "resize_window 375" },
+    { id: "mobile", title: "A 375 px", detail: "La cabecera queda en título, búsqueda, avisos y avatar; Clipper está en el centro del menú de abajo.", code: "resize_window 375" },
   ],
-  history: [MOLD_HISTORY, { date: "22 dic 2026", title: "Clipper en el menú de abajo", body: "En pantalla chica, Clipper es la pestaña del centro y ya no hay botones suyos sueltos. `config.mobileTabs` admite `onSelect` y `dot`." }, { date: "15 dic 2026", title: "Vapor y vidrio", body: "El halo de fondo y el vidrio llegan a todas las pantallas desde el marco." }, { date: "20 sep 2026", title: "Nace AdminShell", body: "Sidebar plegable, cabecera, pie y las anclas por portal." }],
+  history: [MOLD_HISTORY, { date: "23 dic 2026", title: "Saltar al contenido", body: "Lo primero del Tab lleva a la pantalla sin recorrer el menú, y todo control del marco enseña su foco." }, { date: "22 dic 2026", title: "Clipper en el menú de abajo", body: "En pantalla chica, Clipper es la pestaña del centro y ya no hay botones suyos sueltos. `config.mobileTabs` admite `onSelect` y `dot`." }, { date: "15 dic 2026", title: "Vapor y vidrio", body: "El halo de fondo y el vidrio llegan a todas las pantallas desde el marco." }, { date: "20 sep 2026", title: "Nace AdminShell", body: "Sidebar plegable, cabecera, pie y las anclas por portal." }],
 };
 
 function AdminScene() {
@@ -268,7 +268,7 @@ export const appSidebarVisual: DocVisual = {
     lead: "El menú de la barbería, según el modo y lo que el producto encienda. Toca uno.",
     items: [
       { id: "workspace", label: "Workspace", note: "La marca, el segmentado y el menú de lo diario: calendario, clientes, catálogo.", code: '<AppSidebar mode="workspace" collapsed={false} … />', render: () => <Miniature {...SIDEBAR_MINI}><Sidebar /></Miniature> },
-      { id: "agent", label: "Agente IA", note: "`mode=\"agent\"`: el árbol se cambia por el historial de chats.", code: '<AppSidebar mode="agent" … />', render: () => <Miniature {...SIDEBAR_MINI}><Sidebar mode="agent" /></Miniature> },
+      { id: "agent", label: "Clipper", note: "`mode=\"agent\"`: el árbol se cambia por el historial de chats.", code: '<AppSidebar mode="agent" … />', render: () => <Miniature {...SIDEBAR_MINI}><Sidebar mode="agent" /></Miniature> },
       { id: "promo", label: "Con tarjeta", note: "`config.promo`: apagada por defecto; una pantalla la enciende a propósito.", code: 'promo: { title: "Reserva en línea", description: "…", cta: "Activarla" }', render: () => <Miniature {...SIDEBAR_MINI}><Sidebar config={PROMO_SHELL} /></Miniature> },
       { id: "collapsed", label: "Plegado", note: "`collapsed`: el panel se aparta y queda el rail de 64 px con tooltips.", code: "<AppSidebar collapsed … />", render: () => <Miniature {...SIDEBAR_MINI}><Sidebar collapsed /></Miniature> },
     ],
@@ -282,7 +282,7 @@ export const appSidebarVisual: DocVisual = {
     ),
     marks: [
       "La marca: con `config.settings` abre WorkspaceMenu; sin ellos es solo identidad.",
-      "El segmentado Workspace / Agente IA.",
+      "El segmentado Workspace / Clipper.",
       "El árbol: raíces que navegan, secciones en acordeón y grupos con rótulo.",
       "El pie: Novedades (solo en móvil) y Comentarios; arriba, el botón de plegar.",
     ],
@@ -324,7 +324,7 @@ export const appSidebarVisual: DocVisual = {
     { id: "current", title: "Dónde estás", detail: "El nodo activo se marca (aria-current) también con el panel plegado.", code: 'activeNavId: "calendario"' },
     { id: "mobile", title: "Cajón en móvil", detail: "Por debajo de lg es un cajón; ciérralo tras navegar (`onCloseMobile`).", code: "onCloseMobile={close}" },
   ],
-  history: [MOLD_HISTORY, { date: "29 sep 2026", title: "La marca abre los ajustes", body: "Con `config.settings`, la marca es el disparador de WorkspaceMenu." }, { date: "20 sep 2026", title: "Rail fijo y panel deslizante", body: "Plegar deja de encoger el panel: lo aparta y descubre el rail." }],
+  history: [{ date: "31 dic 2026", title: "Se cierra deslizando", body: "En pantalla chica, el menú se cierra al empujarlo hacia la izquierda, además de tocar fuera." }, MOLD_HISTORY, { date: "28 dic 2026", title: "Un control junto al rótulo de un grupo", body: "Un grupo del árbol admite `action`, por ejemplo un filtro de lo que cuelga debajo, y una fila hija admite `badge`. Con `badgeIcon` la marca es un icono que sale al pasar por la fila, con su texto al pasar por él." }, { date: "24 dic 2026", title: "El agente se llama Clipper", body: "El conmutador y el rail dicen «Clipper» en vez de «Agente IA», igual que el botón y el panel." }, { date: "24 dic 2026", title: "Se nota cuál está elegido", body: "El conmutador entre trabajo y Clipper va en una sola línea, con el elegido en color de marca, el mismo para los dos." }, { date: "23 dic 2026", title: "Un solo menú para el teclado", body: "El rail o el panel que no se ve queda inerte, igual que una sección plegada. Plegar con el teclado lleva el foco al botón de desplegar." }, { date: "29 sep 2026", title: "La marca abre los ajustes", body: "Con `config.settings`, la marca es el disparador de WorkspaceMenu." }, { date: "20 sep 2026", title: "Rail fijo y panel deslizante", body: "Plegar deja de encoger el panel: lo aparta y descubre el rail." }],
 };
 
 function SidebarScene() {
@@ -375,7 +375,7 @@ export const sidebarIconRailVisual: DocVisual = {
     items: [
       { id: "workspace", label: "Workspace", note: "Marca, conmutador apilado y los iconos de cada sección.", code: '<SidebarIconRail mode="workspace" currentNodeId="calendario" … />', render: () => <MiniRail /> },
       { id: "inside", label: "Activo dentro de una sección", note: "En «Servicios» se enciende «Catálogo»: `holdsCurrent` mira hijos y nietos.", code: '<SidebarIconRail currentNodeId="servicios" holdsCurrent={holdsCurrent} … />', render: () => <MiniRail current="servicios" /> },
-      { id: "agent", label: "Agente IA", note: "El conmutador marca el agente.", code: '<SidebarIconRail mode="agent" … />', render: () => <MiniRail mode="agent" /> },
+      { id: "agent", label: "Clipper", note: "El conmutador marca el agente.", code: '<SidebarIconRail mode="agent" … />', render: () => <MiniRail mode="agent" /> },
       { id: "no-switch", label: "Sin conmutador", note: "`chrome.modeSwitch: false`: de la marca directo a la navegación.", code: "resolveShellConfig({ chrome: { modeSwitch: false } })", render: () => <MiniRail config={NO_SWITCH_SHELL} /> },
     ],
   },
@@ -388,7 +388,7 @@ export const sidebarIconRailVisual: DocVisual = {
     ),
     marks: [
       "Expandir menú y la marca del producto.",
-      "El conmutador Workspace / Agente IA, apilado.",
+      "El conmutador Workspace / Clipper, apilado.",
       "Las raíces: navegan al pulsar; la activa se enciende.",
       "Una sección con hijos («Catálogo»): abre su árbol a la derecha; los grupos son separadores.",
       "Feedback, al pie.",
@@ -420,7 +420,7 @@ export const sidebarIconRailVisual: DocVisual = {
     { id: "width", title: "No animes su ancho", detail: "Mide 64 px siempre; lo que se mueve es el panel.", code: "w-16" },
     { id: "chrome", title: "Apaga piezas con chrome", detail: "Nada de ocultar con CSS: `chrome.modeSwitch: false`.", code: "chrome: { modeSwitch: false }" },
   ],
-  history: [MOLD_HISTORY, { date: "20 sep 2026", title: "Nace el rail", body: "El menú lateral pasa a rail fijo con panel deslizante; las secciones abren su árbol al pasar el puntero." }],
+  history: [MOLD_HISTORY, { date: "24 dic 2026", title: "El agente se llama Clipper", body: "El conmutador y el rail dicen «Clipper» en vez de «Agente IA», igual que el botón y el panel." }, { date: "24 dic 2026", title: "Se nota cuál está elegido", body: "El conmutador entre trabajo y Clipper va en una sola línea, con el elegido en color de marca, el mismo para los dos." }, { date: "20 sep 2026", title: "Nace el rail", body: "El menú lateral pasa a rail fijo con panel deslizante; las secciones abren su árbol al pasar el puntero." }],
 };
 
 function RailScene() {
@@ -506,9 +506,9 @@ export const appHeaderVisual: DocVisual = {
     { id: "state", title: "El slot en estado, no en ref", detail: "Guarda el elemento de `onSlotRef` con useState: el slot llega después del primer render.", code: "const [host, setHost] = React.useState<HTMLDivElement | null>(null)" },
     { id: "short", title: "Identidad de una línea", detail: "Nombre, estado y autosave; nada de migas ni botones grandes.", code: "<ShellHeaderSlot>…</ShellHeaderSlot>" },
     { id: "names", title: "Botones con nombre", detail: "Los de solo icono llevan aria-label: «Notificaciones», «Ayuda».", code: 'aria-label="Notificaciones"' },
-    { id: "mobile", title: "A 375 px", detail: "Quedan «Atrás» o el avatar, el título entero y el «⋯».", code: "resize_window 375" },
+    { id: "mobile", title: "A 375 px", detail: "Quedan el título entero, la búsqueda, las notificaciones y el avatar con la sucursal y el rol.", code: "resize_window 375" },
   ],
-  history: [MOLD_HISTORY, { date: "22 dic 2026", title: "Otra cabecera en pantalla chica", body: "Por debajo de 1024 px queda en «Atrás», título, avatar y «⋯». Lo que salió está en la hoja del avatar.", breaking: "`onToggleSidebar` y `onOpenNews` ya no existen en AppHeader: quítalas." }, { date: "16 dic 2026", title: "Skeleton al cargar", body: "Las notificaciones muestran su silueta mientras llegan." }, { date: "20 sep 2026", title: "Nace AppHeader", body: "La franja del AdminShell con el hueco de identidad de la pantalla." }],
+  history: [{ date: "31 dic 2026", title: "Leídas y no leídas", body: "Las notificaciones se separan en dos pestañas, con cuántas hay en cada una. Abre en «No leídas», donde está «Marcar todo como leído»." }, MOLD_HISTORY, { date: "28 dic 2026", title: "Búsqueda y avisos junto al avatar en el celular", body: "La búsqueda y las notificaciones salen de la hoja de la cuenta y quedan a un toque. Ayuda, procesos y comentarios pasan al menú, encima de «Enviar comentarios».", breaking: "`accountRows` de la configuración ahora es `menuRows`, y `AccountSheetRow` es `ShellMenuRow`." }, { date: "28 dic 2026", title: "Sucursal y rol a la vista en el celular", body: "En pantalla chica, el avatar lleva al lado la sucursal y el rol activos, como en el escritorio. Al tocarlo se abre la cuenta, donde cada uno se cambia en su propia fila." }, { date: "22 dic 2026", title: "Otra cabecera en pantalla chica", body: "Por debajo de 1024 px queda en «Atrás», título, avatar y «⋯». Lo que salió está en la hoja del avatar.", breaking: "`onToggleSidebar` y `onOpenNews` ya no existen en AppHeader: quítalas." }, { date: "16 dic 2026", title: "Skeleton al cargar", body: "Las notificaciones muestran su silueta mientras llegan." }, { date: "20 sep 2026", title: "Nace AppHeader", body: "La franja del AdminShell con el hueco de identidad de la pantalla." }],
 };
 
 function HeaderScene() {

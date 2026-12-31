@@ -25,6 +25,16 @@ import { RangeSlider } from "@/components/range"
 | `disabled` | `boolean` | `false` | Desactiva el slider. |
 | `className` | `string` |  | Clases extra para el contenedor. |
 
+## Cuándo usarlo
+
+- Se acota un rango de números, como un precio entre dos valores, y ver el recorrido ayuda.
+
+Es otra pieza si:
+
+- Es un solo valor → `slider`
+- La cifra tiene que ser exacta → `number-field`
+- Son fechas → `date-range-picker`
+
 ## Guías
 
 - Sí: Úsalo para acotar filtros numéricos continuos (precio, duración, ocupación).

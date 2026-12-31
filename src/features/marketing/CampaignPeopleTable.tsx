@@ -119,7 +119,7 @@ function usePeopleColumns() {
             <button type="button" onClick={() => openProfile(person)} className="truncate text-left font-semibold text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50" data-testid="campaign-person">
               {person.name}
             </button>
-            <span className="truncate text-xs text-text-muted">{t(STAGE_KEYS[person.stage])}</span>
+            <span className="truncate text-ui text-text-muted">{t(STAGE_KEYS[person.stage])}</span>
           </span>
         </span>
       ),
@@ -131,7 +131,7 @@ function usePeopleColumns() {
         return (
           <span className="flex min-w-0 flex-col items-start gap-1">
             <StatusBadge vocabulary={PERSON_VARIANT} status={result} label={t(PERSON_KEYS[result])} />
-            {result === "failed" && person.failReason && <span className="truncate text-xs text-text-muted">{person.failReason}</span>}
+            {result === "failed" && person.failReason && <span className="truncate text-ui text-text-muted">{person.failReason}</span>}
           </span>
         );
       },
@@ -143,7 +143,7 @@ function usePeopleColumns() {
         person.bookedAt ? (
           <span className="flex flex-col">
             <span>{formatDate(new Date(person.bookedAt), SHORT)}</span>
-            {person.couponUsed && <span className="text-xs text-text-muted">{t("campaigns.person.coupon")}</span>}
+            {person.couponUsed && <span className="text-ui text-text-muted">{t("campaigns.person.coupon")}</span>}
           </span>
         ) : (
           dash

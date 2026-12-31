@@ -238,7 +238,7 @@ export const UTILITY_SCENES = defineScenes({
       },
       actions: {
         full: true,
-        note: "Arriba, solo el «⋯» con lo demás. La principal es el botón redondo de abajo.",
+        note: "Debajo de la descripción: la principal a lo ancho y «⋮» con lo demás.",
         render: () => (
           <>
             <SystemHeader />
@@ -368,7 +368,7 @@ export const UTILITY_SCENES = defineScenes({
       shortcut: {
         note: "La ilustración a la izquierda y el texto al lado. El lector lee solo el texto.",
         render: () => (
-          <Card onPress={say("Abre las encuestas")} accessibilityLabel="Encuestas" className="flex-row items-center gap-4">
+          <Card onPress={say("Abre las encuestas")} aria-label="Encuestas" className="flex-row items-center gap-4">
             <GlassIcon name="survey" tone="violet" />
             <View className="flex-1">
               <Text weight="semibold">Encuestas</Text>

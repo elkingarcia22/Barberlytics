@@ -121,14 +121,14 @@ export function AgendaBranchField({ labelledBy, eyebrow, open: openProp, onOpenC
                 <Text as="span" weight="medium" className="truncate">
                   {branch.name}
                 </Text>
-                <Text as="span" size="xs" tone="secondary" className="truncate">
+                <Text as="span" size="ui" tone="secondary" className="truncate">
                   {branch.address}, {branch.city}
                 </Text>
-                <Text as="span" size="xs" tone="muted" tabular className="flex min-w-0 items-center gap-1.5">
+                <Text as="span" size="ui" tone="muted" tabular className="flex min-w-0 items-center gap-1.5">
                   <ThemaIcon name="clock" size="xs" className="shrink-0" />
                   <span className="truncate">{t("booking.branch.hours", { from: fmt.clock(branch.opensAt), to: fmt.clock(branch.closesAt) })}</span>
                 </Text>
-                <Text as="span" size="xs" tone="muted" tabular className="flex min-w-0 items-center gap-1.5">
+                <Text as="span" size="ui" tone="muted" tabular className="flex min-w-0 items-center gap-1.5">
                   <ThemaIcon name="users" size="xs" className="shrink-0" />
                   <span className="truncate">{t("booking.branch.barbers", { count: branch.barbers })}</span>
                 </Text>

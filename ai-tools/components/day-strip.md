@@ -20,6 +20,15 @@ import { DayStrip } from "@/components/scheduling"
 | `size` | `"default" \| "lg"` | `"default"` | `lg` para el dedo (tablet, kiosco). |
 | `ariaLabel` | `string` |  | El nombre del grupo para el lector de pantalla; por defecto «Elige el día». |
 
+## Cuándo usarlo
+
+- Se elige un día cercano para una cita y debajo cambia lo que hay libre.
+
+Es otra pieza si:
+
+- El día puede estar a meses de distancia → `date-picker`
+- También se elige la hora y no hay nada montado → `time-slot-picker`
+
 ## Guías
 
 - Sí: Pon debajo lo que depende del día (las horas libres) y recárgalo al cambiar.

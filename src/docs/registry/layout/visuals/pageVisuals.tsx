@@ -90,7 +90,7 @@ export const pageShellVisual: DocVisual = {
     { id: "header", title: "Empieza por su título", detail: "La primera sección es el PageHeader con el h1.", code: "<PageHeader title=\"Servicios\" />" },
     { id: "reflow", title: "Sin scroll lateral a 320 px", detail: "El contenido se recoloca; nada se sale del ancho.", code: "resize_window 320" },
   ],
-  history: [MOLD_HISTORY, { date: "22 sep 2026", title: "Anchos del sistema", body: "narrow, normal y wide se suman a los anchos de compatibilidad; el aire entre secciones sale del token." }, { date: "20 sep 2026", title: "Nace PageShell", body: "El <main> con scroll propio y columna centrada." }],
+  history: [MOLD_HISTORY, { date: "24 dic 2026", title: "Se recorre con el teclado", body: "Si se desborda y no tiene nada enfocable dentro, entra en el orden de Tab." }, { date: "22 sep 2026", title: "Anchos del sistema", body: "narrow, normal y wide se suman a los anchos de compatibilidad; el aire entre secciones sale del token." }, { date: "20 sep 2026", title: "Nace PageShell", body: "El <main> con scroll propio y columna centrada." }],
 };
 
 const WIDTHS: readonly Width[] = ["narrow", "normal", "wide", "full"];
@@ -277,7 +277,7 @@ export const resizableVisual: DocVisual = {
     { id: "collapse", title: "Plegado con vuelta", detail: "Si es `collapsible`, que haya cómo abrirlo: doble clic o un botón.", code: "onDoubleClick" },
     { id: "storage", title: "Recordar cuando sirva", detail: "`storageKey` guarda el reparto al soltar, no en cada frame.", code: 'storageKey="clientes-split"' },
   ],
-  history: [MOLD_HISTORY, { date: "23 dic 2026", title: "Se apila en pantalla chica", body: "Con menos de 480 px de ancho, los paneles en fila van uno encima del otro. `stackUnder` cambia la medida." }, { date: "22 sep 2026", title: "Nace Resizable", body: "Paneles sin dependencias, con asa accesible por teclado." }],
+  history: [MOLD_HISTORY, { date: "24 dic 2026", title: "Se traduce con la app", body: "Los textos que trae de fábrica salen de `useT`: en inglés ya no aparecen en español. Si pasas los tuyos, ganan igual que antes." }, { date: "23 dic 2026", title: "Se apila en pantalla chica", body: "Con menos de 480 px de ancho, los paneles en fila van uno encima del otro. `stackUnder` cambia la medida." }, { date: "22 sep 2026", title: "Nace Resizable", body: "Paneles sin dependencias, con asa accesible por teclado." }],
 };
 
 /* ── Haz y evita: piezas de los casos ──────────────────────────────────────────────────── */

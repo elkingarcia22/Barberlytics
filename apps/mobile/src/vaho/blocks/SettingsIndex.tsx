@@ -30,7 +30,7 @@ export function SettingsIndex({ title, hint, items, onOpen }: SettingsIndexProps
           leading={<IconTile icon={item.icon} tone={item.off ? "neutral" : (item.tone ?? "primary")} />}
           title={item.title}
           description={item.summary}
-          accessibilityLabel={`${item.title}, ${item.off ? "apagada" : "activa"}, ${item.summary}`}
+          aria-label={`${item.title}, ${item.off ? "apagada" : "activa"}, ${item.summary}`}
           onPress={() => onOpen(item.id)}
         />
       ))}

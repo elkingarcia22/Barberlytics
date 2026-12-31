@@ -5,6 +5,18 @@ import userEvent from "@testing-library/user-event";
 import { AppliedFilter, FilterPanel, FilterPanelAction, FilterPanelSwitch } from "./FilterPanel";
 
 describe("FilterPanel", () => {
+  test("en solo icono conserva su nombre y dice cuántos hay puestos", async () => {
+    render(
+      <FilterPanel count={2} onClear={vi.fn()} label="Filtros" iconOnly testId="f">
+        <p>campos</p>
+      </FilterPanel>
+    );
+    const button = screen.getByRole("button", { name: "Filtros: 2" });
+    expect(button).toHaveTextContent(/^2$/);
+    await userEvent.setup().click(button);
+    expect(screen.getByText("campos")).toBeInTheDocument();
+  });
+
   test("el botón dice cuántos filtros hay y «Limpiar» solo sale si hay alguno", async () => {
     const user = userEvent.setup();
     const onClear = vi.fn();

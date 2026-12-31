@@ -59,11 +59,11 @@ export function CampaignMessage({ data, className }: { data: CampaignDetail; cla
       </Text>
       <dl className="grid grid-cols-2 gap-3 text-sm">
         <div>
-          <dt className="text-xs text-text-muted">{t("campaigns.message.coupon")}</dt>
+          <dt className="text-ui text-text-muted">{t("campaigns.message.coupon")}</dt>
           <dd className="font-medium">{data.couponCode ? t("campaigns.message.couponUses", { code: data.couponCode, count: formatNumber(data.results.couponUses) }) : t("campaigns.message.noCoupon")}</dd>
         </div>
         <div>
-          <dt className="text-xs text-text-muted">{t("campaigns.message.cost")}</dt>
+          <dt className="text-ui text-text-muted">{t("campaigns.message.cost")}</dt>
           <dd className="font-medium tabular-nums">{usd(data.results.cost)}</dd>
         </div>
       </dl>

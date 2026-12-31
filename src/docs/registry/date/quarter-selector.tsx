@@ -137,6 +137,13 @@ const [value, setValue] = React.useState({ year: now.getFullYear(), quarter: get
     { name: "disabled", type: "boolean", default: "false", description: "Desactiva el campo." },
     { name: "className", type: "string", description: "Clases extra para el contenedor y el botón." },
   ],
+  choose: {
+    when: ["El dato se mira por trimestre: metas, resultados, impuestos."],
+    instead: [
+      { need: "Se necesita un mes", use: "month-picker" },
+      { need: "Es un rango que no cae en trimestres", use: "date-range-picker" },
+    ],
+  },
   guidelines: {
     do: ["Úsalo en metas y reportes trimestrales.", "Traduce el trimestre a fechas reales con `getQuarterFromDate` y `formatQuarter` para mantener una sola fuente de verdad."],
     dont: ["No lo uses para rangos arbitrarios: usa DateRangePicker.", "No dejes `minYear`/`maxYear` en sus valores por defecto (1900–2100) en pantallas de producto."],

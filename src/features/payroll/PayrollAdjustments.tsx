@@ -76,7 +76,7 @@ export function PayrollAdjustments({ member, period, locked, canManage, formatMo
                 <span className="block text-sm font-medium text-text-primary">
                   {t(ADJUSTMENT_VIEW_KEYS[item.kind])} · {item.note}
                 </span>
-                <span className="block text-xs text-text-muted">{t("payroll.adjustment.by", { name: item.createdBy, date: formatDate(new Date(item.createdAt), DATE) })}</span>
+                <span className="block text-ui text-text-muted">{t("payroll.adjustment.by", { name: item.createdBy, date: formatDate(new Date(item.createdAt), DATE) })}</span>
               </span>
               <span className={item.kind === "bonus" ? "text-sm font-semibold tabular-nums text-text-primary" : "text-sm font-semibold tabular-nums text-status-warning"}>
                 {item.kind === "bonus" ? "+" : "−"}

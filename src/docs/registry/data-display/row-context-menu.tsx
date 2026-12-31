@@ -47,7 +47,7 @@ export const rowContextMenuEntry = defineEntry({
   name: "RowContextMenu",
   group: "data-display",
   description:
-    "El clic derecho sobre un registro, sea una fila de tabla o una tarjeta de la agenda. Abre el mismo menú de acciones que el botón «⋮», sin tener que apuntarle. Lo destructivo va al final y separado, y lo bloqueado sale apagado con su motivo. Es un atajo: lo que ofrece tiene que existir también a la vista.",
+    "El clic derecho sobre un registro, sea una fila de tabla o una tarjeta de la agenda. Abre el mismo menú de acciones que el botón «⋮», sin tener que apuntarle. Lo destructivo va al final y separado, y lo bloqueado sale apagado con su motivo. En pantalla chica se abre al mantener el dedo, en la hoja de abajo. Es un atajo: lo que ofrece tiene que existir también a la vista.",
   importPath: 'import { RowContextMenu } from "@/components/data-display"',
   sourcePath: "src/components/data-display/RowContextMenu.tsx",
   status: "stable",
@@ -96,7 +96,7 @@ ${lines.join("\n")}
     {
       id: "basic",
       title: "Clic derecho en una fila",
-      description: "Haz clic derecho en cualquier fila: sale el nombre de la fila arriba y sus acciones, con «Cancelar cita» separada al final. El botón «⋮» sigue ahí para táctil y teclado.",
+      description: "Haz clic derecho en cualquier fila: sale el nombre de la fila arriba y sus acciones, con «Cancelar cita» separada al final. En el celular, mantén el dedo sobre la fila. El botón «⋮» sigue ahí para quien no conoce el gesto.",
       layout: "stretch",
       code: `<RowContextMenu rowLabel={row.name} actions={acciones}>
   <TableRow>…</TableRow>
@@ -126,6 +126,8 @@ ${lines.join("\n")}
     { name: "actions", type: "RowAction[]", description: "Las mismas acciones que `RowActionsMenu`. Con la lista vacía no envuelve nada y el clic derecho vuelve a ser el del navegador." },
     { name: "rowLabel", type: "string", description: "Qué se opera; encabeza el menú para saber sobre qué se hizo clic." },
     { name: "onOpenChange", type: "(open: boolean) => void", description: "Al abrir, quien lo usa suele marcar la fila: las acciones de una lista operan sobre lo marcado (así lo hace DataListBlock)." },
+    { name: "disabled", type: "boolean", default: "false", description: "El menú no se abre, pero la fila sigue siendo la misma. Para mientras se arrastra." },
+    { name: "holdToOpen", type: "boolean", default: "true", description: "En pantalla chica, dejar el dedo quieto abre las acciones. Apágalo si la pieza ya tiene su propio gesto de mantener y avisa ella con un `contextmenu`, como la tarjeta de la agenda." },
     { name: "children", type: "ReactElement", description: "La fila o tarjeta. Tiene que aceptar ref y props; si no, envuélvela en un `<div className=\"contents\">`." },
   ],
   choose: {
@@ -133,7 +135,7 @@ ${lines.join("\n")}
     instead: [
       { need: "Es el único acceso a esas acciones", use: "row-actions-menu" },
     ],
-    pitfalls: ["En táctil y con teclado no se descubre: lo que ofrece tiene que existir también a la vista."],
+    pitfalls: ["Mantener el dedo o hacer clic derecho no se descubre: lo que ofrece tiene que existir también a la vista."],
   },
   guidelines: {
     do: [

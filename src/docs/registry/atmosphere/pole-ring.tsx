@@ -56,6 +56,14 @@ export const poleRingEntry = defineEntry({
     { name: "opacity", type: "number", default: "0.6", description: "Opacidad del conjunto. El anillo ya es tenue (primario al 28%)." },
     { name: "className", type: "string", description: "Posición del contenedor centrado (`top-[34%]`, `left-[70%]`…)." },
   ],
+  choose: {
+    when: ["Un titular de portada lleva detrás un anillo que gira despacio."],
+    instead: [
+      { need: "El poste es el protagonista", use: "barber-pole" },
+      { need: "Basta con un punto de luz", use: "halo" },
+      { need: "Indica un avance", use: "progress-ring" },
+    ],
+  },
   guidelines: {
     do: ["Ponlo en un padre `relative overflow-hidden`: casi siempre es más grande que la sección.", "Combínalo con un Halo: el anillo dibuja, el halo ilumina."],
     dont: ["No lo uses a tamaño pequeño como spinner ni como avatar.", "No apliques `transform` al contenedor por `className`: el giro lo pisaría."],

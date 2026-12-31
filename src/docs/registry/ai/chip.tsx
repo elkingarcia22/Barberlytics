@@ -163,6 +163,14 @@ const toggle = (service: string) =>
     { name: "variant", type: '"solid" | "outline" | "ghost"', description: "Reservado en los tipos; hoy no altera el estilo." },
     { name: "className", type: "string", description: "Clases extra para el contenedor." },
   ],
+  choose: {
+    when: ["Se toca para filtrar o para usar una sugerencia."],
+    instead: [
+      { need: "Es un dato que acompaña y no se toca", use: "tag" },
+      { need: "Es el estado de un registro", use: "status-badge" },
+      { need: "Se elige una sola vista entre varias", use: "segmented-control" },
+    ],
+  },
   guidelines: {
     do: ["Usa `selected` + `onClick` para filtros de selección múltiple.", "Reserva el tono `ai` para sugerencias o etiquetas generadas por la IA.", "Mantén las etiquetas cortas: el texto se trunca, no salta de línea."],
     dont: ["No uses chips como acciones primarias; para eso está Button.", "No mezcles `removable` con `onClick` en el mismo grupo sin necesidad: confunde el gesto.", "No uses el degradado de IA en chips que no vienen de la IA."],

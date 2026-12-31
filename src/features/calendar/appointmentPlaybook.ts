@@ -1,4 +1,5 @@
 import { pulseGroup } from "./pulseModel";
+import type { CalendarAccess } from "./calendarAccess";
 import type { Appointment, AppointmentStatus } from "./types";
 
 /**
@@ -7,7 +8,7 @@ import type { Appointment, AppointmentStatus } from "./types";
  * una cita tarde ponga delante «Llamar» y el de una en silla, «Cobrar».
  */
 
-export type AppointmentStage = "late" | "upcoming" | "waiting" | "seated" | "toCollect" | "paid" | "noShow" | "cancelled";
+export type AppointmentStage = "late" | "upcoming" | "waiting" | "seated" | "toCollect" | "paid" | "noShow" | "cancelled" | "missed";
 
 export type AppointmentActionId = "call" | "message" | "checkIn" | "seat" | "pay" | "ready" | "rebook" | "edit" | "noShow" | "cancel";
 
@@ -24,12 +25,34 @@ export interface AppointmentPlaybook {
 export function appointmentStage(appointment: Appointment, now: Date | undefined): AppointmentStage {
   if (appointment.status === "cancelled") return "cancelled";
   if (appointment.status === "no_show") return "noShow";
+  if (appointment.status === "missed") return "missed";
   return pulseGroup(appointment, now) ?? "upcoming";
+}
+
+/** Lo que el rol deja hacer con las citas; sin esto, todo. */
+export type AppointmentPermissions = Pick<CalendarAccess, "canCreateAppointments" | "canEditAppointments">;
+
+export interface PlaybookOptions {
+  hasPhone: boolean;
+  access?: AppointmentPermissions;
+}
+
+/** Llamar y escribir no cambian la cita; agendar la próxima es crear; todo lo demás, editarla. */
+function isAllowed(action: AppointmentActionId, access: AppointmentPermissions | undefined): boolean {
+  if (!access || action === "call" || action === "message") return true;
+  return action === "rebook" ? access.canCreateAppointments : access.canEditAppointments;
 }
 
 const CONTACT: AppointmentActionId[] = ["call", "message"];
 
-export function appointmentPlaybook(appointment: Appointment, now: Date | undefined, options: { hasPhone: boolean }): AppointmentPlaybook {
+/** Lo que toca según el momento, sin lo que el rol no puede hacer. */
+export function appointmentPlaybook(appointment: Appointment, now: Date | undefined, options: PlaybookOptions): AppointmentPlaybook {
+  const { stage, primary, secondary, more } = stagePlaybook(appointment, now, options);
+  const allowed = (actions: AppointmentActionId[]) => actions.filter((action) => isAllowed(action, options.access));
+  return { stage, primary: allowed(primary), secondary: allowed(secondary), more: allowed(more) };
+}
+
+function stagePlaybook(appointment: Appointment, now: Date | undefined, options: PlaybookOptions): AppointmentPlaybook {
   const stage = appointmentStage(appointment, now);
   const contact = options.hasPhone ? CONTACT : [];
   switch (stage) {
@@ -48,6 +71,7 @@ export function appointmentPlaybook(appointment: Appointment, now: Date | undefi
       return { stage, primary: ["rebook"], secondary: contact.slice(1), more: [] };
     case "noShow":
     case "cancelled":
+    case "missed":
       return { stage, primary: ["rebook"], secondary: contact, more: [] };
   }
 }
@@ -55,7 +79,8 @@ export function appointmentPlaybook(appointment: Appointment, now: Date | undefi
 /**
  * El estado al que vuelve la cita si se deshace el último paso: de «Llegó» a
  * pendiente, de «En silla» a «Llegó», y una cancelada o que no asistió se
- * reactiva. Cobrada no se deshace aquí (eso es una devolución).
+ * reactiva. Cobrada no se deshace aquí (eso es una devolución), y «perdida»
+ * la pone el servidor: aquí solo se enseña.
  */
 export function previousStatus(status: AppointmentStatus): AppointmentStatus | null {
   if (status === "arrived" || status === "cancelled" || status === "no_show") return "scheduled";

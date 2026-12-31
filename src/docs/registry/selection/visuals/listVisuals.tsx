@@ -69,7 +69,7 @@ export const segmentedControlVisual: DocVisual = {
   variants: {
     lead: "Tres pieles para la misma elección corta. Toca una.",
     items: [
-      { id: "solid", label: "Sólido", note: "El activo se eleva sobre la pista: cambiar de vista.", code: "<SegmentedControl options={…} value={…} onChange={…} />", render: () => <Segmented options={VIEWS_TEXT} initial="day" ariaLabel="Vista" /> },
+      { id: "solid", label: "Sólido", note: "El elegido lleva el tinte de marca sobre la pista: cambiar de vista.", code: "<SegmentedControl options={…} value={…} onChange={…} />", render: () => <Segmented options={VIEWS_TEXT} initial="day" ariaLabel="Vista" /> },
       { id: "outline", label: "Contorno", note: "variant=\"outline\" para periodos y filtros secundarios.", code: 'variant="outline"', render: () => <Segmented options={PERIODS} initial="7d" variant="outline" ariaLabel="Periodo" /> },
       { id: "underline", label: "Subrayado", note: "variant=\"underline\" cuando filtra una lista.", code: 'variant="underline"', render: () => <Segmented options={VIEWS_TEXT} initial="week" variant="underline" ariaLabel="Vista" /> },
       { id: "icons", label: "Con iconos", note: "icon en cada opción; el label sigue escrito.", code: "{ value, label, icon }", render: () => <Segmented options={VIEWS} initial="day" size="sm" ariaLabel="Vista" /> },
@@ -85,7 +85,7 @@ export const segmentedControlVisual: DocVisual = {
         <NumberedPart n={3} className="right-6 top-1" />
       </div>
     ),
-    marks: ["La pista: role=\"radiogroup\" con ariaLabel o label.", "El segmento activo: aria-checked y la superficie elevada.", "Los demás segmentos, en reposo."],
+    marks: ["La pista: role=\"radiogroup\" con ariaLabel o label.", "El segmento activo: aria-checked, el tinte de marca y su borde.", "Los demás segmentos, en reposo."],
   },
   sizes: {
     items: [
@@ -126,6 +126,7 @@ export const segmentedControlVisual: DocVisual = {
     },
   ],
   history: [
+    { date: "28 dic 2026", title: "Se ve cuál está elegido", body: "El sólido lleva el tinte de marca con su borde. Antes, dentro de un panel, el fondo del elegido desaparecía y solo cambiaba el color de la letra." },
     { date: "22 dic 2026", title: "Los textos con cifra no se cortan", body: "En la app, con cifras o con cuatro opciones, cada segmento toma el ancho que pide su texto." },
     { date: "18 dic 2026", title: "Cabe en un teléfono", body: "Si los segmentos no caben, se desplazan por dentro en vez de salirse de la pantalla." },
     HISTORY_MOLD,
@@ -440,7 +441,7 @@ function BarberField() {
   return (
     <div className="flex w-full max-w-sm flex-col gap-2">
       <PanelField eyebrow="Servicio" value="Fade y barba" detail="45 min · $ 45.000" icon="scissors" />
-      <PanelField eyebrow="Barbero" value={barber?.name ?? ""} placeholder="Elige el barbero" detail={barber ? barber.detail : undefined} imageUrl={barber?.photo} icon="users" round open={open} onOpen={() => setOpen((value) => !value)} />
+      <PanelField eyebrow="Barbero" value={barber?.name ?? ""} placeholder="Elige el barbero" detail={barber ? barber.detail : undefined} imageUrl={barber?.photo} icon="users" round open={open} onOpen={() => setOpen((value) => !value)}>
       {open && (
         <InlineList title="¿Con quién?" description="Los barberos de la Sucursal Chapinero." onClose={() => setOpen(false)}>
           <div role="radiogroup" aria-label="Barbero" className="flex flex-col gap-1">
@@ -453,6 +454,7 @@ function BarberField() {
           </div>
         </InlineList>
       )}
+      </PanelField>
     </div>
   );
 }
@@ -484,7 +486,7 @@ export const panelFieldVisual: DocVisual = {
     marks: ["La foto o el icono (round para personas).", "El nombre del campo (eyebrow) y lo elegido.", "El detalle: una línea más, pequeña.", "El chevron: gira cuando la lista está abierta (aria-expanded)."],
   },
   states: {
-    lead: "La lista abierta va debajo, con InlineList; aquí solo el campo.",
+    lead: "La lista abierta va dentro, como `children`; aquí solo el campo.",
     items: [
       { id: "closed", label: "Cerrado", render: () => <div className={FIELD_WIDTH}><PanelField eyebrow="Barbero" value="Mateo Ruiz" icon="users" round imageUrl={TEAM_PHOTOS["team-04"]} onOpen={() => undefined} /></div> },
       { id: "open", label: "Abierto", note: "Borde de marca y chevron girado.", render: () => <div className={FIELD_WIDTH}><PanelField eyebrow="Barbero" value="Mateo Ruiz" icon="users" round imageUrl={TEAM_PHOTOS["team-04"]} open onOpen={() => undefined} /></div> },
@@ -498,7 +500,7 @@ export const panelFieldVisual: DocVisual = {
     { key: "Enter / Espacio", does: "abre o cierra la lista" },
   ],
   checks: [
-    { id: "inline", title: "La lista debajo, no en un modal", detail: "InlineList justo bajo el campo.", code: "{open && <InlineList … />}" },
+    { id: "inline", title: "La lista en la misma tarjeta", detail: "InlineList como children del campo.", code: "<PanelField open={open}><InlineList … /></PanelField>" },
     { id: "expanded", title: "open sigue a la lista", detail: "aria-expanded dice si está abierta.", code: "open={open}" },
     { id: "locked", title: "Bloqueado con su porqué", detail: "lockedHint siempre que haya locked.", code: 'lockedHint="Es la columna de esta barbera"' },
     { id: "round", title: "round para personas", detail: "Cuadrado para servicios y productos.", code: "round" },
@@ -522,6 +524,8 @@ export const panelFieldVisual: DocVisual = {
     },
   ],
   history: [
+    { date: "29 dic 2026", title: "Se abre en la misma tarjeta", body: "La lista va como `children` y el campo es su cabecera. Antes eran dos tarjetas, cada una con su título." },
+    { date: "24 dic 2026", title: "Una dirección larga se lee entera", body: "El campo que no se abre baja de línea en vez de cortar el texto." },
     HISTORY_MOLD,
     { date: "25 nov 2026", title: "Nace PanelField", body: "El campo de «Crear cita», del panel de la cita y de la ficha del cliente." },
   ],
@@ -602,7 +606,7 @@ function SlotScene() {
   const slots = ["mié 10:00 a. m.", "mié 1:00 p. m.", "vie 4:30 p. m."];
   return (
     <div className="flex w-full max-w-sm flex-col gap-2">
-      <PanelField eyebrow="Hora" value={booked ?? ""} placeholder="Elige un hueco" detail={booked ? "Con Mateo" : undefined} icon="clock" open={open} onOpen={() => setOpen((value) => !value)} />
+      <PanelField eyebrow="Hora" value={booked ?? ""} placeholder="Elige un hueco" detail={booked ? "Con Mateo" : undefined} icon="clock" open={open} onOpen={() => setOpen((value) => !value)}>
       {open && (
         <InlineList
           title="Para agendarlo"
@@ -619,6 +623,7 @@ function SlotScene() {
           </div>
         </InlineList>
       )}
+      </PanelField>
     </div>
   );
 }
@@ -643,7 +648,7 @@ export const inlineListVisual: DocVisual = {
         <NumberedPart n={4} className="bottom-1 left-3" />
       </div>
     ),
-    marks: ["Cabecera: el título (que es su aria-label) y una línea de ayuda.", "La cruz de cerrar (onClose).", "La lista, con su propio scroll a partir de 26 rem.", "El pie (footer): el verbo y lo elegido."],
+    marks: ["Cabecera: el título (que es su aria-label) y una línea de ayuda.", "La cruz de cerrar (onClose).", "La lista. No tiene scroll propio: se desplaza el panel.", "El pie (footer): el verbo y lo elegido."],
   },
   inAction: { lead: "Agendar desde el panel: el campo abre los huecos debajo y el pie confirma con la hora en el botón.", hint: "Toca «Hora»", render: () => <SlotScene /> },
   keyboard: [
@@ -669,6 +674,7 @@ export const inlineListVisual: DocVisual = {
     },
   ],
   history: [
+    { date: "29 dic 2026", title: "Un solo scroll y sin segunda cabecera", body: "Dentro de un PanelField no repite título ni cierre. Se desplaza el panel y el pie queda a la vista. `note` dice lo que hay que saber antes de elegir." },
     HISTORY_MOLD,
     { date: "25 nov 2026", title: "Nace InlineList", body: "La lista en su sitio, compañera de PanelField." },
   ],

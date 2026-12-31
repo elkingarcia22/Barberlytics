@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useT } from "@/i18n";
 import { GripHorizontal } from "@/icons/glyphs/GripHorizontal";
 import { Pin } from "@/icons/glyphs/Pin";
 import { cn } from "@/lib/utils";
@@ -37,6 +38,7 @@ export function DraggableHeaderCell({
   className?: string;
   children?: React.ReactNode;
 } & Omit<React.ComponentProps<"th">, "children">) {
+  const t = useT();
   const side = drag.dropSideFor(column.id);
   const isDragging = drag.draggingId === column.id;
 
@@ -63,8 +65,8 @@ export function DraggableHeaderCell({
         {...drag.dragHandleProps(column.id)}
         role="button"
         tabIndex={-1}
-        aria-label={`Mover la columna ${column.label}`}
-        title={`Mover la columna ${column.label}`}
+        aria-label={t("table.moveColumn", { name: column.label })}
+        title={t("table.moveColumn", { name: column.label })}
         className="absolute left-1/2 top-0 flex h-3.5 w-8 -translate-x-1/2 cursor-grab items-center justify-center text-muted-foreground opacity-0 transition-opacity active:cursor-grabbing group-hover:opacity-70"
       >
         <GripHorizontal className="h-3 w-3" strokeWidth={2.5} />

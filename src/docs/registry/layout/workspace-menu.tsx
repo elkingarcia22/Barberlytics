@@ -105,6 +105,13 @@ export const workspaceMenuEntry = defineEntry({
     { name: "extra", type: "React.ReactNode", description: "Controles que la app añade entre la identidad y los ajustes — el shell no sabe qué son, típicamente `ThemeSelector` y `LanguageSelector`." },
     { name: "side / align", type: '"bottom" | "right" · "start" | "end"', default: '"bottom" · "start"', description: "Lado del contenido: `bottom` para la fila expandida del panel, `right` para el icono del rail plegado." },
   ],
+  choose: {
+    when: ["Se ofrecen los ajustes de la plataforma, el tema y la ayuda desde la marca del menú."],
+    instead: [
+      { need: "Es la cuenta de la persona", use: "account-menu" },
+      { need: "Se cambia de empresa o de sucursal", use: "company-menu" },
+    ],
+  },
   guidelines: {
     do: [
       "Da a `extra` el mismo peso visual que un ítem del menú: fila completa, no un botón suelto. Así se lee como una sección más, no como un intruso.",

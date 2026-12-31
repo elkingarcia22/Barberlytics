@@ -20,7 +20,7 @@ async function touchStars(x: number) {
 describe("Rating", () => {
   test("el toque cuenta desde el borde de la fila, no desde la estrella tocada", async () => {
     const onChange = jest.fn();
-    await renderVaho(<Rating value={0} onChange={onChange} />);
+    await renderVaho(<Rating value={0} onValueChange={onChange} />);
     const row = await touchStars(150);
     expect(onChange).toHaveBeenCalledWith(4);
     // `locationX` es relativo a la vista tocada: las estrellas no pueden recibir el toque.
@@ -30,10 +30,10 @@ describe("Rating", () => {
 
   test("si la nota se borra desde fuera, la misma estrella se puede volver a marcar", async () => {
     const onChange = jest.fn();
-    await renderVaho(<Rating value={0} onChange={onChange} />);
+    await renderVaho(<Rating value={0} onValueChange={onChange} />);
     await touchStars(150);
-    await screen.rerender(<Rating value={4} onChange={onChange} />);
-    await screen.rerender(<Rating value={0} onChange={onChange} />);
+    await screen.rerender(<Rating value={4} onValueChange={onChange} />);
+    await screen.rerender(<Rating value={0} onValueChange={onChange} />);
     await touchStars(150);
     expect(onChange).toHaveBeenCalledTimes(2);
   });

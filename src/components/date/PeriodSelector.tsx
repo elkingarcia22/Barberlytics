@@ -26,6 +26,8 @@ export interface PeriodSelectorProps {
   disabled?: boolean
   /** Label for accessibility and UI */
   label?: string
+  /** El nombre del campo cuando la etiqueta está fuera del componente. */
+  'aria-labelledby'?: string
   /** Helper text below the input */
   description?: string
   /** Error message - shows error state if present */
@@ -63,6 +65,7 @@ export function PeriodSelector({
   error,
   placeholder,
   className,
+  'aria-labelledby': labelledBy,
 }: PeriodSelectorProps) {
   const t = useT()
   const id = React.useId()
@@ -84,6 +87,8 @@ export function PeriodSelector({
       >
         <SelectTrigger
           id={id}
+          aria-labelledby={labelledBy}
+          aria-label={label || labelledBy ? undefined : (placeholder ?? t('date.selectPeriod'))}
           aria-invalid={hasError || undefined}
           className={cn(
             'h-10 px-3 w-full',
@@ -99,7 +104,7 @@ export function PeriodSelector({
               <div className="flex flex-col gap-0.5">
                 <span>{option.label}</span>
                 {option.description && (
-                  <span className="text-[10px] text-muted-foreground leading-none">
+                  <span className="text-micro text-muted-foreground leading-none lg:line-clamp-1">
                     {option.description}
                   </span>
                 )}
@@ -110,7 +115,7 @@ export function PeriodSelector({
       </Select>
 
       {description && !error && (
-        <p className="text-xs text-muted-foreground">{description}</p>
+        <p className="text-xs text-muted-foreground lg:line-clamp-1">{description}</p>
       )}
       {error && (
         <p className="text-xs text-destructive font-medium">{error}</p>

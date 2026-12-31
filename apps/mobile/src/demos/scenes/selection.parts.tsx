@@ -87,7 +87,7 @@ export const SELECTION_PARTS = defineScenes({
           { mark: "La descripción: una línea que dice qué cambia al elegirla.", at: "Llega aunque no tenga internet." },
           { mark: "La marca, siempre a la derecha: llena en la elegida y vacía en las demás.", at: "css:[role=radio] > :last-child" },
         ],
-        render: () => <Live start="sms">{(value, setValue) => <CardSelection aria-label="Por dónde avisar" options={CHANNELS} value={value} onChange={setValue} />}</Live>,
+        render: () => <Live start="sms">{(value, setValue) => <CardSelection aria-label="Por dónde avisar" options={CHANNELS} value={value} onValueChange={setValue} />}</Live>,
       },
     },
   },
@@ -101,7 +101,7 @@ export const SELECTION_PARTS = defineScenes({
           { mark: "El nombre y qué cambia al elegirla. La recomendada se dice aquí, sin etiqueta aparte.", at: ["Al llegar", "Lo más usado: paga en la sucursal."] },
           { mark: "La marca redonda: solo una va llena.", at: "css:[role=radio] > :last-child" },
         ],
-        render: () => <Live start="arrive">{(value, setValue) => <CardSelection aria-label="Cómo se cobra la reserva" options={PAYMENTS} value={value} onChange={setValue} />}</Live>,
+        render: () => <Live start="arrive">{(value, setValue) => <CardSelection aria-label="Cómo se cobra la reserva" options={PAYMENTS} value={value} onValueChange={setValue} />}</Live>,
       },
     },
   },
@@ -137,7 +137,7 @@ export const SELECTION_PARTS = defineScenes({
           { mark: "La descripción: una línea que dice qué cambia al elegirla.", at: "Ventas y ocupación por barbero." },
           { mark: "La casilla: cuadrada y con visto, porque caben varias. Tocar otra vez la quita.", at: "css:[role=checkbox] > :last-child" },
         ],
-        render: () => <Live start={["reports"]}>{(value, setValue) => <CardSelection mode="multiple" aria-label="Módulos activos" options={MODULES} value={value} onChange={setValue} />}</Live>,
+        render: () => <Live start={["reports"]}>{(value, setValue) => <CardSelection mode="multiple" aria-label="Módulos activos" options={MODULES} value={value} onValueChange={setValue} />}</Live>,
       },
     },
   },
@@ -150,12 +150,12 @@ export const SELECTION_PARTS = defineScenes({
           { mark: "El segmento activo, elevado sobre la pista.", at: "css:[role=tab][aria-selected=true]" },
           { mark: "Los demás segmentos, en reposo. Como mucho, cinco en total.", at: ["Semana ^1", "Mes ^1"] },
         ],
-        render: () => <Live start="day">{(value, setValue) => <SegmentedControl accessibilityLabel="Vista de la agenda" options={VIEWS} value={value} onChange={setValue} />}</Live>,
+        render: () => <Live start="day">{(value, setValue) => <SegmentedControl aria-label="Vista de la agenda" options={VIEWS} value={value} onValueChange={setValue} />}</Live>,
       },
     },
     tamanos: {
       sm: { skip: "El control del sistema tiene un solo tamaño." },
-      md: { note: "El único: el alto lo pone el sistema y va a todo el ancho", render: () => <Live start="week">{(value, setValue) => <SegmentedControl accessibilityLabel="Vista de la agenda" options={VIEWS} value={value} onChange={setValue} />}</Live> },
+      md: { note: "El único: el alto lo pone el sistema y va a todo el ancho", render: () => <Live start="week">{(value, setValue) => <SegmentedControl aria-label="Vista de la agenda" options={VIEWS} value={value} onValueChange={setValue} />}</Live> },
     },
   },
   "template-tile": {
@@ -278,7 +278,7 @@ export const SELECTION_PARTS = defineScenes({
         ],
         render: () => (
           <Live<readonly string[]> start={["corte", "barba"]}>
-            {(value, setValue) => <SelectionScreen request={{ title: "¿Qué se va a hacer?", description: "Los servicios de la sucursal.", mode: "multiple", options: SERVICE_OPTIONS, value, onChange: (next) => setValue([...next]), summary: countServices }} />}
+            {(value, setValue) => <SelectionScreen request={{ title: "¿Qué se va a hacer?", description: "Los servicios de la sucursal.", mode: "multiple", options: SERVICE_OPTIONS, value, onValueChange: (next) => setValue([...next]), summary: countServices }} />}
           </Live>
         ),
       },
@@ -294,7 +294,7 @@ export const SELECTION_PARTS = defineScenes({
           { mark: "La cruz quita la fecha. Solo sale con `clearable`.", at: "Quitar fecha de la cita" },
           { mark: "La ayuda; con error, el mismo sitio lleva el mensaje en rojo y el borde se tiñe.", at: "Solo desde el 9 de diciembre." },
         ],
-        render: () => <Live<Date | null> start={TODAY}>{(value, setValue) => <DatePicker label="Fecha de la cita" description="Solo desde el 9 de diciembre." value={value} onChange={(next) => setValue(next ?? null)} minDate={TODAY} clearable />}</Live>,
+        render: () => <Live<Date | null> start={TODAY}>{(value, setValue) => <DatePicker label="Fecha de la cita" description="Solo desde el 9 de diciembre." value={value} onValueChange={setValue} minDate={TODAY} clearable />}</Live>,
       },
     },
   },
@@ -308,11 +308,11 @@ export const SELECTION_PARTS = defineScenes({
           { mark: "La flecha dice que se abre una lista.", at: "css:[role=combobox] svg" },
           { mark: "La ayuda o, si hay, el error en su lugar.", at: "Cada 30 minutos." },
         ],
-        render: () => <Live start="09:30">{(value, setValue) => <TimePicker label="Abre" description="Cada 30 minutos." value={value} onChange={setValue} />}</Live>,
+        render: () => <Live start="09:30">{(value, setValue) => <TimePicker label="Abre" description="Cada 30 minutos." value={value} onValueChange={setValue} />}</Live>,
       },
     },
     tamanos: {
-      default: { note: "44 de alto, a todo el ancho. En Android, 48", render: () => <Live start="09:30">{(value, setValue) => <TimePicker label="Abre" value={value} onChange={setValue} />}</Live> },
+      default: { note: "44 de alto, a todo el ancho. En Android, 48", render: () => <Live start="09:30">{(value, setValue) => <TimePicker label="Abre" value={value} onValueChange={setValue} />}</Live> },
       sm: { skip: "En la app hay un solo tamaño: más bajo no se acierta con el dedo." },
     },
   },
@@ -329,12 +329,12 @@ export const SELECTION_PARTS = defineScenes({
         ],
         render: () => (
           <View className="gap-stack">
-            <Live<DateRange | null> start={WEEK}>{(value, setValue) => <DateRangePicker variant="field" label="Periodo" description="Se compara con el periodo anterior." presets={PRESETS} value={value} onChange={(next) => setValue(next ?? null)} />}</Live>
+            <Live<DateRange | null> start={WEEK}>{(value, setValue) => <DateRangePicker variant="field" label="Periodo" description="Se compara con el periodo anterior." presets={PRESETS} value={value} onValueChange={setValue} />}</Live>
             <Card>
               <Live start="">{(value, setValue) => <RadioGroup aria-label="Atajos" options={PRESET_OPTIONS} value={value} onValueChange={setValue} />}</Live>
               <View testID="fechas" className="gap-1">
-                <Live<Date | null> start={WEEK.from ?? null}>{(value, setValue) => <DatePicker label="Desde" value={value} onChange={(next) => setValue(next ?? null)} clearable />}</Live>
-                <Live<Date | null> start={WEEK.to ?? null}>{(value, setValue) => <DatePicker label="Hasta" value={value} onChange={(next) => setValue(next ?? null)} clearable />}</Live>
+                <Live<Date | null> start={WEEK.from ?? null}>{(value, setValue) => <DatePicker label="Desde" value={value} onValueChange={setValue} clearable />}</Live>
+                <Live<Date | null> start={WEEK.to ?? null}>{(value, setValue) => <DatePicker label="Hasta" value={value} onValueChange={setValue} clearable />}</Live>
               </View>
             </Card>
           </View>
@@ -342,8 +342,8 @@ export const SELECTION_PARTS = defineScenes({
       },
     },
     tamanos: {
-      sm: { hug: true, label: "chip", note: "`variant=\"chip\"`: 32 de alto, junto a los filtros. Al dedo responde en 44", render: () => <Live<DateRange | null> start={WEEK}>{(value, setValue) => <DateRangePicker label="Periodo" value={value} onChange={(next) => setValue(next ?? null)} />}</Live> },
-      default: { label: "field", note: "`variant=\"field\"`: 44 de alto, en formularios. En Android, 48", render: () => <Live<DateRange | null> start={WEEK}>{(value, setValue) => <DateRangePicker variant="field" label="Periodo" value={value} onChange={(next) => setValue(next ?? null)} />}</Live> },
+      sm: { hug: true, label: "chip", note: "`variant=\"chip\"`: 32 de alto, junto a los filtros. Al dedo responde en 44", render: () => <Live<DateRange | null> start={WEEK}>{(value, setValue) => <DateRangePicker label="Periodo" value={value} onValueChange={setValue} />}</Live> },
+      default: { label: "field", note: "`variant=\"field\"`: 44 de alto, en formularios. En Android, 48", render: () => <Live<DateRange | null> start={WEEK}>{(value, setValue) => <DateRangePicker variant="field" label="Periodo" value={value} onValueChange={setValue} />}</Live> },
     },
   },
   "period-navigator": {
@@ -382,7 +382,7 @@ export const SELECTION_PARTS = defineScenes({
                 previousLabel="Día anterior"
                 nextLabel="Día siguiente"
                 today={isSameDay(date, TODAY) ? undefined : { label: "Hoy", onSelect: () => setDate(TODAY) }}
-                picker={{ selected: date, onSelect: setDate, ariaLabel: "Ir a una fecha" }}
+                picker={{ selected: date, onSelect: setDate, "aria-label": "Ir a una fecha" }}
               />
             )}
           </Live>

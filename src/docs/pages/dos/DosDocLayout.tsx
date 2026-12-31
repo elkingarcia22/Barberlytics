@@ -212,7 +212,7 @@ export function DosDocLayout({ title, lead, chips, actions, toolbar, groups: own
             <button
               type="button"
               onClick={() => goToGroup(next.id)}
-              className="group/next flex w-full items-center justify-between rounded-3xl border border-border/60 bg-card/70 p-6 text-left transition-all hover:border-primary/60 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="group/next flex w-full items-center justify-between rounded-3xl border border-border/60 bg-card/70 p-6 text-left transition hover:border-primary/60 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span>
                 <span className="block text-xs font-medium text-text-muted">Sigue con</span>
@@ -250,7 +250,7 @@ export function DosDocLayout({ title, lead, chips, actions, toolbar, groups: own
                         const isActive = section.id === active;
                         return (
                           <li key={section.id} className="relative">
-                            {isActive && <span className="absolute -left-px top-1 h-[calc(100%-8px)] w-0.5 rounded-full bg-primary transition-all" />}
+                            {isActive && <span className="absolute -left-px top-1 h-[calc(100%-8px)] w-0.5 rounded-full bg-primary transition" />}
                             <button
                               type="button"
                               onClick={() => goToSection(section.id)}

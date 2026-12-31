@@ -35,13 +35,13 @@ export function ActionSheetHost({ request, onClose }: { request: ActionSheetRequ
         {request.options.map((option) => (
           <ListItem key={option.label} colors={{ containerColor: theme.colors.surface }} modifiers={option.disabled ? [fillMaxWidth(), alpha(DISABLED_ALPHA)] : [fillMaxWidth(), clickable(choose(option.onPress))]}>
             <ListItem.HeadlineContent>
-              <Text color={option.destructive ? theme.colors.destructive : theme.colors.textPrimary} style={{ typography: "bodyLarge" }}>
+              <Text color={option.destructive ? theme.colors.destructiveText : theme.colors.textPrimary} style={{ typography: "bodyLarge" }}>
                 {option.label}
               </Text>
             </ListItem.HeadlineContent>
             {option.checked || option.opens ? (
               <ListItem.TrailingContent>
-                <Text color={option.checked ? theme.colors.primary : theme.colors.textMuted} style={{ typography: "bodyLarge" }}>
+                <Text color={option.checked ? theme.colors.primaryText : theme.colors.textMuted} style={{ typography: "bodyLarge" }}>
                   {option.checked ? "✓" : "›"}
                 </Text>
               </ListItem.TrailingContent>
@@ -61,4 +61,7 @@ export function ActionSheetHost({ request, onClose }: { request: ActionSheetRequ
 }
 
 export const NATIVE_PRESENTS = false;
-export const useNativeActionSheet = undefined;
+/** Solo iOS la presenta el sistema. */
+export function useNativeActionSheet(): ((request: ActionSheetRequest) => void) | null {
+  return null;
+}

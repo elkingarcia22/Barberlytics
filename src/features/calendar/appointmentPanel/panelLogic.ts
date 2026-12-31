@@ -71,10 +71,10 @@ export function clockRelation(model: AppointmentModel, now: Date | undefined, t:
 
 /** Las acciones del playbook que no son la principal ni un enlace de contacto. */
 export const restActions = (model: AppointmentModel): AppointmentActionId[] =>
-  [...model.playbook.primary.slice(0, -1), ...model.playbook.secondary, ...model.playbook.more].filter((action) => action !== "edit" && action !== "call" && action !== "message");
+  [...model.playbook.primary, ...model.playbook.secondary, ...model.playbook.more].filter((action) => action !== mainAction(model) && action !== "edit" && action !== "call" && action !== "message");
 
-/** La principal es la última de `primary` (las de antes son contacto: llamar, escribir). */
-export const mainAction = (model: AppointmentModel): AppointmentActionId => model.playbook.primary[model.playbook.primary.length - 1];
+/** La principal de `primary` (las de antes son contacto: llamar, escribir). Sin ella si el rol no deja cambiar citas. */
+export const mainAction = (model: AppointmentModel): AppointmentActionId | undefined => model.playbook.primary.find((action) => action !== "call" && action !== "message");
 
 /** Las acciones rápidas en tarjetas, además de la principal del pie. */
 export type QuickId = "call" | "message" | "noShow" | "cancel" | "change";
@@ -91,9 +91,9 @@ export function quickActions(model: AppointmentModel): QuickId[] {
   const contact: QuickId[] = model.phone ? ["call", "message"] : [];
   switch (model.playbook.stage) {
     case "late":
-      return [...contact, "noShow", "cancel"];
+      return model.canEdit ? [...contact, "noShow", "cancel"] : contact;
     case "upcoming":
-      return [...contact, "change", "cancel"];
+      return model.canEdit ? [...contact, "change", "cancel"] : contact;
     default:
       return [];
   }
@@ -136,8 +136,10 @@ export function stageTitle(model: AppointmentModel, now: Date | undefined, t: Tr
       };
     case "noShow":
       return { title: t("calendar.panel.stage.noShow"), line: t("calendar.panel.stage.closedLine"), tone: "default" };
+    case "missed":
+      return { title: t("calendar.panel.stage.missed"), line: t("calendar.panel.stage.closedLine"), tone: "default" };
     case "cancelled":
-      return { title: t("calendar.panel.stage.cancelled"), line: t("calendar.panel.stage.closedLine"), tone: "default" };
+      return { title: t(appointment.cancellationType === "last_minute" ? "calendar.panel.stage.lastMinute" : "calendar.panel.stage.cancelled"), line: t("calendar.panel.stage.closedLine"), tone: "default" };
   }
 }
 
@@ -148,4 +150,4 @@ export const TRACK: readonly AppointmentStatus[] = ["scheduled", "arrived", "sea
 export const trackIndexOf = (model: AppointmentModel): number => TRACK.indexOf(model.appointment.status);
 
 /** Cobrada o cerrada sin atender: el panel pasa a lo que sigue con el cliente (`AfterVisit`). */
-export const isClosed = (model: AppointmentModel): boolean => ["paid", "noShow", "cancelled"].includes(model.playbook.stage);
+export const isClosed = (model: AppointmentModel): boolean => ["paid", "noShow", "cancelled", "missed"].includes(model.playbook.stage);

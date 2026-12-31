@@ -202,6 +202,14 @@ export const galleryEntry = defineEntry({
     { name: "disabled", type: "boolean", default: "false", description: "Deshabilita toda la grilla." },
     { name: "className", type: "string", description: "Clases del contenedor." },
   ],
+  choose: {
+    when: ["Una página muestra una colección de imágenes con su título y sus acciones."],
+    instead: [
+      { need: "Solo hace falta la cuadrícula", use: "image-grid" },
+      { need: "Son archivos sin miniatura", use: "attachment-list" },
+      { need: "Son pocas y el orden importa", use: "thema-carousel" },
+    ],
+  },
   guidelines: {
     do: [
       "Coloca la acción principal (subir, crear) en `actions`, y repítela en el `emptyState` para no dejar a la persona sin salida.",

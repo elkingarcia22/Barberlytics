@@ -126,6 +126,14 @@ export const barListEntry = defineEntry({
     { name: "onItemClick", type: "(id: string) => void", description: "Con él cada fila es un botón que abre su detalle." },
     { name: "emptyLabel", type: "string", description: "Qué decir cuando no hay filas." },
   ],
+  choose: {
+    when: ["Se ordena de mayor a menor: lo más vendido, lo más pedido."],
+    instead: [
+      { need: "Hay muchas columnas o muchas filas", use: "table-shell" },
+      { need: "Importan los ejes y la comparación entre grupos", use: "bar-chart" },
+      { need: "Las partes suman un total", use: "distribution-bar" },
+    ],
+  },
   guidelines: {
     do: [
       "Deja que la barra compare y el número informe: el valor va siempre escrito.",

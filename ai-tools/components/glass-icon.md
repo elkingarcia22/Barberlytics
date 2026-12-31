@@ -18,6 +18,15 @@ import { GlassIcon } from "@/icons"
 | `label` | `string` |  | Etiqueta accesible. Sin ella la ilustración es decorativa (`aria-hidden`); con ella pasa a `role="img"`. |
 | `className` | `string` |  | Clases extra del SVG (p. ej. una sombra o un margen). |
 
+## Cuándo usarlo
+
+- Un atajo del inicio, un indicador o un estado vacío pide una ilustración grande.
+
+Es otra pieza si:
+
+- Es un icono en línea, en un botón o en una tabla → `thema-icon`
+- Un icono pequeño necesita fondo de color → `icon-tile`
+
 ## Guías
 
 - Sí: Acompáñala siempre de texto: es una ilustración, no un icono de acción.

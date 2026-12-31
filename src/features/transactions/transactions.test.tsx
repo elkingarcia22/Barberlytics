@@ -24,7 +24,7 @@ const TOKEN = "mock-acc_admin-test";
 const PAST_DAY = "2026-09-22";
 
 function account(draft: Partial<Account> = {}): Account {
-  return { id: "a1", kind: "appointment", date: "2026-09-22T10:00:00", invoice: "00000001", client: { id: "c1", name: "Marcela Gómez", phone: "+57 3001234567" }, barber: "Andrés Beltrán", barberId: "team-04", openedBy: "Lucía Bernal", chargedBy: "Andrés Beltrán", status: "paid", appointmentStatus: "paid", source: "internal", lines: [{ kind: "service", name: "Fade", qty: 1, amount: 45 }], subtotal: 45, tax: 0, tip: 5, total: 45, collected: 45, refunded: 0, covered: 0, coveredReturned: false, balance: 0, method: "card", paidAt: "2026-09-22T15:45:00.000Z", reference: "ref", appointmentId: "a1", durationMin: 45, ...draft };
+  return { id: "a1", kind: "appointment", date: "2026-09-22T10:00:00", invoice: "00000001", client: { id: "c1", name: "Marcela Gómez", phone: "+57 3001234567" }, barber: "Andrés Beltrán", barberId: "team-04", openedBy: "Lucía Bernal", chargedBy: "Andrés Beltrán", status: "paid", appointmentStatus: "paid", source: "internal", lines: [{ kind: "service", name: "Fade", qty: 1, amount: 45 }], subtotal: 45, tax: 0, tip: 5, total: 45, collected: 45, refunded: 0, covered: 0, coveredReturned: false, balance: 0, cardFee: 0, cardDeposit: null, failedAttempts: 0, method: "card", paidAt: "2026-09-22T15:45:00.000Z", reference: "ref", appointmentId: "a1", durationMin: 45, ...draft };
 }
 
 function renderApp(route: string) {
@@ -120,6 +120,8 @@ describe("pantalla de transacciones", () => {
     expect(within(detail).getByText("Qué se cobra")).toBeInTheDocument();
     expect(within(detail).getByText("Ya entró a caja.")).toBeInTheDocument();
     expect(screen.getByTestId("account-see-appointment")).toBeInTheDocument();
+    // Ya cobrada: el recibo que ve el cliente se abre desde aquí.
+    expect(await within(detail).findByTestId("receipt-open")).toHaveAttribute("href", expect.stringContaining("/recibo/"));
   });
 });
 
@@ -230,7 +232,7 @@ describe("contrato de transacciones (mock)", () => {
     const { items } = await transactionsApi.list({ branchId: "ma", from: day, to: day });
     const sale = items.find((item) => item.id === "sale_test");
     expect(sale).toMatchObject({ kind: "sale", status: "paid", client: null, appointmentId: null, total: 36, collected: 36 });
-    expect(sale?.lines).toEqual([{ kind: "product", name: "Cera mate", qty: 2, amount: 36 }]);
+    expect(sale?.lines).toEqual([{ kind: "product", name: "Cera mate", qty: 2, amount: 36, seller: null }]);
   });
 
   test("un rango al revés o demasiado largo se rechaza", async () => {

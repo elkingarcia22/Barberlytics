@@ -1,6 +1,6 @@
 import type { PieceSpecs } from "../spec";
 
-/** filter-bar, filter-panel, form-section, input-otp, multi-select, number-field, phone-input, rating, searchable-select, settings, single-select. */
+/** filter-bar, filter-panel, form-section, input-otp, multi-select, number-field, phone-input, rating, rich-text-editor, searchable-select, settings, single-select. */
 export const SPECS_LOTE13: PieceSpecs = {
   "filter-bar": {
     aspects: {
@@ -310,6 +310,44 @@ export const SPECS_LOTE13: PieceSpecs = {
       { system: "Apple HIG", how: "El indicador de puntuación no pinta símbolos parciales y es solo de macOS; iOS no lo trae.", url: "https://developer.apple.com/design/human-interface-guidelines/rating-indicators" },
       { system: "Android", how: "`RatingBar` se toca o se arrastra; el estilo chico es solo indicador.", url: "https://developer.android.com/reference/android/widget/RatingBar" },
       { system: "Ant Design Mobile", how: "`Rate` con estrellas de 24 px, `allowHalf` y `readOnly`.", url: "https://github.com/ant-design/ant-design-mobile/blob/master/src/components/rate/index.en.md" },
+    ],
+  },
+
+  "rich-text-editor": {
+    aspects: {
+      medidas: {
+        web: "Texto de 96 px de alto mínimo y 384 de máximo; luego desplaza. Barra con botones de 32, de 44 con el dedo.",
+        app: "En su lugar, un `Textarea` de 3 a 8 líneas, sin barra.",
+      },
+      tocar: {
+        web: "Se marca el texto y se toca un botón, o se usa el atajo de teclado.",
+        app: "Tocar abre el teclado y se escribe texto corriente.",
+      },
+      estados: {
+        web: "Vacío, con texto, foco, error, solo lectura y desactivado. Cada botón dice si está puesto.",
+        app: "Los de `Textarea`: reposo, foco, error, desactivado y solo lectura.",
+      },
+      disposicion: {
+        web: "La barra arriba, dentro del borde. Bajo 1024 px es una fila que se desliza.",
+        app: "Solo el campo, a lo ancho y dentro de su `Field`.",
+      },
+      lector: {
+        web: "Un `textbox` de varias líneas con el nombre de su `Field`, y una `toolbar` que se recorre con flechas.",
+        app: "Un campo de texto con el nombre y la pista de su `Field`.",
+      },
+      soloApp: {
+        web: "No existe en la web: allí el campo tiene alto máximo y desplaza.",
+        app: "Nada propio: usa el `Textarea` de la app.",
+      },
+      soloWeb: {
+        web: "Títulos, negrita, listas, citas y enlaces, y `RichText` para leerlos.",
+        app: "No existen en la app: dar formato a un documento es trabajo de escritorio.",
+      },
+    },
+    references: [
+      { system: "Tiptap", how: "Motor sin diseño propio: cada sistema pone su barra y decide qué formato admite.", url: "https://github.com/ueberdosis/tiptap" },
+      { system: "WAI-ARIA", how: "La barra es una sola parada de Tab y por dentro se recorre con las flechas.", url: "https://www.w3.org/WAI/ARIA/apg/patterns/toolbar/" },
+      { system: "Apple HIG", how: "Cualquier alto, desplaza si no cabe y respeta el tamaño de letra del sistema.", url: "https://developer.apple.com/design/human-interface-guidelines/text-views" },
     ],
   },
 

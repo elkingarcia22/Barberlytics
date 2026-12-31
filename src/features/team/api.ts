@@ -1,6 +1,10 @@
 import { z } from "zod";
 import { api } from "@/lib/api";
 import {
+  bankOptionsSchema,
+  skillsResponseSchema,
+  type BankOptions,
+  type SkillOption,
   branchOrderSchema,
   levelSchema,
   levelsResponseSchema,
@@ -56,7 +60,7 @@ export const teamApi = {
   createMember: (draft: MemberDraft) =>
     api.post<TeamMember>(
       "/team/members",
-      { role: draft.role, branchId: draft.branchId, ...draft.profile, services: draft.services, compensation: draft.compensation, payments: draft.payments, schedule: draft.schedule, permissions: draft.permissions, options: draft.options },
+      { role: draft.role, branchId: draft.branchId, branchIds: draft.branchIds, ...draft.profile, services: draft.services, compensation: draft.compensation, payments: draft.payments, schedule: draft.schedule, permissions: draft.permissions, options: draft.options },
       { schema: memberSchema }
     ),
   updateMember: (id: string, patch: MemberPatch) => api.patch<TeamMember>(`/team/members/${id}`, patch, { schema: memberSchema }),
@@ -68,7 +72,10 @@ export const teamApi = {
   /** Cargar una lista: entran invitados; lo que no sirve vuelve con su fila y su motivo. */
   importMembers: (branchId: string, items: readonly MemberImportRow[]) => api.post("/team/members/import", { branchId, items }, { schema: importResultSchema }),
   /** El número completo de la cuenta; pide confirmar la identidad (el cliente de la API la pide y reintenta). */
-  bank: (id: string) => api.get(`/team/members/${id}/bank`, { schema: z.object({ bankName: z.string(), accountNumber: z.string() }) }),
+  bank: (id: string) => api.get(`/team/members/${id}/bank`, { schema: z.object({ bankName: z.string(), accountNumber: z.string(), documentNumber: z.string().default("") }) }),
+  /** Los bancos y documentos del país de esa sucursal. */
+  bankOptions: (branchId: string, signal?: AbortSignal) => api.get<BankOptions>("/team/bank-options", { query: { branchId }, schema: bankOptionsSchema, signal }),
+  skills: (signal?: AbortSignal) => api.get<{ items: SkillOption[] }>("/team/skills", { schema: skillsResponseSchema, signal }),
   setActivation: (branchId: string, memberIds: string[]) => api.put<MembersResponse>("/team/activation", { branchId, memberIds }, { schema: membersResponseSchema }),
 
   levels: (signal?: AbortSignal) => api.get<{ items: Level[] }>("/team/levels", { schema: levelsResponseSchema, signal }),
@@ -94,6 +101,7 @@ export const teamApi = {
   closures: (branchId: string, year: number, signal?: AbortSignal) => api.get<ClosuresResponse>("/team/schedule/closures", { query: { branchId, year: String(year) }, schema: closuresResponseSchema, signal }),
   setHoliday: (branchId: string, date: string, closed: boolean) => api.put("/team/schedule/holidays", { branchId, date, closed }, { schema: z.object({ date: z.string(), closed: z.boolean() }) }),
   addClosure: (input: ClosureInput) => api.post("/team/schedule/closures", input, { schema: z.object({ id: z.string() }) }),
+  updateClosure: (id: string, input: ClosureInput) => api.put(`/team/schedule/closures/${id}`, input, { schema: z.object({ id: z.string() }) }),
   removeClosure: (id: string) => api.delete<void>(`/team/schedule/closures/${id}`),
   closureImpact: (input: ClosureInput, signal?: AbortSignal) => api.post<{ items: ScheduleImpact[] }>("/team/schedule/closures/impact", input, { schema: scheduleImpactSchema, signal }),
   log: (branchId: string, signal?: AbortSignal) => api.get("/team/schedule/log", { query: { branchId }, schema: scheduleLogSchema, signal }),

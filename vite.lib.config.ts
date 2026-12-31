@@ -9,6 +9,8 @@ import react from "@vitejs/plugin-react";
  */
 export default defineConfig({
   plugins: [react()],
+  // `public/` es de la app (la app móvil exportada, el worker de MSW, fotos): la librería no lo lleva.
+  publicDir: false,
   resolve: { alias: { "@": path.resolve(import.meta.dirname, "./src") } },
   build: {
     outDir: "dist-lib",

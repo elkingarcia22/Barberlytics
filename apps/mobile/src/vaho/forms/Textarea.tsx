@@ -31,7 +31,7 @@ const COUNTER_FROM = 20;
 export const Textarea = React.forwardRef<TextInputRef, TextareaProps>(function Textarea(
   {
     disabled: disabledProp,
-    readOnly = false,
+    readOnly: readOnlyProp,
     "aria-invalid": invalidProp,
     minRows = 3,
     maxRows = 8,
@@ -52,6 +52,7 @@ export const Textarea = React.forwardRef<TextInputRef, TextareaProps>(function T
   const inputRef = React.useRef<TextInputRef>(null);
   React.useImperativeHandle(forwardedRef, () => inputRef.current as TextInputRef);
 
+  const readOnly = readOnlyProp ?? field?.readOnly ?? false;
   const disabled = disabledProp ?? field?.disabled ?? false;
   const invalid = invalidProp ?? field?.invalid ?? false;
   const [focused, setFocused] = React.useState(false);

@@ -7,7 +7,7 @@ import { appointmentInsights, type AppointmentInsight } from "../appointmentInsi
 import { ACTION_LABEL } from "../appointmentActions";
 import { appointmentBill } from "../checkoutMath";
 import type { CreateAppointmentInitial } from "../CreateAppointmentDrawer";
-import { PAYMENT_METHOD_KEYS, type Appointment, type AppointmentStatus, type Barber, type Client, type ClientNote, type ConductReport, type Service } from "../types";
+import { PAYMENT_METHOD_KEYS, type Appointment, type AppointmentStatus, type Barber, type Client, type ClientNote, type ConductReport, type PrepaidDecision, type Service } from "../types";
 
 /**
  * Lo que todas las versiones del panel de una cita saben de ella: quién es,
@@ -20,7 +20,8 @@ export interface AppointmentHandlers {
   onBarberReady: (appointment: Appointment) => void;
   onPay: (appointment: Appointment) => void;
   onRebook: (initial: CreateAppointmentInitial) => void;
-  onCancel: (appointment: Appointment) => void;
+  /** `prepaid`: qué se decidió con lo pagado por adelantado, si había. */
+  onCancel: (appointment: Appointment, prepaid?: PrepaidDecision) => void;
   onNoShow: (appointment: Appointment) => void;
 }
 
@@ -34,12 +35,18 @@ export interface AppointmentModel {
   /** El cliente con ficha (no un «sin cita» anónimo). */
   known: Client | undefined;
   clientName: string;
+  /** Quién se sienta: el invitado, si la cita es para uno, o el cliente. */
+  attendee: string;
   firstName: string;
   barber: Barber | undefined;
   requested: Barber | undefined;
   services: Service[];
   price: number;
   unpaid: boolean;
+  /** El rol deja cambiar citas; sin eso, el panel se lee. */
+  canEdit: boolean;
+  /** El rol deja agendar: la próxima visita y fijar la cita. */
+  canCreate: boolean;
   /** Alergias y medicación: lo que no se puede pasar por alto. */
   critical: ClientNote[];
   notes: ClientNote[];
@@ -63,7 +70,7 @@ export interface AppointmentModel {
   stepTimes: StepTimes;
   /** El servicio que regala la membresía. */
   rewardName: string;
-  run: (action: AppointmentActionId) => void;
+  run: (action: AppointmentActionId, prepaid?: PrepaidDecision) => void;
   /** Llevar la cita a otro estado sin pasar por una acción (deshacer el último paso). */
   setStatus: (status: AppointmentStatus) => void;
   /** Agendar la próxima con lo de esta, en una fecha dada (atajos de semanas, ritmo). */
@@ -103,6 +110,7 @@ export function useAppointmentModel(appointment: Appointment, ctx: ModelContext,
   const known = client && client.type !== "walkin" ? client : undefined;
   const clientName = client?.name ?? t("calendar.clientType.walkin");
   const firstName = clientName.split(" ")[0];
+  const attendee = appointment.guestName ?? clientName;
   const services = servicesOf(ctx.catalog, appointment);
   // Lo que vale y lo que falta cobrar en caja: con el impuesto de la sucursal y sin lo ya pagado al reservar en línea.
   const bill = appointmentBill(ctx.catalog, appointment.serviceIds, appointment.products, appointment.online, appointment.barberId, appointment);
@@ -110,7 +118,7 @@ export function useAppointmentModel(appointment: Appointment, ctx: ModelContext,
   const canContact = ctx.access?.canContact ?? true;
   const phone = known?.phone && canContact ? digits(known.phone) : "";
   const email = known?.email && canContact ? known.email : "";
-  const playbook = appointmentPlaybook(appointment, ctx.now, { hasPhone: phone !== "" });
+  const playbook = appointmentPlaybook(appointment, ctx.now, { hasPhone: phone !== "", access: ctx.access });
   const lastVisit = known?.lastVisitAt ? new Date(known.lastVisitAt) : null;
   // La próxima se cuenta desde esta cita: es la que se está atendiendo.
   const nextVisit = known?.visitEveryDays ? addDays(appointmentStart(appointment), known.visitEveryDays) : null;
@@ -121,9 +129,9 @@ export function useAppointmentModel(appointment: Appointment, ctx: ModelContext,
       case "late":
         return t("calendar.stage.late", { time: durationLabel(lateMinutes(appointment, ctx.now) ?? 0) });
       case "upcoming":
-        return t("calendar.next.notArrived", { name: firstName });
+        return t("calendar.next.notArrived", { name: attendee.split(" ")[0] });
       case "waiting":
-        return t("calendar.next.arrived", { name: firstName });
+        return t("calendar.next.arrived", { name: attendee.split(" ")[0] });
       case "seated":
         return t("calendar.stage.seated", { time: formatClock(appointmentEnd(appointment), ctx.intl) });
       case "toCollect":
@@ -132,19 +140,21 @@ export function useAppointmentModel(appointment: Appointment, ctx: ModelContext,
         return t("calendar.stage.paid", { method: appointment.payment ? t(PAYMENT_METHOD_KEYS[appointment.payment.method]) : "—" });
       case "noShow":
         return t("calendar.next.noShow");
+      case "missed":
+        return t("calendar.next.missed");
       case "cancelled":
         return t("calendar.next.cancelled");
     }
   };
 
-  const run = (action: AppointmentActionId) => {
+  const run = (action: AppointmentActionId, prepaid?: PrepaidDecision) => {
     if (action === "checkIn") handlers.onStatus(appointment, "arrived");
     if (action === "seat") handlers.onStatus(appointment, "seated");
     if (action === "pay") handlers.onPay(appointment);
     if (action === "ready") handlers.onBarberReady(appointment);
-    if (action === "rebook") handlers.onRebook({ clientId: appointment.clientId, serviceId: appointment.serviceIds[0], barberId: appointment.barberId, start: nextVisit ?? undefined });
+    if (action === "rebook") handlers.onRebook({ clientId: appointment.clientId, guestId: appointment.guestId, serviceId: appointment.serviceIds[0], barberId: appointment.barberId, start: nextVisit ?? undefined });
     if (action === "noShow") handlers.onNoShow(appointment);
-    if (action === "cancel") handlers.onCancel(appointment);
+    if (action === "cancel") handlers.onCancel(appointment, prepaid);
   };
 
   const href = (action: AppointmentActionId) => (action === "call" ? `tel:${phone}` : action === "message" ? `sms:${phone}` : null);
@@ -158,6 +168,7 @@ export function useAppointmentModel(appointment: Appointment, ctx: ModelContext,
     client,
     known,
     clientName,
+    attendee,
     firstName,
     barber: findBarber(ctx.catalog, appointment.barberId),
     requested: findBarber(ctx.catalog, appointment.requestedBarberId),
@@ -170,6 +181,8 @@ export function useAppointmentModel(appointment: Appointment, ctx: ModelContext,
     phone,
     email,
     writeLinks,
+    canEdit: ctx.access?.canEditAppointments ?? true,
+    canCreate: ctx.access?.canCreateAppointments ?? true,
     playbook,
     headline: headline(),
     insights: appointmentInsights(appointment, client, ctx.catalog),
@@ -184,7 +197,7 @@ export function useAppointmentModel(appointment: Appointment, ctx: ModelContext,
     rewardName: ctx.catalog.services.find((service) => service.id === LOYALTY_REWARD_SERVICE_ID)?.name ?? t("calendar.panel.loyalty.rewardFallback"),
     run,
     setStatus: (status) => handlers.onStatus(appointment, status),
-    rebookOn: (date) => handlers.onRebook({ clientId: appointment.clientId, serviceId: appointment.serviceIds[0], barberId: appointment.barberId, start: date }),
+    rebookOn: (date) => handlers.onRebook({ clientId: appointment.clientId, guestId: appointment.guestId, serviceId: appointment.serviceIds[0], barberId: appointment.barberId, start: date }),
     href,
     label: (action) => (action === "pay" ? t("calendar.detail.payAmount", { price: ctx.formatMoney(bill.due) }) : t(ACTION_LABEL[action])),
   };

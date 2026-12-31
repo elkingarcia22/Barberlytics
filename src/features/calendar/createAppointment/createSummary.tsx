@@ -1,5 +1,8 @@
 import * as React from "react";
+import { startOfDay } from "date-fns";
 import { useAppT } from "@/app/i18n";
+import { useLocale } from "@/i18n";
+import { DatePicker } from "@/components/date";
 import { Field } from "@/components/forms";
 import { Text } from "@/components/typography";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -12,6 +15,7 @@ import { PanelBox } from "@/components/panel";
 /** Lo que casi nunca se toca: sin cita previa, repetir y la nota para el barbero. */
 export function ExtrasCard({ draft, className }: { draft: CreateDraft; className?: string }) {
   const t = useAppT();
+  const { current } = useLocale();
   const walkInId = React.useId();
   return (
     <PanelBox as="section" divided className={className} data-testid="create-extras">
@@ -20,7 +24,7 @@ export function ExtrasCard({ draft, className }: { draft: CreateDraft; className
           <Text as="span" size="sm" weight="medium" className="block">
             {t("calendar.create.walkInSwitch")}
           </Text>
-          <Text as="span" size="xs" tone="muted" className="block">
+          <Text as="span" size="ui" tone="muted" className="block">
             {t("calendar.createV.walkInShort")}
           </Text>
         </label>
@@ -41,6 +45,17 @@ export function ExtrasCard({ draft, className }: { draft: CreateDraft; className
             </SelectContent>
           </Select>
         </Field>
+        {draft.repeat !== "none" && (
+          <DatePicker
+            className="mt-3"
+            label={t("calendar.createV.repeatUntil")}
+            placeholder={t("calendar.createV.repeatUntilPick")}
+            value={draft.repeatUntil}
+            onChange={(value) => draft.setRepeatUntil(value ?? null)}
+            minDate={startOfDay(draft.start ?? draft.now)}
+            locale={current.intl}
+          />
+        )}
       </div>
       <div>
         <Field label={t("calendar.create.notes")}>

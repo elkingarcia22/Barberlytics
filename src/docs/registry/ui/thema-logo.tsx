@@ -100,6 +100,12 @@ export const themaLogoEntry = defineEntry({
     { name: "color", type: "string", default: '"white"', description: "Relleno de los trazos. Acepta cualquier color CSS o `currentColor`." },
     { name: "className", type: "string", description: "Clases del contenedor (flex centrado con hover:scale-110)." },
   ],
+  choose: {
+    when: ["Se mantiene una pantalla antigua que todavía usa el isotipo anterior."],
+    instead: [
+      { need: "Es una pantalla nueva del producto", use: "barberlytics-logo" },
+    ],
+  },
   guidelines: {
     do: ["Úsalo sobre fondos oscuros o pásale un color con contraste suficiente.", "Respeta la proporción: cambia solo `size`, nunca estires el SVG.", "Deja aire alrededor: al menos la mitad del tamaño del isotipo."],
     dont: ["No lo recolorees con degradados ni sombras.", "No lo uses como botón sin envolverlo en un enlace o botón real."],

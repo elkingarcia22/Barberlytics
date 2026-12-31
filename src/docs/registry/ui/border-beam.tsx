@@ -138,6 +138,13 @@ export const borderBeamEntry = defineEntry({
     { name: "delay", type: "number", default: "0", description: "Desfase de la animación en segundos (útil con varios haces)." },
     { name: "className", type: "string", description: "Clases extra para el contenedor absoluto." },
   ],
+  choose: {
+    when: ["Una tarjeta o un plan recomendado tiene que destacar en la pantalla."],
+    instead: [
+      { need: "Lo que destaca es de la IA", use: "moving-border-beam" },
+      { need: "Se marca la opción elegida", use: "selectable-card" },
+    ],
+  },
   guidelines: {
     do: ["Asegúrate de que el padre sea `relative` y tenga `rounded-*`; el haz hereda el radio.", "Resérvalo para un solo elemento destacado por vista.", "Usa variables del tema en los colores para respetar el modo oscuro."],
     dont: ["No lo apliques a listas o tablas: satura y cuesta rendimiento.", "No lo uses sobre contenedores con `overflow: visible` intencionado; el haz recorta al borde.", "No lo combines con otros efectos animados de borde en el mismo elemento."],

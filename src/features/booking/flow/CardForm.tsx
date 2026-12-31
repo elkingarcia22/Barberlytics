@@ -69,7 +69,7 @@ export function CardForm({ values, onChange, showErrors, serverError, save = fal
             <Text as="span" size="sm" weight="medium">
               {t("booking.payment.saveCard")}
             </Text>
-            <Text as="span" size="xs" tone="muted">
+            <Text as="span" size="ui" tone="muted">
               {t("booking.payment.saveCardHint")}
             </Text>
           </span>

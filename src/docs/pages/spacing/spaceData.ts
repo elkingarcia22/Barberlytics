@@ -13,7 +13,7 @@ export const ALIASES = [
   { id: "stack", token: "--space-stack", cls: "space-y-stack", name: "Apilado", use: "Entre elementos apilados: campos de un formulario, filas de una lista." },
   { id: "card", token: "--space-card", cls: "p-card", name: "Tarjeta", use: "Padding interior de una tarjeta. Es el que usa <Card>." },
   { id: "page", token: "--space-page", cls: "px-page", name: "Página", use: "Margen lateral del contenido de página. Es el que usa el marco." },
-  { id: "section", token: "--space-section", cls: "mt-section", name: "Sección", use: "Aire entre secciones de una pantalla. Sin él la pantalla se lee apelmazada." },
+  { id: "section", token: "--space-section", cls: "mt-section", name: "Sección", use: "Aire entre secciones de una pantalla. Sin él la pantalla se lee apelmazada. En pantalla chica son 20 px: la lista empieza en la primera pantalla." },
 ] as const;
 export type AliasId = (typeof ALIASES)[number]["id"];
 

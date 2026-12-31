@@ -2,10 +2,8 @@ import * as React from "react";
 import { View } from "react-native";
 
 import { Avatar, Card } from "~/vaho/data-display";
-import { FilterChips, FilterSheet } from "~/vaho/filters";
-import { Field, FormSection, Input, InputOtp, NumberField, PhoneInput, SettingsBlock, SettingsRow, SettingsSwitch } from "~/vaho/forms";
+import { Field, FormSection, Input, InputOtp, NumberField, PhoneInput, SettingsBlock, SettingsSwitch } from "~/vaho/forms";
 import { Button } from "~/vaho/primitives";
-import { SearchField } from "~/vaho/search";
 import { ColorPicker, MultiSelect, Rating, Select, SelectionScreen, Switch, type SelectOption } from "~/vaho/selection";
 import { Heading, Text } from "~/vaho/typography";
 
@@ -196,7 +194,7 @@ export const FORMS_PARTS = defineScenes({
               </Field>
             </View>
             <View testID="lista" className="flex-1">
-              <Live<string | readonly string[]> start={["cut", "beard", "combo"]}>{(value, setValue) => <SelectionScreen request={{ title: "Servicios", mode: "multiple", options: SERVICES, value, onChange: setValue }} />}</Live>
+              <Live<string | readonly string[]> start={["cut", "beard", "combo"]}>{(value, setValue) => <SelectionScreen request={{ title: "Servicios", mode: "multiple", options: SERVICES, value, onValueChange: setValue }} />}</Live>
             </View>
           </View>
         ),
@@ -222,7 +220,7 @@ export const FORMS_PARTS = defineScenes({
               </Field>
             </View>
             <View testID="lista" className="flex-1">
-              <Live<string | readonly string[]> start={"andres"}>{(value, setValue) => <SelectionScreen request={{ title: "Cliente", mode: "single", options: CLIENTS, value, onChange: setValue, searchPlaceholder: "Nombre o celular" }} />}</Live>
+              <Live<string | readonly string[]> start={"andres"}>{(value, setValue) => <SelectionScreen request={{ title: "Cliente", mode: "single", options: CLIENTS, value, onValueChange: setValue, searchPlaceholder: "Nombre o celular" }} />}</Live>
             </View>
           </View>
         ),
@@ -248,7 +246,7 @@ export const FORMS_PARTS = defineScenes({
               </Field>
             </View>
             <View testID="lista" className="flex-1">
-              <Live<string | readonly string[]> start={"mateo"}>{(value, setValue) => <SelectionScreen request={{ title: "Barbero", mode: "single", options: BARBERS, value, onChange: setValue }} />}</Live>
+              <Live<string | readonly string[]> start={"mateo"}>{(value, setValue) => <SelectionScreen request={{ title: "Barbero", mode: "single", options: BARBERS, value, onValueChange: setValue }} />}</Live>
             </View>
           </View>
         ),
@@ -288,7 +286,7 @@ export const FORMS_PARTS = defineScenes({
         ],
         render: () => (
           <View testID="codigo">
-            <Live start="246810">{(value, setValue) => <InputOtp autoFocus={false} value={value} onChange={setValue} />}</Live>
+            <Live start="246810">{(value, setValue) => <InputOtp autoFocus={false} value={value} onValueChange={setValue} />}</Live>
           </View>
         ),
       },
@@ -306,7 +304,7 @@ export const FORMS_PARTS = defineScenes({
         ],
         render: () => (
           <View testID="nota">
-            <Live start={4}>{(value, setValue) => <Rating value={value} onChange={setValue} caption="4 de 5" aria-label="Tu calificación" />}</Live>
+            <Live start={4}>{(value, setValue) => <Rating value={value} onValueChange={setValue} caption="4 de 5" aria-label="Tu calificación" />}</Live>
           </View>
         ),
       },
@@ -314,7 +312,7 @@ export const FORMS_PARTS = defineScenes({
     tamanos: {
       sm: { hug: true, note: "16 px cada una. De solo lectura, en listas y fichas", render: () => <Rating size="sm" value={4} /> },
       default: { skip: "En la app hay dos tamaños: `sm` para leer y `lg` para calificar." },
-      lg: { hug: true, note: "Estrellas de 32 en 44 px para el dedo. La de calificar", render: () => <Live start={4}>{(value, setValue) => <Rating size="lg" value={value} onChange={setValue} />}</Live> },
+      lg: { hug: true, note: "Estrellas de 32 en 44 px para el dedo. La de calificar", render: () => <Live start={4}>{(value, setValue) => <Rating size="lg" value={value} onValueChange={setValue} />}</Live> },
     },
   },
   "phone-input": {
@@ -351,7 +349,7 @@ export const FORMS_PARTS = defineScenes({
         ],
         render: () => (
           <View testID="color">
-            <Live start="#C8102E">{(value, setValue) => <ColorPicker label="Color primario" value={value} onChange={setValue} swatches={LOGO_COLORS} swatchesLabel="Colores de tu logo" />}</Live>
+            <Live start="#C8102E">{(value, setValue) => <ColorPicker label="Color primario" value={value} onValueChange={setValue} swatches={LOGO_COLORS} swatchesLabel="Colores de tu logo" />}</Live>
           </View>
         ),
       },

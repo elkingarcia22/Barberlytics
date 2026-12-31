@@ -22,7 +22,7 @@ export {
 export { RoleMenu, type RoleMenuProps } from "./RoleMenu";
 export { PersonalizationMenu, type PersonalizationMenuProps } from "./PersonalizationMenu";
 export { CompanyMenu, CompanyMark, type CompanyMenuProps } from "./CompanyMenu";
-export { AccountSheetRow } from "./AccountSheet";
+export { ShellMenuRow, type ShellMenuRowProps } from "./ShellMenuRows";
 export { AccountMenu, type AccountMenuProps } from "./AccountMenu";
 export { ProcessCenter, type ProcessCenterProps } from "./ProcessCenter";
 export {

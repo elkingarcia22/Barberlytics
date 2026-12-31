@@ -191,7 +191,7 @@ function Section({ title, description, children, testId }: { title: string; desc
           <span aria-hidden className="h-4 w-[3px] shrink-0 rounded-full bg-primary" />
           {title}
         </h2>
-        <p className="text-sm text-text-secondary">{description}</p>
+        <p className="text-sm text-text-secondary lg:line-clamp-1">{description}</p>
       </div>
       {children}
     </section>
@@ -284,7 +284,7 @@ function Scorecard({ data, onOpen }: { data: Portfolio; onOpen: (list: PeopleLis
           </ul>
         </div>
       )}
-      <p className="text-xs text-text-muted">{t("barber.portfolio.scoreHint", { total: formatNumber(total) })}</p>
+      <p className="text-ui text-text-muted">{t("barber.portfolio.scoreHint", { total: formatNumber(total) })}</p>
     </Section>
   );
 }

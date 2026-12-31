@@ -21,6 +21,7 @@ export interface MultiSelectProps<T extends string = string> {
   /** Lo que dice cuando están todas: «Todas las sucursales». */
   allLabel?: string;
   disabled?: boolean;
+  readOnly?: boolean;
   "aria-label"?: string;
   inSheet?: boolean;
   className?: string;
@@ -40,6 +41,7 @@ export function MultiSelect<T extends string = string>({
   summary = defaultSummary,
   allLabel,
   disabled,
+  readOnly,
   "aria-label": ariaLabel,
   inSheet,
   className,
@@ -54,7 +56,8 @@ export function MultiSelect<T extends string = string>({
       valueLabel={label}
       placeholder={placeholder}
       disabled={disabled}
-      accessibilityLabel={ariaLabel}
+      readOnly={readOnly}
+      aria-label={ariaLabel}
       className={className}
       onPress={() =>
         openSelection(
@@ -63,7 +66,7 @@ export function MultiSelect<T extends string = string>({
             mode: "multiple",
             options,
             value,
-            onChange: (next) => onValueChange(next as T[]),
+            onValueChange: (next) => onValueChange(next as T[]),
           },
           inSheet ? "sheet" : "push",
         )

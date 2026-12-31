@@ -52,7 +52,7 @@ export function BarberStep() {
               <IconTile size="lg" shape="circle" icon={<ThemaIcon name="users" />} />
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <Text weight="semibold">{t("booking.barber.any")}</Text>
-                <Text size="xs" tone="secondary">
+                <Text size="ui" tone="secondary">
                   {t("booking.barber.anyLead")}
                 </Text>
                 <Text size="sm" weight="medium" tabular as="span">
@@ -73,7 +73,7 @@ export function BarberStep() {
                   <Text weight="semibold" truncate>
                     {barber.name}
                   </Text>
-                  <Text size="xs" tone="secondary" className="flex flex-wrap items-center gap-x-1">
+                  <Text size="ui" tone="secondary" className="flex flex-wrap items-center gap-x-1">
                     {barber.id === lastBarberId ? <span className="font-medium text-primary">{t("booking.barber.lastTime")}</span> : barber.level}
                     {barber.reviews > 0 && (
                       <>

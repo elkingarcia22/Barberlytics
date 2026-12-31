@@ -147,7 +147,7 @@ export const DatePicker = React.forwardRef<
           id={labelId}
           htmlFor={pickerId}
           className={cn(
-            'text-sm font-medium text-foreground',
+            'text-sm font-bold leading-none text-foreground',
             disabled && 'opacity-50'
           )}
         >
@@ -174,14 +174,15 @@ export const DatePicker = React.forwardRef<
             aria-expanded={open}
             aria-invalid={hasError || undefined}
             aria-describedby={[ariaDescribedBy, descriptionId, errorId].filter(Boolean).join(' ') || undefined}
-            aria-labelledby={labelId}
+            // Con la etiqueta sola, el lector decía «Fecha» sin decir cuál: el propio botón aporta el valor.
+            aria-labelledby={labelId && `${labelId} ${pickerId}`}
           >
             <CalendarIcon className="mr-2 h-4 w-4" />
             {displayText}
           </Button>
         </PopoverTrigger>
 
-        <PopoverContent className="w-auto p-0 data-open:animate-in data-open:fade-in data-open:slide-in-from-top-2 data-open:zoom-in-100 data-open:duration-200 data-open:[animation-timing-function:ease-out]" align="start">
+        <PopoverContent className="w-auto p-0 data-open:animate-in data-open:fade-in data-open:slide-in-from-top-2 data-open:zoom-in-100 data-open:duration-moderate data-open:[animation-timing-function:ease-out]" align="start">
           <Calendar
             mode="single"
             defaultMonth={openingMonth}
@@ -192,7 +193,7 @@ export const DatePicker = React.forwardRef<
             locale={dayPickerLocale}
             selected={isValidValue ? value : undefined}
             onSelect={handleDateSelect}
-            disabled={(date: any) => {
+            disabled={(date: Date) => {
               // Disable dates outside min/max range
               if (minDate && date < minDate) return true
               if (maxDate && date > maxDate) return true

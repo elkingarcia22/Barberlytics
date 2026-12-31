@@ -27,7 +27,7 @@ export function CampaignPreviewSkeleton() {
       <dl className="grid grid-cols-3 gap-3 text-center">
         {PREVIEW_STATS.map((key) => (
           <div key={key} className="flex flex-col items-center gap-1.5">
-            <dt className="text-xs text-text-muted">{t(key)}</dt>
+            <dt className="text-ui text-text-muted">{t(key)}</dt>
             <dd>
               <Skeleton className="h-6 w-12" />
             </dd>
@@ -53,17 +53,17 @@ export function CampaignPreviewCard({ data, fresh }: { data: CampaignPreview; fr
       {!fresh && <Text size="sm" tone="muted">{t("campaigns.stale")}</Text>}
       <dl className="grid grid-cols-3 gap-3 text-center">
         <div>
-          <dt className="text-xs text-text-muted">{t("campaigns.audience")}</dt>
+          <dt className="text-ui text-text-muted">{t("campaigns.audience")}</dt>
           <dd className="text-lg font-semibold tabular-nums">{data.audience}</dd>
         </div>
         <div>
-          <dt className="text-xs text-text-muted">{t("campaigns.eligible")}</dt>
+          <dt className="text-ui text-text-muted">{t("campaigns.eligible")}</dt>
           <dd className="text-lg font-semibold tabular-nums text-status-positive" data-testid="campaign-eligible">
             {data.eligible}
           </dd>
         </div>
         <div>
-          <dt className="text-xs text-text-muted">{t("campaigns.cost")}</dt>
+          <dt className="text-ui text-text-muted">{t("campaigns.cost")}</dt>
           <dd className="text-lg font-semibold tabular-nums" data-testid="campaign-cost">
             {money}
           </dd>
@@ -81,13 +81,13 @@ export function CampaignPreviewCard({ data, fresh }: { data: CampaignPreview; fr
       </ul>
       {data.sample && (
         <figure className="space-y-1">
-          <figcaption className="text-xs text-text-muted">{t("campaigns.sampleFor", { name: data.sample.name })}</figcaption>
+          <figcaption className="text-ui text-text-muted">{t("campaigns.sampleFor", { name: data.sample.name })}</figcaption>
           <blockquote className="whitespace-pre-line rounded-2xl rounded-tl-sm bg-surface px-4 py-3 text-sm text-text-primary shadow-card" data-testid="campaign-sample">
             {data.sample.text}
           </blockquote>
         </figure>
       )}
-      <Text size="xs" tone="muted">
+      <Text size="ui" tone="muted">
         {[data.firstSendAt ? t("campaigns.firstSend", { when: formatDate(new Date(data.firstSendAt), WHEN) }) : null, t("campaigns.costNote")].filter(Boolean).join(" ")}
       </Text>
     </section>

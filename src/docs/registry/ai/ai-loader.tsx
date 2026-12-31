@@ -150,6 +150,13 @@ export const aiLoaderEntry = defineEntry({
     { name: "progress", type: "number", description: "0–100. Solo en `card`: cambia el esqueleto por una barra de progreso." },
     { name: "className", type: "string", description: "Clases extra para el contenedor." },
   ],
+  choose: {
+    when: ["Una tarjeta o una línea espera una respuesta de la IA."],
+    instead: [
+      { need: "El análisis ocupa toda la zona", use: "ai-analyzing-state" },
+      { need: "Carga algo que no es de la IA", use: "spinner" },
+    ],
+  },
   guidelines: {
     do: ["Elige la variante según el hueco que ocupa el resultado: línea, párrafo o tarjeta.", "Pasa `progress` cuando conozcas el avance real; si no, deja el esqueleto.", "Cambia `status` a `complete` o `error` al terminar en vez de desmontar de golpe."],
     dont: ["No lo uses para cargas que no vienen de la IA: el degradado está reservado para superficies de IA.", "No inventes porcentajes: una barra que salta de 10 a 100 pierde credibilidad."],

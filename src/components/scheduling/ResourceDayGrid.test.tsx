@@ -1,8 +1,8 @@
 import { describe, expect, test, vi } from "vitest";
-import { fireEvent, renderWithProviders, screen } from "@/test/render";
+import { act, fireEvent, renderWithProviders, screen } from "@/test/render";
 import { ResourceDayGrid } from "./ResourceDayGrid";
 import { SCHEDULE_COLUMN_MIN_PX } from "./scheduleUtils";
-import type { ScheduleResource } from "./scheduleTypes";
+import type { ScheduleEvent, ScheduleResource } from "./scheduleTypes";
 
 const DAY = new Date(2026, 8, 25);
 const RESOURCES: ScheduleResource[] = [
@@ -89,5 +89,128 @@ describe("ResourceDayGrid: una columna por día", () => {
     const drop = { resourceId: "d1", start: new Date(2026, 8, 22, 11), end: new Date(2026, 8, 22, 11, 30) };
     expect(validateDrop).toHaveBeenLastCalledWith(expect.objectContaining({ id: "e1" }), drop);
     expect(onEventMove).toHaveBeenCalledWith(expect.objectContaining({ id: "e1" }), drop);
+  });
+
+  describe("arrastre de a 15 minutos, por arriba y con el dedo", () => {
+    const EVENTS: readonly ScheduleEvent[] = [{ id: "e1", resourceId: "andres", start: new Date(2026, 8, 25, 10), end: new Date(2026, 8, 25, 11), title: "Marcela Gómez" }];
+    const setup = (events: readonly ScheduleEvent[] = EVENTS, eventActions?: React.ComponentProps<typeof ResourceDayGrid>["eventActions"]) => {
+      const onEventMove = vi.fn();
+      const onEventResize = vi.fn();
+      const onEventClick = vi.fn();
+      const view = renderWithProviders(
+        <ResourceDayGrid date={DAY} resources={RESOURCES} events={events} startHour={8} endHour={18} onEventMove={onEventMove} onEventResize={onEventResize} onEventClick={onEventClick} eventActions={eventActions} />
+      );
+      const body = view.container.querySelector<HTMLElement>("[data-schedule-body]")!;
+      // Diez horas en 1200 px: dos píxeles por minuto.
+      body.getBoundingClientRect = () => ({ top: 0, left: 0, right: 200, bottom: 1200, width: 200, height: 1200, x: 0, y: 0, toJSON: () => ({}) });
+      Element.prototype.setPointerCapture ??= () => undefined;
+      const card = view.container.querySelector<HTMLElement>('[data-schedule-event="e1"]')!;
+      const at = (y: number, pointerType = "mouse") => ({ pointerId: 1, pointerType, button: 0, clientX: 50, clientY: y });
+      return { ...view, card, at, onEventMove, onEventResize, onEventClick };
+    };
+    const minutesMoved = (from: Date, to: Date) => (to.getTime() - from.getTime()) / 60_000;
+
+    test("mueve de a 15 minutos aunque las líneas vayan cada media hora", () => {
+      const { card, at, onEventMove } = setup();
+      fireEvent.pointerDown(card, at(300));
+      fireEvent.pointerMove(card, at(330));
+      fireEvent.pointerUp(card, at(330));
+      const [event, drop] = onEventMove.mock.calls[0];
+      expect(minutesMoved(event.start, drop.start)).toBe(15);
+      expect(minutesMoved(drop.start, drop.end)).toBe(minutesMoved(event.start, event.end));
+    });
+
+    test("el asa de arriba cambia el inicio y deja quieto el final", () => {
+      const { card, at, onEventResize } = setup();
+      const handle = card.querySelector('[data-resize-handle="top"]')!;
+      fireEvent.pointerDown(handle, at(300));
+      fireEvent.pointerMove(handle, at(270));
+      fireEvent.pointerUp(handle, at(270));
+      const [event, drop] = onEventResize.mock.calls[0];
+      expect(minutesMoved(event.start, drop.start)).toBe(-15);
+      expect(drop.end).toEqual(event.end);
+    });
+
+    test("un bloqueo sin `locked` también se mueve y se estira", () => {
+      const { card, at, onEventMove } = setup([{ ...EVENTS[0], id: "e1", kind: "block", locked: false }]);
+      expect(card.querySelector('[data-resize-handle="bottom"]')).not.toBeNull();
+      fireEvent.pointerDown(card, at(300));
+      fireEvent.pointerMove(card, at(360));
+      fireEvent.pointerUp(card, at(360));
+      expect(onEventMove).toHaveBeenCalledOnce();
+    });
+
+    test("con el dedo hay que dejar pulsado: deslizar enseguida no mueve la cita", () => {
+      vi.useFakeTimers();
+      try {
+        const { card, at, onEventMove } = setup();
+        fireEvent.pointerDown(card, at(300, "touch"));
+        fireEvent.pointerMove(card, at(340, "touch"));
+        act(() => void vi.advanceTimersByTime(400));
+        fireEvent.pointerUp(card, at(360, "touch"));
+        expect(onEventMove).not.toHaveBeenCalled();
+
+        fireEvent.pointerDown(card, at(300, "touch"));
+        act(() => void vi.advanceTimersByTime(400));
+        fireEvent.pointerMove(card, at(360, "touch"));
+        fireEvent.pointerUp(card, at(360, "touch"));
+        expect(onEventMove).toHaveBeenCalledOnce();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    test("soltar sin mover la deja en edición, y tocar fuera la saca", () => {
+      vi.useFakeTimers();
+      try {
+        const { card, at, onEventMove, onEventClick } = setup();
+        fireEvent.pointerDown(card, at(300, "touch"));
+        act(() => void vi.advanceTimersByTime(400));
+        fireEvent.pointerUp(card, at(300, "touch"));
+        fireEvent.click(card);
+        expect(card).toHaveAttribute("data-editing", "true");
+        expect(onEventMove).not.toHaveBeenCalled();
+        expect(onEventClick).not.toHaveBeenCalled();
+        fireEvent.pointerDown(document.body);
+        expect(card).not.toHaveAttribute("data-editing");
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    const hold = (card: HTMLElement, at: (y: number, type?: string) => object, to = 300) => {
+      vi.useFakeTimers();
+      try {
+        fireEvent.pointerDown(card, at(300, "touch"));
+        act(() => void vi.advanceTimersByTime(400));
+        if (to !== 300) fireEvent.pointerMove(card, at(to, "touch"));
+        fireEvent.pointerUp(card, at(to, "touch"));
+        act(() => void vi.advanceTimersByTime(10));
+      } finally {
+        vi.useRealTimers();
+      }
+    };
+
+    test("con acciones, dejar pulsada la abre en su menú, y «Cambiar duración» saca las asas", () => {
+      const { card, at, onEventMove } = setup(EVENTS, () => [{ id: "pay", label: "Cobrar" }]);
+      // Un temblor del dedo no es moverla.
+      hold(card, at, 306);
+      expect(screen.getByRole("menuitem", { name: "Cobrar" })).toBeInTheDocument();
+      expect(card).not.toHaveAttribute("data-editing");
+      fireEvent.click(screen.getByRole("menuitem", { name: "Cambiar duración" }));
+      expect(card).toHaveAttribute("data-editing", "true");
+      expect(onEventMove).not.toHaveBeenCalled();
+    });
+
+    test("una cita ya cobrada no se mueve, pero sus acciones se abren igual", () => {
+      const locked = [{ ...EVENTS[0], locked: true }];
+      const { card, at, onEventMove } = setup(locked, () => [{ id: "rebook", label: "Agendar la próxima" }]);
+      hold(card, at, 380);
+      expect(onEventMove).not.toHaveBeenCalled();
+      expect(screen.queryByRole("menu")).toBeNull();
+      hold(card, at);
+      expect(screen.getByRole("menuitem", { name: "Agendar la próxima" })).toBeInTheDocument();
+      expect(screen.queryByRole("menuitem", { name: "Cambiar duración" })).toBeNull();
+    });
   });
 });

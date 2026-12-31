@@ -160,6 +160,8 @@ function CommandSeparator({
   return (
     <CommandPrimitive.Separator
       data-slot="command-separator"
+      // Una lista solo admite opciones: la línea es adorno y no se anuncia.
+      aria-hidden="true"
       className={cn("-mx-1 h-px bg-border", className)}
       {...props}
     />
@@ -180,7 +182,7 @@ function CommandItem({
         // desplaza entre ítems. Si el ítem también pintara el suyo, el destino
         // ya estaría relleno antes de que la píldora llegue y no se vería el
         // recorrido. `z-[1]` mantiene texto e iconos por encima de ella.
-        "group/command-item relative z-[1] flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none select-none transition-colors duration-150 [[data-slot=dialog-content]_&]:rounded-lg data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 data-selected:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "group/command-item relative z-[1] flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none select-none transition-colors duration-fast [[data-slot=dialog-content]_&]:rounded-lg data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 data-selected:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       {...props}

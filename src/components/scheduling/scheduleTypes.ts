@@ -57,7 +57,7 @@ export interface ScheduleEventAction {
 }
 
 /** Los iconos pequeños de la esquina de una tarjeta. Son conceptos, no iconos: la tarjeta decide cuál dibuja. */
-export type ScheduleMarkerIcon = "online" | "walkIn" | "new" | "note" | "paid" | "repeat" | "requested" | "confirmed" | "risk" | "reschedule" | "declined";
+export type ScheduleMarkerIcon = "online" | "walkIn" | "new" | "note" | "paid" | "repeat" | "requested" | "confirmed" | "risk" | "reschedule" | "declined" | "anyBarber" | "conduct" | "blocked";
 
 export interface ScheduleMarker {
   id: string;
@@ -65,6 +65,9 @@ export interface ScheduleMarker {
   label: string;
   icon: ScheduleMarkerIcon;
 }
+
+/** Un color de la agenda: el índice de la paleta categórica (1 a 12) o uno propio en `#RRGGBB`. */
+export type ScheduleColor = number | string;
 
 export interface ScheduleEvent {
   id: string;
@@ -80,11 +83,11 @@ export interface ScheduleEvent {
   /** El color de la tarjeta cuando sale de los colores del tema. */
   tone?: ScheduleTone;
   /**
-   * El color de la tarjeta tomado de la paleta categórica (1 a 12): para
-   * distinguir muchas cosas a la vez —en la barbería, un color por servicio—.
-   * Si viene, manda sobre `tone`.
+   * El color de la tarjeta: uno de la paleta categórica (1 a 12), para distinguir
+   * muchas cosas a la vez —en la barbería, un color por servicio—, o uno propio en
+   * `#RRGGBB`. Si viene, manda sobre `tone`.
    */
-  color?: number;
+  color?: ScheduleColor;
   /**
    * Cómo se rellena la tarjeta: `neutral` (por defecto) es el relleno sobrio de
    * siempre con el color solo en el punto; `category` la tiñe con el pastel de
@@ -123,10 +126,6 @@ export interface ScheduleEvent {
    */
   ghost?: boolean;
   /**
-   * Con `ghost`: `book` si tocarla abre una cita ahí, y entonces lleva las tijeras. Sin él, la mano de siempre.
-   */
-  intent?: "book";
-  /**
    * Con `ghost`: es la que se está armando ahora mismo (el hueco elegido en
    * «Crear cita», la ausencia o el bloqueo que se agrega). Se dibuja opaca
    * —tapa lo de debajo para que los textos no se encimen—, con el borde
@@ -159,8 +158,8 @@ export interface ScheduleEventSegment {
   label: string;
   /** Cuánto dura: el tramo ocupa esa parte del alto de la tarjeta. */
   minutes: number;
-  /** El color de su servicio (paleta categórica): un círculo junto a su nombre. */
-  color?: number;
+  /** El color de su servicio (de la paleta o propio): un círculo junto a su nombre. */
+  color?: ScheduleColor;
 }
 
 export interface ScheduleEventGroup {

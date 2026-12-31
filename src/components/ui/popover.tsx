@@ -67,7 +67,7 @@ function PopoverSheetContent({
         data-compact-sheet="step"
         aria-label={title || undefined}
         className={cn(
-          "z-50 flex w-full flex-col overflow-hidden bg-popover pb-[var(--sheet-safe-bottom)] text-sm text-popover-foreground shadow-drawer outline-none data-open:animate-in data-open:slide-in-from-bottom data-open:duration-300 data-open:ease-out-expo data-closed:animate-out data-closed:slide-out-to-bottom data-closed:duration-200",
+          "z-popover flex w-full flex-col overflow-hidden bg-popover pb-[var(--sheet-safe-bottom)] text-sm text-popover-foreground shadow-drawer outline-none data-open:animate-in data-open:slide-in-from-bottom data-open:duration-normal data-open:ease-out-expo data-closed:animate-out data-closed:slide-out-to-bottom data-closed:duration-moderate",
           sheetClassName
         )}
         onOpenAutoFocus={onOpenAutoFocus ?? focusSheetNotField}
@@ -140,7 +140,7 @@ function PopoverContent({
         collisionPadding={collisionPadding}
         className={cn(
           // Base
-          "z-50 flex w-72 origin-[var(--radix-popover-content-transform-origin)] flex-col gap-2.5 rounded-lg bg-popover p-2.5 text-sm text-popover-foreground shadow-drawer ring-1 ring-foreground/10 outline-none",
+          "z-popover flex w-72 origin-[var(--radix-popover-content-transform-origin)] flex-col gap-2.5 rounded-lg bg-popover p-2.5 text-sm text-popover-foreground shadow-drawer ring-1 ring-foreground/10 outline-none",
           liquid
             ? "data-open:animate-shell-reveal-in data-closed:animate-shell-reveal-out"
             : [
@@ -151,7 +151,7 @@ function PopoverContent({
                 "data-[side=left]:data-open:slide-in-from-right-2",
                 "data-[side=right]:data-open:slide-in-from-left-2",
                 // Open duration — smooth ease-out instead of bouncy
-                "data-open:duration-200 data-open:[animation-timing-function:cubic-bezier(0.16,1,0.3,1)]",
+                "data-open:duration-moderate data-open:[animation-timing-function:cubic-bezier(0.16,1,0.3,1)]",
                 // Close: salida rápida y limpia
                 "data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
                 "data-[side=bottom]:data-closed:slide-out-to-top-1",

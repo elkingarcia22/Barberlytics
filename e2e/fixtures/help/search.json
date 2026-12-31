@@ -1,1 +1,32 @@
-[]
+[
+  {
+    "id": "calendario/agendar-cita",
+    "title": "Agendar una cita",
+    "description": "",
+    "section": "calendario",
+    "sectionTitle": "Calendario",
+    "keywords": [],
+    "headings": [],
+    "questions": [],
+    "roles": [
+      "todos"
+    ],
+    "status": "published",
+    "text": "Elige el día, la hora y el barbero, y guarda la cita."
+  },
+  {
+    "id": "calendario/anadir-barbero",
+    "title": "Añadir un barbero a la agenda",
+    "description": "",
+    "section": "calendario",
+    "sectionTitle": "Calendario",
+    "keywords": [],
+    "headings": [],
+    "questions": [],
+    "roles": [
+      "todos"
+    ],
+    "status": "published",
+    "text": "Suma a alguien del equipo para que tenga su columna en la agenda."
+  }
+]

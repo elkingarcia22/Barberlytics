@@ -77,7 +77,7 @@ export function ClientHealthCard({ rows, onSee, onTrend, onClients, className }:
           <ClientMap rows={rows} onPoint={onClients} />
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <ChartLegend testId="loyalty-health" onSelect={(id) => onTrend(id as ClientTrend)} items={MAP_LEGEND.map(({ trend, color }) => ({ id: trend, label: t(TREND_KEYS[trend]), color, value: formatNumber(countOf(trend)), disabled: countOf(trend) === 0 }))} />
-            {single > 0 && <span className="px-2 text-xs text-text-muted">{t("loyalty.map.single", { count: single })}</span>}
+            {single > 0 && <span className="px-2 text-ui text-text-muted">{t("loyalty.map.single", { count: single })}</span>}
           </div>
         </>
       )}
@@ -124,7 +124,7 @@ export function SentimentCard({ items, active, onPick, onSee, className }: Senti
             onSelect={(id) => onPick(active === id ? null : (id as Sentiment))}
             items={shown.map((id) => ({ id, label: t(SENTIMENT_KEYS[id]), color: SENTIMENT_COLOR[id], value: `${pct(counts[id], counts.total)}%`, hint: `· ${formatNumber(counts[id])}` }))}
           />
-          <span className="px-2 pt-1 text-xs text-text-muted">{active ? t("loyalty.waffle.clear") : t("loyalty.waffle.hint")}</span>
+          <span className="px-2 pt-1 text-ui text-text-muted">{active ? t("loyalty.waffle.clear") : t("loyalty.waffle.hint")}</span>
         </div>
       </div>
     </InfoCard>

@@ -81,6 +81,7 @@ export const filterPanelEntry = defineEntry({
     { name: "AppliedFilter", type: "{ label, value, onRemove, removeLabel? }", description: "El chip de un criterio puesto." },
     { name: "FilterPanelAction", type: "Button", description: "Un botón que lleva a otro sitio (el cajón de condiciones): cierra el panel al tocarlo." },
     { name: "ariaLabel", type: "string", description: "Nombre accesible del botón cuando el texto solo no basta («Filtros de la lista»)." },
+    { name: "iconOnly", type: "boolean", default: "false", description: "El botón sin su texto, que pasa al tooltip; cuántos hay puestos sale en la esquina. Para una fila sin sitio." },
     { name: "triggerClassName", type: "string", description: "Clases del botón que abre el panel." },
     { name: "testId", type: "string", description: "Prefijo de los identificadores de prueba: `{testId}-button`, `{testId}` (el panel), `-count` y `-clear`." },
     { name: "triggerTestId / contentTestId", type: "string", description: "Sustituyen el identificador del botón o del panel cuando no siguen el prefijo." },

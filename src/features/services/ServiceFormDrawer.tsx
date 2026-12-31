@@ -2,7 +2,9 @@ import * as React from "react";
 import { ChevronDown } from "@/icons/glyphs/ChevronDown";
 import { Layers } from "@/icons/glyphs/Layers";
 import { Scissors } from "@/icons/glyphs/Scissors";
+import { BranchAvailabilityField } from "@/features/catalog/BranchAvailability";
 import { CatalogPhotoField } from "@/features/catalog/CatalogPhotoField";
+import { TaxGroupField } from "@/features/catalog/TaxGroupField";
 import { ServiceGlyph } from "./servicesShared";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
@@ -19,6 +21,8 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Text } from "@/components/typography";
 import { useMoney } from "@/features/calendar/calendarFormat";
+import { BookingRestrictionsField } from "./BookingRestrictionsField";
+import { ServiceColorField } from "./ServiceColorField";
 import { useCreateService, useUpdateService } from "./queries";
 import { comboTotals, formatDuration, marginOf } from "./servicesUtils";
 import { MAX_DURATION_MIN, MAX_PREP_MIN, MIN_DURATION_MIN, UNCATEGORIZED_ID, emptyServiceInput, inputFromService, serviceInputSchema, type CatalogService, type PrepPosition, type ServiceCategory, type ServiceDetail, type ServiceInput, type ServiceKind } from "./types";
@@ -99,12 +103,12 @@ function ServiceFormBody({ service, kind, categories, items, branchId, defaultCa
   const [draft, setDraft] = React.useState<ServiceInput>(() => {
     if (service) return inputFromService(service);
     const fallback = categories.find((category) => category.id !== UNCATEGORIZED_ID)?.id ?? UNCATEGORIZED_ID;
-    return emptyServiceInput(kind, categories.some((category) => category.id === defaultCategoryId) ? (defaultCategoryId as string) : fallback);
+    return emptyServiceInput(kind, categories.some((category) => category.id === defaultCategoryId) ? (defaultCategoryId as string) : fallback, branchId);
   });
   const [errors, setErrors] = React.useState<Errors>({});
   const [formError, setFormError] = React.useState<string | null>(null);
   /* Al editar, lo opcional se abre si ya tiene algo fuera de lo habitual. */
-  const [showMore, setShowMore] = React.useState(() => Boolean(service && (service.cost !== null || service.taxRate !== null || service.visibility === "private" || service.multiservice || service.prep.enabled)));
+  const [showMore, setShowMore] = React.useState(() => Boolean(service && (service.cost !== null || service.taxGroupId || service.visibility === "private" || service.multiservice || service.prep.enabled || service.bookingRestrictions?.length)));
   /* En un combo la duración sigue a la suma de lo elegido hasta que alguien la escribe a mano. */
   const [durationTouched, setDurationTouched] = React.useState(service !== null);
 
@@ -138,7 +142,7 @@ function ServiceFormBody({ service, kind, categories, items, branchId, defaultCa
         next[field] ??= issue.message;
       }
       setErrors(next);
-      if (next.cost || next.taxRate || next.prep) setShowMore(true);
+      if (next.cost || next.taxGroupId || next.prep || next.bookingRestrictions) setShowMore(true);
       return;
     }
     onSubmittingChange(true);
@@ -156,7 +160,7 @@ function ServiceFormBody({ service, kind, categories, items, branchId, defaultCa
       const fields = isApiError(error) ? error.fieldErrors : undefined;
       if (fields) {
         setErrors(Object.fromEntries(Object.entries(fields).map(([name, messages]) => [name, messages[0]])) as Errors);
-        if (fields.cost || fields.taxRate || fields.prep) setShowMore(true);
+        if (fields.cost || fields.taxGroupId || fields.prep || fields.bookingRestrictions) setShowMore(true);
       } else {
         setFormError(describeError(error).description);
       }
@@ -235,6 +239,10 @@ function ServiceFormBody({ service, kind, categories, items, branchId, defaultCa
         <Textarea value={draft.description} onChange={(event) => set("description", event.target.value)} rows={3} />
       </Field>
 
+      <ServiceColorField value={draft.color} onChange={(color) => set("color", color)} error={message(errors.color)} />
+
+      <BranchAvailabilityField value={draft.activeBranchIds} onChange={(value) => set("activeBranchIds", value)} testId="service-form-branches" />
+
       <Collapsible open={showMore} onOpenChange={setShowMore} className="rounded-xl border border-border/60">
         <CollapsibleTrigger className="flex w-full items-center justify-between gap-3 rounded-xl px-4 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50" data-testid="service-form-more">
           <span className="flex flex-col gap-0.5">
@@ -252,9 +260,7 @@ function ServiceFormBody({ service, kind, categories, items, branchId, defaultCa
             <Field label={t("services.form.cost")} error={message(errors.cost)} description={margin === null ? t("services.form.costHint") : t("services.form.marginLeft", { margin: `${margin}%` })}>
               <NumberField value={draft.cost} onValueChange={(value) => set("cost", value)} min={0} precision={2} prefix={currencySymbol} />
             </Field>
-            <Field label={t("services.form.tax")} error={message(errors.taxRate)} description={t("services.form.taxHint")}>
-              <NumberField value={draft.taxRate} onValueChange={(value) => set("taxRate", value)} min={0} max={100} precision={2} suffix="%" />
-            </Field>
+            <TaxGroupField value={draft.taxGroupId} onChange={(value) => set("taxGroupId", value)} error={message(errors.taxGroupId)} testId="service-form-tax" />
           </div>
 
           <SwitchRow label={t("services.form.public")} hint={t("services.form.publicHint")} checked={draft.visibility === "public"} onCheckedChange={(checked) => set("visibility", checked ? "public" : "private")} testId="service-form-public" />
@@ -281,6 +287,7 @@ function ServiceFormBody({ service, kind, categories, items, branchId, defaultCa
               </div>
             )}
           </SwitchRow>
+          <BookingRestrictionsField value={draft.bookingRestrictions} onChange={(value) => set("bookingRestrictions", value)} error={message(errors.bookingRestrictions)} />
         </CollapsibleContent>
       </Collapsible>
     </form>

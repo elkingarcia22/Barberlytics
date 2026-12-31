@@ -211,6 +211,13 @@ export const buttonGroupEntry = defineEntry({
     { name: "...props", type: 'React.ComponentProps<"div">', description: "Se renderiza con `role=\"group\"`; añade `aria-label` para nombrarlo." },
     { name: "ButtonGroupSeparator.orientation", type: '"horizontal" | "vertical"', default: '"vertical"', description: "Usa `horizontal` dentro de un grupo vertical. Es un Separator decorativo con color `border`." },
   ],
+  choose: {
+    when: ["Varias acciones hermanas van pegadas, como exportar e importar."],
+    instead: [
+      { need: "Se elige una opción entre varias", use: "toggle-group" },
+      { need: "Son muchas acciones y no caben", use: "dropdown-menu" },
+    ],
+  },
   guidelines: {
     do: [
       "Agrupa solo acciones relacionadas y del mismo tamaño.",

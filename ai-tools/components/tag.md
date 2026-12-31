@@ -18,6 +18,16 @@ import { Tag } from "@/components/utility"
 | `onRemove` | `() => void` |  | Se llama al pulsar la X; el click no se propaga al contenedor. |
 | `...props` | `React.HTMLAttributes<HTMLDivElement>` |  | Atributos del contenedor. |
 
+## Cuándo usarlo
+
+- Se acompaña algo con un dato ligero o se muestra un filtro que se puede quitar.
+
+Es otra pieza si:
+
+- Es el estado de un registro → `status-badge`
+- Es un conteo o una novedad → `badge`
+- Se toca para filtrar → `chip`
+
 ## Guías
 
 - Sí: Usa neutral por defecto y un tono de color solo si comunica algo.

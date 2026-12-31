@@ -1,5 +1,5 @@
 import type { Localized } from "@/i18n";
-import type { DocChoose, DocProp } from "../registry/types";
+import type { DocChoose, DocGroupId, DocProp } from "../registry/types";
 
 /**
  * Una pieza que solo existe en la app. No es una entrada del registro: el catálogo (`ai-tools/`) y las reglas de la web
@@ -8,6 +8,8 @@ import type { DocChoose, DocProp } from "../registry/types";
 export interface MobileOnlyPiece {
   id: string;
   name: string;
+  /** La familia del menú donde va, junto a las piezas de la web. */
+  group: DocGroupId;
   description: Localized;
   /** Con lo que alguien la buscaría. */
   tags: readonly string[];

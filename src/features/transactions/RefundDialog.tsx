@@ -3,12 +3,13 @@ import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { Field, NumberField } from "@/components/forms";
 import { SegmentedControl } from "@/components/selection";
-import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Text } from "@/components/typography";
 import { useRefundAccount } from "./queries";
 import { refundableOf, type Account } from "./types";
 import { FormDrawer } from "@/components/blocks";
+import { RefundWhyFields } from "./refund/RefundWhyFields";
+import { useRefundWhy } from "./refund/useRefundWhy";
 
 export interface RefundDialogProps {
   account: Account;
@@ -17,32 +18,31 @@ export interface RefundDialogProps {
   formatMoney: (value: number) => string;
 }
 
-const MIN_REASON = 3;
-
 /**
- * Devolver una cuenta cobrada, entera o en parte: cuánto, a dónde vuelve (efectivo o la tarjeta) y
- * por qué. La cuenta queda «Devuelta», el cobrado del periodo baja y la nómina deja de comisionarlo.
+ * Devolver una cuenta cobrada, entera o en parte: cuánto, a dónde vuelve (efectivo o la tarjeta),
+ * por qué y quién devuelve. La cuenta queda «Devuelta», el cobrado del periodo baja y la nómina deja de comisionarlo.
  */
 export function RefundDialog({ account, open, onOpenChange, formatMoney }: RefundDialogProps) {
   const t = useAppT();
   const refund = useRefundAccount();
   const max = refundableOf(account);
   const [amount, setAmount] = React.useState<number | null>(max);
-  const [reason, setReason] = React.useState("");
+  const why = useRefundWhy(account.appointmentId ?? "");
   const [to, setTo] = React.useState<"cash" | "card">(account.method === "cash" ? "cash" : "card");
   // Lo que pagó con lo suyo vuelve a lo suyo, no en dinero: se marca de entrada si aún no se devolvió.
   const canGiveBack = account.covered > 0 && !account.coveredReturned;
   const [giveBack, setGiveBack] = React.useState(canGiveBack);
   const withWallet = canGiveBack && giveBack;
-  const valid = amount !== null && (amount > 0 || withWallet) && amount <= max && reason.trim().length >= MIN_REASON;
+  const valid = amount !== null && (amount > 0 || withWallet) && amount <= max && why.input !== null;
 
   const submit = () => {
-    if (!valid || !account.appointmentId || amount === null) return;
+    if (!valid || !account.appointmentId || amount === null || !why.input) return;
     refund.mutate(
-      { appointmentId: account.appointmentId, input: { amount, reason: reason.trim(), to, ...(withWallet ? { returnWallet: true } : {}) } },
+      { appointmentId: account.appointmentId, input: { amount, ...why.input, to, ...(withWallet ? { returnWallet: true } : {}) } },
       {
-        onSuccess: () => {
-          toast.success(t("transactions.refund.done"), { description: [formatMoney(amount), ...(withWallet ? [t("calendar.refund.wallet.toast", { amount: formatMoney(account.covered) })] : [])].join(" · ") });
+        onSuccess: ({ refunds }) => {
+          const reference = refunds?.at(-1)?.reference;
+          toast.success(t("transactions.refund.done"), { description: [formatMoney(amount), ...(withWallet ? [t("calendar.refund.wallet.toast", { amount: formatMoney(account.covered) })] : []), ...(reference ? [reference] : [])].join(" · ") });
           onOpenChange(false);
         },
       }
@@ -72,7 +72,7 @@ export function RefundDialog({ account, open, onOpenChange, formatMoney }: Refun
             <Text as="span" size="sm" weight="medium">
               {t("calendar.refund.wallet.give", { amount: formatMoney(account.covered) })}
             </Text>
-            <Text as="span" size="xs" tone="muted">
+            <Text as="span" size="ui" tone="muted">
               {account.coveredReturned ? t("calendar.refund.wallet.returned") : t("calendar.refund.wallet.hint")}
             </Text>
           </span>
@@ -92,9 +92,7 @@ export function RefundDialog({ account, open, onOpenChange, formatMoney }: Refun
           ariaLabel={t("transactions.refund.to")}
         />
       </Field>
-      <Field label={t("transactions.refund.reason")} required>
-        <Input value={reason} onChange={(event) => setReason(event.target.value)} placeholder={t("transactions.refund.reasonPlaceholder")} autoComplete="off" data-testid="refund-reason" />
-      </Field>
+      <RefundWhyFields why={why} />
     </FormDrawer>
   );
 }

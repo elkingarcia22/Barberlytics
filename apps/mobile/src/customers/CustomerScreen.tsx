@@ -88,7 +88,7 @@ export function CustomerScreen() {
       nextLabel={t("book.profile.next")}
       footer={row ? <ActionFooter actions={actions} busy={busy} /> : undefined}
     >
-      <ThemaTabs tabs={TABS} activeTabId={tab} onTabChange={setTab} accessibilityLabel="Ficha del cliente" />
+      <ThemaTabs tabs={TABS} activeTabId={tab} onTabChange={setTab} aria-label="Ficha del cliente" />
       {!book.data ? (
         <InfoCardSkeleton rows={4} />
       ) : tab === "resumen" ? (

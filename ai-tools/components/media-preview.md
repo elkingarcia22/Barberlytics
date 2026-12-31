@@ -20,6 +20,15 @@ import { MediaPreview } from "@/components/media"
 | `emptyState` | `ReactNode` |  | Reemplaza el EmptyState por defecto cuando no hay `item`. |
 | `className` | `string` |  | Clases del contenedor raíz. |
 
+## Cuándo usarlo
+
+- Se mira un solo recurso en grande, con sus datos y sus acciones.
+
+Es otra pieza si:
+
+- Son varios recursos → `gallery`
+- Solo importan el nombre y el tamaño del archivo → `file-preview`
+
 ## Guías
 
 - Sí: Úsalo como panel de detalle junto a una lista o grilla seleccionable.

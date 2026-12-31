@@ -101,7 +101,7 @@ export function SchedulePlansView({ branchId, rows, access, manages, today, rows
         {rowsLoading || plans.isPending ? (
           <ListGroupSkeleton rows={5} />
         ) : (
-        <ListItemGroup>
+        <ListItemGroup records>
           {rows.map((row) => {
             const plan = row.plan ?? null;
             const upcoming = (plans.data?.items ?? []).filter((item) => item.memberId === row.memberId && item.from > todayKey);
@@ -193,7 +193,7 @@ export function SchedulePlansView({ branchId, rows, access, manages, today, rows
                   <Text as="span" size="sm" weight="semibold">
                     {template.name}
                   </Text>
-                  <Text as="span" size="xs" tone="muted">
+                  <Text as="span" size="ui" tone="muted">
                     {t("hours.templates.weeks", { count: template.cycleWeeks })}
                   </Text>
                 </span>
@@ -230,12 +230,12 @@ export function SchedulePlansView({ branchId, rows, access, manages, today, rows
                   <Text as="span" size="sm" weight="medium" truncate>
                     {`${item.memberName} · ${t(`notifications.scheduleChanged.kind.${item.kind}`)}`}
                   </Text>
-                  <Text as="span" size="xs" tone="muted">
+                  <Text as="span" size="ui" tone="muted">
                     {`${item.by} · ${formatDate(new Date(item.at), { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })} · ${long(item.date)}`}
                   </Text>
                 </span>
                 {item.notify && (
-                  <span className="flex shrink-0 items-center gap-1 text-xs text-text-muted">
+                  <span className="flex shrink-0 items-center gap-1 text-ui text-text-muted">
                     <Bell className="size-3.5" aria-hidden /> {t("hours.log.notified")}
                   </span>
                 )}

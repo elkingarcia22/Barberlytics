@@ -1,15 +1,16 @@
 import { router, Stack, useLocalSearchParams, useNavigation } from "expo-router";
 import * as React from "react";
-import { ScrollView, View } from "react-native";
+import { View } from "react-native";
 import { useKeyboardState } from "react-native-keyboard-controller";
 
 import { EmptyState, Skeleton } from "~/vaho/feedback";
 import { screenHeaderOptions, ThemaTabs } from "~/vaho/navigation";
-import { KeyboardFooter } from "~/vaho/overlays";
+import { KeyboardFooter, ScreenScroll } from "~/vaho/overlays";
 import { PanelCard, PanelCardHead, useLeaveGuard } from "~/vaho/panel";
 import { Button } from "~/vaho/primitives";
 import { useVahoTheme } from "~/vaho/theme";
 import { Text } from "~/vaho/typography";
+import { goBack } from "~/vaho/navigation/goBack";
 
 import { usePanelEntry, type PanelEntry, type PanelPage, type SettingsDrawerProps, type TaskPanelProps } from "./panelStore";
 
@@ -29,7 +30,7 @@ export function PanelLayout() {
 }
 
 function Gone() {
-  return <EmptyState icon="info" title="Este panel ya no está abierto" action={<Button onPress={() => router.back()}>Cerrar</Button>} />;
+  return <EmptyState icon="info" title="Este panel ya no está abierto" action={<Button onPress={goBack}>Cerrar</Button>} />;
 }
 
 function LoadingPanel() {
@@ -119,8 +120,6 @@ function Footer({ entry }: { entry: PanelEntry }) {
   return entry.loading || entry.error ? null : <SaveFooter {...entry} />;
 }
 
-const CONTENT = "gap-6 p-page pb-8";
-
 /** La portada del modal. Cuando la pantalla pone una página, entra en la pila. */
 export function PanelScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -137,16 +136,15 @@ export function PanelScreen() {
         options={{
           title: entry.title,
           headerLeft: () => (
-            <Button variant="ghost" size="sm" onPress={() => router.back()}>
+            <Button variant="ghost" size="sm" onPress={goBack}>
               {closeLabel}
             </Button>
           ),
         }}
       />
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName={CONTENT}>
+      <ScreenScroll footer={<Footer entry={entry} />}>
         {entry.kind === "task" ? <TaskBody {...entry} /> : <SettingsBody {...entry} />}
-      </ScrollView>
-      <Footer entry={entry} />
+      </ScreenScroll>
     </View>
   );
 }
@@ -184,10 +182,7 @@ export function PanelPageScreen() {
   return (
     <View className="flex-1 bg-background">
       <Stack.Screen options={{ title: shown.title }} />
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName={CONTENT}>
-        {shown.content}
-      </ScrollView>
-      {shown.footer ? <KeyboardFooter>{shown.footer}</KeyboardFooter> : entry?.kind === "settings" ? <Footer entry={entry} /> : null}
+      <ScreenScroll footer={shown.footer ? <KeyboardFooter>{shown.footer}</KeyboardFooter> : entry?.kind === "settings" ? <Footer entry={entry} /> : null}>{shown.content}</ScreenScroll>
     </View>
   );
 }

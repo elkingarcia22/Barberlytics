@@ -152,6 +152,14 @@ export const lineChartEntry = defineEntry({
     ...PRESET_HEADER_PROPS,
     ...PRESET_STATE_PROPS,
   ],
+  choose: {
+    when: ["Se muestra cómo cambia algo en el tiempo o se comparan varias series."],
+    instead: [
+      { need: "Importa el volumen acumulado", use: "area-chart" },
+      { need: "Son categorías sin orden", use: "bar-chart" },
+      { need: "Va pequeña junto a un número", use: "sparkline-chart" },
+    ],
+  },
   guidelines: {
     do: [
       "Usa líneas para mostrar cómo cambia un valor a lo largo del tiempo.",

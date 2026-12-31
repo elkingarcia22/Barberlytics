@@ -22,6 +22,11 @@ export interface LiveSheet<T> {
 
 let counter = 0;
 
+function nextId(name: string): string {
+  counter += 1;
+  return `${name}${counter}`;
+}
+
 export function createLiveSheet<T>(name: string, pathname: string): LiveSheet<T> {
   // Un solo almacén por app, colgado de `globalThis`: el módulo puede cargarse dos veces (la ruta va en
   // su propio trozo y Fast Refresh lo recarga), y con dos copias la hoja leía una y la pantalla escribía
@@ -38,7 +43,7 @@ export function createLiveSheet<T>(name: string, pathname: string): LiveSheet<T>
   };
 
   function useSheetAt(entry: T): (params: Record<string, string>) => void {
-    const [id] = React.useState(() => `${name}${++counter}`);
+    const [id] = React.useState(() => nextId(name));
     const navigation = useNavigation();
     // La pila congela la pantalla de abajo mientras la hoja está encima, y su contenido es el de esta
     // pantalla: sin congelar, cada cambio en la hoja vuelve a pintar las dos.

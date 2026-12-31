@@ -102,7 +102,7 @@ function GoalCard({ branchId, month }: { branchId: string; month: string }) {
         <GoalProgress data={data} onEdit={() => setEditing(true)} />
       )}
       {!editing && !data.goal && (
-        <Text size="xs" tone="muted" className="mt-2">
+        <Text size="ui" tone="muted" className="mt-2">
           {t("metrics.goal.emptyHint")}
         </Text>
       )}
@@ -137,7 +137,7 @@ function GoalProgress({ data, onEdit }: { data: MonthGoal; onEdit: () => void })
           {reached ? t("metrics.goal.reached") : data.onTrack ? t("metrics.goal.onTrack", { projected: money(data.projected) }) : t("metrics.goal.behind", { projected: money(data.projected) })}
         </Text>
         {!reached && data.neededPerDay !== null && (
-          <Text size="xs" tone="muted">
+          <Text size="ui" tone="muted">
             {t("metrics.goal.perDay", { amount: money(data.neededPerDay), count: Math.max(0, data.days - data.elapsedDays) })}
           </Text>
         )}

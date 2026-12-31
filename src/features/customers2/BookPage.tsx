@@ -33,6 +33,7 @@ import { CustomerFormDrawer } from "@/features/customers/CustomerFormDrawer";
 import { CustomerGroupsBar } from "@/features/customers/CustomerGroupsBar";
 import type { GroupFilters } from "@/features/customers/groupFilter";
 import { CampaignDrawer } from "@/features/marketing/CampaignDrawer";
+import { Button } from "@/components/ui/button";
 import { useAccess } from "@/features/access";
 import { useCustomerPermissions } from "@/features/customers/customerAccess";
 import { useCustomersQuery } from "@/features/customers/queries";
@@ -95,6 +96,7 @@ function ShopNumbers({ shop }: { shop: BookShopNumbers | null }) {
   const steady = shop ? shareOf(shop.steady, shop.withRhythm) : 0;
   return (
     <MetricSummary
+      phone="none"
       label={t("book.shop.aria")}
       className="mb-section"
       loading={!shop}
@@ -158,8 +160,9 @@ function useBookColumns(showMoney: boolean, showContact: boolean): readonly Tabl
       { id: "branch", label: t("book.column.branch"), hiddenByDefault: true },
       { id: "rhythm", label: t("book.column.rhythm"), hiddenByDefault: true },
       { id: "tags", label: t("book.column.tags"), hiddenByDefault: true },
+      { id: "email", label: t("book.column.email"), hiddenByDefault: true },
     ];
-    return columns.filter((column) => (column.id !== "ltv" || showMoney) && (column.id !== "tags" || showContact));
+    return columns.filter((column) => (column.id !== "ltv" || showMoney) && ((column.id !== "tags" && column.id !== "email") || showContact));
   }, [t, showMoney, showContact]);
 }
 
@@ -173,7 +176,8 @@ function BookHome({ data }: { data: BookResponse }) {
   const { formatNumber, formatDate, formatRelativeTime } = useLocale();
   const [searchParams, setSearchParams] = useSearchParams();
   const [selected, setSelected] = React.useState<ReadonlySet<string>>(new Set());
-  const [creating, setCreating] = React.useState(false);
+  // Con lo que se buscó sin encontrarlo, para no escribirlo otra vez.
+  const [creating, setCreating] = React.useState<{ search: string } | null>(null);
   const [dialog, setDialog] = React.useState<BookListDialog | null>(null);
   const [campaigning, setCampaigning] = React.useState(false);
   const [conditioning, setConditioning] = React.useState(false);
@@ -276,7 +280,7 @@ function BookHome({ data }: { data: BookResponse }) {
               <button type="button" onClick={() => openPeek(row.id)} aria-label={t("book.openProfile", { name: row.name })} className="truncate text-left font-semibold text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
                 {row.name}
               </button>
-              {showContact && row.medicalNotes > 0 && (
+              {showContact && perms.canSeeNotes && row.medicalNotes > 0 && (
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <span className="inline-flex text-status-warning" aria-label={t("customers.medicalFlag")}>
@@ -287,7 +291,7 @@ function BookHome({ data }: { data: BookResponse }) {
                 </Tooltip>
               )}
             </span>
-            {showContact && <span className="text-xs tabular-nums text-text-muted">{maskPhone(row.phone)}</span>}
+            {showContact && <span className="text-ui tabular-nums text-text-muted">{maskPhone(row.phone)}</span>}
           </span>
         </span>
       ),
@@ -363,6 +367,7 @@ function BookHome({ data }: { data: BookResponse }) {
       head: <SortOnlyHeader label={t("book.column.branch")} {...sortProps("branch")} />,
       cell: (row) => branchName(row.branchId), cellClassName: "text-text-secondary" },
     ltv: { head: <SortOnlyHeader align="right" label={t("book.column.ltv")} {...sortProps("ltv")} />, headClassName: "text-right", cell: (row) => (row.ltv === 0 ? <span className="text-text-muted">—</span> : formatMoney(row.ltv)), cellClassName: "text-right tabular-nums font-medium text-text-primary" },
+    email: { head: t("book.column.email"), cell: (row) => row.email || "—", cellClassName: "text-text-secondary" },
     tags: { head: t("book.column.tags"), cell: (row) => row.tags.join(", ") || "—", cellClassName: "text-text-secondary" },
   };
 
@@ -381,7 +386,7 @@ function BookHome({ data }: { data: BookResponse }) {
   const listActions = bookListActions(
     t,
     {
-      create: () => setCreating(true),
+      create: () => setCreating({ search: "" }),
       importList: () => setDialog({ kind: "import" }),
       exportList,
       open: () => single && openPeek(single.id),
@@ -443,6 +448,7 @@ function BookHome({ data }: { data: BookResponse }) {
 
       <DataListBlock
         tableId="clientes-2-lista-v2"
+        hostsScreenActions
         title={t("book.listTitle")}
         noun={t("customers.noun")}
         gender="m"
@@ -451,7 +457,7 @@ function BookHome({ data }: { data: BookResponse }) {
         cells={cells}
         getRowId={(row) => row.id}
         getRowLabel={(row) => row.name}
-        searchBy={(row) => `${row.name} ${showContact ? `· ${row.phone}` : ""} · ${branchName(row.branchId)} · ${row.tags.join(" · ")}`}
+        searchBy={(row) => `${row.name} ${showContact ? `· ${row.phone} · ${row.email}` : ""} · ${branchName(row.branchId)} · ${row.tags.join(" · ")}`}
         searchPlaceholder={t("customers.searchPlaceholder")}
         pageSize={PAGE_SIZE}
         selectable
@@ -459,7 +465,7 @@ function BookHome({ data }: { data: BookResponse }) {
         onSelectedChange={setSelected}
         recordActions={actions}
         filters={<BookFiltersPanel filters={filters} onFilter={setFilter} onClear={() => setParams(Object.fromEntries(PANEL_KEYS.map((key) => [PARAM[key], null])))} branchIds={branchIds} wonBackCount={wonBackCount} promoCounts={promoCounts} experienceCounts={experienceCounts} momentCounts={momentCounts} formatCount={formatCount} conditionFields={conditionFields} onOpenConditions={() => setConditioning(true)} />}
-        noMatch={{ title: hasFilters(filters) ? t("book.emptyFiltered") : t("book.emptySearch"), onClear: hasFilters(filters) ? clearFilters : undefined, clearLabel: t("book.clearFilters") }}
+        noMatch={{ title: hasFilters(filters) ? t("book.emptyFiltered") : t("book.emptySearch"), onClear: hasFilters(filters) ? clearFilters : undefined, clearLabel: t("book.clearFilters"), action: perms.canCreate ? (query) => query && <Button size="sm" onClick={() => setCreating({ search: query })} data-testid="book-create-searched">{t("customers.action.create")}</Button> : undefined }}
         renderListItem={(row, state) => (
           <ListItem
             leading={
@@ -469,7 +475,8 @@ function BookHome({ data }: { data: BookResponse }) {
               </span>
             }
             {...rowOpen({ compact, selecting: Boolean(state.checkbox), name: row.name, open: () => openPeek(row.id), className: "font-semibold" })}
-            description={[row.state.lastVisitAt ? formatAgo(row.state.lastVisitAt, formatRelativeTime) : t("book.neverVisited"), branchName(row.branchId)].join(" · ")}
+            description={[row.state.lastVisitAt ? formatAgo(row.state.lastVisitAt, formatRelativeTime) : t("book.neverVisited"), compact ? null : branchName(row.branchId)].filter(Boolean).join(" · ")}
+            footer={branchName(row.branchId)}
             badge={
               <>
                 <StageBadge stage={row.state.stage} />
@@ -482,7 +489,7 @@ function BookHome({ data }: { data: BookResponse }) {
         )}
       />
 
-              <ScreenActions moreLabel={t("action.more")} selectedCount={selected.size} onClearSelection={() => setSelected(new Set())} actions={actions} gender="m" isBlocked={creating || campaigning || conditioning || dialog !== null || peekId !== null} />
+              <ScreenActions moreLabel={t("action.more")} selectedCount={selected.size} onClearSelection={() => setSelected(new Set())} actions={actions} gender="m" isBlocked={creating !== null || campaigning || conditioning || dialog !== null || peekId !== null} />
 
       {conditioning && <BookConditionsDrawer value={filters.conditions} fields={conditionFields} rows={rows.filter((row) => matches(row, { ...filters, conditions: null }))} onApply={(conditions) => setFilter("conditions", conditions)} onClose={() => setConditioning(false)} />}
       <BookListDialogs
@@ -494,8 +501,9 @@ function BookHome({ data }: { data: BookResponse }) {
       {campaigning && <CampaignDrawer onClose={() => setCampaigning(false)} initialSelected={[...selected]} initialCriteria={{ ...filters, followUp: null }} />}
       <BookProfilePeek ids={sorted.map((row) => row.id)} openId={peekId} onOpenChange={openPeek} />
       <CustomerFormDrawer
-        open={creating}
-        onOpenChange={setCreating}
+        open={creating !== null}
+        onOpenChange={(open) => !open && setCreating(null)}
+        search={creating?.search}
         branchId={branchId}
         onCreated={(customer) => {
           void queryClient.invalidateQueries({ queryKey: bookKeys.all });

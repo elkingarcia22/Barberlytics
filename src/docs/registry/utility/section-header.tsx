@@ -134,6 +134,13 @@ export const sectionHeaderEntry = defineEntry({
     { name: "actions", type: "React.ReactNode", description: "Botones alineados a la derecha, con gap de 8px." },
     { name: "...props", type: 'React.HTMLAttributes<HTMLDivElement>', description: "Atributos del contenedor." },
   ],
+  choose: {
+    when: ["Una pantalla tiene varios bloques y cada uno lleva su título."],
+    instead: [
+      { need: "Es el título de toda la pantalla", use: "page-header" },
+      { need: "Agrupa campos de un formulario", use: "form-section" },
+    ],
+  },
   guidelines: {
     do: ["Uno por bloque de contenido; deja que la línea inferior separe las secciones.", "Limita las acciones a dos y hazlas secundarias (outline o ghost).", "Usa el eyebrow para el contexto que el título no necesita repetir."],
     dont: ["No lo uses como encabezado de página: para eso está PageHeader.", "No apiles dos SectionHeader sin contenido entre ellos."],

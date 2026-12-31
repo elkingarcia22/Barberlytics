@@ -45,17 +45,17 @@ export function BranchStep() {
               <Text weight="semibold" truncate>
                 {branch.name}
               </Text>
-              <Text size="xs" tone="secondary" className="flex items-center gap-1.5">
+              <Text size="ui" tone="secondary" className="flex items-center gap-1.5">
                 <ThemaIcon name="compass" size="xs" />
                 <span className="truncate">
                   {branch.address}, {branch.city}
                 </span>
               </Text>
-              <Text size="xs" tone="secondary" className="flex items-center gap-1.5">
+              <Text size="ui" tone="secondary" className="flex items-center gap-1.5">
                 <ThemaIcon name="clock" size="xs" />
                 {t("booking.branch.hours", { from: fmt.clock(branch.opensAt), to: fmt.clock(branch.closesAt) })}
               </Text>
-              <Text size="xs" tone="muted" className="flex items-center gap-1.5">
+              <Text size="ui" tone="muted" className="flex items-center gap-1.5">
                 <ThemaIcon name="users" size="xs" />
                 {t("booking.branch.barbers", { count: branch.barbers })}
               </Text>

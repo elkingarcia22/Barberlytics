@@ -11,7 +11,7 @@ import { signedNumber } from "./geometry";
 
 /** Lo bueno va en el dorado de la marca, como en la web: el color fuerte queda para lo que está mal. */
 const TONE: Readonly<Record<DeltaTone, { box: string; text: string; icon: ColorName }>> = {
-  positive: { box: "border-primary/25 bg-primary/10", text: "text-primary", icon: "primary" },
+  positive: { box: "border-primary/25 bg-primary/10", text: "text-primary-text", icon: "primaryText" },
   caution: { box: "border-status-caution/25 bg-status-caution/15", text: "text-caution-text", icon: "cautionText" },
   warning: { box: "border-status-warning/25 bg-status-warning/15", text: "text-warning-text", icon: "warningText" },
   negative: { box: "border-status-negative/20 bg-status-negative/10", text: "text-destructive-text", icon: "destructiveText" },

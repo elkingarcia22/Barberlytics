@@ -1,6 +1,6 @@
 # GlobalSearch
 
-La búsqueda general del producto: un solo campo para abrir un registro, ir a una pantalla o preguntar al agente. Quien la monta le pasa el índice: sus registros y su árbol de navegación. El componente se encarga del filtrado sin tildes, de las pestañas de alcance, del recuento y de los atajos. En el shell ya viene puesta en la cabecera y se abre con ⌘K.
+La búsqueda general del producto: un solo campo para abrir un registro, ir a una pantalla o preguntar al agente. Quien la monta le pasa el índice: sus registros y su árbol de navegación. El componente se encarga del filtrado sin tildes, de las pestañas de alcance, del recuento y de los atajos. En el shell ya viene puesta en la cabecera y se abre con ⌘K. En la aplicación lleva su propio motor: encuentra pantallas, clientes, equipo, servicios, productos y ajustes según el rol, aunque se escriba con un error.
 
 Familia: Navegación · Doc: `/docs#/components/global-search` · Fuente: `src/components/search/GlobalSearch.tsx`
 
@@ -10,20 +10,46 @@ import { GlobalSearch } from "@/components/search"
 
 ## Props
 
+### Lo que encuentra
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `objects` | `SearchObjectItem[]` |  | Registros del producto. Cada uno con `title`, `meta` visible, `keywords` invisibles y su `onSelect`. |
 | `navigate` | `SearchNavigateItem[]` |  | Destinos. `path` es la ruta legible completa: se pinta como migas y se busca por cualquier tramo. |
-| `engine` | `SearchEngine` |  | Un buscador propio en lugar del filtro por palabras: `search(query)` devuelve la respuesta, los grupos y lo corregido. `load` prepara el índice al abrir y `examples` son las búsquedas de muestra. Lo usa la documentación. |
+| `engine` | `SearchEngine` |  | Un buscador propio en lugar del filtro por palabras: `search(query)` devuelve la respuesta, los grupos y lo corregido. `load` prepara el índice al abrir y `examples` son las búsquedas de muestra. Con `isQuestion`, preguntar al agente va primero; `isPending` espera lo que falta y `notice` avisa de lo que no cargó. Un grupo dice con `maxInAll` cuántos enseña en «Todo». Lo usan la aplicación y la documentación. |
+| `scope` | `string` |  | Sobre qué se busca; se muestra en la barra inferior como «Alcance». |
+
+### Preguntar a Clipper
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
 | `onAsk` | `(question: string) => void` |  | Habilita preguntar al agente con lo escrito. Sin esto no hay grupo de preguntas. |
 | `askHint` | `string` |  | Una línea que explica dónde responde la pregunta. |
 | `askSuggestions` | `string[]` |  | Preguntas que se ofrecen antes de escribir (hasta dos). Pásale las de la pantalla en la que se está. |
+
+### Antes de escribir
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
 | `actions` | `SearchActionItem[]` |  | Acciones que se ofrecen siempre. Las de la pantalla abierta no hace falta pasarlas: llegan solas desde su barra de acciones (`usePublishSearchActions`). |
 | `contextLabel` | `string` |  | El nombre de la pantalla actual; rotula el grupo «Acciones rápidas · Calendario». |
 | `recentsKey` | `string \| null` | `"thema.search.recents"` | Dónde se recuerdan en el navegador los últimos resultados abiertos. `null` para no recordarlos. |
-| `scope` | `string` |  | Sobre qué se busca; se muestra en la barra inferior como «Alcance». |
+
+### Cómo se abre
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `variant` | `"dialog" \| "inline"` | `"dialog"` | `inline` es un campo en la página con los resultados debajo, sin ventana. `className` va en su superficie. |
+| `hasShortcut` | `boolean` | `false` | En `inline`, ⌘K, «/» y `openGlobalSearch()` llevan a este campo en vez de abrir la ventana de la cabecera. Uno por página. |
+| `hideTrigger` | `boolean` | `false` | Quita su botón cuando la pantalla ya trae uno propio, que la abre con `openGlobalSearch()`. ⌘K sigue igual. |
+
+### Textos
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
 | `placeholder` | `string` | `"Buscar o preguntar"` | Texto del campo. |
 | `triggerLabel` | `string` |  | Texto del disparador en la cabecera; por defecto, el del campo. |
+| `idleHint` | `React.ReactNode` |  | En `inline`, lo que se lee en el campo mientras nadie lo usa: un ejemplo de búsqueda. |
 | `mark` | `React.ReactNode` |  | Glifo del campo. Por defecto la chispa de IA si se puede preguntar, y la lupa si no. |
 
 ## Cuándo usarlo
@@ -40,6 +66,7 @@ Trampas:
 - Bajo 1024 px ocupa la pantalla, con el campo arriba y los resultados sobre el teclado.
 - Filtra en el navegador: con más de unos cientos de registros, filtra en el servidor y pasa el resultado.
 - Con `engine`, `objects` y `navigate` no se usan: todo lo que se encuentra lo da el motor.
+- El motor no sabe de permisos: pásale solo lo que puede ver quien busca.
 
 ## Guías
 
@@ -47,6 +74,7 @@ Trampas:
 - Sí: Deja que el shell la monte: así el atajo ⌘K y su sitio en la cabecera son los mismos en todo el producto.
 - Sí: Pon en `meta` lo que distingue a dos registros con el mismo nombre: tipo, estado, cifras.
 - Sí: Usa `keywords` para alias y jerga que la gente escribe pero que no quieres pintar en la fila.
+- Sí: Usa `variant="inline"` en una portada o una pantalla que gira en torno a buscar. En las demás, la de la cabecera.
 - Sí: Pasa `scope` cuando la búsqueda no abarque todo: la sucursal o el espacio activo.
 - No: No pases `onAsk` si no hay un agente que responda; la fila de preguntas prometería algo que no ocurre.
 
@@ -67,6 +95,20 @@ const objects = [
 const navigate = [
   { id: "clientes", path: ["Clientes"], onSelect: () => navigate("/clientes") },
 ];
+```
+
+### En la página
+
+Con `variant="inline"` es un campo grande: se escribe en él y los resultados crecen debajo, sobre la página, sin abrir una ventana. Es la entrada del Inicio de esta documentación. `idleHint` es lo que se lee mientras nadie lo usa y, con `hasShortcut`, ⌘K y «/» llevan a él.
+
+```tsx
+<GlobalSearch
+  variant="inline"
+  hasShortcut
+  engine={buscador}
+  placeholder="Busca o pregunta algo"
+  idleHint="Busca un botón primario"
+/>
 ```
 
 ### Sin agente

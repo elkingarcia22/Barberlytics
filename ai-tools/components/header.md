@@ -18,6 +18,16 @@ import { Header } from "@/components/layout"
 | `className` | `string` |  | Se mezcla con el `<header>` (`h-20 border-b bg-surface px-8`). |
 | `...props` | `React.HTMLAttributes<HTMLElement>` |  | Atributos nativos del `<header>`. Reenvía `ref`. |
 
+## Cuándo usarlo
+
+- Una página fuera del AdminShell necesita su franja superior con migas y buscador.
+
+Es otra pieza si:
+
+- La aplicación ya usa el AdminShell → `app-header`
+- Es el título de la pantalla → `page-header`
+- Es el título de una sección → `section-header`
+
 ## Guías
 
 - Sí: Deriva `title`, `description` y `breadcrumbs` de navigationConfig, no los escribas dos veces.

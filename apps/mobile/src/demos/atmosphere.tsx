@@ -135,13 +135,13 @@ function MovingBeamDemo() {
   return (
     <>
       <SegmentedControl
-        accessibilityLabel="Estado de Clipper"
+        aria-label="Estado de Clipper"
         options={[
           { value: "still", label: "En reposo" },
           { value: "thinking", label: "Pensando" },
         ]}
         value={state}
-        onChange={(value) => setState(value as "still" | "thinking")}
+        onValueChange={(value) => setState(value as "still" | "thinking")}
       />
       <View className="rounded-[22px] bg-surface px-4 py-3">
         <Text tone="muted">Pregunta lo que quieras</Text>

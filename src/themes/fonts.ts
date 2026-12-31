@@ -122,7 +122,7 @@ export const FONT_OPTIONS: readonly FontOption[] = [
     family: `'Fraunces', ${SERIF_FALLBACK}`,
     category: "serif",
     source: "google",
-    stylesheet: google("Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900"),
+    stylesheet: google("Fraunces:ital,opsz,wght,SOFT@0,9..144,300..900,0..100;1,9..144,300..900,0..100"),
   },
   {
     id: "newsreader",
@@ -243,6 +243,12 @@ export function fontStylesheetUrl(font: FontOption): string | undefined {
   return font.stylesheet;
 }
 
+/** El enlace de una fuente que se descarga: `[]` para las que ya están en el equipo o en el paquete. */
+export function fontLink(font: FontOption): { id: string; href: string }[] {
+  const href = fontStylesheetUrl(font);
+  return href ? [{ id: `thema-font-${font.id}`, href }] : [];
+}
+
 /**
  * Inyecta la hoja de estilos de una fuente una sola vez. Geist viene en el
  * paquete (`@fontsource-variable/geist`) y Sistema no descarga nada, así que
@@ -250,13 +256,11 @@ export function fontStylesheetUrl(font: FontOption): string | undefined {
  */
 export function ensureFontLoaded(font: FontOption): void {
   if (typeof document === "undefined") return;
-  const url = fontStylesheetUrl(font);
-  if (!url) return;
-  const id = `thema-font-${font.id}`;
-  if (document.getElementById(id)) return;
+  const [entry] = fontLink(font);
+  if (!entry || document.getElementById(entry.id)) return;
   const link = document.createElement("link");
-  link.id = id;
+  link.id = entry.id;
   link.rel = "stylesheet";
-  link.href = url;
+  link.href = entry.href;
   document.head.appendChild(link);
 }

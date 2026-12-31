@@ -17,6 +17,15 @@ import { RailSelectionChip } from "@/components/action-rail"
 | `gender` | `"f" \| "m"` | `"f"` | Género del sustantivo contado, para que el participio concuerde. |
 | `className` | `string` |  | Clases extra del contenedor. |
 
+## Cuándo usarlo
+
+- Hay filas marcadas y la barra dice cuántas y cómo soltarlas.
+
+Es otra pieza si:
+
+- Es un filtro activo → `tag`
+- Es un conteo sin selección → `badge`
+
 ## Guías
 
 - Sí: Ponlo siempre el primero del grupo contextual: el número explica a qué afectan los botones que le siguen.

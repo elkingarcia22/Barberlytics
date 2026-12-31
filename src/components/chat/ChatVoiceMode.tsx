@@ -209,7 +209,7 @@ function VoiceSession({ onClose, onWrite, onSend, ask: askProp, lang: langProp, 
             title={listening ? t("chat.voicePause") : t("chat.voiceResume")}
             data-testid="chat-voice-mic"
             className={cn(
-              "relative flex size-11 shrink-0 items-center justify-center rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50",
+              "relative flex size-11 shrink-0 items-center justify-center rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50",
               listening ? "bg-text-primary text-background hover:brightness-90" : "border border-border/70 bg-surface text-text-secondary hover:text-text-primary"
             )}
           >
@@ -250,7 +250,7 @@ function VoiceSession({ onClose, onWrite, onSend, ask: askProp, lang: langProp, 
             title={t("chat.voiceStop")}
             data-testid="chat-voice-send"
             className={cn(
-              "flex size-11 shrink-0 items-center justify-center rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
+              "flex size-11 shrink-0 items-center justify-center rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
               canSend ? "bg-ai-gradient text-text-inverse hover:brightness-110" : "cursor-not-allowed border border-border/70 bg-transparent text-text-muted"
             )}
           >

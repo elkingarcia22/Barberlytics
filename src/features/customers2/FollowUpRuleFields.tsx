@@ -46,7 +46,7 @@ export function ActionPicker({ play, onPlay, actions, greeting }: { play: Follow
             {select}
             <div className="w-full sm:w-72">{detail.control}</div>
           </div>
-          <span className="text-xs text-text-muted">{detail.hint}</span>
+          <span className="text-ui text-text-muted">{detail.hint}</span>
         </div>
       </SettingsRow>
     );
@@ -160,7 +160,7 @@ export function QuickNumberField({ id, label, hint, value, min, max, suffix, pre
           </Button>
         ))}
       </div>
-      {hint && <span className="text-xs text-text-muted">{hint}</span>}
+      {hint && <span className="text-ui text-text-muted">{hint}</span>}
     </div>
   );
 }

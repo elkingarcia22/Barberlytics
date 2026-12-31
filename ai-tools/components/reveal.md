@@ -16,6 +16,15 @@ import { Reveal } from "@/components/atmosphere"
 | `as` | `"div" \| "li" \| "article" \| "section"` | `"div"` | Etiqueta a renderizar; `li` dentro de una lista para no romper el marcado. |
 | `...props` | `React.HTMLAttributes<HTMLElement>` |  | Atributos del elemento. |
 
+## Cuándo usarlo
+
+- Una sección de portada aparece cuando se llega a ella.
+
+Es otra pieza si:
+
+- Se ve desde el principio → `enter`
+- Se espera a que lleguen datos → `skeleton`
+
 ## Guías
 
 - Sí: Envuelve bloques, no palabras: una sección, una card, una fila.

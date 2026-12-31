@@ -25,6 +25,15 @@ import { AccountMenu } from "@/components/app-shell"
 | `labels` | `ShellWorkspaceLabels` | `Empresa` | Cómo se lee el espacio: `entity`, `change` y `list`. |
 | `showUsage` | `boolean` | `true` | Los anillos de licencias y créditos. Apagado, el menú es identidad y cambios. |
 
+## Cuándo usarlo
+
+- Se muestra en la cabecera quién eres, en qué sucursal estás y con qué rol.
+
+Es otra pieza si:
+
+- Solo se cambia de empresa o de sucursal → `company-menu`
+- Son los ajustes de la plataforma: tema, idioma, preferencias → `workspace-menu`
+
 ## Guías
 
 - Sí: Deja que AppHeader lo monte con `user`, `companies`, `roles` y `workspaceLabels` de ShellConfig: así la esquina dice lo mismo en toda la aplicación.

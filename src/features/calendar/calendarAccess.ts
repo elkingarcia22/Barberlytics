@@ -1,4 +1,5 @@
 import type { Access } from "@/features/access/access";
+import { ABSENCE_BLOCK_PREFIX } from "./timeOff/timeOffModel";
 import type { CalendarCatalog, CalendarDay, TimeBlock, WaitlistEntry } from "./types";
 
 /**
@@ -16,10 +17,18 @@ export interface CalendarAccess {
   canContact: boolean;
   /** Las cifras agregadas del día (cobrado de previsto, total de la lista, «por vender»). */
   showTotals: boolean;
+  /** Abrir una cita para ver su detalle (fila «Citas», ver). */
+  canViewAppointments: boolean;
+  /** Agendar: desde un hueco, desde la lista de espera o la próxima de un cliente (fila «Citas», crear). */
+  canCreateAppointments: boolean;
+  /** Mover, alargar, cambiar de estado, cobrar y cancelar (fila «Citas», editar). */
+  canEditAppointments: boolean;
   canCreateBlock: boolean;
   canRemoveBlocks: boolean;
   /** Ver la ficha del barbero y sus horarios (fila Equipo). */
   canViewTeam: boolean;
+  /** Cambiar el perfil del barbero (fila Equipo, editar). */
+  canEditTeam: boolean;
   /**
    * Con la cita ya en la barbería, el barbero, la hora y el cliente quedan con candado. Solo para el
    * barbero de comisión: dueño, administrador, recepción y barbero de renta cambian la cita en
@@ -28,8 +37,12 @@ export interface CalendarAccess {
   locksAfterCheckIn: boolean;
   /** Bloquear al cliente o pedirle pago en línea desde la agenda (tras un «No asistió» o una cancelada). */
   canRestrictClients: boolean;
-  /** Cambiar el precio de un servicio o producto al cobrar. El barbero de comisión cobra a precio de lista. */
+  /** Cambiar el precio de un servicio en la cita, o de un servicio o producto al cobrar. El barbero de comisión cobra a precio de lista. */
   canEditPrices: boolean;
+  /** Ver cuánto deja un cliente (gastado, promedio y propina) en el panel de la cita: solo el dueño. */
+  canSeeClientMoney: boolean;
+  /** Decidir si se devuelve lo pagado por adelantado al cancelar: la caja, no los barberos. */
+  canDecidePrepaid: boolean;
   /** Borrar una venta hecha por error (la cita vuelve a «en silla» sin pago): dueño y administrador. */
   canVoidSales: boolean;
   /** Aprobar o rechazar ausencias y bloqueos: dueño, administrador y recepción (no los barberos). */
@@ -44,12 +57,18 @@ export const FULL_CALENDAR_ACCESS: CalendarAccess = {
   canForce: true,
   canContact: true,
   showTotals: true,
+  canViewAppointments: true,
+  canCreateAppointments: true,
+  canEditAppointments: true,
   canCreateBlock: true,
   canRemoveBlocks: true,
   canViewTeam: true,
+  canEditTeam: true,
   locksAfterCheckIn: false,
   canRestrictClients: true,
   canEditPrices: true,
+  canSeeClientMoney: true,
+  canDecidePrepaid: true,
   canVoidSales: true,
   canDecideTimeOff: true,
   canManageTimeOff: true,
@@ -70,12 +89,18 @@ export function calendarAccess(access: Access): CalendarAccess {
     canContact: access.can("client-info", "active"),
     // Recepción cobra cita a cita pero no lleva los números del negocio; el barbero ve los suyos (ya recortados).
     showTotals: access.isBarber || access.can("kpis", "active"),
+    canViewAppointments: access.can("appointments"),
+    canCreateAppointments: access.can("appointments", "create"),
+    canEditAppointments: access.can("appointments", "edit"),
     canCreateBlock: access.can("block-calendar", "create"),
     canRemoveBlocks: access.can("block-calendar", "delete"),
     canViewTeam: access.can("team"),
+    canEditTeam: access.can("team", "edit"),
     locksAfterCheckIn: access.role === "barbero-comision",
     canRestrictClients: access.role !== "barbero-comision",
     canEditPrices: access.role !== "barbero-comision",
+    canSeeClientMoney: access.role === "owner",
+    canDecidePrepaid: !access.isBarber,
     canVoidSales: access.role === "owner" || access.role === "admin",
     canDecideTimeOff: !access.isBarber,
     canManageTimeOff: access.role === "owner" || access.role === "admin",
@@ -85,6 +110,13 @@ export function calendarAccess(access: Access): CalendarAccess {
 /** Si se puede quitar ese bloqueo: con el permiso y, con alcance propio, solo los suyos. */
 export const canRemoveBlock = (access: CalendarAccess, block: Pick<TimeBlock, "barberId">): boolean =>
   access.canRemoveBlocks && (access.ownBarberId === null || block.barberId === access.ownBarberId);
+
+/**
+ * Si se puede editar: lo cambia quien arregla la agenda (todos menos los barberos). Uno que espera
+ * aprobación se decide primero, y el que deja una ausencia se cambia en la ausencia.
+ */
+export const canEditBlock = (access: CalendarAccess, block: Pick<TimeBlock, "id" | "status">): boolean =>
+  access.canForce && block.status !== "pending" && !block.id.startsWith(ABSENCE_BLOCK_PREFIX);
 
 /** El catálogo con solo su columna: el alta, los bloqueos, los huecos y la Semana dejan de ofrecer a los demás. */
 export function scopeCatalog<T extends CalendarCatalog>(catalog: T, ownBarberId: string | null): T {

@@ -66,7 +66,7 @@ export const moduleShellEntry = defineEntry({
     {
       id: "page-actions",
       title: "Sus acciones, también en el teléfono",
-      description: "PageActions recibe una lista. En escritorio son botones; por debajo de 1024 px, la principal es el botón redondo y el resto va en el «⋯».",
+      description: "PageActions recibe una lista. En escritorio son botones; por debajo de 1024 px, una fila dentro de la pantalla: la principal en su icono, a la derecha, y el resto en «⋮».",
       layout: "stretch",
       code: `<ModuleShell
   title="Horas de trabajo"
@@ -137,8 +137,8 @@ export const moduleShellEntry = defineEntry({
     { name: "forbidden", type: "string", description: "Por qué no se puede ver. Sustituye a las pestañas y al contenido." },
     { name: "className", type: "string", description: "Clases del contenedor." },
     { name: "children", type: "ReactNode", description: "La pantalla de la pestaña abierta." },
-    { name: "PageActions.actions", type: "{ id, label, icon, onSelect, primary?, quiet?, textOnly?, disabled?, blockedReason?, testId? }[]", description: "Las acciones de la pantalla. La `primary` es el botón lleno y, en el teléfono, el redondo; las demás van al «⋯»." },
-    { name: "PageActions.isBlocked", type: "boolean", default: "false", description: "Un panel tomó la pantalla: en el teléfono se recogen el botón redondo y el «⋯»." },
+    { name: "PageActions.actions", type: "{ id, label, icon, onSelect, primary?, quiet?, textOnly?, disabled?, blockedReason?, testId? }[]", description: "Las acciones de la pantalla. La `primary` es el botón lleno y, en el teléfono, cierra la fila, a la derecha; las demás van en «⋮»." },
+    { name: "PageActions.isBlocked", type: "boolean", default: "false", description: "Un panel tomó la pantalla: en el teléfono la fila se queda quieta debajo." },
   ],
   choose: {
     when: ["Una pantalla del producto, sola o con hermanas en pestañas.", "La ficha de un registro que ocupa la página entera."],

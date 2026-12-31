@@ -10,6 +10,7 @@ import { customerInputSchema, duplicateFrom, EMPTY_CUSTOMER_INPUT, inputFromDeta
 import { isApiError } from "@/lib/api/errors";
 import { useSaveCustomer } from "~/data/customers";
 import { t } from "~/i18n";
+import { BranchAlert } from "~/session/BranchAlert";
 import { useSession } from "~/session/SessionProvider";
 import { Collapsible } from "~/vaho/data-display";
 import { DatePicker } from "~/vaho/date";
@@ -35,7 +36,7 @@ const firstErrors = (fields: Readonly<Record<string, readonly string[] | undefin
 
 /** Crear o editar un cliente. Con nombre, apellido y celular basta; lo demás va plegado. */
 export function CustomerFormSheet({ customer }: { customer: CustomerDetail | null }) {
-  const { access, branch } = useSession();
+  const { access, branch, branchError, retryBranches } = useSession();
   const save = useSaveCustomer();
   const [initial] = React.useState(() => (customer ? inputFromDetail(customer) : EMPTY_CUSTOMER_INPUT));
   const [input, setInput] = React.useState(initial);
@@ -95,6 +96,7 @@ export function CustomerFormSheet({ customer }: { customer: CustomerDetail | nul
       pending={save.isPending && !leave}
       disabled={!customer && !branch}
     >
+      {!customer && branchError ? <BranchAlert error={branchError} onRetry={retryBranches} /> : null}
       {duplicate ? (
         <Alert
           tone="warning"
@@ -124,7 +126,7 @@ export function CustomerFormSheet({ customer }: { customer: CustomerDetail | nul
             label={t("customers.form.birthDate")}
             error={errors.birthDate}
             value={input.birthDate ? parseISO(input.birthDate) : null}
-            onChange={(day) => change("birthDate", day ? format(day, ISO_DAY) : "")}
+            onValueChange={(day) => change("birthDate", day ? format(day, ISO_DAY) : "")}
             maxDate={new Date()}
             clearable
           />

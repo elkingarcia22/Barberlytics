@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useT } from "@/i18n";
 import { ChevronRight } from "@/icons/glyphs/ChevronRight";
 import { EllipsisVertical } from "@/icons/glyphs/EllipsisVertical";
 import { cn } from "@/lib/utils";
@@ -38,7 +39,7 @@ export interface RailOverflowItem {
  */
 export function RailOverflowMenu({
   items,
-  label = "Más acciones",
+  label: labelProp,
   icon,
   onOpenChange,
 }: {
@@ -50,6 +51,8 @@ export function RailOverflowMenu({
   icon?: React.ReactNode;
   onOpenChange?: (open: boolean) => void;
 }) {
+  const t = useT();
+  const label = labelProp ?? t("common.moreActions");
   const [open, setOpen] = React.useState(false);
   const isVertical = useRailIsVertical();
   const side = useRailPopoutSide();
@@ -110,7 +113,7 @@ export function RailOverflowMenu({
               </span>
               <span
                 className={cn(
-                  "text-[13px] font-semibold tracking-tight",
+                  "text-ui font-semibold tracking-tight",
                   item.tone === "danger"
                     ? "text-status-negative"
                     : "text-nav-foreground"
@@ -170,7 +173,7 @@ export function RailOverflowMenu({
                       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-nav-foreground/5 text-nav-foreground/60 transition-colors group-hover:bg-nav-foreground/10 group-hover:text-nav-foreground">
                         {subItem.icon}
                       </span>
-                      <span className="text-[13px] font-semibold tracking-tight text-nav-foreground">
+                      <span className="text-ui font-semibold tracking-tight text-nav-foreground">
                         {subItem.label}
                       </span>
                     </button>

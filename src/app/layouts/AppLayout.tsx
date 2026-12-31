@@ -7,7 +7,17 @@ import { ClipperIcon } from "@/components/ai-interaction";
 import { RailAgentProvider, type RailActionSpec } from "@/components/action-rail";
 import { AiSparkGlyph } from "@/components/ai-interaction";
 import { PageHeaderExtrasProvider } from "@/components/utility";
+import { permissionsOfRole, useMyPermissions, useRolePermissions } from "@/features/team/rolePermissions";
+import { PlanGate } from "@/features/plans/PlanGate";
+import { EntryFlow } from "./EntryFlow";
+import { AddBranchFlow } from "./AddBranchFlow";
 import { AgentButton } from "./AgentButton";
+import { BusinessFormats } from "./BusinessFormats";
+import { OnboardingButton, OnboardingRow } from "@/features/onboarding/OnboardingShortcut";
+import { releaseDevice, useAnnounceNotices, useBrowserNotices } from "@/features/account/browserNotices";
+import { useAccountLanguage } from "@/features/account/useAccountLanguage";
+import { useNewVersionNotice } from "../versionCheck";
+import { useSearchShortcut } from "../search/useSearchShortcut";
 import { Armchair } from "@/icons/glyphs/Armchair";
 import { BookOpen } from "@/icons/glyphs/BookOpen";
 import { ConciergeBell } from "@/icons/glyphs/ConciergeBell";
@@ -16,7 +26,7 @@ import { ListChecks } from "@/icons/glyphs/ListChecks";
 import { Scissors } from "@/icons/glyphs/Scissors";
 import { ShieldCheck } from "@/icons/glyphs/ShieldCheck";
 import { Outlet, useLocation, useNavigate } from "react-router";
-import { AccountSheetRow, AdminShell, PersonalizationMenu, type ChatHistoryGroup, type ShellConfigOverrides, type ShellMode, type UserRoleOption } from "@/components/app-shell";
+import { AdminShell, PersonalizationMenu, ShellMenuRow, type ChatHistoryGroup, type ShellConfigOverrides, type ShellMode, type UserRoleOption } from "@/components/app-shell";
 import { ChatPanel, ChatProvider, ChatScreen, ChatVoiceMode, type ChatContextValue } from "@/components/chat";
 import { groupConversations } from "@/lib/chat";
 import { useLocale } from "@/i18n";
@@ -36,7 +46,7 @@ import { CommentsToggle, useComments } from "@/components/comments";
 import { PlatformCommentLayer, PlatformCommentsPanel, PlatformCommentsProvider } from "@/features/comments";
 import { BARBERLYTICS_DEFAULT_LOGO } from "@/components/ui/barberlyticsBrandColors";
 import { ACTIVE_FEEDBACK_CAMPAIGN, FeedbackHost, findNavLabel } from "@/features/feedback";
-import { DEFAULT_BRANCH_ID, readInitialBranch, useBranches } from "@/features/branches";
+import { AllBranchesNotice, ActiveBranchContext, ActiveBranchProvider, ALL_BRANCHES_ID, DEFAULT_BRANCH_ID, useBranches } from "@/features/branches";
 import { useMessageDispatcher } from "@/features/calendar/messages";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { toShellNotifications, useMarkNotificationsRead, useNotifications, useRetryMessage } from "../notifications";
@@ -44,8 +54,10 @@ import { buildSettingsGroups, SETTINGS_ALL } from "@/features/settings/settingsC
 import { useCompactViewport } from "@/lib/viewport";
 import { buildAppNavigation, findActiveNavId, showsLegalFooter } from "../navigation";
 import { PageLoader } from "../components/PageLoader";
+import { RouteMotion } from "../components/RouteMotion";
+import { useAppSearch } from "../search/useAppSearch";
 import { HelpGuidesDrawer } from "@/help/HelpGuidesDrawer";
-import { helpPath, toHelpLocale, useHelpIndex } from "@/help/content";
+import { helpPath, toHelpLocale } from "@/help/content";
 import { chatStore, clearChatOnLogout, createAppChatBackend } from "../chat";
 import { TOOL_LABEL_KEYS } from "@/features/clipper/tools";
 import { runClipperAction } from "@/features/clipper/proposals";
@@ -57,10 +69,10 @@ import { useSettingsList } from "@/features/settings/settingsQueries";
 import { branchSchema } from "@/features/settings/settingsTypes";
 import { agentFocus, withAgentFocus } from "@/lib/chat";
 
-/** Los comentarios en la hoja de la cuenta: en pantalla chica no tienen botón en la cabecera. */
+/** Los comentarios en el pie del menú: en pantalla chica no tienen botón en la cabecera. */
 function CommentsRow() {
   const { setOpen, unreadCount, labels } = useComments();
-  return <AccountSheetRow icon={<ThemaIcon name="chat" />} label={labels.toggle} value={unreadCount > 0 ? labels.unreadCount(unreadCount) : undefined} onSelect={() => setOpen(true)} />;
+  return <ShellMenuRow icon={<ThemaIcon name="chat" />} label={labels.toggle} value={unreadCount > 0 ? labels.unreadCount(unreadCount) : undefined} onSelect={() => setOpen(true)} />;
 }
 
 /** Lo que cada persona pregunta primero: las puertas de arranque del chat. */
@@ -112,8 +124,30 @@ function buildAppRoles(t: (key: AppMessageKey) => string): readonly UserRoleOpti
  */
 const FEEDBACK_CAMPAIGN_VISIBLE = false;
 
+/** La fila del selector que no elige una sucursal sino que crea otra. */
+const ADD_BRANCH_ID = "__new__";
+/** Las pantallas que saben sumar todas las sucursales, y las que no dependen de una; en las demás se avisa cuál se ve. */
+const SHOWS_ALL_BRANCHES: readonly string[] = ["/metricas", "/nomina", "/transacciones", "/gastos", "/configuracion", "/ayuda"];
+
 export function AppLayout() {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
+  const isCompact = useCompactViewport();
+  // «Todas las sucursales» es del dueño y, como en producción, no va en el teléfono.
+  const isOwner = teamRoleFromSession(user?.teamRole ?? user?.role) === "owner";
+  return (
+    <ActiveBranchProvider canSeeAll={isOwner && !isCompact}>
+      <BusinessFormats>
+        <AppShellLayout />
+      </BusinessFormats>
+    </ActiveBranchProvider>
+  );
+}
+
+function AppShellLayout() {
+  const { user, logout, switchProfile } = useAuth();
+  useAccountLanguage(user);
+  useNewVersionNotice();
+  useSearchShortcut();
   const { resolvedMode, setMode } = useTheme();
   const t = useAppT();
   const allRoles = React.useMemo(() => buildAppRoles(t), [t]);
@@ -124,16 +158,29 @@ export function AppLayout() {
   const [storedViewRole, setViewRoleId] = React.useState<TeamRole | null>(() => readViewAs());
   // El rol en la barbería viene de la sesión; las cuentas antiguas solo traen el de la plantilla.
   const ownRole = teamRoleFromSession(user?.teamRole ?? user?.role);
+  // Quien administra y además atiende tiene dos perfiles: con el suyo trabaja, no «mira como».
+  const profiles = React.useMemo<readonly TeamRole[]>(() => user?.profiles ?? [ownRole], [user?.profiles, ownRole]);
+  const mainRole = profiles[0] ?? ownRole;
   // Solo hacia abajo: un «ver como» guardado que este rol no puede usar se ignora.
-  const viewRoleId = storedViewRole && canViewAs(ownRole, storedViewRole) ? storedViewRole : null;
-  const roles = React.useMemo(() => allRoles.filter((role) => canViewAs(ownRole, role.id as TeamRole)), [allRoles, ownRole]);
+  const viewRoleId = storedViewRole && !profiles.includes(storedViewRole) && canViewAs(ownRole, storedViewRole) ? storedViewRole : null;
+  const roles = React.useMemo(
+    () =>
+      allRoles
+        .filter((role) => canViewAs(mainRole, role.id as TeamRole) || profiles.includes(role.id as TeamRole))
+        .map((role) => (role.id !== mainRole && profiles.includes(role.id as TeamRole) ? { ...role, description: t("role.ownProfile") } : role)),
+    [allRoles, mainRole, profiles, t]
+  );
   const effectiveRole = viewRoleId ?? ownRole;
   // Quién mira y qué puede: el menú, las rutas y cada pantalla preguntan aquí.
   const previewing = viewRoleId !== null && viewRoleId !== ownRole;
   // Sin «ver como», la persona es la de la sesión (su ficha real); mirando otro rol, la de ejemplo de ese rol.
+  // Sus permisos de hoy, que se vuelven a pedir cada rato; mirando otro rol, los que ese rol tiene en la barbería.
+  const mine = useMyPermissions(Boolean(user)).data;
+  const roleMatrix = useRolePermissions(previewing).data;
+  const permissions = previewing ? permissionsOfRole(roleMatrix, effectiveRole) : mine?.role === effectiveRole ? mine.permissions : undefined;
   const access = React.useMemo(
-    () => buildAccess({ role: effectiveRole, previewing, ...(!previewing && user?.memberId ? { member: { id: user.memberId, name: user.name } } : {}) }),
-    [effectiveRole, previewing, user]
+    () => buildAccess({ role: effectiveRole, previewing, permissions, ...(!previewing && user?.memberId ? { member: { id: user.memberId, name: user.name } } : {}) }),
+    [effectiveRole, previewing, permissions, user]
   );
   // Mirando como otro rol todo es de solo lectura: cada petición lo dice y el servidor rechaza los cambios.
   React.useEffect(() => {
@@ -144,32 +191,47 @@ export function AppLayout() {
   }, [previewing, effectiveRole]);
   const selectRole = React.useCallback(
     (roleId: string) => {
-      if (!canViewAs(ownRole, roleId as TeamRole)) return;
-      const next = roleId === ownRole ? null : (roleId as TeamRole);
-      setViewRoleId(next);
-      writeViewAs(next);
-      // Como en producción: al cambiar de perfil se aterriza en el inicio de ese rol.
-      navigate(ROLE_HOME[roleId as TeamRole] ?? "/");
+      const target = roleId as TeamRole;
+      const isOwn = profiles.includes(target);
+      if (!isOwn && !canViewAs(mainRole, target)) return;
+      const next = isOwn ? null : target;
+      // Para mirar otro rol se parte del principal; con un perfil propio se trabaja de verdad.
+      const working = isOwn ? target : mainRole;
+      const apply = () => {
+        setViewRoleId(next);
+        writeViewAs(next);
+        // Como en producción: al cambiar de perfil se aterriza en el inicio de ese rol.
+        navigate(ROLE_HOME[target] ?? "/");
+      };
+      if (working === ownRole) return apply();
+      void switchProfile(working).then(
+        () => {
+          apply();
+          if (isOwn) toast.success(t("role.switched", { role: allRoles.find((role) => role.id === target)?.label ?? "" }));
+        },
+        (error: unknown) => toast.error(describeError(error).title, { description: describeError(error).description })
+      );
     },
-    [navigate, ownRole]
+    [navigate, ownRole, mainRole, profiles, switchProfile, allRoles, t]
   );
-  // La sucursal activa: mientras no haya endpoint, la recuerda la sesión de
-  // navegación. Todo lo que se ve debajo es de esta sucursal.
-  // Una cuenta recién registrada entra a la sucursal que acaba de crear.
-  const [chosenBranchId, setBranchId] = React.useState(() => readInitialBranch() ?? DEFAULT_BRANCH_ID);
-  // Las de Configuración: si la elegida se borra o se desactiva, se pasa a la primera que queda.
+  // La sucursal activa (ActiveBranchProvider): todo lo que se ve debajo es de esta. Con «Todas», la última elegida.
+  const activeBranch = React.useContext(ActiveBranchContext);
+  const branchId = activeBranch?.branchId ?? DEFAULT_BRANCH_ID;
+  const chooseBranch = activeBranch?.choose;
+  // Mirando como otro rol, lo que ve ese rol: solo el dueño suma todas.
+  const isAllBranches = (activeBranch?.isAll ?? false) && effectiveRole === "owner";
+  const branchView = React.useMemo(() => (activeBranch ? { ...activeBranch, isAll: isAllBranches } : null), [activeBranch, isAllBranches]);
+  const [isAddingBranch, setIsAddingBranch] = React.useState(false);
   const branches = useBranches();
   // Los mensajes de WhatsApp que ya tocan salen mientras alguien del equipo tiene la app abierta.
   useMessageDispatcher(Boolean(user));
-  const branchId = branches.some((branch) => branch.id === chosenBranchId) ? chosenBranchId : (branches[0]?.id ?? DEFAULT_BRANCH_ID);
   const settings = React.useMemo(() => buildSettingsGroups(t, access), [t, access]);
   // La identidad que subió la barbería: su isologo, su nombre y debajo
   // «Barbería». Mientras carga (o si falla) va la flecha de Barberlytics con
   // el mismo formato, así el menú nunca cambia de forma.
   const { data: branding } = useBrandingQuery();
   const { mutate: saveBranding, isPending: isResettingLogo } = useSaveBranding();
-  // La ayuda: el botón de la cabecera abre el panel de la pantalla actual y
-  // los artículos entran en la búsqueda general como objetos que se abren.
+  // La ayuda: el botón de la cabecera abre el panel de la pantalla actual.
   const [isHelpOpen, setIsHelpOpen] = React.useState(false);
   // Quién abrió el chat: «Ayuda» o el agente de la cabecera, que lo abre con el contexto de la pantalla.
   const [chatFrom, setChatFrom] = React.useState<"help" | "agent">("help");
@@ -182,8 +244,10 @@ export function AppLayout() {
   const [isVoiceOpen, setIsVoiceOpen] = React.useState(false);
   const { locale, formatDate } = useLocale();
   const formatMoney = useMoney();
+  const userId = user?.id ?? "";
+  const hasBrowserNotices = useBrowserNotices(userId) && !previewing;
   // La campana: los avisos de esta sucursal para este rol (y, si es barbero, solo los suyos).
-  const notificationsQuery = useNotifications({ branchId, role: effectiveRole, memberId: isBarberRole(effectiveRole) ? (access.member?.id ?? null) : null, enabled: Boolean(user) });
+  const notificationsQuery = useNotifications({ branchId, role: effectiveRole, memberId: isBarberRole(effectiveRole) ? (access.member?.id ?? null) : null, enabled: Boolean(user), inBackground: hasBrowserNotices });
   const markRead = useMarkNotificationsRead();
   const retry = useRetryMessage();
   const notificationItems = React.useMemo(
@@ -207,6 +271,7 @@ export function AppLayout() {
       }),
     [notificationsQuery.data, t, formatMoney, formatDate, navigate, markRead, retry]
   );
+  useAnnounceNotices(notificationsQuery.data ? notificationItems : null, { userId, scope: `${branchId}:${effectiveRole}`, enabled: hasBrowserNotices });
   const queryClient = useQueryClient();
   const chatState = React.useSyncExternalStore(chatStore.subscribe, chatStore.getState, chatStore.getState);
   // Clipper consulta con la sesión de quien pregunta: su rol, su ficha, su sucursal y su moneda.
@@ -315,18 +380,6 @@ export function AppLayout() {
       })),
     }));
   }, [chatState.conversations, t]);
-  const { data: helpIndex } = useHelpIndex();
-  const helpObjects = React.useMemo(
-    () =>
-      Object.values(helpIndex?.articles ?? {}).map((article) => ({
-        id: `help-${article.id}`,
-        title: article.title,
-        meta: [t("help.title"), helpIndex?.sections.find((section) => section.id === article.section)?.title ?? article.section],
-        keywords: article.keywords,
-        onSelect: () => navigate(helpPath(article.id)),
-      })),
-    [helpIndex, navigate, t]
-  );
   const brand = React.useMemo(
     () => ({
       productName: branding?.name ?? "Barberlytics",
@@ -356,6 +409,16 @@ export function AppLayout() {
 
   const navigation = React.useMemo(() => buildAppNavigation(t, access), [t, access]);
   const activeNavId = findActiveNavId(location.pathname);
+  // Desde el chat a pantalla completa, ir a una pantalla es salir del modo agente.
+  const openScreen = React.useCallback(
+    (path: string) => {
+      setShellMode("workspace");
+      navigate(path);
+    },
+    [navigate]
+  );
+  const openPersonalization = React.useCallback(() => setPersonalizationOpen(true), []);
+  const searchEngine = useAppSearch({ access, branchId, branches, navigation, settings, go: openScreen, openPersonalization });
   // Las pestañas del teléfono (las mismas que la app de iOS y Android); «Más» abre el menú entero.
   // «Clipper» abre el chat sin cambiar de ruta: por eso sabe de qué pantalla se viene y, al tocar otra vez la pestaña
   // de esa pantalla, se vuelve a donde se estaba y no a su portada.
@@ -383,6 +446,27 @@ export function AppLayout() {
   // Lo que no tiene pestaña propia vive en «Más».
   const activeMobileTabId = inAgent ? "clipper" : (mobileTabs.find((tab) => "here" in tab && tab.here)?.id ?? "mas");
 
+  // El selector de la cabecera: las sucursales y, para el dueño, verlas todas juntas y agregar otra.
+  const canAddBranch = effectiveRole === "owner" && !previewing;
+  const companies = React.useMemo(
+    () => [
+      ...(effectiveRole === "owner" && branches.length > 1 && !isCompact ? [{ id: ALL_BRANCHES_ID, name: t("branch.all"), initial: "∑", meta: t("branch.allMeta") }] : []),
+      ...branches,
+      ...(canAddBranch ? [{ id: ADD_BRANCH_ID, name: t("branch.add"), initial: "+", meta: "" }] : []),
+    ],
+    [effectiveRole, branches, isCompact, canAddBranch, t]
+  );
+  const selectBranch = React.useCallback((id: string) => (id === ADD_BRANCH_ID ? setIsAddingBranch(true) : chooseBranch?.(id)), [chooseBranch]);
+
+  const leave = React.useCallback(() => {
+    // «Ver como» no sobrevive a la sesión: el siguiente que entre en este navegador empieza con su rol.
+    writeViewAs(null);
+    setViewRoleId(null);
+    clearChatOnLogout();
+    void releaseDevice(userId)
+      .then(logout)
+      .then(() => navigate("/login", { replace: true }));
+  }, [logout, navigate, userId]);
   const config = React.useMemo<ShellConfigOverrides>(
     () => ({
       user: user
@@ -395,14 +479,16 @@ export function AppLayout() {
       // Comentar cualquier pantalla (queda en la hoja con dónde se dejó) y fichar.
       headerActions: (
         <>
+          <OnboardingButton />
           <CommentsToggle />
           <ClockInButton />
         </>
       ),
-      // Lo mismo en pantalla chica, como filas de la hoja de la cuenta.
-      accountRows: (
+      // Lo mismo en pantalla chica, como filas en el pie del menú.
+      menuRows: (
         <>
           <ClockInRow />
+          <OnboardingRow />
           <CommentsRow />
         </>
       ),
@@ -413,9 +499,9 @@ export function AppLayout() {
       chrome: { news: false },
       // Aquí se trabaja por sucursal, no por empresa: el conmutador de la
       // cabecera dice en cuál estás y no vende licencias que enseñar.
-      companies: branches,
-      activeCompanyId: branchId,
-      onSelectCompany: setBranchId,
+      companies,
+      activeCompanyId: isAllBranches ? ALL_BRANCHES_ID : branchId,
+      onSelectCompany: selectBranch,
       companyMenuLinks: [],
       workspaceLabels: { entity: t("branch.entity"), change: t("branch.change"), list: t("branch.list") },
       showWorkspaceUsage: false,
@@ -471,7 +557,7 @@ export function AppLayout() {
       // su nombre y sugiere las preguntas de esa pantalla, las mismas que
       // ofrece el agente al abrirlo desde ahí.
       search: {
-        objects: helpObjects,
+        engine: searchEngine,
         contextLabel: findNavLabel(navigation, activeNavId),
         askSuggestions: (CONTEXT_SUGGESTIONS.find((item) => location.pathname.startsWith(item.prefix))?.keys ?? CHAT_SUGGESTION_KEYS).map((key) => t(key)),
       },
@@ -483,15 +569,9 @@ export function AppLayout() {
       workspaceMenuExtra: <PersonalizationMenu onOpen={() => setPersonalizationOpen(true)} />,
       isDark: resolvedMode === "dark",
       onToggleDark: (dark) => setMode(dark ? "dark" : "light"),
-      onLogout: () => {
-        // «Ver como» no sobrevive a la sesión: el siguiente que entre en este navegador empieza con su rol.
-        writeViewAs(null);
-        setViewRoleId(null);
-        clearChatOnLogout();
-        void logout().then(() => navigate("/login", { replace: true }));
-      },
+      onLogout: leave,
     }),
-    [user, brand, roles, notificationItems, notificationsQuery.isPending, markRead, effectiveRole, selectRole, branchId, branches, settings, helpObjects, navigation, activeNavId, mobileTabs, activeMobileTabId, location.pathname, navigate, resolvedMode, setMode, logout, t, shellMode, chatHistory, chatState.activeId, chatBackend]
+    [user, brand, roles, notificationItems, notificationsQuery.isPending, markRead, effectiveRole, selectRole, branchId, companies, isAllBranches, selectBranch, settings, searchEngine, navigation, activeNavId, mobileTabs, activeMobileTabId, location.pathname, navigate, resolvedMode, setMode, leave, t, shellMode, chatHistory, chatState.activeId, chatBackend, openHelp]
   );
 
   const openAgent = React.useCallback(() => {
@@ -507,12 +587,15 @@ export function AppLayout() {
 
   return (
     <AccessProvider value={access}>
+    <ActiveBranchContext.Provider value={branchView}>
     <ChatProvider value={chatContext}>
     <PlatformCommentsProvider pageLabel={findNavLabel(navigation, activeNavId)}>
       <AdminShell config={config} showFooter={showsLegalFooter(location.pathname) && !(inAgent && isCompact)}>
         <RailAgentProvider value={agentRailAction}>
           <PageHeaderExtrasProvider value={agentButton}>
+            <RouteMotion />
             <PlatformCommentLayer>
+              {isAllBranches && !SHOWS_ALL_BRANCHES.some((path) => location.pathname.startsWith(path)) && <AllBranchesNotice branchId={branchId} />}
               <React.Suspense fallback={<PageLoader />}>
                 <Outlet />
               </React.Suspense>
@@ -538,6 +621,10 @@ export function AppLayout() {
             con la campaña a la vista, también su recorrido y su botón flotante. */}
         {/* Lo sensible pide el código otra vez: el diálogo vive aquí y lo abre el cliente de la API. */}
         <StepUpHost />
+        <PlanGate isOwner={mainRole === "owner"} onLogout={leave} />
+        {/* Lo que se pregunta solo al entrar: sucursal, bienvenida y traer los clientes. */}
+        <EntryFlow />
+        {isAddingBranch && <AddBranchFlow currentName={branchName} onClose={() => setIsAddingBranch(false)} onSwitch={(id) => chooseBranch?.(id)} />}
         <FeedbackHost
           open={isFeedbackOpen}
           onOpenChange={setIsFeedbackOpen}
@@ -558,6 +645,7 @@ export function AppLayout() {
       />
     </PlatformCommentsProvider>
     </ChatProvider>
+    </ActiveBranchContext.Provider>
     </AccessProvider>
   );
 }

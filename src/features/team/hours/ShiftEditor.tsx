@@ -198,7 +198,7 @@ export function ShiftEditor({ memberId, memberName, date, current, fixed, overri
                   <Text as="span" size="sm" weight="medium">
                     {option.label}
                   </Text>
-                  <Text as="span" size="xs" tone="muted">
+                  <Text as="span" size="ui" tone="muted">
                     {option.hint}
                   </Text>
                 </span>
@@ -274,7 +274,7 @@ function ImpactList({ items, following, clock, dateOf, onOpen }: { items: readon
                 <Text as="span" size="sm" weight="medium" className="text-text-primary" truncate>
                   {[following ? dateOf(item.date) : null, clock(item.start)].filter(Boolean).join(" · ")} · {item.clientName}
                 </Text>
-                <Text as="span" size="xs" tone="muted" truncate>
+                <Text as="span" size="ui" tone="muted" truncate>
                   {item.serviceName}
                 </Text>
               </span>
@@ -294,7 +294,7 @@ function ImpactList({ items, following, clock, dateOf, onOpen }: { items: readon
 function ClockField({ label, value, onChange, invalid = false, testId }: { label: string; value: string; onChange: (value: string) => void; invalid?: boolean; testId?: string }) {
   return (
     <label className="flex flex-col gap-1.5">
-      <Text as="span" size="xs" tone="secondary">
+      <Text as="span" size="ui" tone="secondary">
         {label}
       </Text>
       <TimePicker min={FIRST_SHIFT_HOUR} step={STEP_MINUTES} value={value} onChange={onChange} aria-label={label} aria-invalid={invalid} data-testid={testId} />

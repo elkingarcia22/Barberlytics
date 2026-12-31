@@ -1,71 +1,52 @@
 import * as React from "react";
-import { Bell } from "@/icons/glyphs/Bell";
+import { ChevronDown } from "@/icons/glyphs/ChevronDown";
 import { ChevronLeft } from "@/icons/glyphs/ChevronLeft";
-import { HelpCircle } from "@/icons/glyphs/HelpCircle";
 import { LogOut } from "@/icons/glyphs/LogOut";
-import { Search } from "@/icons/glyphs/Search";
-import { SheetActionGroup, SheetActionRow, type SheetActionRowProps } from "@/components/action-rail";
-import { openGlobalSearch } from "@/components/search";
+import { SheetActionGroup, SheetActionRow } from "@/components/action-rail";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useT } from "@/i18n";
 import { ThemaIcon } from "@/icons";
+import { cn } from "@/lib/utils";
 import { UserAvatar } from "./AccountMenu";
 import { CompanyMark } from "./CompanyMenu";
-import { NotificationList, useUnreadNotifications } from "./NotificationList";
-import { ProcessList } from "./ProcessCenter";
-import { processState, useShellProcesses } from "./processStore";
 import { useShellConfig } from "./shellConfig";
 import { companyMeta } from "./workspaceUsage";
 
-type AccountPage = "home" | "company" | "role" | "notifications" | "processes" | "help";
+type AccountPage = "home" | "company" | "role";
 
-const AccountSheetContext = React.createContext<() => void>(() => undefined);
-
-/** Una fila propia de la app en la hoja de la cuenta (fichar, comentarios): al tocarla, la hoja se cierra y lo hace. */
-export function AccountSheetRow({ onSelect, ...row }: SheetActionRowProps) {
-  const close = React.useContext(AccountSheetContext);
-  return (
-    <SheetActionRow
-      {...row}
-      onSelect={() => {
-        close();
-        // La hoja suelta el foco al cerrarse; lo que se abra lo toma después.
-        window.setTimeout(() => onSelect?.(), 0);
-      }}
-    />
-  );
+/** La sucursal y el rol activos. */
+function useShellContext() {
+  const { chrome, companies, activeCompanyId, roles, activeRoleId } = useShellConfig();
+  const company = chrome.company ? (companies.find((item) => item.id === activeCompanyId) ?? companies[0]) : undefined;
+  const role = chrome.role ? (roles.find((item) => item.id === activeRoleId) ?? roles[0]) : undefined;
+  return { company, role };
 }
 
 /**
  * ACCOUNT SHEET
  *
- * El avatar de la cabecera en pantalla chica y la hoja que abre: quién eres, en qué sucursal estás, tus avisos y todo
- * lo del marco que en ancho va suelto en la cabecera (buscar, comentarios, procesos, ayuda). Es una sola hoja con
- * páginas: el segundo paso reemplaza al primero y trae «Atrás».
+ * El chip de la cabecera en pantalla chica, el mismo que en ancho (`AccountMenu`): la cara y, al lado, en qué sucursal
+ * estás y con qué rol, que deciden lo que se ve en toda la pantalla. Abre una hoja para cambiarlos, cada uno en su fila y con su lista, y para salir. Los
+ * avisos y la búsqueda van a su lado; el resto de la cabecera, en el pie del menú (`ShellMenuRows`). Es una sola hoja
+ * con páginas: el segundo paso reemplaza al primero y trae «Atrás».
  */
 export function AccountSheet() {
   const t = useT();
   const [open, setOpen] = React.useState(false);
   const [page, setPage] = React.useState<AccountPage>("home");
-  const { user, chrome, companies, activeCompanyId, onSelectCompany, workspaceLabels, roles, activeRoleId, onSelectRole, search, helpActions, onOpenHelp, onOpenProcessHistory, accountRows, onLogout } = useShellConfig();
-  const unread = useUnreadNotifications();
-  const running = useShellProcesses().filter((process) => processState(process) === "running").length;
+  const { user, chrome, companies, onSelectCompany, workspaceLabels, roles, onSelectRole, onLogout } = useShellConfig();
 
   const close = React.useCallback(() => setOpen(false), []);
   const after = (run?: () => void) => () => {
     close();
     window.setTimeout(() => run?.(), 0);
   };
-  const company = companies.find((item) => item.id === activeCompanyId) ?? companies[0];
-  const role = roles.find((item) => item.id === activeRoleId) ?? roles[0];
+  const { company, role } = useShellContext();
   const titles: Record<AccountPage, string> = {
     home: t("shell.account"),
     company: workspaceLabels.list,
     role: t("shell.viewAs"),
-    notifications: t("shell.notifications"),
-    processes: t("shell.processes"),
-    help: t("shell.help"),
   };
 
   return (
@@ -80,12 +61,35 @@ export function AccountSheet() {
         <button
           type="button"
           data-testid="shell-avatar"
-          aria-label={[t("shell.account"), chrome.profile ? user.name : null, chrome.company ? company?.name : null].filter(Boolean).join(", ")}
-          aria-description={unread > 0 ? t("shell.notificationsUnread", { count: unread }) : undefined}
-          className="relative flex size-11 items-center justify-center rounded-full transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:bg-surface-muted"
+          aria-label={[
+            [t("shell.account"), chrome.profile ? user.name : null].filter(Boolean).join(", "),
+            company && `${workspaceLabels.entity}: ${company.name}`,
+            role && `${t("shell.role")}: ${role.label}`,
+          ]
+            .filter(Boolean)
+            .join(". ")}
+          className={cn(
+            "relative flex h-11 min-w-0 items-center gap-2 rounded-full text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            company || role ? "border border-border/70 bg-surface py-1 pl-1 pr-2 hover:bg-surface-muted active:bg-surface-muted" : "w-11 justify-center hover:bg-surface-muted active:bg-surface-muted"
+          )}
         >
-          {chrome.profile || !company ? <UserAvatar user={user} size="sm" /> : <CompanyMark company={company} size="sm" />}
-          {chrome.notifications && unread > 0 && <span className="absolute right-1 top-1 size-3 rounded-full border-2 border-background bg-primary" />}
+          <span className="flex shrink-0">
+            {chrome.profile || !company ? <UserAvatar user={user} size="sm" /> : <CompanyMark company={company} size="sm" />}
+          </span>
+          {(company || role) && (
+            <>
+              <span className="flex min-w-0 flex-col items-start gap-0.5">
+                {company && <span className="max-w-full truncate text-label font-semibold leading-tight text-text-primary">{company.name}</span>}
+                {role && (
+                  <span className="inline-flex h-4 max-w-full items-center rounded-full bg-primary/10 px-1.5 text-micro font-bold leading-none text-primary">
+                    <span className="truncate">{role.label}</span>
+                  </span>
+                )}
+              </span>
+              {/* Con la lupa y la campana al lado, o en un teléfono angosto, ese ancho es para leer la sucursal y el rol. */}
+              <ChevronDown className="size-3.5 shrink-0 text-text-muted max-[350px]:hidden group-has-[[data-testid=screen-menu]]/compact-header:hidden" strokeWidth={2.5} />
+            </>
+          )}
         </button>
       </SheetTrigger>
       <SheetContent side="bottom" className="max-h-[85dvh] gap-0">
@@ -99,7 +103,6 @@ export function AccountSheet() {
           <SheetDescription className="sr-only">{t("shell.account.hint")}</SheetDescription>
         </SheetHeader>
 
-        <AccountSheetContext.Provider value={close}>
           <div className="flex min-h-0 flex-col gap-4 overflow-y-auto px-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
             {page === "home" && (
               <>
@@ -112,36 +115,16 @@ export function AccountSheet() {
                     </div>
                   </div>
                 )}
-                {((chrome.company && company) || (chrome.role && roles.length > 1)) && (
+                {company && (
                   <SheetActionGroup>
-                    {chrome.company && company && (
-                      <SheetActionRow
-                        icon={<ThemaIcon name="building" />}
-                        label={company.name}
-                        description={workspaceLabels.entity}
-                        opens={companies.length > 1}
-                        disabled={companies.length < 2}
-                        onSelect={() => setPage("company")}
-                      />
-                    )}
-                    {chrome.role && roles.length > 1 && role && (
-                      <SheetActionRow icon={<ThemaIcon name="users" />} label={role.label} description={t("shell.viewAs")} opens onSelect={() => setPage("role")} />
-                    )}
+                    <SheetActionRow icon={<ThemaIcon name="building" />} label={company.name} description={workspaceLabels.entity} opens={companies.length > 1} disabled={companies.length <= 1} onSelect={() => setPage("company")} />
                   </SheetActionGroup>
                 )}
-                <SheetActionGroup>
-                  {chrome.notifications && (
-                    <SheetActionRow icon={<Bell />} label={t("shell.notifications")} value={unread > 0 ? t("shell.notificationsNew", { count: unread }) : undefined} opens onSelect={() => setPage("notifications")} />
-                  )}
-                  {accountRows}
-                  {chrome.search && search && <SheetActionRow icon={<Search />} label={t("shell.search")} onSelect={after(openGlobalSearch)} />}
-                  {chrome.processes && (
-                    <SheetActionRow icon={<ThemaIcon name="queue" />} label={t("shell.processes")} value={running > 0 ? t("shell.processes.running", { count: running }) : undefined} opens onSelect={() => setPage("processes")} />
-                  )}
-                  {chrome.help && (
-                    <SheetActionRow icon={<HelpCircle />} label={t("shell.help")} opens={Boolean(helpActions?.length)} onSelect={helpActions?.length ? () => setPage("help") : after(onOpenHelp)} />
-                  )}
-                </SheetActionGroup>
+                {role && (
+                  <SheetActionGroup>
+                    <SheetActionRow icon={<ThemaIcon name="users" />} label={role.label} description={t("shell.role")} opens={roles.length > 1} disabled={roles.length <= 1} onSelect={() => setPage("role")} />
+                  </SheetActionGroup>
+                )}
                 {onLogout && chrome.profile && (
                   <SheetActionGroup>
                     <SheetActionRow icon={<LogOut />} label={t("shell.logout")} tone="danger" onSelect={after(onLogout)} />
@@ -150,47 +133,25 @@ export function AccountSheet() {
               </>
             )}
 
-            {page === "company" && (
+            {page === "company" && company && (
               <SheetActionGroup>
                 {companies.map((item) => (
-                  <SheetActionRow key={item.id} label={item.name} description={companyMeta(item) || undefined} selected={item.id === company?.id} onSelect={after(() => onSelectCompany?.(item.id))} />
+                  <SheetActionRow key={item.id} label={item.name} description={companyMeta(item) || undefined} selected={item.id === company.id} onSelect={after(item.id === company.id ? undefined : () => onSelectCompany?.(item.id))} />
                 ))}
               </SheetActionGroup>
             )}
 
-            {page === "role" && (
+            {page === "role" && role && (
               <SheetActionGroup>
                 {roles.map((item) => {
                   const Icon = item.icon;
                   return (
-                    <SheetActionRow key={item.id} icon={Icon && <Icon />} label={item.label} description={item.description} selected={item.id === role?.id} onSelect={after(item.id === role?.id ? undefined : () => onSelectRole?.(item.id))} />
+                    <SheetActionRow key={item.id} icon={Icon && <Icon />} label={item.label} description={item.description} selected={item.id === role.id} onSelect={after(item.id === role.id ? undefined : () => onSelectRole?.(item.id))} />
                   );
                 })}
               </SheetActionGroup>
             )}
-
-            {page === "notifications" && (
-              <div>
-                <NotificationList open onDone={close} className="p-0" />
-              </div>
-            )}
-
-            {page === "processes" && (
-              <div className="overflow-hidden rounded-2xl border border-border/60">
-                <ProcessList onOpenHistory={onOpenProcessHistory} onDone={close} />
-              </div>
-            )}
-
-            {page === "help" && (
-              <SheetActionGroup>
-                {(helpActions ?? []).map((item) => {
-                  const Icon = item.icon;
-                  return <SheetActionRow key={item.id} icon={<Icon />} label={item.label} description={item.description} onSelect={after(item.onSelect)} />;
-                })}
-              </SheetActionGroup>
-            )}
           </div>
-        </AccountSheetContext.Provider>
       </SheetContent>
     </Sheet>
   );

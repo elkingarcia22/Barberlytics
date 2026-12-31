@@ -16,6 +16,15 @@ import { PanelSubpage } from "@/components/panel"
 | `onBack` | `() => void` |  | «Volver»; recibe el foco al entrar. |
 | `aside` | `ReactNode` |  | Una acción a la derecha del título. |
 
+## Cuándo usarlo
+
+- Un formulario corto se abre dentro del panel, sin perder lo que se estaba viendo.
+
+Es otra pieza si:
+
+- Es una tarea aparte con su propio panel → `drawer-shell`
+- Es un sí o no → `confirm-dialog`
+
 ## Guías
 
 - Sí: Un solo botón principal en la página.

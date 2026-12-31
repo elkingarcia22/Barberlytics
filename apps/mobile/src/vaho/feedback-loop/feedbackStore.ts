@@ -22,6 +22,8 @@ export interface FeedbackRequest {
   context?: string;
   /** La captura tomada antes de abrir la hoja. */
   capture?: FileItem | null;
+  /** Falso mientras no haya a dónde enviarlo: la hoja dice «Guardar» y no promete que alguien lo lee. */
+  canSend?: boolean;
   /** Si falla, todo se conserva y sale el motivo. `queued`: se envía al volver la conexión. */
   onSubmit: (values: FeedbackValues) => Promise<FeedbackOutcome | void>;
   minLength?: number;

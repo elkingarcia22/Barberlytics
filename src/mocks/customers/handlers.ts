@@ -1,23 +1,29 @@
 import { delay, http, HttpResponse, type DefaultBodyType } from "msw";
 import { accountById, db } from "../db";
-import { forbidden, isBarber, sessionOf } from "../session";
-import { WALK_IN_CLIENT, type MockClient } from "../calendar/seed";
+import { allows, forbidden, isBarber, sessionOf, type MockSession } from "../session";
+import { WALK_IN_CLIENT, isClosedStatus, type MockClient } from "../calendar/seed";
 import { memberName } from "../team/seed";
 import { isCustomerSource, lastCutOf, linkReferral, referralSummary, referrerByCode } from "./loyalty";
-import { deriveProfile, historyOf, lifecycleOf, paymentsOf, productsOf, ticketOf, type MockCustomerAppointment, type MockCustomerProfile, type MockGuest } from "./seed";
+import { deriveProfile, historyOf, lifecycleOf, paymentsOf, productsOf, ticketOf, type MockCustomerAppointment, type MockCustomerProfile } from "./seed";
+import { guestViews } from "./guestVisits";
 import { mockLatency } from "../latency";
+import { BLOCK_REASON_MAX } from "@/features/customers/types";
+import { isValidCustomerPhone } from "@/features/customers/phoneRule";
 
 /**
  * Los endpoints de clientes del backend simulado. Reproducen
  * docs/API_CONTRACT.md (sección «Clientes»): el directorio con el segmento
  * de cada quien, la ficha completa con su historial, el alta, la edición
- * —bloqueo incluido—, el borrado y los invitados.
+ * —bloqueo incluido— y el borrado. Los invitados van en `guests.ts`.
  */
 
 const BASE = "*/api";
 const LATENCY_MS = mockLatency(200);
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
+const PHOTO = /^(data:image\/(png|jpeg|webp);base64,|https:\/\/|\/)/;
+/** 1 MB de imagen, contado en base64. */
+const MAX_PHOTO_LENGTH = 1_400_000;
 
 function error(status: number, code: string, message: string, extra?: Record<string, unknown>) {
   return HttpResponse.json({ code, message, ...extra }, { status });
@@ -36,7 +42,7 @@ const text = (value: unknown): string => (typeof value === "string" ? value.trim
 export const profileOf = (client: MockClient): MockCustomerProfile => db.customers.profiles[client.id] ?? deriveProfile(client);
 /* Un cliente borrado sale del directorio, pero sigue en la agenda: sus citas y cobros pasados no se pierden. */
 const realClients = () => db.calendar.clients.filter((client) => client.id !== WALK_IN_CLIENT.id && !profileOf(client).deleted);
-const findClient = (id: string | readonly string[] | undefined) => realClients().find((client) => client.id === id);
+export const findClient = (id: string | readonly string[] | undefined) => realClients().find((client) => client.id === id);
 
 /** Cuánto hacia atrás cuenta una cita cobrada para que el cliente siga siendo «suyo» del barbero. */
 const OWN_WINDOW_MS = 365 * 86_400_000;
@@ -68,7 +74,7 @@ export type AgendaBarbers = ReadonlyMap<string, ReadonlySet<string>>;
 export function agendaBarbers(now = Date.now()): AgendaBarbers {
   const map = new Map<string, Set<string>>();
   for (const item of db.calendar.appointments) {
-    if (item.status === "cancelled" || item.status === "no_show" || now - new Date(item.start).getTime() > OWN_WINDOW_MS) continue;
+    if (isClosedStatus(item.status) || now - new Date(item.start).getTime() > OWN_WINDOW_MS) continue;
     const set = map.get(item.clientId) ?? new Set<string>();
     set.add(item.barberId);
     map.set(item.clientId, set);
@@ -117,7 +123,7 @@ export function isOwnClient(client: MockClient, memberId: string, agenda: Agenda
   return item.preferredBarberId === memberId || item.barberIds.includes(memberId);
 }
 
-function detail(client: MockClient) {
+export function detail(client: MockClient) {
   const profile = profileOf(client);
   const base = customerSummary(client);
   const history = historyOf(client, base.lastVisitAt, base.segment, barberIdsOfTeam());
@@ -133,8 +139,11 @@ function detail(client: MockClient) {
     address: profile.address,
     zipcode: profile.zipcode,
     onlineOnly: profile.onlineOnly,
+    blockReason: profile.blocked ? (profile.blockReason ?? null) : null,
     stats: {
       avgTicket: client.visits === 0 ? 0 : ticketOf(client),
+      // De nada a un 20 % de lo que paga, siempre lo mismo para el mismo cliente.
+      avgTip: client.visits === 0 ? 0 : Math.round(ticketOf(client) * (h % 5) * 5) / 100,
       transactions: client.visits,
       completedRate: share(client.visits),
       cancelledRate: share(client.cancellations),
@@ -144,7 +153,7 @@ function detail(client: MockClient) {
     },
     notes: client.notes,
     conduct: client.conduct ?? [],
-    guests: profile.guests,
+    guests: guestViews(client.id, profile.guests, history).map((guest) => ({ ...guest, appointments: guest.appointments.map(({ barberId, ...item }) => ({ ...item, barber: barberName(barberId) })) })),
     appointments: history.map((item) => ({ id: item.id, service: item.service, start: item.start, barber: barberName(item.barberId), barberId: item.barberId, source: item.source, requestedBarber: item.requestedBarber, status: item.status, total: item.total })),
     lastAppointmentId: past[0]?.id ?? null,
     payments: paymentsOf(client.id, history),
@@ -152,6 +161,13 @@ function detail(client: MockClient) {
     referral: referralSummary(client),
     lastCut: lastCutOf(client.id),
   };
+}
+
+/** La ficha como la ve quien llama: sin permiso para ver notas o invitados, esas listas van vacías. */
+export function detailFor(session: MockSession | null, client: MockClient) {
+  const full = detail(client);
+  if (!session) return full;
+  return { ...full, notes: allows(session, "client-notes", "view") ? full.notes : [], guests: allows(session, "client-guests", "view") ? full.guests : [] };
 }
 
 export function saveProfile(clientId: string, profile: MockCustomerProfile) {
@@ -163,9 +179,9 @@ export function saveProfile(clientId: string, profile: MockCustomerProfile) {
  * El celular identifica al cliente: dos números son el mismo sin contar el indicativo del país (así
  * «+57 300 123 4567» y «3001234567», o «+1 617…» y «617…», son uno). El correo es opcional.
  */
-const COUNTRY_CODES = ["57", "1"] as const;
+const COUNTRY_CODES = ["57", "58", "1"] as const;
 const LOCAL_MIN = 8;
-const phoneKey = (phone: string): string => {
+export const phoneKey = (phone: string): string => {
   const digits = phone.replace(/\D/g, "");
   const code = COUNTRY_CODES.find((prefix) => digits.startsWith(prefix) && digits.length - prefix.length >= LOCAL_MIN + 1);
   return code ? digits.slice(code.length) : digits;
@@ -186,8 +202,10 @@ function validateInput(input: Record<string, unknown>, currentId: string | null)
   if (firstName.length < 2) fields.firstName = ["Escribe el nombre."];
   if (lastName.length < 2) fields.lastName = ["Escribe el apellido."];
   const duplicate = phone.replace(/\D/g, "").length >= 8 ? findByPhone(phone, currentId) : undefined;
-  if (phone.replace(/\D/g, "").length < 8) fields.phone = ["Escribe un celular válido."];
+  if (!isValidCustomerPhone(phone)) fields.phone = ["Escribe un celular válido."];
   else if (duplicate) fields.phone = [`Ya existe ${duplicate.name} con ese celular.`];
+  // La foto llega recortada desde el formulario; las de la demo son rutas propias.
+  if (typeof input.avatarUrl === "string" && (!PHOTO.test(input.avatarUrl) || input.avatarUrl.length > MAX_PHOTO_LENGTH)) fields.avatarUrl = ["Esa foto no se puede usar. Sube un PNG, JPG o WebP de menos de 1 MB."];
   if (email && !EMAIL.test(email)) fields.email = ["Escribe un correo válido."];
   if (birthDate && (!DAY_KEY.test(birthDate) || birthDate > new Date().toISOString().slice(0, 10))) fields.birthDate = ["Esa fecha no es válida."];
   return { fields, duplicateOf: duplicate ? { id: duplicate.id, name: duplicate.name } : null, values: { firstName, lastName, phone, email, birthDate: birthDate || null, country: text(input.country), state: text(input.state), city: text(input.city), address: text(input.address), zipcode: text(input.zipcode), onlineOnly: input.onlineOnly === true } };
@@ -218,7 +236,7 @@ export const customersHandlers = [
       const item = customerSummary(client);
       if (item.preferredBarberId !== session.memberId && !item.barberIds.includes(session.memberId)) return forbidden("Ese cliente no es tuyo.");
     }
-    return HttpResponse.json(detail(client));
+    return HttpResponse.json(detailFor(sessionOf(request), client));
   }),
 
   http.post(`${BASE}/customers`, async ({ request }) => {
@@ -239,7 +257,7 @@ export const customersHandlers = [
       preferredBarberId: null,
       visitEveryDays: null,
       notes: [],
-      avatarUrl: null,
+      avatarUrl: typeof input.avatarUrl === "string" ? input.avatarUrl : null,
     };
     // Con un código de referido que no es de nadie no se crea: se corrige o se deja vacío.
     const referralCode = text(input.referralCode);
@@ -262,34 +280,39 @@ export const customersHandlers = [
       guests: [],
     });
     if (referrer) linkReferral(client, referrer);
-    return HttpResponse.json(detail(client), { status: 201 });
+    return HttpResponse.json(detailFor(sessionOf(request), client), { status: 201 });
   }),
 
   http.patch(`${BASE}/customers/:id`, async ({ request, params }) => {
     await delay(LATENCY_MS);
-    if (!requireAuth(request)) return error(401, "unauthorized", "Tu sesión expiró.");
+    const account = requireAuth(request);
+    if (!account) return error(401, "unauthorized", "Tu sesión expiró.");
     const client = findClient(params.id);
     if (!client) return error(404, "not_found", "Ese cliente no existe.");
     const input = asRecord(await request.json().catch(() => ({})));
     const profile = profileOf(client);
 
     /* Bloquear o desbloquear viaja solo: no exige volver a mandar la ficha. */
-    if (typeof input.blocked === "boolean" && Object.keys(input).length === 1) {
-      saveProfile(client.id, { ...profile, blocked: input.blocked });
-      return HttpResponse.json(detail(client));
+    if (typeof input.blocked === "boolean" && Object.keys(input).every((key) => key === "blocked" || key === "reason")) {
+      const reason = text(input.reason);
+      // Bloquear pide el motivo; desbloquear, no.
+      if (input.blocked && !reason) return error(422, "validation", "Revisa los campos marcados.", { fields: { reason: ["Escribe el motivo."] } });
+      if (reason.length > BLOCK_REASON_MAX) return error(422, "validation", "Revisa los campos marcados.", { fields: { reason: [`El motivo tiene un máximo de ${BLOCK_REASON_MAX} letras.`] } });
+      saveProfile(client.id, { ...profile, blocked: input.blocked, blockReason: input.blocked ? { text: reason, by: account.user.name, at: new Date().toISOString() } : null });
+      return HttpResponse.json(detailFor(sessionOf(request), client));
     }
     /* «Reserva y pago solo en línea» también (lo pone la agenda tras un «No asistió»). */
     if (typeof input.onlineOnly === "boolean" && Object.keys(input).length === 1) {
       saveProfile(client.id, { ...profile, onlineOnly: input.onlineOnly });
-      return HttpResponse.json(detail(client));
+      return HttpResponse.json(detailFor(sessionOf(request), client));
     }
 
     const { fields, values, duplicateOf } = validateInput(input, client.id);
     if (Object.keys(fields).length > 0) return error(422, "validation", "Revisa los campos marcados.", { fields, ...(duplicateOf ? { details: { fields, duplicateOf } } : {}) });
-    const updated: MockClient = { ...client, name: `${values.firstName} ${values.lastName}`, phone: values.phone };
+    const updated: MockClient = { ...client, name: `${values.firstName} ${values.lastName}`, phone: values.phone, ...(input.avatarUrl === null || typeof input.avatarUrl === "string" ? { avatarUrl: input.avatarUrl } : {}) };
     db.calendar.clients = db.calendar.clients.map((item) => (item.id === updated.id ? updated : item));
     saveProfile(client.id, { ...profile, email: values.email, country: values.country, state: values.state, city: values.city, address: values.address, zipcode: values.zipcode, birthDate: values.birthDate, onlineOnly: values.onlineOnly, ...(input.source === null || isCustomerSource(input.source) ? { source: input.source } : {}) });
-    return HttpResponse.json(detail(updated));
+    return HttpResponse.json(detailFor(sessionOf(request), updated));
   }),
 
   /* Borrar es lógico: el cliente sale del directorio y ya no se agenda, pero su historial queda. */
@@ -300,30 +323,5 @@ export const customersHandlers = [
     if (!client) return error(404, "not_found", "Ese cliente no existe.");
     saveProfile(client.id, { ...profileOf(client), deleted: true });
     return new HttpResponse(null, { status: 204 });
-  }),
-
-  http.post(`${BASE}/customers/:id/guests`, async ({ request, params }) => {
-    await delay(LATENCY_MS);
-    if (!requireAuth(request)) return error(401, "unauthorized", "Tu sesión expiró.");
-    const client = findClient(params.id);
-    if (!client) return error(404, "not_found", "Ese cliente no existe.");
-    const input = asRecord(await request.json().catch(() => ({})));
-    const name = text(input.name);
-    if (name.length < 2) return error(422, "validation", "Revisa los campos marcados.", { fields: { name: ["Escribe el nombre del invitado."] } });
-    const guest: MockGuest = { id: `gst_${Date.now().toString(36)}`, name, relation: text(input.relation), visits: 0 };
-    const profile = profileOf(client);
-    saveProfile(client.id, { ...profile, guests: [...profile.guests, guest] });
-    return HttpResponse.json(detail(client), { status: 201 });
-  }),
-
-  http.delete(`${BASE}/customers/:id/guests/:guestId`, async ({ request, params }) => {
-    await delay(LATENCY_MS);
-    if (!requireAuth(request)) return error(401, "unauthorized", "Tu sesión expiró.");
-    const client = findClient(params.id);
-    if (!client) return error(404, "not_found", "Ese cliente no existe.");
-    const profile = profileOf(client);
-    if (!profile.guests.some((guest) => guest.id === params.guestId)) return error(404, "not_found", "Ese invitado no existe.");
-    saveProfile(client.id, { ...profile, guests: profile.guests.filter((guest) => guest.id !== params.guestId) });
-    return HttpResponse.json(detail(client));
   }),
 ];

@@ -1,6 +1,7 @@
 import * as React from "react";
 import { startOfDay } from "date-fns";
 import { toast } from "./bookingToast";
+import { shopAt } from "../useBookingTotals";
 import { useAppT } from "@/app/i18n";
 import { Spinner } from "@/components/feedback/Spinner";
 import { TimeSlotPicker } from "@/components/scheduling";
@@ -19,7 +20,6 @@ import { useBookingFlow } from "./BookingContext";
 import { BookingOverlay } from "./BookingOverlay";
 
 const HOUR = 60;
-const WINDOW_DAYS = 42;
 const clockOf = (date: Date): string => `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
 
 interface RescheduleDrawerProps {
@@ -34,7 +34,8 @@ interface RescheduleDrawerProps {
  */
 export function RescheduleDrawer({ appointment, token, onOpenChange }: RescheduleDrawerProps) {
   const t = useAppT();
-  const { shop, fmt, touch } = useBookingFlow();
+  const { shop: business, fmt, touch } = useBookingFlow();
+  const shop = shopAt(business, appointment?.branchId);
   const reschedule = useRescheduleMutation(token);
   const [day, setDay] = React.useState(() => startOfDay(new Date()));
   const [picked, setPicked] = React.useState<Date | null>(null);
@@ -98,7 +99,7 @@ export function RescheduleDrawer({ appointment, token, onOpenChange }: Reschedul
             onChange={setPicked}
             day={day}
             onDayChange={setDay}
-            daysCount={WINDOW_DAYS}
+            daysCount={shop.windowDays}
             startHour={Math.floor(clockMinutes(branch.opensAt) / HOUR)}
             endHour={Math.ceil(clockMinutes(branch.closesAt) / HOUR)}
             slotMinutes={shop.slotMinutes}

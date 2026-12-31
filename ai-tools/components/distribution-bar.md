@@ -22,6 +22,16 @@ import { DistributionBar } from "@/components/charts"
 | `legend` | `"column" \| "row"` | `"column"` | La leyenda en columna, para tarjetas estrechas, o en fila cuando hay ancho. |
 | `ariaLabel` | `string` |  | Cómo se anuncia la barra; por defecto, el título con cada tramo y su valor. |
 
+## Cuándo usarlo
+
+- Un total se reparte en pocos tramos y el espacio es ancho y bajo.
+
+Es otra pieza si:
+
+- Hay sitio para un anillo con el total en el centro → `composition-donut`
+- Es el avance hacia una meta → `progress`
+- No suman un total → `bar-list`
+
 ## Guías
 
 - Sí: Úsalo cuando los tramos tienen un orden natural (horas del día, pasos de un embudo, tallas).

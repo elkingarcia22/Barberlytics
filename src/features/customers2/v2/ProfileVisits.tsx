@@ -15,6 +15,9 @@ import { JourneyBarbers } from "./JourneyBarbers";
 import { JourneyHistory } from "./JourneyHistory";
 import { useHistoryChips } from "./historyChips";
 import { VisitProducts } from "./VisitProducts";
+import { VisitPayments } from "./VisitPayments";
+import { useVisitPayments } from "./useVisitPayments";
+import { QueryBoundary } from "@/lib/query";
 import { VisitFiltersPopover } from "./VisitFiltersPopover";
 import { useVisitBranches } from "./metricsScope";
 import { VisitServices } from "./VisitServices";
@@ -23,18 +26,18 @@ import { InfoCard } from "@/components/layout";
 import { SearchField } from "@/components/search";
 
 /**
- * «Visitas»: su historial en una tarjeta con sub-pestañas —las citas, con quién se corta, lo que pide y los productos—
+ * «Visitas»: su historial en una tarjeta con sub-pestañas —las citas, con quién se corta, lo que pide, los productos y los pagos—
  * y una sola barra de filtros dentro: buscar (cada sub-pestaña busca lo suyo), el periodo como rango de fechas y
- * «Filtros» (barbero, servicios y, en citas, estado e hitos). Las cifras y gráficas viven en el Resumen.
+ * «Filtros» (barbero, servicios y, en citas, estado e hitos; en pagos, la forma de pago). Las cifras y gráficas viven en el Resumen.
  */
 
 /** Esperar a que la fila se pinte (y se despliegue) antes de llevarla a la vista. */
 /** Las sub-pestañas de «Su historial». */
-type HistoryTab = "citas" | "barberos" | "servicios" | "productos";
+type HistoryTab = "citas" | "barberos" | "servicios" | "productos" | "pagos";
 
 const SCROLL_DELAY_MS = 150;
 /** Qué dice el buscador de «Su historial» según la sub-pestaña abierta. */
-const SEARCH_KEYS = { citas: "book.v2.explorer.searchShort", barberos: "book.v2.explorer.searchBarber", servicios: "book.v2.visits.searchService", productos: "book.v2.products.search" } as const;
+const SEARCH_KEYS = { citas: "book.v2.explorer.searchShort", barberos: "book.v2.explorer.searchBarber", servicios: "book.v2.visits.searchService", productos: "book.v2.products.search", pagos: "book.v2.payments.search" } as const;
 
 export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney, now, events, intent }: { detail: BookDetail; customer: CustomerDetail | undefined; nameOf: (id: string | null) => string | null; showMoney: boolean; formatMoney: (value: number) => string; now: Date; events: readonly JourneyEvent[]; intent?: VisitsIntent }) {
   const t = useAppT();
@@ -57,11 +60,12 @@ export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney
   // Buscar, estado y «solo con hitos» del historial de citas: viven aquí para poder juntarlos con los de arriba.
   const [historyFilters, setHistoryFilters] = React.useState<HistoryFilters>(() => (intent?.statuses ? { ...EMPTY_HISTORY_FILTERS, statuses: intent.statuses } : EMPTY_HISTORY_FILTERS));
   // Lo que se busca en las otras sub-pestañas (barberos, servicios, productos), cada una con lo suyo.
-  const [subQueries, setSubQueries] = React.useState<Readonly<Record<Exclude<HistoryTab, "citas">, string>>>({ barberos: "", servicios: "", productos: "" });
+  const [subQueries, setSubQueries] = React.useState<Readonly<Record<Exclude<HistoryTab, "citas">, string>>>({ barberos: "", servicios: "", productos: "", pagos: "" });
   const updateHistory = (patch: Partial<HistoryFilters>) => {
     setHistoryFilters((current) => ({ ...current, ...patch }));
     setShown(HISTORY_PAGE);
   };
+  const payments = useVisitPayments(detail.item.id, filters, subQueries.pagos);
   const historyChips = useHistoryChips(historyFilters, updateHistory);
   const scoped = React.useMemo(() => scopeVisits(detail.visits, filters), [detail.visits, filters]);
   const escalation = useShopEscalation();
@@ -106,7 +110,8 @@ export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney
   );
   const clearPeriodFilters = () => update({ barberId: null, branchId: null, services: [] });
   const isCitas = subTab === "citas";
-  const mergedChips = [...activeFilters, ...(isCitas ? historyChips : [])];
+  const isPagos = subTab === "pagos";
+  const mergedChips = [...activeFilters, ...(isCitas ? historyChips : []), ...(isPagos ? payments.chips : [])];
 
   return (
     <div className="flex flex-col gap-stack" data-testid="profile-v2-visits">
@@ -146,11 +151,13 @@ export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney
                           selectedServices={filters.services}
                           onServicesChange={(next) => update({ services: next })}
                           history={isCitas ? { filters: historyFilters, onChange: updateHistory } : undefined}
+                          methods={isPagos ? payments.methods : undefined}
                           period={compact ? { field: periodRange, active: Boolean(filters.range.from) } : undefined}
                           onClear={() => {
                             if (compact) pickRange(undefined);
                             clearPeriodFilters();
                             updateHistory(EMPTY_HISTORY_FILTERS);
+                            payments.clear();
                           }}
                         />
                       </div>
@@ -159,6 +166,7 @@ export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney
                     onClearFilters={() => {
                       clearPeriodFilters();
                       updateHistory(EMPTY_HISTORY_FILTERS);
+                      payments.clear();
                     }}
                   />
                 </div>
@@ -173,6 +181,7 @@ export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney
                   { id: "barberos", label: t("book.v2.history.tabBarbers"), badge: barberStats.length },
                   { id: "servicios", label: t("book.v2.history.tabServices"), badge: services.length },
                   { id: "productos", label: t("book.v2.history.tabProducts"), badge: customer?.products.length ?? 0 },
+                  ...(payments.canSee ? [{ id: "pagos", label: t("book.v2.history.tabPayments"), badge: payments.scoped.length }] : []),
                 ]}
                 activeTabId={subTab}
                 onTabChange={(next) => setSubTab(next as HistoryTab)}
@@ -182,6 +191,11 @@ export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney
               {subTab === "barberos" && <JourneyBarbers bare query={subQueries.barberos} stats={barberStats} barbers={detail.barbers} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} activeId={filters.barberId} onFilter={filterByBarber} />}
               {subTab === "servicios" && <VisitServices bare query={subQueries.servicios} services={services} nameOf={nameOf} barbers={detail.barbers} showMoney={showMoney} formatMoney={formatMoney} onOnly={(service) => (update({ services: [service] }), setSubTab("citas"))} />}
               {subTab === "productos" && <VisitProducts bare query={subQueries.productos} products={customer?.products ?? []} visits={detail.visits} barbers={detail.barbers} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} />}
+              {isPagos && payments.canSee && (
+                <QueryBoundary query={payments.query} skeleton="list">
+                  {() => <VisitPayments movements={payments.visible} hasAny={payments.hasAny} showTotals={showMoney} canRefund={payments.canRefund} formatMoney={formatMoney} />}
+                </QueryBoundary>
+              )}
             </InfoCard>
           </div>
         </div>

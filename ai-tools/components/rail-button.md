@@ -22,6 +22,16 @@ import { RailButton, RailPrimaryAction, RailCreateOption, AnimatedActionItem } f
 | `AnimatedActionItem` | `{ animKey: number; staggerIndex: number; skipColorFlash?: boolean }` |  | Entrada escalonada para una acción contextual. `skipColorFlash` evita el destello en chips y divisorias. |
 | `pressed` | `boolean` |  | Para un filtro rápido, que se enciende y se apaga: encendido, el botón se ve pulsado. |
 
+## Cuándo usarlo
+
+- Se añade una acción a una barra flotante que ya existe.
+
+Es otra pieza si:
+
+- La acción va fuera de la barra → `button`
+- Ya no cabe en la barra → `rail-overflow-menu`
+- Antes pide confirmar → `confirm-action-popover`
+
 ## Guías
 
 - Sí: Una sola RailPrimaryAction por barra: es el botón al que apunta la pantalla.

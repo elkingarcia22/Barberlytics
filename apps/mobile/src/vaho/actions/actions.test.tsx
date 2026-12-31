@@ -8,6 +8,7 @@ import { renderVaho } from "~/test/render";
 import { ActionsSheetPanel } from "./ActionsSheet";
 import { actionGroups } from "./actionGroups";
 import { DataListActionRail } from "./DataListActionRail";
+import { ScreenActionsRow } from "./ScreenActionsRow";
 import type { RailAction } from "./actionTypes";
 
 const confirmAction = jest.fn();
@@ -29,12 +30,10 @@ const answer = (style: AlertButton["style"]) =>
 describe("DataListActionRail", () => {
   beforeEach(() => jest.clearAllMocks());
 
-  test("sin nada marcado, la principal es el botón redondo y no se repite en el «⋯»", async () => {
+  test("sin nada marcado no pinta nada: las de la pantalla van en su fila", async () => {
     await show(0);
-    expect(screen.queryByText("Nueva cita")).toBeNull();
-    expect(screen.queryByLabelText("Más acciones")).toBeNull();
-    await fireEvent.press(screen.getByLabelText("Nueva cita"));
-    expect(ACTIONS[0].onSelect).toHaveBeenCalledTimes(1);
+    expect(screen.queryByLabelText("Nueva cita")).toBeNull();
+    expect(screen.queryByText("Confirmar")).toBeNull();
   });
 
   test("con varias marcadas quedan las de lote y hacer una sale de la selección", async () => {
@@ -64,18 +63,13 @@ describe("DataListActionRail", () => {
     await waitFor(() => expect(cancel).toHaveBeenCalledTimes(1));
   });
 
-  test("con filas marcadas no hay botón redondo: manda la barra de selección", async () => {
-    await show(1);
-    expect(screen.queryByLabelText("Nueva cita")).toBeNull();
-  });
-
   test("mientras se edita una fila la barra se quita", async () => {
     await show(1, true);
     expect(screen.queryByText("Confirmar")).toBeNull();
   });
 });
 
-describe("la hoja del «⋯»", () => {
+describe("la hoja de «Más acciones»", () => {
   const refresh = jest.fn();
   const SCREEN: readonly RailAction[] = [
     ACTIONS[0],
@@ -115,10 +109,52 @@ describe("la hoja del «⋯»", () => {
     expect(close).not.toHaveBeenCalled();
   });
 
-  test("el «⋯» abre la hoja y dice cuántas filas lleva", async () => {
-    await renderVaho(<DataListActionRail title="Citas" actions={SCREEN} selectedCount={0} onClearSelection={jest.fn()} />);
+  test("«⋮» abre la hoja y dice cuántas filas lleva", async () => {
+    await renderVaho(<ScreenActionsRow title="Citas" actions={SCREEN} />);
     await fireEvent.press(screen.getByLabelText("Más acciones"));
     // Cinco filas con la letra al doble, que es la escala del simulador de Jest.
     expect(router.push).toHaveBeenCalledWith({ pathname: "/acciones/[id]", params: { id: expect.any(String), rows: String(5 * PixelRatio.getFontScale()) } });
+  });
+});
+
+describe("ScreenActionsRow", () => {
+  const action = (id: string, over: Partial<RailAction> = {}): RailAction => ({ id, label: id, icon: "refresh", scope: ["screen"], onSelect: jest.fn(), ...over });
+
+  test("la principal lleva su nombre para el lector y se hace al tocarla", async () => {
+    await renderVaho(<ScreenActionsRow actions={ACTIONS} />);
+    await fireEvent.press(screen.getByLabelText("Nueva cita"));
+    expect(ACTIONS[0].onSelect).toHaveBeenCalled();
+    expect(screen.queryByLabelText("Más acciones")).toBeNull();
+  });
+
+  test("con una sola más, va directa; con dos, en «Más acciones»", async () => {
+    const refresh = action("Actualizar");
+    const view = await renderVaho(<ScreenActionsRow actions={[ACTIONS[0], refresh]} />);
+    await fireEvent.press(screen.getByLabelText("Actualizar"));
+    expect(refresh.onSelect).toHaveBeenCalled();
+    await view.rerender(<ScreenActionsRow actions={[ACTIONS[0], refresh, action("Cargar")]} />);
+    expect(screen.getByLabelText("Más acciones")).toBeTruthy();
+    expect(screen.queryByLabelText("Actualizar")).toBeNull();
+  });
+
+  test("los filtros tienen su botón, no van en el menú", async () => {
+    const filters = action("filters", { label: "Filtros", icon: "filter", value: "2 puestos" });
+    await renderVaho(<ScreenActionsRow actions={[ACTIONS[0], filters]} />);
+    await fireEvent.press(screen.getByLabelText("Filtros, 2 puestos"));
+    expect(filters.onSelect).toHaveBeenCalled();
+    expect(screen.queryByLabelText("Más acciones")).toBeNull();
+  });
+
+  test("si la principal no se puede, tocarla dice por qué", async () => {
+    const blocked = action("Vender", { primary: true, blockedReason: "Sin conexión" });
+    await renderVaho(<ScreenActionsRow actions={[blocked]} />);
+    await fireEvent.press(screen.getByLabelText("Vender"));
+    expect(toast.info).toHaveBeenCalledWith("Sin conexión", expect.anything());
+    expect(blocked.onSelect).not.toHaveBeenCalled();
+  });
+
+  test("sin acciones no ocupa sitio", async () => {
+    await renderVaho(<ScreenActionsRow actions={[]} />);
+    expect(screen.queryAllByRole("button")).toHaveLength(0);
   });
 });

@@ -7,6 +7,8 @@ const settle = (page: Page) => page.waitForTimeout(500);
 const slots = (page: Page) => page.getByRole("button", { name: /^Libre de .* agendar$/ });
 const tile = (page: Page, name: RegExp) => page.getByRole("radio", { name });
 const events = (page: Page) => page.getByRole("button", { name: /, \d+:\d+ .\. m\. a / });
+/** Solo las citas: cuando se acaban las de la mañana, lo primero del día es el bloqueo del almuerzo. */
+const appointments = (page: Page) => page.getByRole("button", { name: /^(?!Bloqueo,).*, \d+:\d+ .\. m\. a / });
 
 interface RoleCase {
   name: string;
@@ -36,7 +38,7 @@ async function openNextDay(page: Page, phone: string) {
     await page.getByRole("button", { name: "Día siguiente" }).click();
     await expect(slots(page).or(events(page)).or(page.getByText(/nadie trabaja|no trabajas/)).first()).toBeVisible(FIRST);
     await settle(page);
-    if ((await events(page).count()) && (await slots(page).count())) return;
+    if ((await appointments(page).count()) && (await slots(page).count())) return;
   }
   throw new Error("Ningún día de la semana tiene citas y huecos");
 }
@@ -55,7 +57,7 @@ for (const role of ROLES) {
     await page.screenshot({ path: info.outputPath("agenda.png") });
     await expect(page.getByText(/^Cobrados/).filter({ visible: true })).toHaveCount(role.phone === FRONT_DESK ? 0 : 1);
 
-    await events(page).first().click();
+    await appointments(page).first().click();
     await expect(page.getByTestId("cita-momento")).toBeVisible();
     await settle(page);
     await page.screenshot({ path: info.outputPath("cita.png") });
@@ -77,6 +79,8 @@ for (const role of ROLES) {
 }
 
 test("crear una cita desde un hueco, atenderla y cobrarla", async ({ page }, info) => {
+  // Otra prueba a la vez puede haber tomado ese hueco: la app pregunta antes de agendar encima y se acepta.
+  page.on("dialog", (dialog) => void dialog.accept());
   await openNextDay(page, OWNER);
   await slots(page).last().click();
   await expect(page.getByText("Falta elegir el cliente")).toBeVisible(FIRST);
@@ -85,9 +89,17 @@ test("crear una cita desde un hueco, atenderla y cobrarla", async ({ page }, inf
   await page.screenshot({ path: info.outputPath("clientes.png") });
   await page.getByPlaceholder(/Buscar por nombre/).last().fill("a");
   await settle(page);
-  const person = page.getByRole("radio").last();
-  const name = (await person.getAttribute("aria-label"))?.split(",")[0] ?? "";
-  await person.click();
+  // La lista se pinta por partes: se espera a que la última fila sea la misma dos veces seguidas, y se toca esa.
+  const lastRow = page.getByRole("radio").last();
+  let person = "";
+  await expect(async () => {
+    const before = await lastRow.getAttribute("aria-label");
+    await page.waitForTimeout(400);
+    person = (await lastRow.getAttribute("aria-label")) ?? "";
+    expect(person).toBe(before);
+  }).toPass();
+  const name = person.split(",")[0] ?? "";
+  await page.getByRole("radio", { name: person, exact: true }).last().click();
   await pickFirst(page, "cita-servicios-campo", "checkbox");
   await page.screenshot({ path: info.outputPath("servicios.png") });
   await page.getByRole("checkbox", { name: /Diseño de cejas/ }).last().click();
@@ -125,7 +137,7 @@ test("crear una cita desde un hueco, atenderla y cobrarla", async ({ page }, inf
 test("cambiar la hora, cancelar y agendar otra vez", async ({ page }, info) => {
   page.on("dialog", (dialog) => void dialog.accept());
   await openNextDay(page, OWNER);
-  await events(page).first().click();
+  await appointments(page).first().click();
   await page.getByRole("button", { name: "Editar" }).click();
   await expect(page.getByText("Cambiar la cita").filter({ visible: true }).first()).toBeVisible();
   await expect(page.getByRole("button", { name: "Guardar cambios" })).toBeDisabled();
@@ -147,8 +159,10 @@ test("cambiar la hora, cancelar y agendar otra vez", async ({ page }, info) => {
 });
 
 test("pasar una cita a otro día la sigue, y las flechas recorren el día nuevo", async ({ page }, info) => {
+  // Si otra prueba dejó ocupado el vaporizador a esa hora, la app pregunta antes de agendar: se acepta.
+  page.on("dialog", (dialog) => void dialog.accept());
   await openNextDay(page, OWNER);
-  await events(page).first().click();
+  await appointments(page).first().click();
   const name = await page.getByRole("heading").last().innerText();
   await page.getByRole("button", { name: "Editar" }).click();
   await expect(page.getByText("Cambiar la cita").filter({ visible: true }).first()).toBeVisible();
@@ -227,13 +241,16 @@ test("un barbero en renta bloquea un rato libre y lo quita", async ({ page }, in
   await expect(events(page)).toHaveCount(before + 1);
   await page.screenshot({ path: info.outputPath("bloqueado.png") });
   await page.getByRole("button", { name: /Cita médica$/ }).click();
+  // Espera aprobación: abre su ficha, como en la web, y desde ahí se quita.
+  await expect(page.getByText("Por aprobar", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Quitar el bloqueo" }).click();
+  await expect(page.getByText("Bloqueo quitado").first()).toBeVisible();
   await expect(events(page)).toHaveCount(before);
 });
 
 test("un filtro atenúa las demás y un día cerrado lo dice", async ({ page }, info) => {
   await openNextDay(page, OWNER);
-  await page.getByRole("button", { name: "Más acciones" }).last().dispatchEvent("click");
-  await page.getByText("Filtros", { exact: true }).last().click();
+  await page.getByRole("button", { name: "Filtros" }).last().dispatchEvent("click");
   await tile(page, /^Por llegar/).click();
   await settle(page);
   await page.screenshot({ path: info.outputPath("filtros.png") });

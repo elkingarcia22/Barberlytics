@@ -126,6 +126,8 @@ export const periodStepperVisual: DocVisual = {
     { id: "url", title: "La fecha vive en la dirección", detail: "Al recargar o compartir se ve el mismo día.", code: "?fecha=2026-09-25" },
   ],
   history: [
+    { date: "29 dic 2026", title: "Deja sitio a los botones", body: "En size=\"touch\" la fecha va en letra pequeña y las flechas son redondas: caben tres botones a su lado en un teléfono de 360 px." },
+    { date: "28 dic 2026", title: "El mes empuja, no tapa", body: "`picker.panel` deja que la pantalla pinte el calendario debajo de la fila. En la agenda del teléfono, tocar la fecha despliega el mes y baja la agenda, en la web y en la app." },
     { date: "24 dic 2026", title: "Separados con el dedo", body: "En `toolbar`, las flechas, la fecha y «Hoy» se separan en pantallas táctiles: cada uno responde en 44 px sin tapar al vecino." },
     { date: "23 dic 2026", title: "Tamaño para el dedo", body: "size=\"touch\": 44 px y el periodo al centro, para la fila de control de una pantalla en el teléfono." },
     { date: "18 dic 2026", title: "Ficha completa", body: "Tipos, anatomía, casos, estados, escena, haz y evita, teclado y lista propia." },

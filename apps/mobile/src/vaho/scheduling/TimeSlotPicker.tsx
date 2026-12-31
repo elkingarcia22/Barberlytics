@@ -25,7 +25,7 @@ const PARTS = [
  */
 export interface TimeSlotPickerProps {
   value: Date | null;
-  onChange: (date: Date) => void;
+  onValueChange: (date: Date) => void;
   startDate?: Date;
   daysCount?: number;
   startHour?: number;
@@ -45,7 +45,7 @@ export interface TimeSlotPickerProps {
 
 export function TimeSlotPicker({
   value,
-  onChange,
+  onValueChange,
   startDate,
   daysCount = 28,
   startHour = 8,
@@ -91,7 +91,7 @@ export function TimeSlotPicker({
         count={daysCount}
         value={day}
         isDayDisabled={isDayDisabled}
-        onChange={(next) => {
+        onValueChange={(next) => {
           setOwnDay(next);
           onDayChange?.(next);
         }}
@@ -105,7 +105,7 @@ export function TimeSlotPicker({
       ) : free === 0 && picked === null ? (
         (emptyDay ?? <Text tone="muted">Sin horas libres este día.</Text>)
       ) : (
-        <TimeSlotGroups groups={groups} onPick={(time) => onChange(atMinutes(day, timeToMinutes(time) ?? 0))} />
+        <TimeSlotGroups groups={groups} onPick={(time) => onValueChange(atMinutes(day, timeToMinutes(time) ?? 0))} />
       )}
     </View>
   );

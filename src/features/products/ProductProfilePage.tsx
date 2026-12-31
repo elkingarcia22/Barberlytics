@@ -25,7 +25,10 @@ import { ConfirmDialog } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/typography";
 import { useAccess } from "@/features/access";
+import { BranchAvailabilityCard } from "@/features/catalog/BranchAvailability";
+import { CatalogGalleryCard } from "@/features/catalog/CatalogGalleryCard";
 import { catalogAccess } from "@/features/catalog/catalogAccess";
+import { useCatalogTax } from "@/features/catalog/useCatalogTax";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { marginOf } from "@/features/services/servicesUtils";
 import { InfoRow } from "@/features/team/teamShared";
@@ -108,6 +111,7 @@ function ProductProfile({ product, categories, branchId }: { product: CatalogPro
   // Recepción abre la ficha para vender: precio de venta sí; costo, ganancia y margen no.
   const { canToggle, canDelete, canEdit, seesMoney } = catalogAccess(useAccess(), "products");
 
+  const tax = useCatalogTax();
   const margin = marginOf(product);
   const profit = profitOf(product);
   const percent = (value: number) => `${formatNumber(value, { maximumFractionDigits: 1 })}%`;
@@ -149,17 +153,12 @@ function ProductProfile({ product, categories, branchId }: { product: CatalogPro
         </span>
       }
       description={[categoryName(categories, product.categoryId), product.brand, formatMoney(product.branchPrice ?? product.price)].filter(Boolean).join(" · ")}
-      actions={
-        <Button variant="ghost" size="sm" className="max-lg:hidden" onClick={() => navigate("/productos")}>
-          <ArrowLeft /> {t("products.profile.back")}
-        </Button>
-      }
     >
       <div className="space-y-section">
         <MetricRow
         label={t("products.profile.numbersAria")}
         items={[
-          { label: t("products.column.price"), value: formatMoney(product.branchPrice ?? product.price), caption: product.taxRate === null ? t("products.profile.noTax") : t("products.profile.plusTax", { rate: percent(product.taxRate) }), tone: "brand", icon: "chart" },
+          { label: t("products.column.price"), value: formatMoney(product.branchPrice ?? product.price), caption: tax.captionOf(product), tone: "brand", icon: "chart" },
           seesMoney && { label: t("products.column.cost"), value: product.cost === null ? "—" : formatMoney(product.cost), caption: product.cost === null ? t("products.profile.costMissing") : t("products.profile.costCaption"), hint: t("products.profile.costHint"), tone: "warning", icon: "file" },
           seesMoney && { label: t("products.profile.profit"), value: profit === null ? "—" : formatMoney(profit), caption: profit === null ? t("products.profile.marginMissing") : t("products.profile.profitCaption"), tone: "positive", icon: "award" },
           seesMoney && { label: t("products.column.margin"), value: margin === null ? "—" : percent(margin), caption: margin === null ? t("products.profile.marginMissing") : t("products.profile.marginCaption"), hint: t("products.pulse.marginHint"), tone: "brand", icon: "chart" },
@@ -171,6 +170,7 @@ function ProductProfile({ product, categories, branchId }: { product: CatalogPro
             <InfoCard title={t("products.profile.about")}>
               <Text tone={product.description ? "default" : "muted"}>{product.description || t("products.profile.noDescription")}</Text>
             </InfoCard>
+            <CatalogGalleryCard photos={product.gallery ?? []} name={product.name} />
             <InfoCard title={t("products.profile.supply")} description={t("products.profile.supplyHint")}>
               <InfoRow icon={<Tag />} label={t("products.form.brand")}>
                 {product.brand ?? notSet}
@@ -182,6 +182,7 @@ function ProductProfile({ product, categories, branchId }: { product: CatalogPro
                 {product.sku ? <span className="font-mono text-xs">{product.sku}</span> : notSet}
               </InfoRow>
             </InfoCard>
+            <BranchAvailabilityCard activeBranchIds={product.activeBranchIds ?? []} />
           </div>
 
           <InfoCard title={t("products.profile.selling")}>
@@ -197,8 +198,8 @@ function ProductProfile({ product, categories, branchId }: { product: CatalogPro
                 {t(product.visibility === "public" ? "products.profile.publicOn" : "products.profile.publicOff")}
               </span>
             </InfoRow>
-            <InfoRow icon={<Percent />} label={t("products.form.tax")}>
-              {product.taxRate === null ? t("products.profile.noTax") : percent(product.taxRate)}
+            <InfoRow icon={<Percent />} label={t("catalog.tax")}>
+              {tax.nameOf(product)}
             </InfoRow>
             <InfoRow icon={<CalendarClock />} label={t("products.profile.createdAt")}>
               {formatDate(new Date(product.createdAt), DATE_LONG)}

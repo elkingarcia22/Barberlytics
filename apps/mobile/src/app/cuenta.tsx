@@ -1,22 +1,24 @@
-import { router } from "expo-router";
+import { Stack } from "expo-router";
 import * as React from "react";
-import { ScrollView, View } from "react-native";
+import { View } from "react-native";
 
+import { BranchAlert } from "~/session/BranchAlert";
 import { ROLE_LABEL, useSession, type TeamRole } from "~/session/SessionProvider";
 import { Avatar } from "~/vaho/data-display";
 import { Alert, Skeleton, toast } from "~/vaho/feedback";
-import { useFeedbackEntry } from "~/vaho/feedback-loop";
 import { haptic } from "~/vaho/haptics/haptics";
 import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
-import { ListSection, NavRow } from "~/vaho/lists";
-import { confirm } from "~/vaho/overlays";
+import { ListItem, ListSection } from "~/vaho/lists";
+import { goBack } from "~/vaho/navigation";
+import { confirm, ScreenScroll } from "~/vaho/overlays";
 import { Button, VahoPressable } from "~/vaho/primitives";
+import { useVahoTheme } from "~/vaho/theme";
 import { Heading, Text } from "~/vaho/typography";
 import { cn } from "~/vaho/utils";
 
 /**
- * La cuenta (account-menu en el teléfono, ola A): una hoja, no un menú. Tiene tres ramas y listas
- * largas de sucursals que no caben en un menú del sistema. Cambiar de sucursal o de rol vuelve a montar la
+ * La cuenta (account-menu en el teléfono, ola A): una hoja, no un menú. La sucursal y el rol van cada uno en
+ * su fila, y cada fila abre su lista en la misma hoja, como en la web (`AccountSheet`). Cambiar de sucursal o de rol vuelve a montar la
  * app: lo que estaba abierto era de la otra.
  */
 function Choice({ label, detail, selected, onPress, separator }: { label: string; detail?: string; selected: boolean; onPress: () => void; separator?: boolean }) {
@@ -40,27 +42,29 @@ function Choice({ label, detail, selected, onPress, separator }: { label: string
   );
 }
 
-/** Una hoja no se abre sobre otra: la cuenta se cierra antes. */
-const leaveTo = (open: () => void) => {
-  router.back();
-  open();
-};
+/** La sucursal o el rol de ahora. Con uno solo se lee, pero no hay nada que cambiar. */
+function ContextRow({ icon, title, description, canChange, onPress }: { icon: "building" | "users"; title: string; description: string; canChange: boolean; onPress: () => void }) {
+  return <ListItem leading={<ThemaIcon name={icon} />} title={title} description={description} separator={false} accessory={canChange ? "chevron" : "none"} onPress={canChange ? onPress : undefined} />;
+}
+
+type AccountPage = "home" | "branches" | "roles";
+const TITLES: Readonly<Record<AccountPage, string>> = { home: "Tu cuenta", branches: "Sucursales", roles: "Ver la app como" };
 
 export default function AccountScreen() {
-  const { status, user, access, branch, branches, branchesFailed, retryBranches, viewableRoles, setBranch, setRole, signOut: closeSession } = useSession();
-
-  const openFeedback = useFeedbackEntry();
+  const { status, user, access, branch, branches, branchError, retryBranches, viewableRoles, setBranch, setRole, signOut: closeSession } = useSession();
+  const [page, setPage] = React.useState<AccountPage>("home");
 
   const changeBranch = (id: string) => {
     if (id === branch?.id) return;
     haptic("selection");
-    router.back();
+    goBack();
     setBranch(id);
   };
+  const { theme } = useVahoTheme();
   const changeRole = (role: TeamRole) => {
     if (role === access.role) return;
     haptic("selection");
-    router.back();
+    goBack();
     setRole(role);
   };
   const signOut = async () => {
@@ -72,51 +76,69 @@ export default function AccountScreen() {
   };
 
   return (
-    <ScrollView className="flex-1 bg-background" contentContainerClassName="gap-section p-page pb-10">
-      <View className="flex-row items-center gap-3">
-        <Avatar name={user.name} src={user.avatarUrl} size="lg" />
-        <View className="flex-1 gap-0.5">
-          <Heading level={3}>{user.name}</Heading>
-          <Text variant="muted">
-            {[ROLE_LABEL[access.role], branch?.name].filter(Boolean).join(" · ")}
-          </Text>
-        </View>
-      </View>
+    <>
+      <Stack.Screen
+        options={{
+          title: TITLES[page],
+          headerLeft:
+            page === "home"
+              ? undefined
+              : () => (
+                  <Button variant="ghost" size="sm" onPress={() => setPage("home")}>
+                    Volver
+                  </Button>
+                ),
+        }}
+      />
+      <ScreenScroll scrollKey={page} style={{ backgroundColor: theme.colors.background }} contentContainerStyle={{ gap: theme.space.section }}>
+        {page === "branches" ? (
+          <ListSection>
+            {branches.map((item, index) => (
+              <Choice key={item.id} label={item.name} detail={item.city} selected={item.id === branch?.id} onPress={() => changeBranch(item.id)} separator={index < branches.length - 1} />
+            ))}
+          </ListSection>
+        ) : page === "roles" ? (
+          <ListSection>
+            {viewableRoles.map((role, index) => (
+              <Choice key={role} label={ROLE_LABEL[role]} detail={index === 0 ? "Tu rol" : undefined} selected={role === access.role} onPress={() => changeRole(role)} separator={index < viewableRoles.length - 1} />
+            ))}
+          </ListSection>
+        ) : (
+          <>
+            <View className="flex-row items-center gap-3">
+              <Avatar name={user.name} src={user.avatarUrl} size="lg" />
+              <View className="flex-1 gap-0.5">
+                <Heading level={3}>{user.name}</Heading>
+                {user.email ? <Text variant="muted">{user.email}</Text> : null}
+              </View>
+            </View>
 
-      {access.previewing ? <Alert title={`Ves la app como ${ROLE_LABEL[access.role].toLowerCase()}`}>Es solo para mirar: aquí no se guarda ningún cambio.</Alert> : null}
+            {access.previewing ? <Alert title={`Ves la app como ${ROLE_LABEL[access.role].toLowerCase()}`}>Es solo para mirar: aquí no se guarda ningún cambio.</Alert> : null}
 
-      {branchesFailed ? (
-        <Alert tone="warning" title="No pudimos traer tus sucursales" action={<Button size="sm" variant="outline" onPress={retryBranches}>Intentar de nuevo</Button>} />
-      ) : !branch ? (
-        <Skeleton width="100%" height={96} />
-      ) : branches.length > 1 ? (
-        <ListSection title="Sucursal">
-          {branches.map((item) => (
-            <Choice key={item.id} label={item.name} detail={item.city} selected={item.id === branch.id} onPress={() => changeBranch(item.id)} />
-          ))}
-        </ListSection>
-      ) : null}
+            {branchError ? (
+              <BranchAlert error={branchError} onRetry={retryBranches} />
+            ) : !branch ? (
+              <Skeleton width="100%" height={56} />
+            ) : (
+              <ListSection>
+                <ContextRow icon="building" title={branch.name} description="Sucursal" canChange={branches.length > 1} onPress={() => setPage("branches")} />
+              </ListSection>
+            )}
 
-      {viewableRoles.length > 1 ? (
-        <ListSection title="Ver la app como">
-          {viewableRoles.map((role, index) => (
-            <Choice key={role} label={ROLE_LABEL[role]} detail={index === 0 ? "Tu rol" : undefined} selected={role === access.role} onPress={() => changeRole(role)} />
-          ))}
-        </ListSection>
-      ) : null}
+            <ListSection>
+              <ContextRow icon="users" title={ROLE_LABEL[access.role]} description="Rol" canChange={viewableRoles.length > 1} onPress={() => setPage("roles")} />
+            </ListSection>
 
-      <ListSection title="Pendiente y ayuda">
-        <NavRow leading={<ThemaIcon name="queue" tone="muted" />} title="Procesos" onPress={() => leaveTo(() => router.push("/procesos"))} />
-        <NavRow leading={<ThemaIcon name="feedback" tone="muted" />} title="Contar algo" onPress={() => leaveTo(() => void openFeedback({ context: "Cuenta", capture: false }))} />
-      </ListSection>
-
-      <ListSection>
-        <VahoPressable role="button" onPress={signOut} className="min-h-12 flex-row items-center px-card" pressedClassName="active:bg-muted">
-          <Text className="text-destructive" weight="medium">
-            Cerrar sesión
-          </Text>
-        </VahoPressable>
-      </ListSection>
-    </ScrollView>
+            <ListSection>
+              <VahoPressable role="button" onPress={signOut} className="min-h-12 flex-row items-center px-card" pressedClassName="active:bg-muted">
+                <Text tone="negative" weight="medium">
+                  Cerrar sesión
+                </Text>
+              </VahoPressable>
+            </ListSection>
+          </>
+        )}
+      </ScreenScroll>
+    </>
   );
 }

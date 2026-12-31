@@ -32,9 +32,8 @@ describe("resolveShellConfig", () => {
 describe("AdminShell", () => {
   test("por defecto monta novedades, ayuda, notificaciones, perfil, empresa, rol, ajustes y el conmutador", () => {
     renderWithProviders(<AdminShell>contenido</AdminShell>);
-    // Dos puertas a lo mismo: el botón de la cabecera y la fila del pie del
-    // cajón lateral, que es la que queda por debajo de `md`.
-    expect(screen.getAllByRole("button", { name: "Novedades" })).toHaveLength(2);
+    // En ancho, solo el botón de la cabecera; en pantalla chica, la fila del pie del menú.
+    expect(screen.getAllByRole("button", { name: /^Novedades/ })).toHaveLength(1);
     expect(screen.getByLabelText("Ayuda")).toBeTruthy();
     expect(screen.getByLabelText("Notificaciones")).toBeTruthy();
     expect(screen.getByTestId("shell-avatar")).toBeTruthy();
@@ -97,7 +96,7 @@ describe("búsqueda general del shell", () => {
     renderWithProviders(<AdminShell config={{ chrome: { modeSwitch: false } }}>contenido</AdminShell>);
     await userEvent.click(screen.getByRole("button", { name: /Buscar o preguntar/i }));
     await userEvent.type(screen.getByPlaceholderText("Buscar o preguntar"), "santiago");
-    expect(screen.queryByText(/Preguntar al agente/i)).toBeNull();
+    expect(screen.queryByText(/Preguntar a Clipper/i)).toBeNull();
     expect(screen.queryByRole("tab", { name: "Preguntar" })).toBeNull();
   });
 
@@ -249,5 +248,31 @@ describe("espacio activo en la cabecera", () => {
     await userEvent.click(screen.getByTestId("company-switch"));
     await userEvent.click(screen.getByRole("menuitem", { name: /Norte/ }));
     expect(onSelectCompany).toHaveBeenCalledWith("norte");
+  });
+});
+
+describe("AdminShell con teclado", () => {
+  const rail = () => screen.getByLabelText("Navegación compacta");
+
+  test("el rail y el panel nunca están los dos al alcance del Tab", async () => {
+    renderWithProviders(<AdminShell>contenido</AdminShell>);
+    const panel = screen.getByRole("button", { name: "Contraer menú" }).closest("aside")!;
+    expect(rail().closest("[inert]")).not.toBeNull();
+    expect(panel.closest("[inert]")).toBeNull();
+
+    await userEvent.click(screen.getByRole("button", { name: "Contraer menú" }));
+    expect(rail().closest("[inert]")).toBeNull();
+    expect(panel.closest("[inert]")).not.toBeNull();
+  });
+
+  test("lo primero del Tab es saltar al contenido, y no cambia la ruta", async () => {
+    renderWithProviders(<AdminShell>contenido</AdminShell>);
+    await userEvent.tab();
+    const skip = screen.getByRole("link", { name: "Saltar al contenido" });
+    expect(document.activeElement).toBe(skip);
+    const before = window.location.href;
+    await userEvent.keyboard("{Enter}");
+    expect(document.activeElement).toBe(screen.getByRole("main"));
+    expect(window.location.href).toBe(before);
   });
 });

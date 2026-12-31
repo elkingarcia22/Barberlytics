@@ -48,6 +48,14 @@ export const barberPieceEntry = defineEntry({
     { name: "animated", type: "boolean", default: "true", description: "Con `false` la pieza se queda quieta." },
     { name: "className", type: "string", description: "Posición y márgenes." },
   ],
+  choose: {
+    when: ["Una portada o un estado especial lleva un objeto del oficio con su gesto."],
+    instead: [
+      { need: "Se cuenta una acción de la app", use: "barber-scene" },
+      { need: "Es textura de fondo", use: "barber-glyph" },
+      { need: "Es un icono de la interfaz", use: "thema-icon" },
+    ],
+  },
   guidelines: {
     do: ["Úsala en portadas, páginas de marca y piezas de comunicación.", "Elige la pieza por lo que cuenta el texto de al lado."],
     dont: ["No la uses como icono de un botón o del menú: para eso está `ThemaIcon`.", "No la pongas en pantallas de trabajo como la agenda o la caja."],

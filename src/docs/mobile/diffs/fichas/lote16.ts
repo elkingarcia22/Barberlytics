@@ -377,7 +377,7 @@ export const SPECS_LOTE16: PieceSpecs = {
       },
       disposicion: {
         web: "Dentro de un cajón, una ficha o una cabecera de tabla, a lo ancho de su caja.",
-        app: "En una pantalla va en la cabecera con `useScreenSearch`; en una hoja, arriba de la lista con «Cancelar» al lado.",
+        app: "En una lista sale al tocar su icono. En una pantalla que solo busca, en la cabecera con `useScreenSearch`. En una hoja, arriba de la lista con «Cancelar» al lado.",
       },
       lector: {
         web: "`input type=\"search\"` con el `placeholder` como nombre; el botón de borrar dice «Borrar búsqueda».",

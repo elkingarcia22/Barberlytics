@@ -3,7 +3,7 @@ import type { SearchActionItem } from "@/components/search"
 import type { RailActionGroupId } from "./railGroups"
 import { railScreenTiers, type RailActionScope } from "./railTiers"
 
-export { railActionLabel, railActionsFor, railModeFor, railScreenTiers, railSelectionTiers, selectionLabel, type RailActionScope } from "./railTiers"
+export { HEADER_SECONDARY_MAX, headerTiers, railActionLabel, railActionsFor, railModeFor, railScreenTiers, railSelectionTiers, selectionLabel, type RailActionScope } from "./railTiers"
 
 export interface RailActionSpec {
   id: string
@@ -27,9 +27,9 @@ export interface RailActionSpec {
   filter?: boolean
   /** Con `filter`: el filtro está puesto. El botón se ve pulsado. */
   active?: boolean
-  /** En pantalla chica, su bloque en la hoja del «⋯». Por defecto, «Acciones», o «Ver» si es un filtro. */
+  /** En pantalla chica, su bloque en la hoja de «⋮». Por defecto, «Acciones», o «Ver» si es un filtro. */
   group?: RailActionGroupId
-  /** En la hoja del «⋯», a la derecha: cómo está ahora («Semana», «2 puestos»). */
+  /** En la hoja de «⋮», a la derecha: cómo está ahora («Semana», «2 puestos»). */
   value?: string
   /** Añade el recuento a la etiqueta cuando hay varios: «Duplicar (3)». */
   countInLabel?: boolean

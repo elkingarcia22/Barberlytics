@@ -84,6 +84,13 @@ export const hairBurstEntry = defineEntry({
     { name: "onDone", type: "() => void", description: "Al terminar la caída; con «reducir movimiento», enseguida." },
     { name: "className", type: "string", description: "Clases extra para el <canvas>, que ya es absolute inset-0 y no intercepta el puntero." },
   ],
+  choose: {
+    when: ["Se celebra algo una sola vez, como una reserva confirmada."],
+    instead: [
+      { need: "El pelo cae de fondo todo el tiempo", use: "hair-canvas" },
+      { need: "Basta con avisar de que salió bien", use: "thema-toaster" },
+    ],
+  },
   guidelines: {
     do: [
       "Úsala para un logro de verdad: la cita creada, no cada paso del recorrido.",

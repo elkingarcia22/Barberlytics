@@ -78,7 +78,7 @@ SelectLabel titula cada grupo; SelectSeparator dibuja la línea entre ellos.
 
 ```tsx
 <Select defaultValue="camilo">
-  <SelectTrigger className="w-64"><SelectValue /></SelectTrigger>
+  <SelectTrigger aria-label="Barbero" className="w-64"><SelectValue /></SelectTrigger>
   <SelectContent>
     <SelectGroup>
       <SelectLabel>Sucursal Norte</SelectLabel>
@@ -100,7 +100,7 @@ SelectLabel titula cada grupo; SelectSeparator dibuja la línea entre ellos.
 
 ```tsx
 <Select>
-  <SelectTrigger className="w-64"><SelectValue placeholder="Elige un mensaje" /></SelectTrigger>
+  <SelectTrigger aria-label="Mensaje" className="w-64"><SelectValue placeholder="Elige un mensaje" /></SelectTrigger>
   <SelectContent position="popper">
     <SelectItem value="reminder">Recordatorio</SelectItem>
     <SelectItem value="comeback">Te extrañamos</SelectItem>

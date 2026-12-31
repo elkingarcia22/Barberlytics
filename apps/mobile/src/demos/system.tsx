@@ -104,8 +104,8 @@ function OfflineDemo() {
           { value: "offline", label: "Sin conexión" },
         ]}
         value={state}
-        onChange={change}
-        accessibilityLabel="Conexión"
+        onValueChange={change}
+        aria-label="Conexión"
       />
       <View className="min-h-24 overflow-hidden rounded-2xl border border-border/60 bg-card">
         <OfflineBanner online={state === "online"} pending={pending} lastSync={setMinutes(setHours(new Date(), 9), 40)} />

@@ -4,6 +4,7 @@ import * as SecureStore from "expo-secure-store";
 import { Pressable, Text } from "react-native";
 
 import { api } from "~/data/api";
+import { useCalendarCatalog } from "~/data/calendar";
 import { claimBiometrics } from "~/vaho/device/biometrics";
 import { renderVaho } from "~/test/render";
 
@@ -15,16 +16,30 @@ const calls: { path: string; headers: Record<string, string> }[] = [];
 let answer: (path: string) => { status: number; body?: unknown } | "offline";
 
 function Probe() {
-  const { status, user, access, expired, viewableRoles, signOut, setRole } = useSession();
+  const { status, user, access, tabs, expired, viewableRoles, signOut, setRole } = useSession();
   return (
     <>
       <Text>{`${status} ${status === "authenticated" ? user.name : "-"} ${access.role}${expired ? " vencida" : ""}`}</Text>
       <Text>{`roles ${viewableRoles.length}`}</Text>
+      <Text>{`pestañas ${tabs.map((tab) => tab.id).join(" ")}`}</Text>
       <Pressable accessibilityRole="button" accessibilityLabel="salir" onPress={() => signOut()} />
       <Pressable accessibilityRole="button" accessibilityLabel="como recepción" onPress={() => setRole("recepcion")} />
     </>
   );
 }
+/** Lo que hace una pantalla de la sucursal: cargando, por qué falla, o listo. */
+function BranchScreen() {
+  const { branch } = useSession();
+  const { error, isPending, refetch } = useCalendarCatalog();
+  return (
+    <>
+      <Text>{`agenda ${branch?.name ?? "-"} ${error ? error.message : isPending ? "cargando" : "lista"}`}</Text>
+      <Pressable accessibilityRole="button" accessibilityLabel="reintentar" onPress={() => void refetch()} />
+    </>
+  );
+}
+const openBranchScreen = () => renderVaho(<SessionProvider><BranchScreen /></SessionProvider>);
+const BRANCH = { id: "ma", name: "Centro", city: "Bogotá", status: "active" };
 const open = () => renderVaho(<SessionProvider><Probe /></SessionProvider>);
 const keepSession = async () => {
   await AsyncStorage.setItem("vaho.instalada", "1");
@@ -53,6 +68,8 @@ test("con la sesión guardada se entra sin pedir nada, también sin conexión", 
   answer = () => "offline";
   await open();
   expect(await screen.findByText("authenticated Carolina Vargas owner")).toBeOnTheScreen();
+  // Clipper todavía es de ejemplo: en una sesión de verdad no se enseña.
+  expect(screen.getByText("pestañas inicio agenda clientes mas")).toBeOnTheScreen();
 });
 
 test("si el servidor ya no la reconoce, se cierra, se dice y se borra", async () => {
@@ -108,4 +125,30 @@ test("la cara o la huella son de quien las activó: otra persona empieza sin ell
   await claimBiometrics("u-2");
   expect(vault.has("vaho.biometria")).toBe(false);
   expect(vault.has("vaho.biometria.ofrecida")).toBe(false);
+});
+
+test("si las sucursales no llegan, lo que depende de ellas falla y se dice; al reintentar, se piden y sigue", async () => {
+  await keepSession();
+  let isDown = true;
+  answer = (path) => {
+    if (path.endsWith("/auth/me")) return { status: 200, body: USER };
+    if (path.endsWith("/branches")) return isDown ? { status: 403, body: { code: "forbidden", message: "Ahora no." } } : { status: 200, body: { items: [BRANCH] } };
+    if (path.includes("/calendar/catalog")) return { status: 403, body: { code: "forbidden", message: "Llegó a la agenda." } };
+    return { status: 204 };
+  };
+  await openBranchScreen();
+  expect(await screen.findByText("agenda - Ahora no.")).toBeOnTheScreen();
+  expect(calls.some(({ path }) => path.includes("/calendar/catalog"))).toBe(false);
+  isDown = false;
+  await fireEvent.press(screen.getByLabelText("reintentar"));
+  expect(await screen.findByText("agenda Centro Llegó a la agenda.")).toBeOnTheScreen();
+  expect(calls.find(({ path }) => path.includes("/calendar/catalog"))?.path).toContain("branchId=ma");
+});
+
+test("un negocio sin sucursales activas lo dice, no se queda cargando", async () => {
+  await keepSession();
+  const me = answer;
+  answer = (path) => (path.endsWith("/branches") ? { status: 200, body: { items: [{ ...BRANCH, status: "inactive" }] } } : me(path));
+  await openBranchScreen();
+  expect(await screen.findByText(/^agenda - Tu negocio no tiene ninguna sucursal activa/)).toBeOnTheScreen();
 });

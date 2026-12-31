@@ -52,7 +52,7 @@ export const selectEntry = defineEntry({
     },
     render: ({ size, placeholder, disabled }) => (
       <Select disabled={disabled}>
-        <SelectTrigger size={size as (typeof SIZES)[number]} className={size === "sm" ? "h-8 w-56 text-xs" : "w-56"}>
+        <SelectTrigger aria-label="Servicio" size={size as (typeof SIZES)[number]} className={size === "sm" ? "h-8 w-56 text-xs" : "w-56"}>
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
         <SelectContent>
@@ -63,7 +63,7 @@ export const selectEntry = defineEntry({
       </Select>
     ),
     code: ({ size, placeholder, disabled }) => `<Select${disabled ? " disabled" : ""}>
-  <SelectTrigger${size === "sm" ? ' size="sm" className="h-8 w-56 text-xs"' : ' className="w-56"'}>
+  <SelectTrigger aria-label="Servicio"${size === "sm" ? ' size="sm" className="h-8 w-56 text-xs"' : ' className="w-56"'}>
     <SelectValue placeholder="${placeholder}" />
   </SelectTrigger>
   <SelectContent>
@@ -93,7 +93,7 @@ export const selectEntry = defineEntry({
       title: "Grupos y separador",
       description: "SelectLabel titula cada grupo; SelectSeparator dibuja la línea entre ellos.",
       code: `<Select defaultValue="camilo">
-  <SelectTrigger className="w-64"><SelectValue /></SelectTrigger>
+  <SelectTrigger aria-label="Barbero" className="w-64"><SelectValue /></SelectTrigger>
   <SelectContent>
     <SelectGroup>
       <SelectLabel>Sucursal Norte</SelectLabel>
@@ -109,7 +109,7 @@ export const selectEntry = defineEntry({
 </Select>`,
       render: () => (
         <Select defaultValue="camilo">
-          <SelectTrigger className="w-64">
+          <SelectTrigger aria-label="Barbero" className="w-64">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -132,7 +132,7 @@ export const selectEntry = defineEntry({
       title: "Posición popper y opción deshabilitada",
       description: "`position=\"popper\"` cuelga el panel bajo el disparador con su mismo ancho, en vez de alinear el ítem activo.",
       code: `<Select>
-  <SelectTrigger className="w-64"><SelectValue placeholder="Elige un mensaje" /></SelectTrigger>
+  <SelectTrigger aria-label="Mensaje" className="w-64"><SelectValue placeholder="Elige un mensaje" /></SelectTrigger>
   <SelectContent position="popper">
     <SelectItem value="reminder">Recordatorio</SelectItem>
     <SelectItem value="comeback">Te extrañamos</SelectItem>
@@ -141,7 +141,7 @@ export const selectEntry = defineEntry({
 </Select>`,
       render: () => (
         <Select>
-          <SelectTrigger className="w-64">
+          <SelectTrigger aria-label="Mensaje" className="w-64">
             <SelectValue placeholder="Elige un mensaje" />
           </SelectTrigger>
           <SelectContent position="popper">

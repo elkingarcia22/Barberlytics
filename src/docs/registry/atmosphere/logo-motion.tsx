@@ -39,6 +39,14 @@ export const logoMotionEntry = defineEntry({
     { name: "label", type: "string", description: "Nombre accesible. Sin él la pieza es decorativa (`aria-hidden`)." },
     { name: "className", type: "string", description: "Posición y márgenes." },
   ],
+  choose: {
+    when: ["El logo saluda o acompaña una espera de toda la aplicación."],
+    instead: [
+      { need: "Es una presentación completa", use: "logo-growth" },
+      { need: "Carga una parte de la pantalla", use: "skeleton" },
+      { need: "El logo va quieto", use: "barberlytics-logo" },
+    ],
+  },
   guidelines: {
     do: ["En una cabecera, `entrance` con `loop={false}`: entra una vez y se queda.", "Deja `loader` para el arranque de la app, con su `label`."],
     dont: ["No lo uses en cada carga: una tabla o una tarjeta llevan su esqueleto.", "No dejes el logo del menú en bucle: en pantallas de trabajo va quieto."],

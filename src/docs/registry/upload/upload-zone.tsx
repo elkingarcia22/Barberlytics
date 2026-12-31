@@ -177,6 +177,13 @@ const rejectDuplicates = (incoming: File[]) => {
     { name: "disabled", type: "boolean", default: "false", description: "Bloquea arrastre, clic y eliminación." },
     { name: "className", type: "string", description: "Clases extra para el contenedor." },
   ],
+  choose: {
+    when: ["Subir archivos es lo principal y conviene poder arrastrarlos."],
+    instead: [
+      { need: "Es un campo más del formulario", use: "file-upload" },
+      { need: "Son registros en CSV", use: "import-csv-panel" },
+    ],
+  },
   guidelines: {
     do: ["Úsala como carga principal de una pantalla, con espacio suficiente para arrastrar.", "Si pasas `idleText`, pasa también `tapText`: es lo que se lee en el teléfono.", "Combina `validate` con reglas de negocio (duplicados, nombres, cuotas)."],
     dont: ["No la pongas dentro de una fila de formulario estrecha; ahí va FileUpload.", "No uses `isAI` solo por estética: reserva el gradiente para funciones asistidas."],

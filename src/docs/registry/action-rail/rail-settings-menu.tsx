@@ -157,6 +157,13 @@ const side = useRailPopoutSide();    // "top" tumbada · "left" de pie`,
     { name: "«Editar acciones»", type: "RailLayoutContext", description: "Sale solo dentro de una barra que lo provee (`DataListActionRail`). Abre `RailActionsEditor` en un drawer lateral: principal + hasta 3 a la vista; lo demás se pliega y los filtros no elegidos no salen. Se guarda en `thema.actionRail.layout.v1:<ruta>`; «Restablecer» vuelve a lo que declaró la pantalla." },
     { name: "useRailPopoutSide()", type: '() => "top" | "left"', description: "Hacia dónde abrir tooltips y popovers, siempre lejos de la barra." },
   ],
+  choose: {
+    when: ["La persona cambia cómo se comporta la barra: su orientación o si se oculta."],
+    instead: [
+      { need: "Son acciones sobre el contenido", use: "rail-overflow-menu" },
+      { need: "Son los ajustes de la tabla", use: "table-config" },
+    ],
+  },
   guidelines: {
     do: [
       "Deja que el shell monte el menú; una pantalla solo aporta acciones.",

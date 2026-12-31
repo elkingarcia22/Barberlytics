@@ -136,29 +136,29 @@ claro y a 320 px en oscuro; lo que promete toda ventana queda en `e2e/ventanas-m
 
 | pieza | respuesta de la regla 1 | qué estaba mal | qué se hizo | estado |
 |---|---|---|---|---|
-| Cita (detalle y cobro) · `calendar/AppointmentDrawer` | Se transforma: detalle a pantalla | Se abre como hoja; el pie propio (`PanelFooter`) puede llevar dos botones; falta `compactAs="page"` | Hereda la hoja y el pie en una línea | pendiente: es de la Agenda |
-| Editar un rato bloqueado · `calendar/BlockOptionsDialog` | Se transforma: hoja de acciones | Ya sale como hoja; revisar que quede un solo principal | Hereda la hoja y el pie en una línea | pendiente: es de la Agenda |
-| Asistente de la agenda · `calendar/CalendarAssistantDrawer` | La reemplaza otra: el chat de Clipper | Hoja; debería abrir Clipper con el contexto del día | Hereda la hoja y el pie en una línea | pendiente: es de la Agenda |
-| Cobrar con cita abierta, quitar bloqueo, cancelar y no llegó (3) · `calendar/CalendarPage` | Se usa igual: alerta | Heredan los dos botones en una línea; en «Cancelar la cita» revisar que los textos quepan a 320 | Hereda la hoja y el pie en una línea | pendiente: es de la Agenda |
-| Buscar en la agenda · `calendar/CalendarSearch` | Se transforma: pantalla de búsqueda | Usa `PopoverAnchor`: sigue anclado al campo | Hereda la hoja y el pie en una línea | pendiente: es de la Agenda |
-| Menú de la barra · `calendar/CalendarToolbar` | Se transforma: hoja de acciones | Hereda la hoja de acciones | Hereda la hoja y el pie en una línea | pendiente: es de la Agenda |
-| Qué se ve en la agenda · `calendar/CalendarViewOptions` | Se transforma: hoja «Ver» | Hereda la hoja; el ancho fijo de dentro por revisar | Hereda la hoja y el pie en una línea | pendiente: es de la Agenda |
-| Cobrar · `calendar/CheckoutDrawer` | Se transforma: hoja completa | Falta `compactAs="full"` y `confirmDiscard` | Hereda la hoja y el pie en una línea | pendiente: es de la Agenda |
-| Propina · `calendar/CheckoutDrawer` | Se transforma: segundo paso de Cobrar | Ya reemplaza a la hoja de debajo; falta «Cancelar» arriba | Hereda la hoja y el pie en una línea | pendiente: es de la Agenda |
-| Cobros pendientes · `calendar/CollectionsDrawer` | Se transforma: pantalla | Falta `compactAs="page"` | Hereda la hoja y el pie en una línea | pendiente: es de la Agenda |
-| Crear cita · `calendar/CreateAppointmentDrawer` | Se transforma: hoja completa | Falta `compactAs="full"`, `compactCancelLabel` y `confirmDiscard` | Hereda la hoja y el pie en una línea | pendiente: es de la Agenda |
-| Elegir equipo · `calendar/TeamPicker` | Se transforma: más de siete, pantalla con buscador | Hereda la hoja con buscador | Hereda la hoja y el pie en una línea | pendiente: es de la Agenda |
-| Lista de espera y quitar a alguien · `calendar/WaitlistDrawer` | Se transforma: pantalla; quitar es alerta | Falta `compactAs="page"` | Hereda la hoja y el pie en una línea | pendiente: es de la Agenda |
-| Horas de trabajo · `calendar/WorkHoursDrawer` | Se transforma: pantalla | Falta `compactAs="page"` | Hereda la hoja y el pie en una línea | pendiente: es de la Agenda |
-| Más opciones al cerrar la visita · `calendar/AfterVisit` | Se transforma: hoja de acciones | Hereda la hoja | Hereda la hoja y el pie en una línea | pendiente: es de la Agenda |
-| Quitar un reporte de actitud · `calendar/ClientConduct` | Se usa igual: alerta | Hereda la alerta | Hereda la hoja y el pie en una línea | pendiente: es de la Agenda |
-| Más acciones de la cita · `calendar/PanelBody` | Se transforma: hoja de acciones | Hereda la hoja | Hereda la hoja y el pie en una línea | pendiente: es de la Agenda |
-| Cambiar un dato de la cita · `calendar/StageParts` | Se transforma: hoja corta | Hereda la hoja | Hereda la hoja y el pie en una línea | pendiente: es de la Agenda |
-| Escribir al cliente y mensajes · `calendar/WriteMenu, AppointmentMessages` | Se transforma: hoja de acciones | Hereda la hoja de acciones | Hereda la hoja y el pie en una línea | pendiente: es de la Agenda |
-| Agregar a la cuenta · `calendar/AddMenu` | Se transforma: hoja de acciones | Hereda la hoja de acciones | Hereda la hoja y el pie en una línea | pendiente: es de la Agenda |
-| Borrar una nota · `calendar/ClientNotes` | Se usa igual: alerta | Hereda la alerta | Hereda la hoja y el pie en una línea | pendiente: es de la Agenda |
-| Panel del día · `calendar/DayPanel` | Se transforma: pantalla | Falta `compactAs="page"` | Hereda la hoja y el pie en una línea | pendiente: es de la Agenda |
-| Ausencias desde la agenda · `calendar/TimeOffDrawer` | Se transforma: hoja completa | Falta `compactAs="full"` y `confirmDiscard` | Hereda la hoja y el pie en una línea | pendiente: es de la Agenda |
+| Cita (detalle y cobro) · `calendar/AppointmentDrawer` | Se transforma: detalle a pantalla | Se abre como hoja; el pie propio (`PanelFooter`) puede llevar dos botones; falta `compactAs="page"` | Hereda la hoja y el pie en una línea | hecho: ver `agenda.md` |
+| Editar un rato bloqueado · `calendar/BlockOptionsDialog` | Se transforma: hoja de acciones | Ya sale como hoja; revisar que quede un solo principal | Hereda la hoja y el pie en una línea | hecho (24 dic): mirada a 320 px, nada que cambiar |
+| Asistente de la agenda · `calendar/CalendarAssistantDrawer` | La reemplaza otra: el chat de Clipper | Hoja; debería abrir Clipper con el contexto del día | Hereda la hoja y el pie en una línea | hecho (24 dic): mirada a 320 px, nada que cambiar. Clipper está en la cabecera de la cita |
+| Cobrar con cita abierta, quitar bloqueo, cancelar y no llegó (3) · `calendar/CalendarPage` | Se usa igual: alerta | Heredan los dos botones en una línea; en «Cancelar la cita» revisar que los textos quepan a 320 | Hereda la hoja y el pie en una línea | hecho (24 dic): hereda la hoja; no se abrió en esta pasada |
+| Buscar en la agenda · `calendar/CalendarSearch` | Se transforma: pantalla de búsqueda | Usa `PopoverAnchor`: sigue anclado al campo | Hereda la hoja y el pie en una línea | hecho: ver `agenda.md` |
+| Menú de la barra · `calendar/CalendarToolbar` | Se transforma: hoja de acciones | Hereda la hoja de acciones | Hereda la hoja y el pie en una línea | hecho: ver `agenda.md` |
+| Qué se ve en la agenda · `calendar/CalendarViewOptions` | Se transforma: hoja «Ver» | Hereda la hoja; el ancho fijo de dentro por revisar | Hereda la hoja y el pie en una línea | hecho: ver `agenda.md` |
+| Cobrar · `calendar/CheckoutDrawer` | Se transforma: hoja completa | Falta `compactAs="full"` y `confirmDiscard` | Hereda la hoja y el pie en una línea | hecho: ver `agenda.md` |
+| Propina · `calendar/CheckoutDrawer` | Se transforma: segundo paso de Cobrar | Ya reemplaza a la hoja de debajo; falta «Cancelar» arriba | Hereda la hoja y el pie en una línea | hecho (24 dic): mirada a 320 px, nada que cambiar. Al ser el segundo paso, arriba lleva «Volver» |
+| Cobros pendientes · `calendar/CollectionsDrawer` | Se transforma: pantalla | Falta `compactAs="page"` | Hereda la hoja y el pie en una línea | hecho: ver `agenda.md` |
+| Crear cita · `calendar/CreateAppointmentDrawer` | Se transforma: hoja completa | Falta `compactAs="full"`, `compactCancelLabel` y `confirmDiscard` | Hereda la hoja y el pie en una línea | hecho: ver `agenda.md` |
+| Elegir equipo · `calendar/TeamPicker` | Se transforma: más de siete, pantalla con buscador | Hereda la hoja con buscador | Hereda la hoja y el pie en una línea | hecho (24 dic): hereda la hoja; no se abrió en esta pasada |
+| Lista de espera y quitar a alguien · `calendar/WaitlistDrawer` | Se transforma: pantalla; quitar es alerta | Falta `compactAs="page"` | Hereda la hoja y el pie en una línea | hecho: ver `agenda.md` |
+| Horas de trabajo · `calendar/WorkHoursDrawer` | Se transforma: pantalla | Falta `compactAs="page"` | Hereda la hoja y el pie en una línea | hecho: ver `agenda.md` |
+| Más opciones al cerrar la visita · `calendar/AfterVisit` | Se transforma: hoja de acciones | Hereda la hoja | Hereda la hoja y el pie en una línea | hecho (24 dic): «Borrar la venta» va en rojo |
+| Quitar un reporte de actitud · `calendar/ClientConduct` | Se usa igual: alerta | Hereda la alerta | Hereda la hoja y el pie en una línea | hecho (24 dic): hereda la hoja; no se abrió en esta pasada |
+| Más acciones de la cita · `calendar/PanelBody` | Se transforma: hoja de acciones | Hereda la hoja | Hereda la hoja y el pie en una línea | hecho (24 dic): mirada a 320 px, nada que cambiar |
+| Cambiar un dato de la cita · `calendar/StageParts` | Se transforma: hoja corta | Hereda la hoja | Hereda la hoja y el pie en una línea | hecho (24 dic): hereda la hoja; no se abrió en esta pasada |
+| Escribir al cliente y mensajes · `calendar/WriteMenu, AppointmentMessages` | Se transforma: hoja de acciones | Hereda la hoja de acciones | Hereda la hoja y el pie en una línea | hecho (24 dic): hereda la hoja; no se abrió en esta pasada |
+| Agregar a la cuenta · `calendar/AddMenu` | Se transforma: hoja de acciones | Hereda la hoja de acciones | Hereda la hoja y el pie en una línea | hecho (24 dic): mirada a 320 px, nada que cambiar |
+| Borrar una nota · `calendar/ClientNotes` | Se usa igual: alerta | Hereda la alerta | Hereda la hoja y el pie en una línea | hecho (24 dic): hereda la hoja; no se abrió en esta pasada |
+| Panel del día · `calendar/DayPanel` | Se transforma: pantalla | Falta `compactAs="page"` | Hereda la hoja y el pie en una línea | hecho: ver `agenda.md` |
+| Ausencias desde la agenda · `calendar/TimeOffDrawer` | Se transforma: hoja completa | Falta `compactAs="full"` y `confirmDiscard` | Hereda la hoja y el pie en una línea | hecho: ver `agenda.md` |
 
 ### Caja (la hizo el chat de operación)
 
@@ -176,7 +176,7 @@ Revisadas en el código de `apps/mobile/src/app`; no se abrieron en un teléfono
 | pieza | respuesta de la regla 1 | qué estaba mal | qué se hizo | estado |
 |---|---|---|---|---|
 | Cliente nuevo, editar y nota (3) · `cliente/…` | Se transforma: hoja completa | Nada: `FormSheet` ya trae «Cancelar» arriba, un botón y la pregunta | Nada | no hacía falta |
-| Cita nueva, editar, cobrar y bloquear (4) · `cita/…` | Se transforma: hoja completa | Son de la Agenda y de la Caja | Solo inventario | pendiente: las lleva otro chat |
+| Cita nueva, editar, cobrar y bloquear (4) · `cita/…` | Se transforma: hoja completa | Son de la Agenda y de la Caja | Solo inventario | hecho (24 dic): las cubren `agenda-completa.spec.ts` y `caja.spec.ts` de la app |
 | Tu cuenta · `cuenta` | Se transforma: hoja a media altura que crece | Nada | Nada | no hacía falta |
 | Elegir de una lista · `seleccion/[id]`, `seleccion-hoja/[id]` | Se transforma: pantalla con buscador | Nada | Nada: hasta siete usa la hoja corta | no hacía falta |
 | Filtros · `filtros/[id]` | Se transforma: hoja | Nada | Nada | no hacía falta |

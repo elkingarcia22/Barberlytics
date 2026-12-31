@@ -46,7 +46,7 @@ admin, recepción y renta sale de la matriz de fábrica.
 | Ajustes de vista (color por, estilo, qué cuenta la tarjeta, densidad) | ✅ | ✅ | ✅ (sin «precio» si se oculta) [D] | ✅ | ✅ | preferencia personal | Solo Thema | ✓ `CalendarViewOptions.tsx`, `calendarCardPrefs.ts` (localStorage, no por rol) |
 | Tarjeta: cliente, tipo (VIP…), servicio **y precio**, hora, barbero, aviso, botón de estado | ✅ [P] | ✅ [M] | ✅ con precio de la cita [D] | ✅ las suyas [P] | ✅ las suyas, con **su** precio [N] | `calendar·A`, `prices·A` | CAL l. 26-29 | ✓ `calendarModel.ts` `toEvent`; precio del catálogo, no del barbero |
 | Menú ajustes (deslizadores): **Horario de trabajo** | ✅ [P] | ✅ [M] | — [M] | 👁 (ve Horas de trabajo) [P] | — [M] → su horario [D] | `team·V/E` | CAL l. 12-13; MOD l. 184 | ✓ rail «Horario de trabajo» → `/usuarios` (`CalendarPage.tsx` l. 303; debería ir a `/usuarios/horarios`) |
-| Menú ajustes: **Lista de espera** | ✅ [P] | ✅ [M] | ✅ [M] | ✅ [P*] | ✅ [M] | sin fila (¿`appointments`?) | CAL l. 13 | ✓ rail «Lista de espera» |
+| Menú ajustes: **Lista de espera** | ✅ [P] | ✅ [M] | ✅ [M] | ✅ [P*] | ✅ [M] | `appointments·C` (quitar, `·E`) | CAL l. 13 | ✓ rail «Lista de espera» |
 
 \* El de comisión ve «las mismas Acciones» en la barra (MOD l. 182); el menú de ajustes no se describió para ese perfil.
 
@@ -57,7 +57,7 @@ admin, recepción y renta sale de la matriz de fábrica.
 | Ver la columna de cada barbero (foto, nombre) | ✅ [P] | ✅ [M] | ✅ [M] | 🔒 solo la suya [P] | 🔒 solo la suya [D] | `calendar·A` | CAL l. 19; MOD l. 182 | ✓ sin recorte |
 | Orden de las columnas | lo fija el dueño [M] | lo sigue | lo sigue | n/a | n/a | `barber-order` (solo dueño) [M] | MOD l. 122 | ✓ orden del catálogo (`/usuarios/orden`) |
 | Menú del nombre → **Ver barbero** | ✅ [P] | ✅ [M] | — (sin Equipo) [M] | 👁 su ficha [D] | 👁 su ficha [D] | `team·V` | CAL l. 19 | ✓ `CalendarPage.tsx` l. 738 (a la lista con búsqueda) |
-| Menú del nombre → **Editar perfil de barbero** | ✅ [P] | ✅ [M] | — [M] | — [M] | — [M] | `team·E` | CAL l. 19-20 | ✗ no está en el menú |
+| Menú del nombre → **Editar perfil de barbero** | ✅ [P] | ✅ [M] | — [M] | — [M] | — [M] | `team·E` | CAL l. 19-20 | ✓ `barberMenu.tsx`, en Día y Mes |
 | Menú del nombre → **Crear bloque de tiempo** (en Mes) | ✅ [P] | ✅ [M] | ✅ [M] | — (V) [M] | 🔒 suyo [M] | `block-calendar·C` | CAL l. 39 | ✓ «Bloquear» en Día (`CalendarPage.tsx` l. 739) |
 | Menú del nombre → **Reacomodar retrasos** | ✅ [D] | ✅ [D] | ✅ [D] | 🔒 su cola, con reglas [D] | 🔒 su cola [D] | `appointments·E` | Solo Thema | ✓ `CalendarPage.tsx` l. 395-415 |
 | Aviso en la cabecera de columna «hueco libre · N en espera» | ✅ [D] | ✅ [D] | ✅ [D] | 🔒 suyo [D] | 🔒 suyo [D] | `appointments·C` | Solo Thema | ✓ `CalendarPage.tsx` l. 564-578 |

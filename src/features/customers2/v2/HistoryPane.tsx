@@ -17,7 +17,7 @@ export function HistoryPane({ bare = false, title, description, actions, childre
     <div className="flex flex-col gap-4">
       {(description || actions) && (
         <div className="flex flex-wrap items-center justify-between gap-2">
-          {description && <p className="text-sm text-text-secondary">{description}</p>}
+          {description && <p className="min-w-0 text-sm text-text-secondary lg:flex-1 lg:basis-48 lg:line-clamp-1">{description}</p>}
           {actions}
         </div>
       )}

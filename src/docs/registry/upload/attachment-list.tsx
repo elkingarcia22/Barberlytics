@@ -130,6 +130,14 @@ const [attachments, setAttachments] = React.useState(files);
     { name: "disabled", type: "boolean", default: "false", description: "Deshabilita todos los previews." },
     { name: "className", type: "string", description: "Clases extra para el contenedor (se añaden al layout)." },
   ],
+  choose: {
+    when: ["Se muestran los archivos ya subidos, con opción de quitarlos."],
+    instead: [
+      { need: "Es un solo archivo", use: "file-preview" },
+      { need: "Son imágenes que se miran", use: "gallery" },
+      { need: "Falta subirlos", use: "upload-zone" },
+    ],
+  },
   guidelines: {
     do: ["Úsalo junto a UploadZone o FileUpload para mostrar lo cargado con más detalle que la lista interna.", "Elige `grid` cuando importa reconocer el tipo de un vistazo; `list` cuando importa el nombre completo."],
     dont: ["No lo uses para archivos remotos con miniaturas reales: ahí va ImageGrid o Gallery.", "No ocultes el estado vacío con un `div` en blanco; explica qué hacer."],

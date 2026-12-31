@@ -23,7 +23,7 @@ import { needsSearch, type SelectOption } from "./selectTypes";
  * solo vuelve, así el gesto de atrás también guarda (como Ajustes de iOS).
  */
 export function SelectionScreen({ request }: { request: SelectionRequest }) {
-  const { title, mode, options, onChange, searchPlaceholder = "Buscar", emptyMessage = "No hay coincidencias", description, footerAction, summary, next: openNext } = request;
+  const { title, mode, options, onValueChange, searchPlaceholder = "Buscar", emptyMessage = "No hay coincidencias", description, footerAction, summary, next: openNext } = request;
   const [value, setValue] = React.useState<readonly string[]>(() =>
     request.value === null ? [] : typeof request.value === "string" ? [request.value] : request.value,
   );
@@ -39,7 +39,7 @@ export function SelectionScreen({ request }: { request: SelectionRequest }) {
   // La lista abre en la elegida: con 48 horas, la de las 6 p. m. queda muy abajo.
   const list = React.useRef<SectionList<SelectOption>>(null);
   const placed = React.useRef(false);
-  const initial = React.useMemo(() => findOption(sections, value[0]), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const [initial] = React.useState(() => findOption(sections, value[0]));
   const placeAtSelected = () => {
     if (placed.current || !initial || initial.position < OFFSCREEN_FROM) return;
     placed.current = true;
@@ -49,14 +49,14 @@ export function SelectionScreen({ request }: { request: SelectionRequest }) {
   const pick = (option: SelectOption) => {
     haptic("selection");
     if (mode === "single") {
-      onChange(option.value);
+      onValueChange(option.value);
       goBack();
       openNext?.();
       return;
     }
     const next = value.includes(option.value) ? value.filter((v) => v !== option.value) : [...value, option.value];
     setValue(next);
-    onChange(next);
+    onValueChange(next);
   };
 
   const insets = useSafeAreaInsets();

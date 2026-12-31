@@ -242,6 +242,13 @@ const loadFile = async (files: File[]) => {
     { name: "actions", type: "React.ReactNode", description: "Botones del pie (importar, cancelar)." },
     { name: "className", type: "string", description: "Clases extra para la Card." },
   ],
+  choose: {
+    when: ["Se cargan muchos registros desde un archivo y hay que revisarlos antes."],
+    instead: [
+      { need: "Son adjuntos, no datos", use: "upload-zone" },
+      { need: "Se sigue el avance desde otra pantalla", use: "process-center" },
+    ],
+  },
   guidelines: {
     do: ["Parsea en cliente solo para la previsualización; la validación definitiva va en el servidor.", "Limita `previewRows` a las primeras 5–10 filas: la tabla no pagina.", "Deshabilita el botón de importar mientras `status` sea `uploading` o `validating`."],
     dont: ["No pases el archivo completo como filas: para miles de registros usa DataTable con paginación.", "No ocultes el `error` del servidor; hay que poder corregir y reintentar."],

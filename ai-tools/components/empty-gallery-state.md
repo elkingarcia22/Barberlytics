@@ -17,6 +17,15 @@ import { EmptyGalleryState } from "@/components/media"
 | `action` | `ReactNode` |  | Botón o enlace que resuelve el vacío. |
 | `className` | `string` |  | Clases extra; por defecto trae `min-h-[300px]` y borde discontinuo. |
 
+## Cuándo usarlo
+
+- Una galería o una colección de imágenes todavía no tiene nada.
+
+Es otra pieza si:
+
+- La sección vacía no es de imágenes → `empty-state`
+- Se puede subir ahí mismo → `upload-zone`
+
 ## Guías
 
 - Sí: Adapta título y descripción al contexto (barbero, sucursal, filtros) en lugar de dejar el genérico.

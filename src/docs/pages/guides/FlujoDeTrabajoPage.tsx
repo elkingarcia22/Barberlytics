@@ -2,14 +2,12 @@ import * as React from "react";
 import { ThemaIcon } from "@/icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { cn } from "@/lib/utils";
-import { VisualStage } from "../../components/EntryVisuals";
 import { DosCompare, type DosCase } from "../dos/DosCompare";
 import { CopyAction } from "../dos/DosDocLayout";
 import { FlowHero } from "./trabajo/FlowHero";
 import { CommandLights, MainTrack } from "./trabajo/FlowParts";
 import { GuideMobilePart, GuideNext, GuidePart } from "./trabajo/GuidePart";
+import { ReviewChecklist } from "./trabajo/ReviewChecklist";
 import { CHECK_CODE } from "./trabajo/flowCode";
 
 /**
@@ -18,58 +16,6 @@ import { CHECK_CODE } from "./trabajo/flowCode";
  * debajo, los tres comandos como luces, el camino a main como una vía y la revisión en tres tamaños.
  * El ejemplo arma «Recordatorios» (los avisos por SMS y correo antes de la cita).
  */
-
-/* ── Revisar ───────────────────────────────────────────────────────────────────────────── */
-
-const CHECKS = ["Modo claro", "Modo oscuro", "Celular, 375 px", "Sin desbordes ni textos cortados"] as const;
-
-function ReviewChecklist() {
-  const [narrow, setNarrow] = React.useState(true);
-  const [done, setDone] = React.useState<readonly string[]>([]);
-  const toggle = (item: string) => setDone(done.includes(item) ? done.filter((d) => d !== item) : [...done, item]);
-  return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-center">
-      <VisualStage className="min-h-[300px] flex-col gap-4">
-        <div className={cn("w-full rounded-2xl border border-border/60 bg-surface p-4 shadow-premium", narrow ? "max-w-[300px]" : "max-w-lg")}>
-          <p className="text-sm font-semibold text-text-primary">Recordatorios</p>
-          <ul className="mt-3 divide-y divide-border/60">
-            {[
-              { who: "Andrés Gómez", how: "SMS · 24 h antes", on: true },
-              { who: "Carlos Rojas", how: "Correo · 2 h antes", on: true },
-              { who: "Julián Mora", how: "SMS · 2 h antes", on: false },
-            ].map((row) => (
-              <li key={row.who} className={cn("flex gap-2 py-2.5", narrow ? "flex-col" : "items-center justify-between")}>
-                <span>
-                  <span className="block text-sm text-text-primary">{row.who}</span>
-                  <span className="block text-xs text-text-muted">{row.how}</span>
-                </span>
-                <Badge className={narrow ? "self-start" : undefined} variant={row.on ? "positive" : "neutral"}>{row.on ? "Activo" : "Pausado"}</Badge>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="flex gap-2">
-          <Button size="sm" variant={narrow ? "secondary" : "ghost"} onClick={() => setNarrow(true)}>
-            <ThemaIcon name="phone" /> 375 px
-          </Button>
-          <Button size="sm" variant={narrow ? "ghost" : "secondary"} onClick={() => setNarrow(false)}>
-            <ThemaIcon name="expand" /> Ancho
-          </Button>
-        </div>
-      </VisualStage>
-      <div className="space-y-3">
-        {CHECKS.map((item) => (
-          <label key={item} className="flex cursor-pointer items-center gap-3 text-[15px] text-text-secondary">
-            <Checkbox checked={done.includes(item)} onCheckedChange={() => toggle(item)} />
-            <span className={cn(done.includes(item) && "text-text-primary")}>{item}</span>
-          </label>
-        ))}
-        <p className={cn("text-sm font-medium transition-opacity", done.length === CHECKS.length ? "text-success-text opacity-100" : "opacity-0")}>Lista para entregar.</p>
-        <p className="text-xs text-text-muted">Con piezas y clases del tema casi siempre sale solo. Revísalo igual: con el navegador integrado, resize_window a 375.</p>
-      </div>
-    </div>
-  );
-}
 
 /* ── Haz y evita ───────────────────────────────────────────────────────────────────────── */
 
@@ -162,7 +108,7 @@ export function FlujoDeTrabajoPage() {
         <MainTrack />
       </GuidePart>
 
-      <GuidePart id="revisar" n="03 — Mírala" title="Claro, oscuro y angosto" lead="Cambia el ancho y marca lo que ya revisaste.">
+      <GuidePart id="revisar" n="03 — Mírala" title="Claro, oscuro y angosto" lead="Marca una casilla y la muestra cambia para que la revises.">
         <ReviewChecklist />
       </GuidePart>
 

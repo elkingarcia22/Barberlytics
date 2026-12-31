@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { scheduleColorHex, SCHEDULE_HUES } from "./scheduleColors";
+import { scheduleColorHex, scheduleColorProps, SCHEDULE_HUES } from "./scheduleColors";
 
 describe("la paleta de la agenda", () => {
   it("son los mismos matices que las clases de schedule.css", () => {
@@ -14,5 +14,12 @@ describe("la paleta de la agenda", () => {
   it("da la vuelta al pasar de doce", () => {
     expect(scheduleColorHex(13)).toBe(scheduleColorHex(1));
     expect(scheduleColorHex(0)).toBe(scheduleColorHex(12));
+  });
+
+  it("un color propio va por estilo, marcado si es claro; un índice, por su clase", () => {
+    expect(scheduleColorProps(2)).toEqual({ className: "schedule-color-2" });
+    expect(scheduleColorProps("#CE3496")).toEqual({ className: "", style: { "--schedule-color": "322 61.1% 50.6%" } });
+    expect(scheduleColorProps("#F9DD8F").className).toBe("schedule-color-pale");
+    expect(scheduleColorHex("#CE3496", 0.5)).toBe("#CE3496");
   });
 });

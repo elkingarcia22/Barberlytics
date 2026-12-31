@@ -8,12 +8,8 @@ import type { MobileOnlyPiece } from "./types";
 
 export type { MobileOnlyPiece } from "./types";
 
-/** La familia en el árbol de la doc. */
-export const MOBILE_ONLY_GROUP: { id: string; label: Localized; description: Localized } = {
-  id: "mobile-only",
-  label: { es: "Solo en la app", en: "App only" },
-  description: { es: "Las piezas que nacen para el teléfono: hojas, gestos, cámara, avisos y pantalla bloqueada.", en: "The pieces born for the phone: sheets, gestures, camera, notifications and lock screen." },
-};
+/** Cómo se dice en su ficha y en el buscador que la web no la tiene. */
+export const APP_ONLY_LABEL: Localized = { es: "Solo en la app", en: "App only" };
 
 export const MOBILE_ONLY_PIECES: readonly MobileOnlyPiece[] = [...SCREEN_PIECES, ...DEVICE_PIECES];
 
@@ -30,7 +26,7 @@ export function asEntry(piece: MobileOnlyPiece): DocEntry {
   return {
     id: piece.id,
     name: piece.name,
-    group: "layout",
+    group: piece.group,
     description: piece.description,
     importPath: native?.importPath ?? "",
     sourcePath: native?.sourcePath,

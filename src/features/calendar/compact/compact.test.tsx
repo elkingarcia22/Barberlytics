@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { Route, Routes } from "react-router";
 import { fireEvent, render, waitFor, within } from "@testing-library/react";
 import { renderWithProviders, screen, userEvent } from "@/test/render";
-import { CurrentScreenMenu } from "@/components/action-rail/ScreenMenu";
+import { ScreenActionsRow } from "@/components/action-rail";
 import { ShellRailSlotProvider } from "@/components/app-shell/shellRailSlot";
 import { RequireAuth } from "@/features/auth";
 import { AccessProvider, buildAccess } from "@/features/access";
@@ -33,7 +33,7 @@ function mockPhone() {
   );
 }
 
-/** El ancla de la barra que pone el marco: sin ella no hay botón redondo ni «⋯». */
+/** El ancla de la barra que pone el marco: sin ella no hay botón redondo. */
 function WithRailHost({ children }: { children: React.ReactNode }) {
   const [host, setHost] = React.useState<HTMLDivElement | null>(null);
   return (
@@ -53,7 +53,7 @@ function mount(route = "/calendario", role: TeamRole = "admin") {
           path="/calendario"
           element={
             <AccessProvider value={buildAccess({ role })}>
-              <CurrentScreenMenu />
+              <ScreenActionsRow place="shell" />
               <WithRailHost>
                 <CalendarPage now={NOW} />
               </WithRailHost>
@@ -70,38 +70,117 @@ const strip = () => screen.findByTestId("calendar-barber-strip", undefined, { ti
 
 describe("la agenda en el teléfono", () => {
   beforeEach(mockPhone);
-  afterEach(() => vi.restoreAllMocks());
-
-  test("una sola persona en la rejilla: la primera que trabaja, y la tira la cambia", async () => {
-    const user = userEvent.setup();
-    mount();
-    const chips = within(await strip()).getAllByRole("button");
-    expect(within(await strip()).queryByRole("button", { name: "Todo el equipo" })).toBeNull();
-    expect(chips[0]).toHaveAttribute("aria-pressed", "true");
-    await user.click(chips[1]);
-    expect(chips[1]).toHaveAttribute("aria-pressed", "true");
-    expect(chips[0]).toHaveAttribute("aria-pressed", "false");
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
-  test("la barra de escritorio no sale; la vista, los filtros y el buscador están en el «⋯»", async () => {
+  test("abre con quien trabaja, en varias columnas; la tira pasa a todo el equipo o a una sola persona", async () => {
+    const user = userEvent.setup();
+    mount();
+    const chip = (name: string) => screen.getByRole("button", { name });
+    const columns = () => document.querySelectorAll("[data-schedule-body] > [data-resource-id]").length;
+    await strip();
+    expect(chip("Trabajando")).toHaveAttribute("aria-pressed", "true");
+    await waitFor(() => expect(columns()).toBeGreaterThan(1), { timeout: 5000 });
+    const working = columns();
+    await user.click(chip("Todo el equipo"));
+    expect(chip("Todo el equipo")).toHaveAttribute("aria-pressed", "true");
+    expect(chip("Trabajando")).toHaveAttribute("aria-pressed", "false");
+    await waitFor(() => expect(columns()).toBeGreaterThanOrEqual(working));
+    const names = within(await strip()).getAllByRole("button");
+    await user.click(names[2]);
+    expect(names[2]).toHaveAttribute("aria-pressed", "true");
+    await waitFor(() => expect(columns()).toBe(1));
+  });
+
+  test("tocar la fecha despliega el mes debajo; elegir un día cambia la agenda y el mes sigue ahí", async () => {
+    vi.stubGlobal("innerHeight", 812);
+    const user = userEvent.setup();
+    mount();
+    await strip();
+    const date = screen.getByTestId("calendar-date");
+    expect(date).toHaveAttribute("aria-expanded", "false");
+    await user.click(date);
+    expect(date).toHaveAttribute("aria-expanded", "true");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    const panel = within(screen.getByTestId("calendar-month-panel"));
+    await user.click(panel.getByRole("button", { name: /28 de septiembre/ }));
+    await waitFor(() => expect(screen.getByTestId("calendar-date")).toHaveTextContent("Lun 28 sep"));
+    expect(date).toHaveAttribute("aria-expanded", "true");
+    await user.click(date);
+    expect(date).toHaveAttribute("aria-expanded", "false");
+  });
+
+  test("en una pantalla baja, elegir un día guarda el mes", async () => {
+    vi.stubGlobal("innerHeight", 640);
+    const user = userEvent.setup();
+    mount();
+    await strip();
+    const date = screen.getByTestId("calendar-date");
+    await user.click(date);
+    await user.click(within(screen.getByTestId("calendar-month-panel")).getByRole("button", { name: /28 de septiembre/ }));
+    expect(date).toHaveAttribute("aria-expanded", "false");
+  });
+
+  test("la barra de escritorio no sale; el buscador y lo demás están en «Más acciones»; no hay otra fila de acciones", async () => {
     const user = userEvent.setup();
     mount();
     await strip();
     expect(screen.queryByTestId("calendar-search-open")).toBeNull();
-    expect(screen.queryByTestId("calendar-view-options")).toBeNull();
-    await user.click(await screen.findByTestId("screen-menu"));
-    const sheet = await screen.findByRole("dialog");
-    expect(within(sheet).getByRole("button", { name: "Día" })).toHaveAttribute("aria-pressed", "true");
-    for (const name of ["Lista del día", "Semana", "Mes", "Filtros", "Buscar citas", "Asistente del día", "Crear bloqueo", "Ajustes de la vista"]) {
+    await user.click(await screen.findByRole("button", { name: "Más acciones" }));
+    const sheet = await screen.findByRole("dialog", { name: "Más acciones" });
+    expect(within(sheet).queryByRole("button", { name: "Semana" })).toBeNull();
+    for (const name of ["Buscar citas", "Asistente del día", "Crear bloqueo"]) {
       expect(within(sheet).getByRole("button", { name: new RegExp(`^${name}`) })).toBeInTheDocument();
     }
+    expect(screen.queryByTestId("screen-menu")).toBeNull();
+    expect(screen.queryByTestId("screen-primary")).toBeNull();
   });
 
-  test("«Asistente del día» se abre desde el «⋯»", async () => {
+  test("filtros y ajustes tienen su botón junto a la fecha y no se repiten en «Más acciones»", async () => {
     const user = userEvent.setup();
     mount();
     await strip();
-    await user.click(await screen.findByTestId("screen-menu"));
+    await user.click(screen.getByRole("button", { name: "Filtros" }));
+    expect(await screen.findByRole("dialog", { name: "Filtros" })).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    await user.click(await screen.findByRole("button", { name: "Ajustes de la vista" }));
+    expect(await screen.findByRole("dialog", { name: "Ajustes de la vista" })).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    await user.click(await screen.findByRole("button", { name: "Más acciones" }));
+    const sheet = within(await screen.findByRole("dialog", { name: "Más acciones" }));
+    for (const name of [/^Filtros/, /^Ajustes de la vista/]) expect(sheet.queryByRole("button", { name })).toBeNull();
+  });
+
+  test("la vista se elige al comienzo de los ajustes: la hoja se cierra y las demás opciones salen en todas las vistas", async () => {
+    const user = userEvent.setup();
+    mount();
+    await strip();
+    await user.click(await screen.findByRole("button", { name: "Ajustes de la vista" }));
+    const views = within(await screen.findByRole("dialog", { name: "Ajustes de la vista" })).getByLabelText("Cambiar de vista");
+    expect(screen.getByTestId("calendar-view-panel").firstElementChild).toContainElement(views);
+    await user.click(within(views).getByText("Semana"));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Ajustes de la vista" })).toBeNull());
+    await user.click(screen.getByRole("button", { name: "Ajustes de la vista" }));
+    const sheet = within(await screen.findByRole("dialog", { name: "Ajustes de la vista" }));
+    expect(sheet.getByText("Mes")).toBeInTheDocument();
+    for (const name of ["Color", "Qué muestra la tarjeta", "Avisos con icono", "Rejilla"]) expect(sheet.getByText(name)).toBeInTheDocument();
+  });
+
+  test("en otro día, «Hoy» sale delante de la tira y vuelve", async () => {
+    const user = userEvent.setup();
+    mount(`/calendario?fecha=${openDayFrom(2)}`);
+    await user.click(within(await strip()).getByRole("button", { name: "Hoy" }));
+    await waitFor(() => expect(screen.getByTestId("calendar-date")).toHaveTextContent(/^Hoy, /));
+    expect(screen.queryByTestId("calendar-today")).toBeNull();
+  });
+
+  test("«Asistente del día» se abre desde «Más acciones»", async () => {
+    const user = userEvent.setup();
+    mount();
+    await strip();
+    await user.click(await screen.findByTestId("calendar-more"));
     await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Asistente del día" }));
     expect(await screen.findByRole("dialog", { name: "Asistente del día" }, { timeout: 5000 })).toBeInTheDocument();
   });
@@ -128,7 +207,7 @@ describe("las ventanas de la agenda en el teléfono", () => {
     // Un día que aún no llega: los que ya pasaron están cobrados.
     mount(`/calendario?fecha=${openDayFrom(2)}`);
     await strip();
-    await user.click(screen.getByTestId("screen-menu"));
+    await user.click(screen.getByTestId("calendar-more"));
     await user.click(await screen.findByText("Lista de cobros"));
     const list = await screen.findByTestId("collections-drawer", undefined, wait);
     await user.click((await within(list).findAllByTestId(/^collections-pay-/, undefined, wait))[0]);
@@ -141,15 +220,16 @@ describe("las ventanas de la agenda en el teléfono", () => {
     await waitFor(() => expect(screen.queryByTestId("collections-drawer")).not.toBeInTheDocument());
   });
 
-  test("una página de la ventana pone su título en la barra y «Atrás» vuelve un nivel", async () => {
+  test("la revisión de una ausencia pone su título en la barra y «Atrás» vuelve a la lista", async () => {
     const user = userEvent.setup();
     mount();
     await strip();
-    await user.click(screen.getByTestId("screen-menu"));
+    await user.click(screen.getByTestId("calendar-more"));
     await user.click(await screen.findByText(/^Ausencias/));
-    await user.click(await screen.findByTestId("time-off-add", undefined, wait));
+    await screen.findAllByTestId("time-off-row", undefined, wait);
+    await user.click(screen.getByRole("button", { name: /· Vacaciones/ }));
 
-    expect(within(await bar()).getByRole("heading", { name: "Agregar" })).toBeInTheDocument();
+    expect(within(await bar()).getByRole("heading", { name: "Revisar" })).toBeInTheDocument();
     await user.click(within(await bar()).getByRole("button", { name: "Volver" }));
     expect(await screen.findByTestId("time-off", undefined, wait)).toBeInTheDocument();
   });
@@ -158,7 +238,7 @@ describe("las ventanas de la agenda en el teléfono", () => {
     const user = userEvent.setup();
     mount();
     await strip();
-    await user.click(screen.getByTestId("screen-menu"));
+    await user.click(screen.getByTestId("calendar-more"));
     await user.click(await screen.findByText(/^Huecos/));
     await user.click(await screen.findByTestId("calendar-gaps-waitlist", undefined, wait));
     const pick = async (placeholder: string) => {
@@ -182,7 +262,7 @@ describe("las ventanas de la agenda en el teléfono", () => {
     mount();
     await strip();
     const openBlock = async () => {
-      await user.click(screen.getByTestId("screen-menu"));
+      await user.click(screen.getByTestId("calendar-more"));
       await user.click(await screen.findByText("Crear bloqueo"));
       await screen.findByTestId("block-submit", undefined, wait);
     };

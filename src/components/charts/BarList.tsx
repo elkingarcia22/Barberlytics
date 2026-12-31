@@ -1,4 +1,5 @@
 import * as React from "react"
+import { useT } from "@/i18n"
 import { Card } from "@/components/ui/card"
 import { toneBar, type Tone } from "@/lib/tone"
 import { cn } from "@/lib/utils"
@@ -76,9 +77,11 @@ export function BarList({
   limit,
   actions,
   onItemClick,
-  emptyLabel = "Sin datos en este periodo",
+  emptyLabel: emptyLabelProp,
   className,
 }: BarListProps) {
+  const t = useT()
+  const emptyLabel = emptyLabelProp ?? t("chart.noPeriodData")
   const rows = React.useMemo(() => {
     const ordered = sorted ? [...items].sort((a, b) => b.value - a.value) : items
     return limit ? ordered.slice(0, limit) : ordered

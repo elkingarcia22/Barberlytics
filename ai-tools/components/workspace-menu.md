@@ -21,6 +21,15 @@ import { WorkspaceMenu } from "@/components/app-shell/WorkspaceMenu"
 | `extra` | `React.ReactNode` |  | Controles que la app añade entre la identidad y los ajustes — el shell no sabe qué son, típicamente `ThemeSelector` y `LanguageSelector`. |
 | `side / align` | `"bottom" \| "right" · "start" \| "end"` | `"bottom" · "start"` | Lado del contenido: `bottom` para la fila expandida del panel, `right` para el icono del rail plegado. |
 
+## Cuándo usarlo
+
+- Se ofrecen los ajustes de la plataforma, el tema y la ayuda desde la marca del menú.
+
+Es otra pieza si:
+
+- Es la cuenta de la persona → `account-menu`
+- Se cambia de empresa o de sucursal → `company-menu`
+
 ## Guías
 
 - Sí: Da a `extra` el mismo peso visual que un ítem del menú: fila completa, no un botón suelto. Así se lee como una sección más, no como un intruso.

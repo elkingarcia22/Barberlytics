@@ -27,6 +27,8 @@ export const phoneSchema = z
     }
   });
 
+const teamRoleSchema = z.enum(["owner", "admin", "recepcion", "barbero-comision", "barbero-renta"]);
+
 export const authUserSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -35,14 +37,32 @@ export const authUserSchema = z.object({
   role: userRoleSchema,
   avatarUrl: z.string().url().optional().nullable(),
   /** El rol en la barbería y la ficha de equipo (el servidor recorta con ellos). */
-  teamRole: z.enum(["owner", "admin", "recepcion", "barbero-comision", "barbero-renta"]).optional(),
+  teamRole: teamRoleSchema.optional(),
   memberId: z.string().optional(),
+  /** Sus perfiles si tiene más de uno (dueño que también atiende), el principal primero. */
+  profiles: z.array(teamRoleSchema).optional(),
+  /** El idioma guardado en la cuenta; sin él, el del navegador. */
+  language: z.string().optional(),
+  /** Trae clientela propia y aún no la importa. */
+  offersClientImport: z.boolean().optional(),
 });
 export type AuthUser = z.infer<typeof authUserSchema>;
+
+/** Una barbería en la que trabaja la cuenta. `expired`: el plan venció; `none`: no tiene plan. */
+export const accountCompanySchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  logo: z.string().nullable(),
+  roles: z.array(teamRoleSchema),
+  status: z.enum(["active", "expired", "none"]),
+});
+export type AccountCompany = z.infer<typeof accountCompanySchema>;
 
 export const sessionSchema = z.object({
   accessToken: z.string().min(1),
   user: authUserSchema,
+  /** Solo si trabaja en más de una: elige a cuál entra. */
+  companies: z.array(accountCompanySchema).optional(),
 });
 export type Session = z.infer<typeof sessionSchema>;
 
@@ -65,6 +85,20 @@ export const otpVerifySchema = z.object({
   code: z.string().length(OTP_LENGTH, `Escribe los ${OTP_LENGTH} dígitos`),
 });
 export type OtpVerify = z.infer<typeof otpVerifySchema>;
+
+/** Entrar con el correo: el código llega ahí y el celular no hace falta. */
+export interface EmailOtpRequest {
+  email: string;
+}
+export interface EmailOtpVerify extends EmailOtpRequest {
+  code: string;
+}
+
+/** Recepción, si se la activaron en su ficha. */
+export interface PasswordLogin {
+  phone: string;
+  password: string;
+}
 
 /** Cuentas externas con las que se puede entrar. `microsoft` es «Outlook» en pantalla. */
 export const authProviderSchema = z.enum(["google", "microsoft"]);
@@ -99,6 +133,12 @@ export const signupRequestSchema = z.object({
   code: z.string().optional(),
 });
 export type SignupRequest = z.infer<typeof signupRequestSchema>;
+
+/** El plan elegido en «Planes» antes de crear la cuenta. */
+export interface SignupPlan {
+  id: string;
+  trial: boolean;
+}
 
 /** Lo que deja listo el registro: la sucursal con el paquete del país (docs/API_CONTRACT.md, «Registro»). */
 export const signupSetupSchema = z.object({

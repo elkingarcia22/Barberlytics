@@ -1,31 +1,33 @@
 import { FlashList } from "@shopify/flash-list";
 import { matchesSearchText } from "@/lib/search/personSearch";
-import { Stack } from "expo-router";
+import { Stack, useNavigation } from "expo-router";
 import * as React from "react";
-import { Platform, RefreshControl, View } from "react-native";
+import { BackHandler, Platform, RefreshControl, View } from "react-native";
 
 import { selectionLabel } from "@/components/action-rail/railTiers";
 import { Button } from "~/vaho/primitives";
 import { SCREEN_MARGIN } from "~/vaho/theme/spacing";
-import { FAB_CLEARANCE, HeaderActions, primaryActionOf, ScreenPrimaryAction, SelectionToolbar, type RailAction } from "~/vaho/actions";
+import { ScreenActionsRow, SelectionToolbar, type RailAction } from "~/vaho/actions";
 import { EmptyState, SkeletonRow, toast } from "~/vaho/feedback";
 import { haptic } from "~/vaho/haptics/haptics";
+import { HeaderAccount } from "~/vaho/navigation/headerAccount";
 import { ContextMenu } from "~/vaho/overlays/ContextMenu";
-import { SearchField, useAnnounceCount, useScreenSearch } from "~/vaho/search";
+import { SearchField, useAnnounceCount } from "~/vaho/search";
 import { SelectMark } from "~/vaho/selection/SelectMark";
 import { useVahoTheme } from "~/vaho/theme";
 import { Text } from "~/vaho/typography";
-import { ListBlockRow } from "./ListBlockRow";
-import { ListItem, type ListItemProps } from "./ListItem";
+import { RecordCard } from "./ListBlockRow";
+import { cn } from "~/vaho/utils";
+import { ListItem, RecordsContext, rowLabel, type ListItemProps } from "./ListItem";
 import { SwipeRow, type SwipeAction } from "./SwipeRow";
 
 /**
  * DataList: el `DataListBlock` de la web en el teléfono (ola D). FlashList v2 por debajo. Cada
- * pantalla dice una vez cómo se lee un registro en una fila (`item`); no hay columnas. Trae la
- * búsqueda de la cabecera del sistema, deslizar para actualizar, carga al llegar al final, modo
- * selección («Seleccionar», en el «⋯», y «Listo») con la barra de abajo, vacío, sin resultados y error.
+ * pantalla dice una vez cómo se lee un registro en una fila (`item`); no hay columnas. Trae
+ * buscar (un icono de la fila de acciones que abre su campo), deslizar para actualizar, carga al llegar al final, modo
+ * selección («Seleccionar», en la fila de acciones, y «Listo») con la barra de abajo, vacío, sin resultados y error.
  *
- * Las filas forman un bloque con margen de 16, borde y una línea entre ellas, igual que `ListSection`.
+ * Cada registro es una tarjeta con margen de 16 y 10 de separación, igual que `ListSection records`.
  */
 
 /** El mismo contrato que `useServerList` en la web (`src/components/blocks/dataListServer.ts`). */
@@ -49,7 +51,7 @@ export interface DataListRowState {
 export type ListItemSpec = Omit<ListItemProps, "onPress" | "onLongPress" | "selected" | "separator" | "accessory">;
 
 export interface DataListAction<T> extends Omit<SwipeAction, "onPress"> {
-  /** Dónde va al deslizar; sin él, solo en el «⋯» y en la barra. */
+  /** Dónde va al deslizar; sin él, solo en el menú de la fila y en la barra. */
   swipe?: "leading" | "trailing";
   /** Con varios marcados, solo las que todos comparten. */
   bulk?: boolean;
@@ -76,8 +78,10 @@ export interface DataListProps<T> {
   emptyState?: React.ReactElement;
   noMatch?: { title?: string; onClear?: () => void };
   actions?: readonly DataListAction<T>[];
-  /** Lo que se hace en la pantalla sin marcar nada: crear, exportar. */
+  /** Lo que se hace en la pantalla sin marcar nada: crear, exportar. Van en una fila encima de la lista (`ScreenActionsRow`). */
   screenActions?: readonly RailAction[];
+  /** El botón de filtros, que cierra esa fila: un `FilterSheet` con `iconOnly`. */
+  filters?: React.ReactNode;
   /** Concordancia del recuento: «3 seleccionadas» frente a «3 seleccionados». */
   gender?: "f" | "m";
   selectable?: boolean;
@@ -87,6 +91,78 @@ export interface DataListProps<T> {
   header?: React.ReactNode;
 }
 
+/** Un registro que llega: la misma tarjeta que va a ocupar su sitio. */
+const RecordSkeleton = () => (
+  <RecordCard className="px-card">
+    <SkeletonRow />
+  </RecordCard>
+);
+
+interface DataRowProps<T> {
+  id: string;
+  row: T;
+  item: DataListProps<T>["item"];
+  actions: readonly DataListAction<T>[];
+  selecting: boolean;
+  isSelected: boolean;
+  onRowPress?: (row: T) => void;
+  onToggle: (id: string, row: T) => void;
+  onEnterSelection?: (id: string, row: T) => void;
+}
+
+function swipesOf<T>(actions: readonly DataListAction<T>[], side: "leading" | "trailing", row: T): SwipeAction[] {
+  return actions.filter((a) => a.swipe === side).map((a) => ({ ...a, onPress: () => a.onPress([row]) }));
+}
+
+function DataRowView<T>({ id, row, item, actions, selecting, isSelected, onRowPress, onToggle, onEnterSelection }: DataRowProps<T>) {
+  const spec = item(row, { selected: isSelected, selecting });
+  const open = onRowPress ? () => onRowPress(row) : undefined;
+  const listItem = (
+    <ListItem
+      {...spec}
+      leading={selecting ? <SelectMark kind="checkbox" checked={isSelected} /> : spec.leading}
+      selected={isSelected}
+      accessibilityHint={selecting ? (isSelected ? "Toca para quitarlo" : "Toca para marcarlo") : undefined}
+      onPress={selecting ? () => onToggle(id, row) : open}
+      // Android: mantener pulsado entra en la selección. En iOS es el menú contextual (ola D, decisión 3).
+      onLongPress={onEnterSelection && !selecting && Platform.OS === "android" ? () => onEnterSelection(id, row) : undefined}
+    />
+  );
+  // Mantener pulsado: todas las acciones de la fila. En Android, si la lista selecciona, la
+  // pulsación larga ya es «seleccionar» (Material) y las acciones quedan al deslizar y en la barra.
+  const hasMenu = !selecting && actions.length > 0 && (Platform.OS === "ios" || !onEnterSelection);
+  const withMenu = hasMenu ? (
+    <ContextMenu
+      title={spec.title}
+      items={actions.map((a) => ({ id: a.id, label: a.label, destructive: a.tone === "danger" }))}
+      onSelect={(actionId) => actions.find((a) => a.id === actionId)?.onPress([row])}
+    >
+      {listItem}
+    </ContextMenu>
+  ) : (
+    listItem
+  );
+  const leading = selecting ? [] : swipesOf(actions, "leading", row);
+  const trailing = selecting ? [] : swipesOf(actions, "trailing", row);
+  return (
+    <RecordsContext.Provider value>
+      <RecordCard className={cn("mx-page mb-2.5", isSelected && "border-primary")}>
+        {leading.length + trailing.length > 0 ? (
+          <SwipeRow rowId={id} rowLabel={spec["aria-label"] ?? rowLabel(spec)} leading={leading} trailing={trailing} onPress={open}>
+            {withMenu}
+          </SwipeRow>
+        ) : (
+          withMenu
+        )}
+      </RecordCard>
+    </RecordsContext.Provider>
+  );
+}
+
+/** Con `memo`, marcar una fila repinta esa y no las quince que se ven. */
+const DataRow = React.memo(DataRowView) as typeof DataRowView;
+
+const NO_ACTIONS: readonly never[] = [];
 const SKELETON_ROWS = 6;
 
 export function DataList<T>({
@@ -94,7 +170,7 @@ export function DataList<T>({
   getRowId,
   item,
   noun,
-  nounPlural = `${noun}s`,
+  nounPlural: plural,
   onRowPress,
   searchBy,
   searchPlaceholder = "Buscar",
@@ -105,8 +181,9 @@ export function DataList<T>({
   onRefresh,
   emptyState,
   noMatch,
-  actions = [],
-  screenActions = [],
+  actions = NO_ACTIONS,
+  screenActions = NO_ACTIONS,
+  filters,
   gender = "m",
   selectable = false,
   title,
@@ -114,11 +191,12 @@ export function DataList<T>({
   header,
 }: DataListProps<T>) {
   const { theme } = useVahoTheme();
+  const nounPlural = plural ?? `${noun}s`;
   const [localQuery, setLocalQuery] = React.useState("");
   const query = server ? server.search : localQuery;
   const setQuery = server ? server.onSearchChange : setLocalQuery;
   const [selecting, setSelecting] = React.useState(false);
-  const [selected, setSelected] = React.useState<ReadonlySet<string>>(new Set());
+  const [selected, setSelected] = React.useState<ReadonlyMap<string, T>>(new Map());
   const [refreshing, setRefreshing] = React.useState(false);
 
   const visible = React.useMemo(() => {
@@ -127,24 +205,41 @@ export function DataList<T>({
     return rows.filter((row) => matchesSearchText(searchBy(row), query));
   }, [rows, server, searchBy, query]);
 
-  const toggle = (id: string) => {
+  // Fijas entre renders: las reciben las filas, y con otra función cada una se repintaría.
+  const toggle = React.useCallback((id: string, row: T) => {
     haptic("selection");
     setSelected((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
+      const next = new Map(prev);
+      if (!next.delete(id)) next.set(id, row);
       return next;
     });
-  };
-  const exitSelection = () => {
-    setSelecting(false);
-    setSelected(new Set());
-  };
-  const enterSelection = (id?: string) => {
+  }, []);
+  const enterSelection = React.useCallback((id: string, row: T) => {
     haptic("selection");
     setSelecting(true);
-    if (id) setSelected(new Set([id]));
+    setSelected(new Map([[id, row]]));
+  }, []);
+  const startSelection = () => {
+    haptic("selection");
+    setSelecting(true);
   };
+  const exitSelection = React.useCallback(() => {
+    setSelecting(false);
+    setSelected(new Map());
+  }, []);
+  const selectVisible = () => setSelected((prev) => new Map([...prev, ...visible.map((row) => [getRowId(row), row] as const)]));
+
+  // El atrás de Android sale de la selección antes que de la pantalla. Con una hoja encima («Más»), el atrás es suyo.
+  const navigation = useNavigation();
+  React.useEffect(() => {
+    if (!selecting) return;
+    const listener = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (!navigation.isFocused()) return false;
+      exitSelection();
+      return true;
+    });
+    return () => listener.remove();
+  }, [selecting, navigation, exitSelection]);
 
   const refresh = onRefresh
     ? async () => {
@@ -154,13 +249,16 @@ export function DataList<T>({
         } catch {
           // Lo que ya estaba en la lista sigue ahí: basta un aviso, no una pantalla de error.
           toast.error("No se pudo actualizar la lista", { description: "Desliza hacia abajo para intentarlo otra vez." });
-        } finally {
-          setRefreshing(false);
         }
+        setRefreshing(false);
       }
     : undefined;
 
-  const pickedRows = visible.filter((row) => selected.has(getRowId(row)));
+  // Lo marcado sigue marcado al buscar otra cosa: se cuenta y se actúa sobre lo mismo, se vea o no.
+  // Lo que está en la lista va en su orden y al día; lo que ya no está, como era al marcarlo.
+  const present = selected.size > 0 ? rows.filter((row) => selected.has(getRowId(row))) : NO_ACTIONS;
+  const presentIds = new Set(present.map(getRowId));
+  const pickedRows: readonly T[] = [...present, ...[...selected].filter(([id]) => !presentIds.has(id)).map(([, row]) => row)];
   const barActions = actions.map((action): RailAction => ({
     id: action.id,
     label: action.label,
@@ -169,27 +267,31 @@ export function DataList<T>({
     scope: action.bulk ? ["single", "bulk"] : ["single"],
     onSelect: () => action.onPress(pickedRows),
   }));
-  const hasPrimary = !selecting && primaryActionOf(screenActions) !== undefined;
-  const headerActions: readonly RailAction[] = selectable
-    ? [...screenActions, { id: "select", label: "Seleccionar", icon: "check", scope: ["screen"], onSelect: () => enterSelection() }]
+  const rowActions: readonly RailAction[] = selectable
+    ? [...screenActions, { id: "select", label: "Seleccionar", icon: "check", scope: ["screen"], onSelect: startSelection }]
     : screenActions;
-  const swipeFor = (row: T, side: "leading" | "trailing"): SwipeAction[] =>
-    actions.filter((a) => a.swipe === side).map((a) => ({ ...a, onPress: () => a.onPress([row]) }));
 
   // En la cabecera cabe poco entre «Todos» y «Listo»: «2 seleccionados». El lector lo oye desde la barra.
   const countLabel = selectionLabel(selected.size, gender);
 
-  // La búsqueda va en la cabecera del sistema (UISearchController / la barra de Android). En la web
-  // de Expo no existe: un campo encima de la lista.
+  // Buscar es un icono más de la fila: el campo sale debajo y se queda mientras haya algo escrito.
   const searchable = Boolean(searchBy || server);
-  const { isNative: nativeSearch } = useScreenSearch({ onChangeText: setQuery, placeholder: searchPlaceholder, enabled: searchable });
-  useAnnounceCount(query, server ? server.total : visible.length, noun, nounPlural);
+  const [searchOpen, setSearchOpen] = React.useState(false);
+  const showsSearch = searchable && (searchOpen || query !== "");
+  const closeSearch = () => {
+    setQuery("");
+    setSearchOpen(false);
+  };
+  const foundCount = server ? server.total : visible.length;
+  useAnnounceCount(query, foundCount, noun, nounPlural);
+  // Mientras se busca, al lado de los iconos va lo encontrado: el total de siempre ya no es cierto.
+  const headline = query.trim() ? `${foundCount} ${foundCount === 1 ? noun : nounPlural}` : summary;
   const stackOptions = {
     ...(selecting
       ? {
           title: selected.size ? countLabel : "Seleccionar",
           headerLeft: () => (
-            <Button variant="ghost" size="sm" onPress={() => setSelected(new Set(visible.map(getRowId)))}>
+            <Button variant="ghost" size="sm" onPress={selectVisible}>
               {server ? `Los ${visible.length} cargados` : "Todos"}
             </Button>
           ),
@@ -203,30 +305,37 @@ export function DataList<T>({
           // Cada clave va explícita: la navegación funde las opciones y una que falta se queda como estaba.
           title,
           headerLeft: undefined,
-          headerRight: () => <HeaderActions title={title} actions={headerActions} />,
+          headerRight: () => <HeaderAccount />,
         }),
   };
 
   const listHeader = (
     <View className="gap-3 pb-2">
-      {!nativeSearch && searchable ? <SearchField className="px-page pt-3" value={query} onChangeText={setQuery} placeholder={searchPlaceholder} /> : null}
       {header}
-      {summary ? (
+      <ScreenActionsRow
+        actions={selecting ? NO_ACTIONS : rowActions}
+        title={title}
+        search={searchable ? { label: searchPlaceholder, isOpen: showsSearch, onToggle: showsSearch ? closeSearch : () => setSearchOpen(true) } : undefined}
+        filters={selecting ? undefined : filters}
         // Alineado con el texto de las filas, como el título de una `ListSection`.
-        <View className="px-page">
-          <Text size="sm" tone="muted" className="px-card">
-            {summary}
-          </Text>
-        </View>
-      ) : null}
+        leading={
+          headline ? (
+            <Text size="sm" tone="muted" className="pl-card">
+              {headline}
+            </Text>
+          ) : undefined
+        }
+        className={cn("px-page", !header && "pt-2")}
+      />
+      {showsSearch ? <SearchField className="px-page" value={query} onChangeText={setQuery} placeholder={searchPlaceholder} autoFocus={searchOpen} onCancel={closeSearch} /> : null}
     </View>
   );
 
-  // Si faltan filas por llegar, el bloque no se cierra en la última: lo cierra el pie.
+  // Si faltan filas por llegar, el pie enseña las que vienen.
   const continues = Boolean(server?.hasMore) && !loading && visible.length > 0;
   const footer =
     continues && server ? (
-      <ListBlockRow first={false} last className="px-card">
+      <View className="gap-2.5 px-page">
         {server.loadError ? (
           <View className="flex-row flex-wrap items-center justify-center gap-x-2 py-2">
             <Text size="sm" tone="muted">
@@ -238,19 +347,19 @@ export function DataList<T>({
           </View>
         ) : (
           <>
-            <SkeletonRow />
-            <SkeletonRow />
+            <RecordSkeleton />
+            <RecordSkeleton />
           </>
         )}
-      </ListBlockRow>
+      </View>
     ) : null;
 
   const empty = loading ? (
-    <ListBlockRow first last className="px-card">
+    <View className="gap-2.5 px-page">
       {Array.from({ length: SKELETON_ROWS }, (_, i) => (
-        <SkeletonRow key={i} />
+        <RecordSkeleton key={i} />
       ))}
-    </ListBlockRow>
+    </View>
   ) : error ? (
     <EmptyState icon="warning" title={error} action={onRetry ? <Button variant="outline" onPress={onRetry}>Intentar de nuevo</Button> : undefined} />
   ) : query.trim() || noMatch?.onClear ? (
@@ -273,8 +382,7 @@ export function DataList<T>({
         contentInsetAdjustmentBehavior="automatic"
         keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
-        // Solo si la pantalla tiene botón principal: así no tapa la última fila.
-        contentContainerStyle={{ paddingBottom: hasPrimary ? FAB_CLEARANCE : SCREEN_MARGIN }}
+        contentContainerStyle={{ paddingBottom: SCREEN_MARGIN }}
         ListHeaderComponent={listHeader}
         ListFooterComponent={footer}
         ListEmptyComponent={empty}
@@ -286,56 +394,24 @@ export function DataList<T>({
           refresh ? <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={theme.colors.primary} colors={[theme.colors.primary]} /> : undefined
         }
         extraData={[selecting, selected, visible.length, continues]}
-        renderItem={({ item: row, index }) => {
+        renderItem={({ item: row }) => {
           const id = getRowId(row);
-          const isSelected = selected.has(id);
-          const spec = item(row, { selected: isSelected, selecting });
-          const isLast = index === visible.length - 1;
-          const inBlock = (content: React.ReactElement) => (
-            <ListBlockRow first={index === 0} last={isLast && !continues}>
-              {content}
-            </ListBlockRow>
-          );
-          const listItem = (
-            <ListItem
-              {...spec}
-              leading={selecting ? <SelectMark kind="checkbox" checked={isSelected} /> : spec.leading}
-              selected={isSelected}
-              separator={!isLast || continues}
-              accessory={selecting || !onRowPress ? "none" : "chevron"}
-              accessibilityHint={selecting ? (isSelected ? "Toca para quitarlo" : "Toca para marcarlo") : undefined}
-              onPress={selecting ? () => toggle(id) : onRowPress ? () => onRowPress(row) : undefined}
-              // Android: mantener pulsado entra en la selección. En iOS es el menú contextual (ola D, decisión 3).
-              onLongPress={selectable && !selecting && Platform.OS === "android" ? () => enterSelection(id) : undefined}
+          return (
+            <DataRow
+              id={id}
+              row={row}
+              item={item}
+              actions={actions}
+              selecting={selecting}
+              isSelected={selected.has(id)}
+              onRowPress={onRowPress}
+              onToggle={toggle}
+              onEnterSelection={selectable ? enterSelection : undefined}
             />
-          );
-          if (selecting) return inBlock(listItem);
-          // Mantener pulsado: todas las acciones de la fila. En Android, si la lista selecciona, la
-          // pulsación larga ya es «seleccionar» (Material) y las acciones quedan al deslizar y en la barra.
-          const withMenu =
-            actions.length > 0 && (Platform.OS === "ios" || !selectable) ? (
-              <ContextMenu
-                title={spec.title}
-                items={actions.map((a) => ({ id: a.id, label: a.label, destructive: a.tone === "danger" }))}
-                onSelect={(actionId) => actions.find((a) => a.id === actionId)?.onPress([row])}
-              >
-                {listItem}
-              </ContextMenu>
-            ) : (
-              listItem
-            );
-          const leading = swipeFor(row, "leading");
-          const trailing = swipeFor(row, "trailing");
-          if (leading.length === 0 && trailing.length === 0) return inBlock(withMenu);
-          return inBlock(
-            <SwipeRow rowLabel={spec.accessibilityLabel ?? [spec.title, spec.description].filter(Boolean).join(", ")} leading={leading} trailing={trailing} onPress={onRowPress ? () => onRowPress(row) : undefined}>
-              {withMenu}
-            </SwipeRow>,
           );
         }}
       />
       {selecting ? <SelectionToolbar actions={barActions} selectedCount={selected.size} gender={gender} onDone={exitSelection} /> : null}
-      {selecting ? null : <ScreenPrimaryAction actions={screenActions} />}
     </View>
   );
 }

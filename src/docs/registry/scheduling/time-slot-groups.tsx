@@ -20,8 +20,8 @@ const GROUPS = (withFaces: boolean, picked: string | null): TimeSlotGroup[] => [
     id: "morning",
     label: "Mañana",
     options: [
-      { time: "09:00", label: "9:00 a. m.", trailing: withFaces ? faces(["EA", "SP"]) : undefined },
-      { time: "09:30", label: "9:30 a. m.", trailing: withFaces ? faces(["EA"]) : undefined },
+      { time: "09:00", label: "9:00 a. m.", trailing: withFaces ? faces(["EA", "SP"]) : undefined, ariaLabel: withFaces ? "9:00 a. m. con Esteban o Samuel" : undefined },
+      { time: "09:30", label: "9:30 a. m.", trailing: withFaces ? faces(["EA"]) : undefined, ariaLabel: withFaces ? "9:30 a. m. con Esteban" : undefined },
       { time: "10:00", label: "10:00 a. m.", disabled: true },
     ],
   },
@@ -29,8 +29,8 @@ const GROUPS = (withFaces: boolean, picked: string | null): TimeSlotGroup[] => [
     id: "afternoon",
     label: "Tarde",
     options: [
-      { time: "14:00", label: "2:00 p. m.", trailing: withFaces ? faces(["SP"]) : undefined },
-      { time: "14:30", label: "2:30 p. m.", trailing: withFaces ? faces(["EA", "SP", "AB"]) : undefined },
+      { time: "14:00", label: "2:00 p. m.", trailing: withFaces ? faces(["SP"]) : undefined, ariaLabel: withFaces ? "2:00 p. m. con Samuel" : undefined },
+      { time: "14:30", label: "2:30 p. m.", trailing: withFaces ? faces(["EA", "SP", "AB"]) : undefined, ariaLabel: withFaces ? "2:30 p. m. con Esteban, Samuel o Andrés" : undefined },
     ],
   },
 ].map((group) => ({ ...group, options: group.options.map((option) => ({ ...option, selected: option.time === picked })) }));
@@ -92,7 +92,7 @@ export const timeSlotGroupsEntry = defineEntry({
       id: "morning",
       label: "Mañana",
       options: [
-        { time: "09:00", label: "9:00 a. m.", trailing: <AvatarGroup>…</AvatarGroup> },
+        { time: "09:00", label: "9:00 a. m.", trailing: <AvatarGroup>…</AvatarGroup>, ariaLabel: "9:00 a. m. con Esteban o Samuel" },
         { time: "10:00", label: "10:00 a. m.", disabled: true },
       ],
     },
@@ -108,6 +108,14 @@ export const timeSlotGroupsEntry = defineEntry({
     { name: "onPick", type: "(time: string) => void", description: "Se llama con el `time` de la hora tocada." },
     { name: "size", type: '"default" | "lg"', default: '"default"', description: "`lg` para el dedo (tablet, kiosco)." },
   ],
+  choose: {
+    when: ["El día ya está elegido y se muestran sus horas libres por mañana, tarde y noche."],
+    instead: [
+      { need: "Falta elegir el día", use: "day-strip" },
+      { need: "Se necesitan día y hora en una sola pieza", use: "time-slot-picker" },
+      { need: "La hora es libre y no depende de huecos", use: "time-picker" },
+    ],
+  },
   guidelines: {
     do: ["Pásale solo las franjas que tienen horas: una franja vacía no se dibuja.", "Usa `ariaLabel` cuando la hora necesita contexto («9:00 a. m. con Emilio»)."],
     dont: ["No lo uses para elegir fecha: para eso, DayStrip.", "No pongas texto largo en `trailing`: es para caras o iconos."],

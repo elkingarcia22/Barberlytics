@@ -16,7 +16,7 @@ import { MultiSelect } from "@/components/forms"
 | `value` | `string[]` | `[]` | Valores seleccionados (controlado). |
 | `onValueChange` | `(value: string[]) => void` |  | Se llama con el arreglo completo al añadir o quitar una opción. |
 | `placeholder` | `string` | `"Seleccionar opciones"` | Texto del trigger cuando no hay selección. |
-| `searchPlaceholder` | `string` | `"Buscar..."` | Placeholder del campo de búsqueda del popover. |
+| `searchPlaceholder` | `string` | `"Buscar…"` | Placeholder del campo de búsqueda del popover. |
 | `emptyMessage` | `string` | `"No se encontraron resultados."` | Mensaje cuando la lista queda vacía. |
 | `disabled` | `boolean` | `false` | Deshabilita el trigger completo. |
 | `className` | `string` |  | Clases extra para el trigger. |

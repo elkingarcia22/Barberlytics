@@ -214,7 +214,7 @@ export function ChatQuestionCard({ question, active, onAnswer }: ChatQuestionCar
                 type="submit"
                 disabled={!enabled || !other.trim()}
                 aria-label={t("chat.send")}
-                className="tap-target flex size-9 shrink-0 items-center justify-center rounded-full bg-ai-gradient text-text-inverse transition-all hover:brightness-110 disabled:pointer-events-none disabled:opacity-40"
+                className="tap-target flex size-9 shrink-0 items-center justify-center rounded-full bg-ai-gradient text-text-inverse transition hover:brightness-110 disabled:pointer-events-none disabled:opacity-40"
               >
                 <ThemaIcon className="text-current" name="send" size="sm" decorative />
               </button>

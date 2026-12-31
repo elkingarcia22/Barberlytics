@@ -281,7 +281,7 @@ export function DashboardPage() {
               description={`${t(row.periodKey)} · ${formatRowDate(row.endOffset, current.intl)} · ${row.items}`}
               meta={
                 <span className="flex items-center gap-inline">
-                  <Progress value={Math.min(100, row.progress)} className="h-1.5 w-20" />
+                  <Progress value={Math.min(100, row.progress)} aria-hidden="true" className="h-1.5 w-20" />
                   <span className="w-10 text-right tabular-nums">{row.progress}%</span>
                 </span>
               }

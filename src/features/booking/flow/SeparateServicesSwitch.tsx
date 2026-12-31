@@ -21,7 +21,7 @@ export function SeparateServicesSwitch({ checked, onCheckedChange, count }: Sepa
         <Text as="span" size="sm" weight="medium">
           {t("booking.visit.separate")}
         </Text>
-        <Text as="span" size="xs" tone="muted">
+        <Text as="span" size="ui" tone="muted">
           {checked ? t("booking.visit.separateOn", { count }) : t("booking.visit.separateOff")}
         </Text>
       </span>

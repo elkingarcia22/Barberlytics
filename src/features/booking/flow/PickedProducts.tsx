@@ -42,7 +42,7 @@ export function PickedProducts({ products }: { products: readonly BookingProduct
                 <Text size="sm" weight="medium" className="truncate">
                   {product.name}
                 </Text>
-                <Text size="xs" tone="secondary" tabular>
+                <Text size="ui" tone="secondary" tabular>
                   {fmt.money(product.price * qty)}
                 </Text>
               </div>

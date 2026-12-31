@@ -54,14 +54,16 @@
  * `p-0` o un `px-4` puntual sigue ganando. Añadir una variante es una línea.
  */
 /*
- * El margen en pantalla chica (docs/movil/REGLAS.md, regla 2): 16 px a cada lado de la pantalla y dentro
- * de una tarjeta, sin seguir a la densidad. Va en `body` y no en `:root` porque el tema escribe los suyos
+ * El espacio en pantalla chica (docs/movil/REGLAS.md, regla 2): 16 px a cada lado de la pantalla, dentro
+ * de una tarjeta y entre secciones, sin seguir a la densidad. Con 32 entre secciones la lista empezaba en la
+ * segunda pantalla. Va en `body` y no en `:root` porque el tema escribe los suyos
  * como estilo en línea del `<html>` y ganarían; desde aquí los hereda todo, también lo que sale en portal.
  */
 @media (max-width: 1023px) {
   body {
     --space-page: 16px;
     --space-card: 16px;
+    --space-section: 20px;
   }
 }
 
@@ -120,6 +122,13 @@
   * {
     @apply border-border outline-none;
   }
+  /* El foco del teclado se ve siempre: la regla de arriba borra el del navegador y una pieza que no pone el
+     suyo se quedaba sin ninguno. Quien trae su propio anillo (`focus-visible:outline-none`) lo conserva. Donde
+     el contenedor recorta, `--focus-offset` negativo lo mete por dentro. */
+  :where(a[href], button, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: var(--focus-offset, 2px);
+  }
   body {
     @apply bg-background text-foreground;
     font-family: var(--font-body);
@@ -168,6 +177,9 @@
     --popover-foreground: var(--color-text-primary-hsl);
     
     --primary: var(--color-brand-hsl);
+    /* La marca como letra o icono; cada tema calcula el suyo (buildTokens.ts). `text-primary` sale de aquí. */
+    --primary-text: var(--primary);
+    --nav-primary-text: 219 89.7% 62%;
     --primary-foreground: 0 0% 100%;
     
     --secondary: var(--color-surface-muted-hsl);
@@ -179,7 +191,7 @@
     --accent: 217 28% 90%; /* #dce4f0 — blue-tinted hover, coherente con bg-app azulado */
     --accent-foreground: var(--color-text-primary-hsl);
     
-    --destructive: var(--color-negative-hsl);
+    --destructive: 357 80% 51%; /* un punto más hondo que --color-negative: el blanco encima pasa AA */
     --destructive-foreground: 0 0% 100%;
 
     --info: var(--color-info-hsl);
@@ -224,23 +236,23 @@
        isolated iframe that never sees this stylesheet's .dark class. */
     --fav-negative-bg: 354 80% 87%;
     --fav-negative-border: 354 78% 54%;
-    --fav-negative-fg: 354 76% 42%;
+    --fav-negative-fg: 354 76% 38%;
 
     --fav-softer-negative-bg: 1 84% 96%;
     --fav-softer-negative-border: 357 82% 76%;
-    --fav-softer-negative-fg: 357 80% 56%;
+    --fav-softer-negative-fg: 357 80% 46%;
 
     --fav-yellow-bg: 48 96% 92%;
     --fav-yellow-border: 48 92% 64%;
-    --fav-yellow-fg: 46 90% 42%;
+    --fav-yellow-fg: 46 90% 28%;
 
     --fav-positive-bg: 116 52% 94%;
     --fav-positive-border: 116 50% 72%;
-    --fav-positive-fg: 116 48% 42%;
+    --fav-positive-fg: 116 48% 32%;
 
     --fav-deep-positive-bg: 122 55% 82%;
     --fav-deep-positive-border: 120 48% 40%;
-    --fav-deep-positive-fg: 120 46% 30%;
+    --fav-deep-positive-fg: 120 46% 29%;
 
     --fav-nsnr-bg: 218 14% 93%;
     --fav-nsnr-border: 218 10% 66%;
@@ -270,9 +282,9 @@
     --color-warning-light: #7a4415;
 
     --color-text-primary: #edeeef;    /* thema-fg-1-high dark */
-    --color-text-secondary: #b3b6bc;  /* los de buildTokens en oscuro: tres niveles de texto */
-    --color-text-muted: #9699a2;      /* 4,5:1 sobre cada fondo oscuro */
-    --color-text-inverse: #303a47;
+    --color-text-secondary: #cccfd1;  /* los de buildTokens en oscuro: tres niveles de texto */
+    --color-text-muted: #aeb1b7;      /* 4,5:1 sobre cada fondo oscuro */
+    --color-text-inverse: #ffffff;
     --color-bg-app: #0c1120;          /* Deep Navy Base (Kept for Harmony) */
     --color-surface: #161e2f;         /* Elevated Card Surface (Kept for Harmony) */
     --color-surface-muted: #212d40;   /* Muted Section (Kept for Harmony) */
@@ -300,6 +312,7 @@
     /* ── Primario ─────────────────────────────────────────── */
     /* #3865f5 — azul Thema brillante en dark */
     --primary: 222 91% 58%;
+    --primary-text: 226 89.9% 69%;
     --primary-foreground: 0 0% 100%;
 
     /* ── Secundario / Muted / Accent ─────────────────────── */
@@ -310,7 +323,7 @@
     /* #0f172a — superficie muted */
     --muted: 222 47% 11%;
     /* #8d9299 — texto secundario/placeholder */
-    --muted-foreground: 220 6% 72%;
+    --muted-foreground: 220 6% 81%;
 
     /* #2a3449 — hover/active */
     --accent: 222 47% 20%;
@@ -321,7 +334,7 @@
     --warning-foreground: 207 14% 15%; /* Dark text for orange background */
 
     /* ── Destructive ──────────────────────────────────────── */
-    --destructive: 357 72% 55%; /* Lighter red for dark mode visibility */
+    --destructive: 357 72% 52%; /* lo más claro que admite texto blanco encima (AA) */
     --destructive-foreground: 0 0% 100%;
     --status-text-mix: 62%; /* el color de estado como texto: ver --success-text */
 
@@ -364,16 +377,18 @@
     --fav-nsnr-fg: 218 12% 72%;
   }
 
-  .bg-nav {
-    background-color: hsl(222 47% 11%) !important;
-  }
-  
-  .text-nav-foreground {
-    color: hsl(0 0% 100%) !important;
+  /* El cromo es oscuro también en claro: ahí los estados se aclaran hacia su texto, no hacia la tinta de la página. */
+  .bg-nav,
+  .bg-surface-nav {
+    --primary-text: var(--nav-primary-text);
   }
 
-  .thema-premium-sidebar-rail {
-    background-color: hsl(222 47% 11%) !important;
+  .bg-surface-nav {
+    --success-text: color-mix(in oklab, hsl(var(--success)) 62%, hsl(var(--nav-foreground)));
+    --warning-text: color-mix(in oklab, hsl(var(--warning)) 62%, hsl(var(--nav-foreground)));
+    --caution-text: color-mix(in oklab, hsl(var(--color-yellow-hsl)) 62%, hsl(var(--nav-foreground)));
+    --info-text: color-mix(in oklab, hsl(var(--info)) 62%, hsl(var(--nav-foreground)));
+    --destructive-text: color-mix(in oklab, hsl(var(--destructive)) 62%, hsl(var(--nav-foreground)));
   }
 
   /* AI Premium Utilities */
@@ -456,11 +471,6 @@
 
   .shadow-ai-premium {
     box-shadow: var(--shadow-ai-premium) !important;
-  }
-
-  .bg-ai-fuzzy-overlay {
-    background: linear-gradient(135deg, rgba(var(--color-ai-stop-1-rgb), 0.72) 0%, rgba(var(--color-ai-stop-2-rgb), 0.72) 35%, rgba(var(--color-ai-stop-3-rgb), 0.72) 65%, rgba(var(--color-ai-stop-5-rgb), 0.72) 100%) !important;
-    backdrop-filter: blur(16px) !important;
   }
 
   .shimmer-mirror {
@@ -707,48 +717,7 @@
 
   /* ── Tooltip & UI Inverse Surfaces ─────────────────────── */
   .bg-surface-inverse {
-    background-color: #111827 !important; /* Deep Navy (Thema Dark) */
-  }
-
-  .text-text-inverse {
-    color: #ffffff !important;
-  }
-
-  /* Premium Glassmorphism for Tooltips */
-  [data-radix-popper-content-wrapper] {
-    z-index: 9999 !important;
-  }
-
-  .tooltip-premium {
-    @apply backdrop-blur-xl border border-white/20 shadow-2xl px-4 py-3 rounded-xl text-[12px] font-semibold tracking-tight;
-    background: linear-gradient(135deg, rgba(17, 24, 39, 0.98) 0%, rgba(15, 23, 42, 0.98) 100%) !important;
-    color: #ffffff !important;
-    box-shadow: 0 15px 35px -12px rgba(0, 0, 0, 0.6) !important;
-    max-width: 320px !important;
-    min-width: 160px;
-    white-space: normal !important;
-    line-height: 1.5 !important;
-    animation: tooltip-fade-in 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  /* Match arrow with premium background */
-  .tooltip-premium [data-slot="tooltip-arrow"] {
-    fill: #111827 !important;
-    background-color: #111827 !important;
-  }
-
-  /* Custom styling for tooltip inner labels */
-  .tooltip-label {
-    @apply text-[10px] font-bold tracking-widest text-white/40 mb-1 block;
-  }
-
-  .tooltip-value {
-    @apply text-[14px] font-bold leading-snug block text-white;
-  }
-
-  @keyframes tooltip-fade-in {
-    from { opacity: 0; transform: translateY(6px) scale(0.95); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
+    background-color: var(--color-surface-nav); /* la superficie oscura del tema, como el cromo */
   }
 
   /* ── Rail action bar micro-interactions ──────────────── */
@@ -789,59 +758,12 @@
     }
   }
 
-  /*
-   * Activar "Probar objetivo" en la tarjeta de objetivo: el fondo entra en un
-   * azul intenso y baja hasta el tinte de reposo (el mismo `hsl(var(--primary)
-   * / 0.1)` que queda puesto todo el tiempo que el botón sigue activo), en
-   * vez de simplemente saltar de un color al otro. Usa `hsl(var(--primary))`
-   * y no un azul fijo — a diferencia de `railActionColorFlash` de arriba, éste
-   * se queda pintado al terminar, así que si no sigue el tema se nota.
-   */
-  @keyframes probarActivateFlash {
-    0% {
-      background-color: hsl(var(--primary) / 0.45);
-      box-shadow: 0 0 0 1px hsl(var(--primary) / 0.3);
-    }
-    100% {
-      background-color: hsl(var(--primary) / 0.1);
-      box-shadow: 0 0 0 0 hsl(var(--primary) / 0);
-    }
-  }
-
-  /*
-   * El chulito de "Confirmar ajustes" al pasar de gris a disponible: el botón
-   * ya queda en azul primario sólido en reposo (el mismo tono que "Guardar
-   * ajustes" en la cabecera de la tarjeta), así que lo único que anima es un
-   * anillo que entra intenso y se apaga, como si acabara de encenderse.
-   */
-  @keyframes rowConfirmReadyFlash {
-    0% {
-      box-shadow: 0 0 0 4px hsl(var(--primary) / 0.35);
-    }
-    100% {
-      box-shadow: 0 0 0 0 hsl(var(--primary) / 0);
-    }
-  }
-
   /* ── Custom Utilities ──────────────────────────────────── */
 
   /*
-   * Opaque stand-ins for the translucent surfaces, for cells that are frozen
-   * over scrolling content — the heatmap's first column and its header.
-   * `bg-muted/40` reads correctly while it sits still on the page background,
-   * but a frozen cell has the grid sliding underneath it: at 40% the columns
-   * show straight through the thing that is supposed to be covering them.
-   * Same colour, resolved against the surface instead of composited over it.
-   */
-  .bg-muted-solid {
-    background-color: color-mix(in srgb, hsl(var(--muted)) 40%, var(--color-surface));
-  }
-
-  /*
    * Una columna fijada se queda quieta mientras el resto de la tabla pasa por
-   * debajo — y pasa de verdad, así que tiene que ser opaca. Mismo problema que
-   * resuelve `bg-muted-solid` arriba, y por eso el mismo recurso: el color
-   * resuelto contra la superficie en vez de compuesto encima de ella.
+   * debajo — y pasa de verdad, así que tiene que ser opaca: el color se
+   * resuelve contra la superficie en vez de componerse encima de ella.
    *
    * Aquí va solo el color: el `position: sticky` y su `z-index` los pone la
    * celda en clases de Tailwind, porque el encabezado arrastrable ya lleva
@@ -918,20 +840,6 @@
     /* If a child is hovered, scale all others down slightly or just keep them normal */
   }
 
-  /* Right sibling of hovered */
-  
-  /* Support for wrapped dock items (like in sidebar) */
-  .dock-wrapper:hover > .dock-item {
-    transform: scale(1.3);
-    z-index: 10;
-  }
-  .dock-wrapper:hover + .dock-wrapper > .dock-item {
-    transform: scale(1.15);
-  }
-  .dock-wrapper:has(+ .dock-wrapper:hover) > .dock-item {
-    transform: scale(1.15);
-  }
-
   .dock-item:hover + .dock-item {
     transform: scale(1.15);
   }
@@ -939,28 +847,6 @@
   /* Left sibling of hovered - Using modern :has selector */
   .dock-item:has(+ .dock-item:hover) {
     transform: scale(1.15);
-  }
-}
-
-@layer components {
-  /* Dock Effect specifically for vertical lists (smaller scale to avoid spilling) */
-  .dock-item-list {
-    transition: transform 0.2s cubic-bezier(0.25, 1, 0.5, 1), background-color 0.15s, color 0.15s;
-    transform-origin: center;
-    will-change: transform;
-  }
-  
-  .dock-item-list:hover {
-    transform: scale(1.05);
-    z-index: 10;
-  }
-  
-  .dock-item-list:hover + .dock-item-list {
-    transform: scale(1.02);
-  }
-  
-  .dock-item-list:has(+ .dock-item-list:hover) {
-    transform: scale(1.02);
   }
 }
 
@@ -1059,41 +945,6 @@
       transform: translateY(0);
     }
   }
-
-  .preview-page-enter-header {
-    animation: preview-box-in 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-
-  .preview-header-content > * {
-    animation: preview-box-in 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-  .preview-header-content > *:nth-child(1) { animation-delay: 60ms; }
-  .preview-header-content > *:nth-child(2) { animation-delay: 150ms; }
-  .preview-header-content > *:nth-child(3) { animation-delay: 240ms; }
-  .preview-header-content > *:nth-child(4) { animation-delay: 330ms; }
-
-  .preview-page-enter > header ~ * {
-    animation: preview-box-in 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-  .preview-page-enter > header ~ *:nth-child(2)  { animation-delay: 380ms; }
-  .preview-page-enter > header ~ *:nth-child(3)  { animation-delay: 470ms; }
-  .preview-page-enter > header ~ *:nth-child(4)  { animation-delay: 560ms; }
-  .preview-page-enter > header ~ *:nth-child(5)  { animation-delay: 650ms; }
-  .preview-page-enter > header ~ *:nth-child(6)  { animation-delay: 740ms; }
-  .preview-page-enter > header ~ *:nth-child(7)  { animation-delay: 830ms; }
-  .preview-page-enter > header ~ *:nth-child(8)  { animation-delay: 920ms; }
-  .preview-page-enter > header ~ *:nth-child(9)  { animation-delay: 1010ms; }
-  .preview-page-enter > header ~ *:nth-child(10) { animation-delay: 1100ms; }
-  .preview-page-enter > header ~ *:nth-child(11) { animation-delay: 1190ms; }
-  .preview-page-enter > header ~ *:nth-child(n+12) { animation-delay: 1280ms; }
-
-  @media (prefers-reduced-motion: reduce) {
-    .preview-page-enter-header,
-    .preview-header-content > *,
-    .preview-page-enter > header ~ * {
-      animation: none;
-    }
-  }
 }
 
 /* ── Screen & Tab Entrance Cascade ─────────────────────────
@@ -1142,12 +993,6 @@
     from { transform: scaleY(0); }
     to { transform: scaleY(1); }
   }
-  /* The ring eases open via a transition on its dash offset (a keyframe
-     cannot know where each ring stops); the sparkline draws itself along
-     its normalized path length; the area and end dot simply fade in. */
-  .pulse-ring-draw {
-    transition: stroke-dashoffset 900ms cubic-bezier(0.16, 1, 0.3, 1) 180ms;
-  }
   .pulse-line-draw {
     stroke-dasharray: 1;
     animation: pulse-line-draw 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -1170,7 +1015,6 @@
     .pulse-bar-grow-y,
     .pulse-line-draw,
     .pulse-fade-in { animation: none; }
-    .pulse-ring-draw { transition: none; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -1305,14 +1149,6 @@
    objective, so the bar finishes right as the result appears.
 */
 @layer utilities {
-  @keyframes ai-progress {
-    from {
-      transform: scaleX(0.05);
-    }
-    to {
-      transform: scaleX(1);
-    }
-  }
 
   @media (prefers-reduced-motion: reduce) {
     .animate-\[ai-progress_1\.7s_ease-in-out_forwards\] {

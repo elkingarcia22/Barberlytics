@@ -45,19 +45,19 @@ function AsyncDeleteDialog() {
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger asChild>
         <Button variant="destructive">
-          <Trash2 /> Eliminar plantilla
+          <Trash2 /> Borrar plantilla
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>¿Eliminar la plantilla «Te extrañamos»?</AlertDialogTitle>
+          <AlertDialogTitle>¿Borrar la plantilla «Te extrañamos»?</AlertDialogTitle>
           <AlertDialogDescription>Deja de enviarse a los clientes. No se puede deshacer.</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel disabled={pending}>Cancelar</AlertDialogCancel>
           <AlertDialogAction variant="destructive" onClick={confirm} disabled={pending}>
             {pending && <Loader2 className="animate-spin" />}
-            {pending ? "Eliminando…" : "Sí, eliminar"}
+            {pending ? "Borrando…" : "Sí, borrar"}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -127,18 +127,18 @@ export const alertDialogEntry = defineEntry({
       description: "La acción hereda las variantes de Button; usa `destructive` para dejar claro el riesgo.",
       code: `<AlertDialog>
   <AlertDialogTrigger asChild>
-    <Button variant="destructive"><Trash2 /> Eliminar servicio</Button>
+    <Button variant="destructive"><Trash2 /> Borrar servicio</Button>
   </AlertDialogTrigger>
   <AlertDialogContent>
     <AlertDialogHeader>
-      <AlertDialogTitle>¿Eliminar el servicio?</AlertDialogTitle>
+      <AlertDialogTitle>¿Borrar el servicio?</AlertDialogTitle>
       <AlertDialogDescription>
         Las citas que ya lo tienen no cambian.
       </AlertDialogDescription>
     </AlertDialogHeader>
     <AlertDialogFooter>
       <AlertDialogCancel>Cancelar</AlertDialogCancel>
-      <AlertDialogAction variant="destructive">Eliminar</AlertDialogAction>
+      <AlertDialogAction variant="destructive">Borrar</AlertDialogAction>
     </AlertDialogFooter>
   </AlertDialogContent>
 </AlertDialog>`,
@@ -146,17 +146,17 @@ export const alertDialogEntry = defineEntry({
         <AlertDialog>
           <AlertDialogTrigger asChild>
             <Button variant="destructive">
-              <Trash2 /> Eliminar servicio
+              <Trash2 /> Borrar servicio
             </Button>
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>¿Eliminar el servicio?</AlertDialogTitle>
+              <AlertDialogTitle>¿Borrar el servicio?</AlertDialogTitle>
               <AlertDialogDescription>Las citas que ya lo tienen no cambian.</AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel>Cancelar</AlertDialogCancel>
-              <AlertDialogAction variant="destructive">Eliminar</AlertDialogAction>
+              <AlertDialogAction variant="destructive">Borrar</AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
@@ -222,7 +222,7 @@ const confirm = async (event: React.MouseEvent) => {
 
 <AlertDialog open={open} onOpenChange={setOpen}>
   <AlertDialogTrigger asChild>
-    <Button variant="destructive"><Trash2 /> Eliminar plantilla</Button>
+    <Button variant="destructive"><Trash2 /> Borrar plantilla</Button>
   </AlertDialogTrigger>
   <AlertDialogContent>
     …
@@ -230,7 +230,7 @@ const confirm = async (event: React.MouseEvent) => {
       <AlertDialogCancel disabled={pending}>Cancelar</AlertDialogCancel>
       <AlertDialogAction variant="destructive" onClick={confirm} disabled={pending}>
         {pending && <Loader2 className="animate-spin" />}
-        {pending ? "Eliminando…" : "Sí, eliminar"}
+        {pending ? "Borrando…" : "Sí, borrar"}
       </AlertDialogAction>
     </AlertDialogFooter>
   </AlertDialogContent>

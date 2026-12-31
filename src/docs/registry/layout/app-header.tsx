@@ -32,7 +32,7 @@ export const appHeaderEntry = defineEntry({
   name: "AppHeader",
   group: "layout",
   description:
-    "La franja de 56px del AdminShell. A la izquierda, el hueco donde la pantalla portala su identidad (ShellHeaderSlot). A la derecha, la búsqueda general primero, Novedades, ayuda, las notificaciones y, cerrando la fila, `AccountMenu`. Ese chip lleva la foto y el nombre de la persona con «sucursal · rol» debajo. Su único menú cambia de sucursal, cambia de rol y cierra la sesión. Los ajustes, el tema y el idioma no están aquí: viven en `WorkspaceMenu` y en «Personalización», colgados de la marca del sidebar. Los popovers se abren desde el punto exacto de su botón. Por debajo de 1024px el marco pone otra cabecera, `CompactHeader`: «Atrás» si hay de dónde volver, el título entero, el avatar y el «⋯». El avatar abre una hoja con la cuenta, la sucursal, los avisos, los comentarios y la ayuda; el «⋯», otra con las acciones de la pantalla.",
+    "La franja de 56px del AdminShell. A la izquierda, el hueco donde la pantalla portala su identidad (ShellHeaderSlot). A la derecha, la búsqueda general primero, Novedades, ayuda, las notificaciones y, cerrando la fila, `AccountMenu`. Ese chip lleva la foto y el nombre de la persona con «sucursal · rol» debajo. Su único menú cambia de sucursal, cambia de rol y cierra la sesión. Los ajustes, el tema y el idioma no están aquí: viven en `WorkspaceMenu` y en «Personalización», colgados de la marca del sidebar. Las notificaciones se separan en «No leídas» y «Leídas». Los popovers se abren desde el punto exacto de su botón. Por debajo de 1024px el marco pone otra cabecera, `CompactHeader`: «Atrás» si hay de dónde volver, el título entero, la búsqueda, las notificaciones, el chip con el avatar, la sucursal y el rol, y el «⋯» si la pantalla tiene acciones. El chip abre una hoja con la cuenta, donde se cambian la sucursal y el rol. Lo demás va al final del menú: ayuda, procesos, comentarios y «Enviar comentarios».",
   importPath: 'import { AppHeader } from "@/components/app-shell/AppHeader"',
   sourcePath: "src/components/app-shell/AppHeader.tsx",
   status: "stable",
@@ -100,6 +100,13 @@ export const appHeaderEntry = defineEntry({
     { name: "config.onSelectRole", type: "(id: string) => void", description: "Al elegir un rol. La app decide qué recarga: navegación, permisos o la pantalla entera." },
     { name: "onSlotRef", type: "(element: HTMLDivElement | null) => void", description: "Recibe el elemento del hueco de identidad para pasarlo a ShellHeaderSlotProvider." },
   ],
+  choose: {
+    when: ["Es la cabecera fija de la aplicación, dentro del AdminShell."],
+    instead: [
+      { need: "Es el título y las acciones de una pantalla", use: "page-header" },
+      { need: "La página no usa el AdminShell", use: "header" },
+    ],
+  },
   guidelines: {
     do: [
       "Guarda el elemento de `onSlotRef` en estado (no en un ref): el slot se monta después del primer render y quien lo usa necesita re-renderizar.",
@@ -111,7 +118,7 @@ export const appHeaderEntry = defineEntry({
       "No pongas migas en el header: la navegación vive en el sidebar y el hueco es para la pantalla.",
       "No montes AppHeader fuera de AdminShell salvo para probarlo; los popovers asumen el ancho del shell.",
       "No repartas el contexto: quién, dónde y como quién son la misma pregunta y viven en la misma puerta, con el rol y la sucursal visibles en el propio chip.",
-      "No sumes botones a la cabecera en pantalla chica: el título tiene que caber entero a 320 px. Una acción más va en el «⋯» con `RailActionSpec`.",
+      "No sumes botones a la cabecera en pantalla chica: el título tiene que caber entero a 320 px. Las acciones van en la fila de la pantalla (`CompactActionsRow`).",
       "No metas la configuración en el árbol de navegación ni de vuelta en esta cabecera: se ajusta una vez, así que vive en `WorkspaceMenu`, colgado de la marca (ver `admin-shell` y `workspace-menu`).",
     ],
   },

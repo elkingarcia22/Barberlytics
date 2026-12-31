@@ -1,6 +1,7 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import { ThemaIcon } from "@/icons/ThemaIcon";
+import { PanelAncestorsProvider, useExclusivePanel } from "@/components/overlays/exclusivePanel";
 import { ShellAgentPanelSlot } from "@/components/app-shell/shellAgentPanelSlot";
 import { AGENT_PANEL_OUTER_WIDTH, AGENT_PANEL_WIDTH, OVERLAY_INSET, agentPanelTransition } from "@/components/ai/agentPanelMotion";
 import { Button } from "@/components/ui/button";
@@ -16,7 +17,7 @@ import { ChatMark } from "./ChatMark";
 export interface ChatPanelProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Por defecto «Agente IA»; el chat de ayuda pone «Ayuda». */
+  /** Por defecto «Clipper»; el chat de ayuda pone «Ayuda». */
   title?: string;
   subtitle?: string;
   /** El «Más» de cada respuesta. */
@@ -59,9 +60,12 @@ export function ChatPanel({ open, onOpenChange, title, subtitle, onMore }: ChatP
     setView("chat");
   };
 
+  const { covered, lineage } = useExclusivePanel(open, "beside", close);
+  const shown = open && !covered;
+
   // Abrir pone el cursor en la pregunta; Escape cierra, como el resto de paneles.
   React.useEffect(() => {
-    if (!open) return;
+    if (!shown) return;
     const focus = window.setTimeout(() => inputRef.current?.focus(), 60);
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") close();
@@ -71,7 +75,7 @@ export function ChatPanel({ open, onOpenChange, title, subtitle, onMore }: ChatP
       window.clearTimeout(focus);
       window.removeEventListener("keydown", onKey);
     };
-  }, [open, close]);
+  }, [shown, close]);
 
   const composerProps = {
     // Adjuntar se apaga mientras quien responde no lea archivos: ofrecerlo y descartarlos engaña.
@@ -88,6 +92,7 @@ export function ChatPanel({ open, onOpenChange, title, subtitle, onMore }: ChatP
 
   return (
     <ShellAgentPanelSlot>
+      <PanelAncestorsProvider value={lineage}>
       {/* En escritorio el envoltorio es lo que se anima: al crecer estrecha la
           columna de contenido y recorta el panel de ancho fijo mientras se abre.
           En el celular no hay sitio para empujar nada: el panel es una hoja a
@@ -96,11 +101,11 @@ export function ChatPanel({ open, onOpenChange, title, subtitle, onMore }: ChatP
       <div
         className={cn(
           "h-full w-[var(--agent-panel-w)] shrink-0 overflow-hidden md:[transition:var(--agent-panel-transition)]",
-          "max-md:fixed max-md:inset-0 max-md:z-[60] max-md:h-dvh max-md:w-full max-md:transition-transform max-md:duration-300 max-md:ease-out motion-reduce:max-md:transition-none",
-          open ? "max-md:translate-y-0" : "max-md:pointer-events-none max-md:invisible max-md:translate-y-full"
+          "max-md:fixed max-md:inset-0 max-md:z-drawer max-md:h-dvh max-md:w-full max-md:transition-transform max-md:duration-normal max-md:ease-out motion-reduce:max-md:transition-none",
+          shown ? "max-md:translate-y-0" : "max-md:pointer-events-none max-md:invisible max-md:translate-y-full"
         )}
-        data-agent-panel-open={open || undefined}
-        style={{ "--agent-panel-w": open ? AGENT_PANEL_OUTER_WIDTH : "0px", "--agent-panel-transition": agentPanelTransition("width") } as React.CSSProperties}
+        data-agent-panel-open={shown || undefined}
+        style={{ "--agent-panel-w": shown ? AGENT_PANEL_OUTER_WIDTH : "0px", "--agent-panel-transition": agentPanelTransition("width") } as React.CSSProperties}
       >
         <div
           className="h-full w-[var(--agent-panel-outer)] pb-[var(--agent-panel-inset)] pr-[var(--agent-panel-inset)] pt-[var(--agent-panel-inset)] max-md:w-full max-md:p-0"
@@ -108,12 +113,12 @@ export function ChatPanel({ open, onOpenChange, title, subtitle, onMore }: ChatP
         >
           <aside
             aria-label={title ?? t("chat.title")}
-            aria-hidden={!open}
+            aria-hidden={!shown}
             data-testid="chat-panel"
             className={cn(
               "flex h-full w-[var(--agent-panel-inner)] flex-col overflow-hidden rounded-2xl border border-border/60 bg-surface ai-mesh-agent shadow-card",
               "max-md:w-full max-md:rounded-none max-md:border-0 max-md:pt-[env(safe-area-inset-top)] max-md:pb-[env(safe-area-inset-bottom)]",
-              !open && "chat-panel-asleep invisible"
+              !shown && "chat-panel-asleep invisible"
             )}
             style={{ "--agent-panel-inner": AGENT_PANEL_WIDTH } as React.CSSProperties}
           >
@@ -203,6 +208,7 @@ export function ChatPanel({ open, onOpenChange, title, subtitle, onMore }: ChatP
           </aside>
         </div>
       </div>
+      </PanelAncestorsProvider>
     </ShellAgentPanelSlot>
   );
 }

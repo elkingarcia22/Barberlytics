@@ -15,7 +15,7 @@ const LAYERS = [
   { id: "eyebrow", label: "Eyebrow", code: "text-[11px] uppercase", note: "Solo en el marco y la doc; 11 px en mayúsculas con aire." },
   { id: "title", label: "Título", code: "<Heading level={5}>", note: "18 / 26 px, semibold. El nombre que se busca con los ojos." },
   { id: "body", label: "Cuerpo", code: "<Text>", note: "14 / 20 px, el tamaño por defecto de la interfaz." },
-  { id: "meta", label: "Meta", code: '<Text size="xs" tone="muted">', note: "12 px: el mínimo legible para algo que se lee." },
+  { id: "meta", label: "Meta", code: '<Text size="ui" tone="muted">', note: "13 px: la descripción que se lee debajo del nombre." },
   { id: "figure", label: "Cifra", code: '<Text size="xl" tabular>', note: "20 px con cifras de ancho fijo: no baila al cambiar." },
 ] as const;
 type LayerId = (typeof LAYERS)[number]["id"];

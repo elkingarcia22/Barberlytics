@@ -68,11 +68,12 @@ function setOverride(memberId: string, date: string, range: MockWorkingRange | n
 function moveAppointments(branchId: string, fromId: string, toId: string, date: string, actor: string): number {
   appointmentsOn(branchId, date);
   const target = memberOf(toId);
+  const source = memberOf(fromId);
   let moved = 0;
   db.calendar.appointments = db.calendar.appointments.map((item) => {
     if (item.branchId !== branchId || item.barberId !== fromId || !item.start.startsWith(date) || item.status !== "scheduled" || !target) return item;
     moved += 1;
-    return { ...item, barberId: toId, history: [...item.history, { id: `h_${Math.random().toString(36).slice(2, 9)}`, at: new Date().toISOString(), actor, event: `barber:${memberName(target)}` }] };
+    return { ...item, barberId: toId, history: [...item.history, { id: `h_${Math.random().toString(36).slice(2, 9)}`, at: new Date().toISOString(), actor, event: `barber:${memberName(target)}`, change: { from: source ? memberName(source) : "", to: memberName(target) } }] };
   });
   return moved;
 }

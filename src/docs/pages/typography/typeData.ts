@@ -5,10 +5,10 @@
 
 /** La escala de tamaños: lo que existe como clase y para qué se usa. `chrome` = solo el marco. */
 export const SIZES = [
-  { cls: "text-[10px]", px: 10, use: "Etiquetas de tooltip, contadores", chrome: true },
-  { cls: "text-[11px]", px: 11, use: "Eyebrows en mayúsculas, meta", chrome: true },
-  { cls: "text-xs", px: 12, use: "Badges, pistas, tablas densas", chrome: false },
-  { cls: "text-[13px]", px: 13, use: "Cuerpo de UI: inputs, pestañas, celdas", chrome: true },
+  { cls: "text-micro", px: 10, use: "Etiquetas de tooltip, contadores", chrome: true },
+  { cls: "text-caption", px: 11, use: "Eyebrows en mayúsculas, meta", chrome: true },
+  { cls: "text-xs", px: 12, use: "Badges, ejes, celdas del calendario", chrome: false },
+  { cls: "text-ui", px: 13, use: "Descripciones de listas y paneles, pestañas", chrome: false },
   { cls: "text-sm", px: 14, use: "Botones, cuerpo de tarjeta", chrome: false },
   { cls: "text-base", px: 16, use: "Párrafos largos", chrome: false },
   { cls: "text-lg", px: 18, use: "Títulos de tarjeta", chrome: false },
@@ -74,11 +74,11 @@ export const COMPONENTS_CODE = `import { Heading, Text } from "@/components/typo
 export const CHROME_CODE = `// En una pantalla (src/features, src/app): siempre la escala
 <Text size="xs">Actualizado hace 2 h</Text>      // 12 px, el mínimo legible
 
-// En el cromo del marco (src/components/app-shell, src/themes): escala propia
-<span className="text-[11px] uppercase tracking-[0.12em] text-text-muted">Color</span>
+// En el cromo del marco (src/components): los tamaños con nombre
+<span className="text-caption uppercase tracking-[0.12em] text-text-muted">Color</span>
 
-// npm run check lo hace cumplir: marca text-[Npx] en src/features y src/app,
-// y lo permite en el marco, que es donde vive esa escala.`;
+// text-micro 10 · text-caption 11 · text-label 12 · text-ui 13
+// npm run check marca text-[Npx] en las pantallas y en los componentes.`;
 
 export const AI_RULES =
   "Tipografía de Vaho: títulos con <Heading level={1-6}> y texto con <Text size|variant|tone> de @/components/typography; nunca text-[Npx] en src/features ni src/app. Mínimo 12 px (text-xs). Títulos de producto hasta 24 px. Cifras con tabular. Eyebrows en mayúsculas a 11 px con tracking 0.12–0.16em. Dos familias como máximo: --font-body y --font-heading, que elige el tema.";

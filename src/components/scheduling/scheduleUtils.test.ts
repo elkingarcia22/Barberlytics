@@ -6,7 +6,9 @@ import {
   SCHEDULE_COLUMN_MAX_PX,
   SCHEDULE_COLUMN_MIN_PX,
   earliestWorkingMinute,
+  eventsForResource,
   findConflicts,
+  hoursWithBlocks,
   rangesOverlap,
   isWorkingAt,
   layoutEvents,
@@ -98,6 +100,35 @@ describe("scheduleUtils", () => {
     expect(findConflicts(events, "b1", atMinutes(DAY, 630), atMinutes(DAY, 690), "a")).toEqual([]);
     expect(findConflicts(events, "b1", atMinutes(DAY, 750), atMinutes(DAY, 800)).map((item) => item.id)).toEqual(["blk"]);
     expect(findConflicts(events, "otra", atMinutes(DAY, 630), atMinutes(DAY, 690))).toEqual([]);
+  });
+
+  test("una ausencia de varios días tapa cada uno de sus días y ninguno más", () => {
+    const at = (day: number, hour: number) => new Date(2026, 8, day, hour);
+    const off: ScheduleEvent = { id: "off", resourceId: "b1", start: at(25, 14), end: at(28, 0), title: "Vacaciones", kind: "block" };
+    const seen = (day: number) => eventsForResource([off], at(day, 0), "b1").flatMap((item) => layoutEvents([item], 540, 1080, at(day, 0))).map(({ visible }) => visible);
+    expect(seen(24)).toEqual([]);
+    expect(seen(25)).toEqual([{ start: 840, end: 1080 }]);
+    expect(seen(26)).toEqual([{ start: 540, end: 1080 }]);
+    expect(seen(27)).toEqual([{ start: 540, end: 1080 }]);
+    // Termina a medianoche: el 28 ya no.
+    expect(seen(28)).toEqual([]);
+    expect(findConflicts([off], "b1", at(26, 10), at(26, 11)).map(({ id }) => id)).toEqual(["off"]);
+  });
+
+  test("un bloqueo que cruza el borde se corta; no se corre de hora", () => {
+    const [early] = layoutEvents([event("blk", 330, 390, { kind: "block" })], 360, 1440);
+    expect(early).toMatchObject({ top: 0, visible: { start: 360, end: 390 } });
+    expect(early.height).toBeCloseTo((30 / 1080) * 100);
+    const [late] = layoutEvents([event("blk", 1020, 1140, { kind: "block" })], 540, 1080);
+    expect(late.visible).toEqual({ start: 1020, end: 1080 });
+    expect(late.top + late.height).toBeCloseTo(100);
+    expect(layoutEvents([event("blk", 300, 360, { kind: "block" })], 360, 1440)).toEqual([]);
+  });
+
+  test("las horas crecen por un bloqueo de fuera, no por uno que las cruza ni por una cita", () => {
+    expect(hoursWithBlocks(9, 18, [event("blk", 330, 390, { kind: "block" })])).toEqual({ startHour: 5, endHour: 18 });
+    expect(hoursWithBlocks(9, 18, [event("blk", 1140, 1210, { kind: "block" })])).toEqual({ startHour: 9, endHour: 21 });
+    expect(hoursWithBlocks(9, 18, [event("blk", 0, 1439, { kind: "block" }), event("a", 330, 390)])).toEqual({ startHour: 9, endHour: 18 });
   });
 
   test("una propuesta no reparte sitio con las citas ni cuenta como ocupación", () => {

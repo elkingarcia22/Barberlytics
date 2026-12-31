@@ -1,3 +1,5 @@
+import { useAuth } from "@/features/auth/useAuth";
+import { ReceptionPasswordCard } from "./operations/ReceptionPasswordCard";
 import { PayoutChangeCard } from "./operations/PayoutChangeCard";
 import * as React from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router";
@@ -28,7 +30,7 @@ import { memberAccess } from "./teamAccess";
 import { draftFromMember, patchForTab, serverFieldErrors, validateTab } from "./memberDraft";
 import { useLevelsQuery, useMemberQuery, useRemoveMember, useUpdateMember } from "./queries";
 import { MemberAvatar, MemberStatusBadge } from "./teamShared";
-import { MEMBER_TAB_KEYS, TEAM_ROLE_KEYS, attendsChair, memberName, type Level, type MemberDraft, type MemberTab, type TeamMember } from "./types";
+import { MEMBER_TAB_KEYS, TEAM_ROLE_KEYS, attendsChair, isBarberRole, memberName, type Level, type MemberDraft, type MemberTab, type TeamMember } from "./types";
 import { useBranchId, branchName } from "./teamUtils";
 import { ModuleShell } from "@/components/blocks";
 
@@ -49,6 +51,7 @@ const TAB_PARAM: Record<ProfileTab, string> = { profile: "perfil", services: "se
 
 export function MemberProfilePage() {
   const t = useAppT();
+  const { user, refresh } = useAuth();
   const navigate = useNavigate();
   const { id = "" } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -127,6 +130,8 @@ export function MemberProfilePage() {
                   { id: person.id, patch: patchForTab(tab, draft) },
                   {
                     onSuccess: (updated) => {
+                      // Su propia ficha: «Esta persona es barbero» le da (o le quita) un segundo perfil.
+                      if (updated.id === user?.memberId) void refresh();
                       toast.success(t("teamMember.saved"), { description: t("teamMember.savedHint", { tab: t(MEMBER_TAB_KEYS[tab]), name: memberName(updated) }) });
                       resolve({});
                     },
@@ -248,11 +253,6 @@ function MemberProfile({ member, levels, services, formatMoney, editing, onEditi
         </span>
       }
       description={subtitle}
-      actions={
-        <Button variant="ghost" size="sm" className="max-lg:hidden" onClick={() => navigate("/usuarios")}>
-          <ArrowLeft /> {t("teamMember.back")}
-        </Button>
-      }
       tabs={tabs.map((item) => ({ id: item, label: item === "performance" ? t("team.performance.tab") : t(MEMBER_TAB_KEYS[item]) }))}
       tab={tab}
       onTabChange={(id) => onTabChange(id as ProfileTab)}
@@ -265,7 +265,9 @@ function MemberProfile({ member, levels, services, formatMoney, editing, onEditi
         <>
           <MemberTabView tab={formTab} member={member} levels={levels} services={services} formatMoney={formatMoney} showPrivate={viewer.seesPrivate} />
           {/* Cambiar de comisión a renta (o a salario) con fecha, sin recrear a la persona: solo quien gestiona. */}
-          {(formTab === "compensation" || formTab === "payments") && (access.role === "owner" || access.role === "admin") && !viewer.isSelf && <PayoutChangeCard member={member} />}
+          {(formTab === "compensation" || formTab === "payments") && (access.role === "owner" || access.role === "admin") && !viewer.isSelf && isBarberRole(member.role) && <PayoutChangeCard member={member} />}
+          {/* El computador de recepción entra con contraseña, si quien administra lo permite. */}
+          {formTab === "profile" && (access.role === "owner" || access.role === "admin") && member.role === "recepcion" && <ReceptionPasswordCard member={member} />}
         </>
       )}
 

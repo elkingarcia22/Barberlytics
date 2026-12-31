@@ -190,6 +190,13 @@ export const pageHeaderEntry = defineEntry({
     { name: "...props", type: 'Omit<React.HTMLAttributes<HTMLDivElement>, "title">', description: "Atributos del contenedor." },
     { name: "extras", type: "React.ReactNode", description: "Lo que acompaña a las acciones en todas las pantallas (el agente de IA). Por defecto, lo que provea el layout; `null` lo quita." },
   ],
+  choose: {
+    when: ["Una pantalla empieza y necesita su título, sus acciones y sus migas."],
+    instead: [
+      { need: "Es una parte de la pantalla", use: "section-header" },
+      { need: "Es la cabecera fija de la aplicación", use: "app-header" },
+    ],
+  },
   guidelines: {
     do: ["Un solo PageHeader por pantalla, con una sola acción primaria.", "Usa los breadcrumbs cuando la página está a dos o más niveles de profundidad.", "Reserva `meta` para datos que cambian (contadores, fechas, estado).", "Escribe una descripción corta: en escritorio va en una sola línea y lo que no cabe solo se lee en el tooltip."],
     dont: ["No lo uses dentro de drawers o tarjetas: para secciones internas está SectionHeader.", "No pongas más de tres acciones; agrupa el resto en un menú."],

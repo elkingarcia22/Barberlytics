@@ -50,16 +50,15 @@ export function LinkedField({ model, ctx, linked = [], onSelectAppointment, onUn
   const total = linked.reduce((sum, item) => sum + appointmentTotal(ctx.catalog, item), 0);
   const names = linked.map((item) => servicesOf(ctx.catalog, item)[0]?.name ?? "—").join(" + ");
   return (
-    <>
-      <PanelField
-        eyebrow={t("calendar.link.linked")}
-        value={names}
-        detail={t("calendar.link.summary", { count: linked.length, total: ctx.formatMoney(total) })}
-        icon="link"
-        open={open}
-        onOpen={() => setOpen((current) => !current)}
-        testId="panel-field-linked"
-      />
+    <PanelField
+      eyebrow={t("calendar.link.linked")}
+      value={names}
+      detail={t("calendar.link.summary", { count: linked.length, total: ctx.formatMoney(total) })}
+      icon="link"
+      open={open}
+      onOpen={() => setOpen((current) => !current)}
+      testId="panel-field-linked"
+    >
       {open && (
         <InlineList
           title={t("calendar.link.title", { count: linked.length })}
@@ -75,7 +74,7 @@ export function LinkedField({ model, ctx, linked = [], onSelectAppointment, onUn
           <AppointmentLinkSection bare linked={linked} current={model.appointment} ctx={ctx} onSelect={onSelectAppointment} onUnlink={onUnlink} />
         </InlineList>
       )}
-    </>
+    </PanelField>
   );
 }
 

@@ -1,4 +1,5 @@
 import * as React from "react"
+import { useT } from "@/i18n"
 import { useCompactViewport } from "@/lib/viewport"
 import { ChartCard } from "./ChartCard"
 import type { EChartsOption, EChartsInstance } from "./types"
@@ -77,7 +78,7 @@ export function BarChart({
   title,
   description,
   data,
-  seriesName = "Value",
+  seriesName: seriesNameProp,
   height = 300,
   horizontal = false,
   stacked = false,
@@ -92,6 +93,8 @@ export function BarChart({
   className,
   onChartReady,
 }: BarChartProps) {
+  const t = useT()
+  const seriesName = seriesNameProp ?? t("chart.value")
   const isCompact = useCompactViewport()
   // En el teléfono, unas columnas con nombres largos se quedan sin la mitad de los nombres: se tumban y se leen todos.
   const isLying = horizontal || (isCompact && (data?.some((d) => d.label.length > LONG_LABEL) ?? false))

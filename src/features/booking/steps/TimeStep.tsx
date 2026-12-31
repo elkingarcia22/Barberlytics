@@ -27,8 +27,6 @@ import type { DraftItem } from "../bookingState";
 import { itemDuration } from "../useBookingTotals";
 import { busyRanges, overlapsBusy } from "../visit";
 
-/** Cuántos días hacia delante se puede reservar. */
-const BOOKING_WINDOW_DAYS = 42;
 const HOUR = 60;
 
 const clockOf = (date: Date): string => `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
@@ -110,7 +108,7 @@ export function TimeStep() {
           <Text size="sm" weight="medium" truncate>
             {barber ? t("booking.time.with", { name: barber.name }) : t("booking.time.withAny")}
           </Text>
-          <Text size="xs" tone="muted" truncate>
+          <Text size="ui" tone="muted" truncate>
             {services.join(" + ")} · {t("booking.review.minutes", { count: minutes })}
           </Text>
         </div>
@@ -129,7 +127,7 @@ export function TimeStep() {
       {skin === "agenda" ? (
         // La cara de la Agenda («Según el cliente»): la tira de días grande y las horas por franja.
         <div className="flex flex-col gap-4">
-          <DayStrip first={firstDay} count={BOOKING_WINDOW_DAYS} value={day} onChange={setDay} size={touch} />
+          <DayStrip first={firstDay} count={shop.windowDays} value={day} onChange={setDay} size={touch} />
           {isWaiting ? <TimeWindowsSkeleton isLarge={touch === "lg"} /> : windows.length > 0 ? <TimeWindows groups={windows} timeLabel={fmt.clock} withName={barber?.name.split(" ")[0]} selectedTime={selectedTime} onPick={(time) => pick(parseStart(`${dayKeyOf(day)}T${time}`))} /> : emptyDay}
         </div>
       ) : (
@@ -138,7 +136,7 @@ export function TimeStep() {
           onChange={pick}
           day={day}
           onDayChange={setDay}
-          daysCount={BOOKING_WINDOW_DAYS}
+          daysCount={shop.windowDays}
           startHour={Math.floor(clockMinutes(branch.opensAt) / HOUR)}
           endHour={Math.ceil(clockMinutes(branch.closesAt) / HOUR)}
           slotMinutes={shop.slotMinutes}
@@ -157,7 +155,7 @@ export function TimeStep() {
       )}
 
       {hidesBusy && !isWaiting && (
-        <Text size="xs" tone="muted" className="flex items-start gap-2">
+        <Text size="ui" tone="muted" className="flex items-start gap-2">
           <ThemaIcon name="info" size="sm" />
           {t("booking.visit.busyHidden")}
         </Text>

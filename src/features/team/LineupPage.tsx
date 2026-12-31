@@ -143,7 +143,7 @@ export function LineupPage() {
                     <MemberAvatar member={item.member} />
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className={cn("truncate text-sm font-semibold", item.enabled ? "text-text-primary" : "text-text-muted")}>{memberName(item.member)}</span>
-                      <span className="text-xs text-text-muted">{item.enabled ? t("teamLineup.takes") : t("teamLineup.skipped")}</span>
+                      <span className="text-ui text-text-muted">{item.enabled ? t("teamLineup.takes") : t("teamLineup.skipped")}</span>
                     </span>
                     <Switch aria-label={memberName(item.member)} checked={item.enabled} disabled={!canEdit} onCheckedChange={(enabled) => setList(list.map((entry) => (entry.member.id === item.member.id ? { ...entry, enabled } : entry)))} />
                   </>

@@ -14,7 +14,7 @@ export interface ColorPickerSwatch {
 
 export interface ColorPickerProps {
   value: string;
-  onChange: (hex: string) => void;
+  onValueChange: (hex: string) => void;
   label?: string;
   swatches?: readonly ColorPickerSwatch[];
   swatchesLabel?: string;
@@ -22,7 +22,7 @@ export interface ColorPickerProps {
 
 export const HEX_COLOR = /^#([0-9a-f]{6})$/i;
 
-export function ColorSwatches({ value, onChange, swatches = [], swatchesLabel = "Sugeridos" }: Omit<ColorPickerProps, "label">) {
+export function ColorSwatches({ value, onValueChange, swatches = [], swatchesLabel = "Sugeridos" }: Omit<ColorPickerProps, "label">) {
   if (swatches.length === 0) return null;
   return (
     <View className="gap-2">
@@ -37,7 +37,7 @@ export function ColorSwatches({ value, onChange, swatches = [], swatchesLabel = 
               key={color}
               onPress={() => {
                 haptic("selection");
-                onChange(color.toUpperCase());
+                onValueChange(color.toUpperCase());
               }}
               visualSize={{ height: 36 }}
               accessibilityRole="radio"

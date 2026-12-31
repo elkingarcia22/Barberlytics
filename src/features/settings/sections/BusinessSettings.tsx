@@ -57,11 +57,12 @@ export function BusinessSettings() {
   };
 
   return (
-    <SettingsDocument section="business" schema={businessSchema} validate={validate}>
-      {({ draft, set, errors }) => (
+    <SettingsDocument perBranch section="business" schema={businessSchema} validate={validate}>
+      {({ draft, set, errors, branchId }) => (
         <>
           <SettingsCard title={t("cfg.business.time")} description={t("cfg.business.timeHint")}>
             <div className="grid gap-4 sm:grid-cols-2">
+              {branchId === null && (
               <Field label={t("cfg.business.timezone")} required>
                 <Select value={draft.timezone} onValueChange={(value) => set("timezone", value)}>
                   <SelectTrigger data-testid="business-timezone">
@@ -76,6 +77,7 @@ export function BusinessSettings() {
                   </SelectContent>
                 </Select>
               </Field>
+              )}
               <Field label={t("cfg.business.weekStart")} required>
                 <ThemaTabs
                   className="mb-0"
@@ -100,6 +102,7 @@ export function BusinessSettings() {
                   onTabChange={(id) => set("timeFormat", id as Business["timeFormat"])}
                 />
               </Field>
+              {branchId === null && (
               <div className="grid grid-cols-2 gap-4">
                 <Field label={t("cfg.business.openTime")}>
                   <TimePicker value={draft.openTime} onChange={(value) => set("openTime", value)} data-testid="business-open" />
@@ -108,7 +111,10 @@ export function BusinessSettings() {
                   <TimePicker value={draft.closeTime} onChange={(value) => set("closeTime", value)} data-testid="business-close" />
                 </Field>
               </div>
+              )}
             </div>
+            {branchId === null && (
+              <>
             <Text variant="muted">{t("cfg.business.hoursDefault")}</Text>
             <Field label={t("cfg.business.holidays")} description={t("cfg.business.holidaysHint")}>
               <MultiSelect options={holidayOptions} value={draft.holidays} onValueChange={(value) => set("holidays", value)} placeholder={t("cfg.business.holidaysPlaceholder")} searchPlaceholder={t("cfg.search")} emptyMessage={t("cfg.noResults")} data-testid="business-holidays" />
@@ -133,6 +139,8 @@ export function BusinessSettings() {
                 );
               })}
             </ul>
+              </>
+            )}
           </SettingsCard>
 
           <SettingsCard title={t("cfg.business.links")} description={t("cfg.business.linksHint")}>

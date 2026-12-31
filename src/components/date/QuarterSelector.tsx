@@ -48,10 +48,11 @@ export function QuarterSelector({
   label,
   description,
   error,
-  placeholder = 'Select quarter',
+  placeholder: placeholderProp,
   className,
 }: QuarterSelectorProps) {
   const t = useT()
+  const placeholder = placeholderProp ?? t("date.selectQuarter");
   const [isOpen, setIsOpen] = React.useState(false)
   const [viewYear, setViewYear] = React.useState(value?.year || new Date().getFullYear())
 
@@ -75,12 +76,13 @@ export function QuarterSelector({
   }
 
   const hasError = !!error
+  const labelId = React.useId()
   const displayText = value ? formatQuarter(value.year, value.quarter) : ''
 
   return (
     <div className={cn('flex flex-col gap-1.5', className)}>
       {label && (
-        <label className={cn('text-sm font-medium text-foreground', disabled && 'opacity-50')}>
+        <label id={labelId} className={cn('text-sm font-medium text-foreground', disabled && 'opacity-50')}>
           {label}
         </label>
       )}
@@ -90,6 +92,8 @@ export function QuarterSelector({
           <Button
             variant="outline"
             role="combobox"
+            aria-label={label ? undefined : placeholder}
+            aria-labelledby={label ? labelId : undefined}
             aria-expanded={isOpen}
             disabled={disabled}
             className={cn(
@@ -150,7 +154,7 @@ export function QuarterSelector({
       </Popover>
 
       {description && !error && (
-        <p className="text-xs text-muted-foreground">{description}</p>
+        <p className="text-xs text-muted-foreground lg:line-clamp-1">{description}</p>
       )}
       {error && (
         <p className="text-xs text-destructive font-medium">{error}</p>

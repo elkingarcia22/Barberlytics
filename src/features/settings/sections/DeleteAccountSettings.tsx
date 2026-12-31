@@ -5,7 +5,9 @@ import { TriangleAlert } from "@/icons/glyphs/TriangleAlert";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { describeError, isApiError } from "@/lib/api";
-import { QueryBoundary } from "@/lib/query";
+import { QueryBoundary, toastError } from "@/lib/query";
+import { ConfirmDialog } from "@/components/overlays";
+import { useDeleteMyUser } from "@/features/team/rolePermissions";
 import { Field } from "@/components/forms";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -37,13 +39,13 @@ export function DeleteAccountSettings() {
   return role === "owner" ? <DeleteBusiness /> : <DeleteMyUser />;
 }
 
-/**
- * Quitar el propio acceso. Mientras el contrato no tenga `POST /me/delete`, la
- * baja la hace quien administra el equipo inactivando el perfil (como dice la
- * ayuda de producción); aquí se explica qué pasa y a quién pedírsela.
- */
+/** Quitar el propio acceso: se escribe el nombre para confirmar, la ficha queda inactiva y la sesión se cierra. */
 function DeleteMyUser() {
   const t = useAppT();
+  const { user, logout } = useAuth();
+  const remove = useDeleteMyUser();
+  const [isOpen, setIsOpen] = React.useState(false);
+  const name = user?.name ?? "";
   return (
     <SettingsCard title={t("cfg.deleteUser.title")} description={t("cfg.deleteUser.hint")}>
       <Alert data-testid="delete-user">
@@ -51,6 +53,21 @@ function DeleteMyUser() {
         <AlertTitle>{t("cfg.deleteUser.howTitle")}</AlertTitle>
         <AlertDescription>{t("cfg.deleteUser.how")}</AlertDescription>
       </Alert>
+      <div>
+        <Button type="button" variant="destructive" onClick={() => setIsOpen(true)} data-testid="delete-user-open">
+          {t("cfg.deleteUser.title")}
+        </Button>
+      </div>
+      <ConfirmDialog
+        open={isOpen}
+        onOpenChange={setIsOpen}
+        variant="destructive"
+        title={t("cfg.deleteUser.confirmTitle")}
+        description={t("cfg.deleteUser.confirmHint")}
+        confirmationText={name}
+        confirmLabel={t("cfg.deleteUser.title")}
+        onConfirm={() => remove.mutate(name, { onSuccess: () => void logout(), onError: (error) => toastError(error) })}
+      />
     </SettingsCard>
   );
 }

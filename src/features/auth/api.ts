@@ -12,11 +12,15 @@ import {
   type BackupEmail,
   type BackupEmailRequest,
   type BackupEmailVerify,
+  type EmailOtpRequest,
+  type EmailOtpVerify,
   type OtpRequest,
   type OtpVerify,
+  type PasswordLogin,
   type RecoveryRequest,
   type Session,
   type SignupRequest,
+  type SignupPlan,
   type SignupResult,
   type SupportTicketRequest,
   type SupportTicketResponse,
@@ -24,9 +28,21 @@ import {
 
 export const authApi = {
   /** Envía el código por SMS (o al correo de respaldo con `channel: "email"`); no abre sesión. */
-  requestCode: (body: OtpRequest) => api.post<void>("/auth/otp/request", body),
+  requestCode: (body: OtpRequest | EmailOtpRequest) => api.post<void>("/auth/otp/request", body),
   /** El código correcto abre la sesión. Va con el dispositivo: si es nuevo, el servidor avisa a la cuenta. */
-  verifyCode: (body: OtpVerify) => api.post<Session>("/auth/otp/verify", { ...body, device: deviceInfo() }, { schema: sessionSchema }),
+  verifyCode: (body: OtpVerify | EmailOtpVerify) => api.post<Session>("/auth/otp/verify", { ...body, device: deviceInfo() }, { schema: sessionSchema }),
+  /** Recepción con contraseña; falla igual tenga o no una. */
+  loginWithPassword: (body: PasswordLogin) => api.post<Session>("/auth/password/verify", { ...body, device: deviceInfo() }, { schema: sessionSchema }),
+  /** Desde el enlace del correo: manda el código al celular nuevo. */
+  changeNumber: (token: string, phone: string) => api.post<void>(`/auth/change-number/${encodeURIComponent(token)}`, { phone }),
+  /** A cuál de sus empresas entra. */
+  chooseCompany: (companyId: string) => api.post<void>("/me/company", { companyId }),
+  /** Trabajar con otro de los perfiles propios. */
+  switchProfile: (role: NonNullable<AuthUser["teamRole"]>) => api.post<AuthUser>("/me/profile", { role }, { schema: authUserSchema }),
+  /** El idioma viaja con la cuenta. */
+  saveLanguage: (language: string) => api.put<void>("/me/language", { language }),
+  /** Ya no ofrecer traer los clientes al entrar. */
+  closeImportOffer: () => api.delete<void>("/me/import-offer"),
   /** «No fui yo»: cierra todas las sesiones de la cuenta menos esta. */
   revokeOtherSessions: () => api.post<{ closed: number }>("/auth/sessions/revoke-others"),
   /** `credential` es lo que entregó el SDK del proveedor en el navegador (ver `providers.ts`). */
@@ -49,8 +65,9 @@ export const authApi = {
   },
   /** Con la versión de cada documento que se aceptó: términos, privacidad y acuerdo de encargo. */
   /** Crea la cuenta y la barbería con el paquete del país, y entra: devuelve la sesión y lo que quedó listo. */
-  signup: (body: SignupRequest) =>
-    api.post<SignupResult>("/auth/signup", { ...body, termsVersion: legalVersion("terms"), privacyVersion: legalVersion("privacy"), dpaVersion: legalVersion("dpa"), device: deviceInfo() }, { schema: signupResultSchema }),
+  /** Con `plan`, la cuenta nace en prueba de ese plan o a la espera de su pago. */
+  signup: (body: SignupRequest, plan?: SignupPlan) =>
+    api.post<SignupResult>("/auth/signup", { ...body, ...(plan ? { plan } : {}), termsVersion: legalVersion("terms"), privacyVersion: legalVersion("privacy"), dpaVersion: legalVersion("dpa"), device: deviceInfo() }, { schema: signupResultSchema }),
   /** Manda el código al celular del registro, para verificarlo antes de crear la cuenta. */
   signupCode: (phone: string) => api.post<void>("/auth/signup/code", { phone }),
   /** Bloqueado: manda un código al correo de respaldo de la cuenta de ese número (204 siempre). */

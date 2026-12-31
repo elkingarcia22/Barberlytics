@@ -7,6 +7,10 @@ import { PopoverDescription, PopoverHeader, PopoverTitle } from "@/components/ui
 import { useVoidPayment } from "../queries";
 import type { AppointmentModel } from "./useAppointmentModel";
 import { toastError } from "@/lib/query";
+import { pendingPrepaid } from "../checkoutMath";
+import { prepaidHint } from "./prepaidHint";
+import type { ModelContext } from "../calendarModel";
+import type { PrepaidDecision } from "../types";
 
 /**
  * Confirmar que se cancela la cita o que no asistió, en un popover junto al
@@ -45,13 +49,55 @@ export function ConfirmContent({ title, hint, confirmLabel, onConfirm, onClose, 
   );
 }
 
-export function StatusConfirmContent({ model, action, onClose }: { model: AppointmentModel; action: ClosingAction; onClose: () => void }) {
+/** Devolver o no lo pagado por adelantado: dos salidas claras y «Volver», que no hace nada. */
+export function PrepaidChoice({ title, hint, refundLabel, keepLabel, onChoose, onClose }: { title: string; hint: string; refundLabel: string; keepLabel: string; onChoose: (decision: PrepaidDecision) => void; onClose: () => void }) {
+  const t = useAppT();
+  const choose = (decision: PrepaidDecision) => {
+    onChoose(decision);
+    onClose();
+  };
+  return (
+    <div className="flex flex-col gap-3" data-testid="panel-prepaid-choice">
+      <PopoverHeader>
+        <PopoverTitle>{title}</PopoverTitle>
+        <PopoverDescription>{hint}</PopoverDescription>
+      </PopoverHeader>
+      <div className="flex flex-col gap-2">
+        <Button variant="destructive" size="sm" onClick={() => choose("refund")} data-testid="panel-prepaid-refund">
+          {refundLabel}
+        </Button>
+        <Button variant="outline" size="sm" onClick={() => choose("keep")} data-testid="panel-prepaid-keep">
+          {keepLabel}
+        </Button>
+        <Button variant="ghost" size="sm" onClick={onClose}>
+          {t("calendar.cancel.keep")}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+export function StatusConfirmContent({ model, ctx, action, onClose }: { model: AppointmentModel; ctx: ModelContext; action: ClosingAction; onClose: () => void }) {
   const t = useAppT();
   const cancel = action === "cancel";
+  const prepaid = cancel ? pendingPrepaid(model.appointment) : 0;
+  // Con dinero de por medio, cancelar pregunta qué pasa con él. El barbero cancela y la caja lo decide después.
+  if (prepaid > 0 && (ctx.access?.canDecidePrepaid ?? true)) {
+    return (
+      <PrepaidChoice
+        title={t("calendar.cancel.title", { name: model.attendee })}
+        hint={prepaidHint(model.appointment, ctx)}
+        refundLabel={t("calendar.prepaid.cancelRefund")}
+        keepLabel={t("calendar.prepaid.cancelKeep")}
+        onChoose={(decision) => model.run("cancel", decision)}
+        onClose={onClose}
+      />
+    );
+  }
   return (
     <ConfirmContent
-      title={t(cancel ? "calendar.cancel.title" : "calendar.noShow.title", { name: model.clientName })}
-      hint={t(cancel ? "calendar.cancel.hint" : "calendar.noShow.hint")}
+      title={t(cancel ? "calendar.cancel.title" : "calendar.noShow.title", { name: model.attendee })}
+      hint={prepaid > 0 ? t("calendar.prepaid.hintBarber", { amount: ctx.formatMoney(prepaid) }) : t(cancel ? "calendar.cancel.hint" : "calendar.noShow.hint")}
       confirmLabel={t(cancel ? "calendar.cancel.confirm" : "calendar.noShow.confirm")}
       onConfirm={() => model.run(action)}
       onClose={onClose}

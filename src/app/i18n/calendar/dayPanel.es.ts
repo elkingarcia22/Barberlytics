@@ -37,5 +37,11 @@ export const calendarDayPanelEs = {
   "calendar.dayPanel.client.visits": "{count} visita",
   "calendar.dayPanel.client.visits_plural": "{count} visitas",
   "calendar.dayPanel.client.allergy": "Alergia",
+  "calendar.dayPanel.client.type": "Tipo de cliente",
+  "calendar.dayPanel.client.allTypes": "Todos los tipos",
+  "calendar.dayPanel.client.order": "Orden",
+  "calendar.dayPanel.client.byArrival": "Por hora de llegada",
+  "calendar.dayPanel.client.az": "Nombre, A a Z",
+  "calendar.dayPanel.client.za": "Nombre, Z a A",
   "calendar.dayPanel.absenceRange": "Del {from} al {to}",
 } as const;

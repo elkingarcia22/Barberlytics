@@ -3,7 +3,7 @@ import * as React from "react";
 import { durationLabel, findBarber, isWorkingOn, priceFor, servicesMinutes, servicesOf, servicesPrice, toLocalIso, type ModelContext } from "@/features/calendar/calendarModel";
 import { appointmentInputSchema, type Appointment, type AppointmentPatch } from "@/features/calendar/types";
 import { describeError, isApiError } from "@/lib/api/errors";
-import { useCreateAppointment, useUpdateAppointment } from "~/data/calendar";
+import { useAgendaResources, useCreateAppointment, useUpdateAppointment } from "~/data/calendar";
 import { t } from "~/i18n";
 import { Avatar } from "~/vaho/data-display";
 import { useOfflineBlock } from "~/vaho/device/network";
@@ -17,20 +17,24 @@ import { Button } from "~/vaho/primitives";
 import { Switch } from "~/vaho/selection";
 
 import { agendaNotice } from "./agendaNotice";
+import { NO_RESOURCES } from "./agendaPicks";
 import { openAppointment, type NewAppointmentStart } from "./agendaRoutes";
 import { beforePeriod, clock, dayText } from "./agendaText";
 import { useAgendaDay } from "./useAgendaDay";
-import { checkWhen, startOf, WhenPicker, type When } from "./WhenPicker";
+import { checkWhen, startOf, WhenPicker, type Visit, type When } from "./WhenPicker";
 
 const CONFLICT = 409;
 /** Lo que dura una cita mientras no se elige el servicio. */
 const DEFAULT_MINUTES = 30;
 
+/** Con qué arranca una cita nueva: el hueco que se tocó. */
+type AppointmentStart = NewAppointmentStart & { date: string };
+
 interface FormProps {
   ctx: ModelContext;
   /** La cita que se cambia; sin ella, se crea. */
   appointment?: Appointment;
-  start: NewAppointmentStart & { date: string };
+  start: AppointmentStart;
 }
 
 const sameList = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((item, index) => item === b[index]);
@@ -39,6 +43,7 @@ const sameList = (a: readonly string[], b: readonly string[]) => a.length === b.
 function AppointmentForm({ ctx: baseCtx, appointment, start }: FormProps) {
   const create = useCreateAppointment();
   const update = useUpdateAppointment();
+  const { data: resources = NO_RESOURCES } = useAgendaResources();
   const offline = useOfflineBlock(appointment ? "Cambiar una cita" : "Crear una cita");
   const own = baseCtx.access?.ownBarberId ?? null;
   const preferredOf = (id: string) => baseCtx.catalog.clients.find((client) => client.id === id)?.preferredBarberId ?? null;
@@ -68,7 +73,8 @@ function AppointmentForm({ ctx: baseCtx, appointment, start }: FormProps) {
   const durationMin = appointment && isSameServices ? appointment.durationMin : servicesMinutes(services) || DEFAULT_MINUTES;
   const isSamePlace = Boolean(appointment) && when.date === initial.when.date && when.time === initial.when.time && barberId === initial.barberId;
   const isLocked = Boolean(appointment && can.locksAfterCheckIn && appointment.status !== "scheduled");
-  const check = checkWhen(agenda, when, barberId, durationMin, appointment?.id);
+  const visit: Visit = { barberId, serviceIds, durationMin, excludeId: appointment?.id, resources };
+  const check = checkWhen(agenda, when, visit);
   // Si no se mueve ni se alarga, su sitio ya es suyo: cambiar la nota no pide otra hora.
   const fits = (isSamePlace && isSameServices) || Boolean(check && (check.isFree || can.canForce || (isSamePlace && !check.reason)));
   const missing = !clientId ? "client" : serviceIds.length === 0 ? "services" : !barberId ? "barber" : !when.time || !fits ? "start" : null;
@@ -93,11 +99,11 @@ function AppointmentForm({ ctx: baseCtx, appointment, start }: FormProps) {
       };
       return update.mutateAsync({ id: appointment.id, patch });
     }
-    const input = appointmentInputSchema.parse({ clientId, barberId, serviceIds: [...serviceIds], start: toLocalIso(startAt), walkIn, repeat: "none", requestedBarberId: walkIn ? null : barberId, notes: notes.trim() || null, force });
+    const input = appointmentInputSchema.parse({ clientId, barberId, serviceIds: [...serviceIds], start: toLocalIso(startAt), walkIn, repeat: "none", requestedBarberId: walkIn ? null : barberId, notes: notes.trim() || null, force, waitlistId: clientId === start.clientId ? start.waitlistId : undefined });
     return create.mutateAsync(input);
   };
 
-  /** El servidor puede saber de un choque que aquí no se ve (un sillón ocupado). A quien puede forzar, se le pregunta. */
+  /** El servidor puede saber de un choque que aquí no se ve (otra recepción acaba de ocupar el sillón). A quien puede forzar, se le pregunta. */
   const sendAsking = async (): Promise<Appointment | null> => {
     try {
       return await send(isForced);
@@ -154,7 +160,7 @@ function AppointmentForm({ ctx: baseCtx, appointment, start }: FormProps) {
               .sort((a, b) => b.visits - a.visits || a.name.localeCompare(b.name))
               .map((item) => ({ value: item.id, label: item.name, detail: can.canContact && item.phone ? item.phone : undefined, leading: <Avatar name={item.name} src={item.avatarUrl} size="sm" /> })),
             value: clientId || null,
-            onChange: (value) => pickClient(String(value)),
+            onValueChange: (value) => pickClient(String(value)),
           }}
         />
       )}
@@ -175,7 +181,7 @@ function AppointmentForm({ ctx: baseCtx, appointment, start }: FormProps) {
           searchPlaceholder: t("calendar.create.searchServices"),
           options: catalog.services.map((service) => ({ value: service.id, label: service.name, section: service.category || undefined, detail: `${durationLabel(service.durationMin)} · ${formatMoney(priceFor(catalog, barberId, service))}` })),
           value: serviceIds,
-          onChange: (value) => setServiceIds(Array.isArray(value) ? value : [value]),
+          onValueChange: (value) => setServiceIds(Array.isArray(value) ? value : [value]),
           summary: (ids) => {
             const chosen = servicesOf(catalog, { serviceIds: [...ids], barberId });
             return chosen.length ? { label: t("calendar.createV.totalLine", { count: chosen.length, duration: durationLabel(servicesMinutes(chosen)) }), value: formatMoney(servicesPrice(chosen)) } : null;
@@ -205,10 +211,10 @@ function AppointmentForm({ ctx: baseCtx, appointment, start }: FormProps) {
             leading: <Avatar name={item.name} src={item.avatarUrl} size="sm" />,
           })),
           value: barberId || null,
-          onChange: (value) => setBarberId(String(value)),
+          onValueChange: (value) => setBarberId(String(value)),
         }}
       />
-      {isLocked ? null : <WhenPicker value={when} onChange={setWhen} agenda={agenda} barberId={barberId} durationMin={durationMin} excludeId={appointment?.id} />}
+      {isLocked ? null : <WhenPicker value={when} onChange={setWhen} agenda={agenda} visit={visit} />}
       {when.time && check?.reason && !(isSamePlace && isSameServices) ? (
         <Alert tone="warning" title={check.reason}>
           {can.canForce ? "Puedes agendar igual." : "Elige otra hora de la lista."}
@@ -230,7 +236,7 @@ export function EditAppointmentSheet({ appointment, ctx }: { appointment: Appoin
 }
 
 /** Crear una cita con lo que ya se sabe de ella. */
-export function CreateAppointmentSheet({ start }: { start: NewAppointmentStart & { date: string } }) {
+export function CreateAppointmentSheet({ start }: Pick<FormProps, "start">) {
   const { ctx, error, refetch } = useAgendaDay(start.date);
   if (ctx) return <AppointmentForm ctx={ctx} start={start} />;
   if (!error) return <InfoCardSkeleton rows={4} />;

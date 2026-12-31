@@ -80,6 +80,14 @@ export const haloEntry = defineEntry({
     { name: "strength", type: "number", default: "0.18", description: "Opacidad del primario en el centro." },
     { name: "className", type: "string", description: "Alto o recorte distintos (`h-[44rem]`, `inset-x-0 top-0`)." },
   ],
+  choose: {
+    when: ["Un titular o una esquina de la portada necesita luz de la marca."],
+    instead: [
+      { need: "Se oscurecen los bordes", use: "vignette" },
+      { need: "Falta textura", use: "grain" },
+      { need: "La luz tiene que moverse como humo", use: "vapor" },
+    ],
+  },
   guidelines: {
     do: ["Uno detrás de cada titular grande; dos como atmósfera de página.", "Mantén la fuerza por debajo de 0.25: el halo se nota por contraste, no por color."],
     dont: ["No lo uses dentro de cards: la atmósfera del tema ya cae sobre la página.", "No lo animes; la luz quieta es lo que hace que el cabello y la rueda se lean como movimiento."],

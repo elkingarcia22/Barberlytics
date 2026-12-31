@@ -66,7 +66,7 @@ export function BiometricGate({ lockAfter = 15, sharedDevice = false, startOpen 
     const subscription = AppState.addEventListener("change", (next) => {
       // El propio Face ID deja la app «inactiva»: solo cuenta irse al fondo.
       if (next === "background") {
-        leftAt.current ??= Date.now();
+        if (leftAt.current === null) leftAt.current = Date.now();
         // Se averigua al salir: al volver hay que tapar la pantalla en el acto, sin esperar al almacén.
         isBiometricOn().then((on) => (isOn.current = on), () => (isOn.current = true));
       }

@@ -1,5 +1,6 @@
 import type { GlyphIcon } from "@/icons/glyphs";
 import { Bell } from "@/icons/glyphs/Bell";
+import { MessageSquareText } from "@/icons/glyphs/MessageSquareText";
 import { Building2 } from "@/icons/glyphs/Building2";
 import { CalendarCheck } from "@/icons/glyphs/CalendarCheck";
 import { CalendarClock } from "@/icons/glyphs/CalendarClock";
@@ -52,6 +53,7 @@ export const SETTINGS_ICONS: Record<string, GlyphIcon> = {
   precios: Tag,
   pagos: Plug,
   "centro-notificaciones": Bell,
+  mensajes: MessageSquareText,
   preferencias: SlidersHorizontal,
   "inicio-sesion": KeyRound,
   permisos: ShieldCheck,

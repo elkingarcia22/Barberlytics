@@ -343,7 +343,7 @@ export const CHARTS_PARTS = defineScenes({
         parts: [
           { mark: "La cabecera: título, descripción y acciones.", at: ["Citas de diciembre", "Por cómo terminaron", "Más acciones"] },
           { mark: "El anillo, con el total en el centro o lo que pases en center. Al tocar una porción, dice la suya.", at: "css:[data-testid=donut]" },
-          { mark: "La leyenda: nombre, valor y %. Cada fila destaca su porción; con onSliceClick, el segundo toque abre su detalle.", at: "css:[role=list]" },
+          { mark: "La leyenda: nombre, valor y %. Cada fila destaca su porción; con onItemPress, el segundo toque abre su detalle.", at: "css:[role=list]" },
         ],
         render: () => <CompositionDonut title="Citas de diciembre" description="Por cómo terminaron" center={{ value: "467", label: "citas" }} slices={CITAS_DE_DICIEMBRE} showShare actions={<ActionsMenu />} />,
       },

@@ -169,6 +169,8 @@ describe("entrar con celular y código", () => {
     renderWithProviders(<App />, { route: "/privado" });
     const user = userEvent.setup();
     await user.click(await screen.findByTestId("login-microsoft"));
+    // Trabaja en dos barberías: también por aquí elige a cuál entra.
+    await user.click(await screen.findByTestId("login-company-enter"));
     expect(await screen.findByText(/hola julián ospina/i)).toBeInTheDocument();
   });
 

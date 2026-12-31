@@ -47,7 +47,7 @@ function SheetOverlay({
         // del panel, que es lo que la persona sigue con la vista.
         // Mientras se va ya no recibe toques: tarda más que el panel y se comía el siguiente.
         // Con `!` porque Radix le pone `pointer-events: auto` en línea.
-        "fixed inset-0 z-50 bg-black/10 supports-[backdrop-filter]:backdrop-blur-[2px] data-[state=open]:animate-overlay-in data-[state=closed]:animate-overlay-out data-[state=closed]:!pointer-events-none",
+        "fixed inset-0 z-dialog bg-black/10 supports-[backdrop-filter]:backdrop-blur-[2px] data-[state=open]:animate-overlay-in data-[state=closed]:animate-overlay-out data-[state=closed]:!pointer-events-none",
         className
       )}
       {...props}
@@ -78,10 +78,10 @@ const sidePositionClasses = {
  * cerrar se siente rápido.
  */
 const sideMotionClasses = {
-  right: "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right data-[state=open]:duration-500 data-[state=closed]:duration-300 transition ease-in-out",
-  left: "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left data-[state=open]:duration-500 data-[state=closed]:duration-300 transition ease-in-out",
-  top: "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top data-[state=open]:duration-500 data-[state=closed]:duration-300 transition ease-in-out",
-  bottom: "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom data-[state=open]:duration-500 data-[state=closed]:duration-300 transition ease-in-out",
+  right: "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right data-[state=open]:duration-slow data-[state=closed]:duration-normal transition ease-in-out",
+  left: "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left data-[state=open]:duration-slow data-[state=closed]:duration-normal transition ease-in-out",
+  top: "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top data-[state=open]:duration-slow data-[state=closed]:duration-normal transition ease-in-out",
+  bottom: "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom data-[state=open]:duration-slow data-[state=closed]:duration-normal transition ease-in-out",
 } as const
 
 let bodyScrollLocks = 0
@@ -134,7 +134,8 @@ function SheetContent({
   /** Qué es en pantalla chica: un paso (hoja), una pantalla entera (`page`) o la hoja de acciones (`menu`). */
   compactKind?: CompactSheetKind
 }) {
-  // Por debajo de 1024 px todo cajón sube desde abajo, pegado al borde, como en la app.
+  // Por debajo de 1024 px todo cajón sube desde abajo, pegado al borde, como en la app. Una pantalla (`page`) entra de
+  // lado: lo pone `compact-sheets.css`.
   const compact = useCompactViewport()
   const isPage = compact && compactKind === "page"
   if (compact && side !== "top") side = "bottom"
@@ -154,13 +155,13 @@ function SheetContent({
            flotaría sobre una pantalla que sigue viva y clicable detrás: la
            modalidad se apaga para dejar hablar a un panel concreto de al
            lado, no para devolverle la página entera a quien está a mitad de
-           una edición. Va por debajo del panel (z-40 contra el z-50 del
+           una edición. Va por debajo del panel (z-overlay contra el z-dialog del
            contenido) y `overlayClassName` es lo que le abre el hueco. */
         <div
           data-slot="sheet-overlay"
           aria-hidden
           className={cn(
-            "fixed inset-y-0 left-0 right-0 z-40 bg-black/10 supports-[backdrop-filter]:backdrop-blur-[2px] animate-overlay-in",
+            "fixed inset-y-0 left-0 right-0 z-overlay bg-black/10 supports-[backdrop-filter]:backdrop-blur-[2px] animate-overlay-in",
             overlayClassName
           )}
           style={overlayStyle}
@@ -172,7 +173,7 @@ function SheetContent({
         data-compact-sheet={isCompactSheet ? compactKind : undefined}
         onOpenAutoFocus={onOpenAutoFocus ?? (isCompactSheet ? focusSheetNotField : undefined)}
         className={cn(
-          "fixed z-50 flex flex-col gap-4 overflow-hidden bg-popover bg-clip-padding text-sm text-popover-foreground shadow-drawer will-change-transform",
+          "fixed z-dialog flex flex-col gap-4 overflow-hidden bg-popover bg-clip-padding text-sm text-popover-foreground shadow-drawer will-change-transform",
           sidePositionClasses[side],
           sideMotionClasses[side],
           className
@@ -193,7 +194,7 @@ function SheetContent({
             {/* Cerrar es un botón secundario, igual en todos los drawers: se ve sin competir con las acciones del pie. */}
             <Button
               variant={isCompactSheet && goesBack ? "ghost" : "secondary"}
-              className={cn("absolute top-3 right-3", isCompactSheet && (goesBack ? "left-2 right-auto top-4 z-10" : "right-4 top-5 z-10"))}
+              className={cn("absolute top-3 right-3", isCompactSheet && (goesBack ? "left-2 right-auto top-4 z-raised" : "right-4 top-5 z-raised"))}
               size="icon-sm"
             >
               {isCompactSheet && goesBack ? <ChevronLeft /> : <XIcon />}

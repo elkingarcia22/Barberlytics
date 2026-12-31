@@ -46,27 +46,26 @@ export function ClientField({ model, ctx, onOpenPage, onPatch }: ClientFieldProp
   const [mode, setMode] = React.useState<Mode | null>(null);
   const { known } = model;
   // Mientras no ha llegado, siempre; ya en la barbería, todos menos el barbero de comisión (hasta cobrar).
-  const canChange = Boolean(onPatch) && (model.appointment.status === "scheduled" || (model.unpaid && !(ctx.access?.locksAfterCheckIn ?? false)));
+  const canChange = Boolean(onPatch) && model.canEdit && (model.appointment.status === "scheduled" || (model.unpaid && !(ctx.access?.locksAfterCheckIn ?? false)));
   const close = () => setMode(null);
   // Sin ficha (sin cita previa), abrirla es elegir a quién se le pone.
   const openMode: Mode | null = known ? "about" : canChange ? "change" : null;
 
   return (
-    <>
-      <PanelField
-        eyebrow={t("calendar.panel.fields.client")}
-        value={model.clientName}
-        // La membresía ya va en las etiquetas de arriba: aquí, el tipo y cómo ubicarlo.
-        detail={known ? [t(CLIENT_TYPE_KEYS[known.type]), model.phone ? known.phone : null].filter(Boolean).join(" · ") : t("calendar.panel.client.walkInHint")}
-        leading={<ClientAvatar client={model.client} name={model.clientName} />}
-        round
-        open={mode !== null}
-        onOpen={openMode ? () => setMode((current) => (current ? null : openMode)) : undefined}
-        testId="panel-field-client"
-      />
+    <PanelField
+      eyebrow={t("calendar.panel.fields.client")}
+      value={model.clientName}
+      // La membresía ya va en las etiquetas de arriba: aquí, el tipo y cómo ubicarlo.
+      detail={known ? [t(CLIENT_TYPE_KEYS[known.type]), model.phone ? known.phone : null].filter(Boolean).join(" · ") : t("calendar.panel.client.walkInHint")}
+      leading={<ClientAvatar client={model.client} name={model.clientName} />}
+      round
+      open={mode !== null}
+      onOpen={openMode ? () => setMode((current) => (current ? null : openMode)) : undefined}
+      testId="panel-field-client"
+    >
       {mode === "about" && known && <ClientAbout model={model} ctx={ctx} onOpenPage={onOpenPage} onChange={canChange ? () => setMode("change") : undefined} onClose={close} />}
       {mode === "change" && onPatch && <ClientList model={model} ctx={ctx} onPatch={onPatch} onClose={close} />}
-    </>
+    </PanelField>
   );
 }
 
@@ -101,7 +100,7 @@ function ClientAbout({ model, ctx, onOpenPage, onChange, onClose }: { model: App
                 <Text size="sm" tone="secondary" tabular>
                   {known.phone}
                 </Text>
-                <Text size="xs" tone="muted" truncate>
+                <Text size="ui" tone="muted" truncate>
                   {model.email || t("calendar.panel.write.noEmail")}
                 </Text>
               </span>
@@ -125,7 +124,7 @@ function ClientList({ model, ctx, onPatch, onClose }: { model: AppointmentModel;
   return (
     <PickerList
       title={t("calendar.panel.client.changeTitle")}
-      description={t("calendar.panel.client.changeHint")}
+      note={t("calendar.panel.client.changeHint")}
       onClose={onClose}
       options={[]}
       value={model.appointment.clientId}

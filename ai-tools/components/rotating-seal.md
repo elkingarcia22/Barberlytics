@@ -17,6 +17,15 @@ import { RotatingSeal } from "@/components/atmosphere"
 | `size` | `number` | `128` | Lado del sello en px; el texto y el centro escalan con él. |
 | `className` | `string` |  | Márgenes y posición. |
 
+## Cuándo usarlo
+
+- Una portada o una invitación necesita un sello de marca.
+
+Es otra pieza si:
+
+- Es la foto de una persona → `avatar`
+- Es solo el logo → `barberlytics-logo`
+
 ## Guías
 
 - Sí: Uno por página, en la portada o en la invitación.

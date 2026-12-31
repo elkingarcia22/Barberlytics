@@ -4,7 +4,7 @@ import type { IconName } from "@/icons/iconTypes";
 import { toast } from "~/vaho/feedback";
 import { confirm } from "~/vaho/overlays";
 
-/** En qué bloque de la hoja del «⋯» va: lo que cambia la vista, lo que se hace o los ajustes. */
+/** En qué bloque de la hoja de «Más acciones» va: lo que cambia la vista, lo que se hace o los ajustes. */
 export type ActionGroupId = RailActionGroupId;
 
 /**
@@ -17,7 +17,7 @@ export interface RailAction extends RailTierAction {
   tone?: "default" | "danger";
   /** La principal crea algo («Nueva cita»). */
   create?: boolean;
-  /** Su bloque en la hoja del «⋯». Por defecto, «Acciones», o «Ver» si es un filtro. */
+  /** Su bloque en la hoja de «Más acciones». Por defecto, «Acciones», o «Ver» si es un filtro. */
   group?: ActionGroupId;
   /** En la hoja, a la derecha: cómo está ahora («Semana», «2 puestos»). */
   value?: string;

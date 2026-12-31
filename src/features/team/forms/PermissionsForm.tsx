@@ -12,16 +12,18 @@ import type { Permissions, TeamRole } from "../types";
 
 /**
  * La pestaña Permisos: la matriz de esa persona. Nace copiada del rol y se
- * personaliza aquí; «Restablecer» vuelve a los valores de fábrica del rol.
+ * personaliza aquí; «Restablecer» vuelve a los del rol.
  */
 
 export interface PermissionsFormProps {
   role: TeamRole;
   value: Permissions;
   onChange?: (value: Permissions) => void;
+  /** A qué vuelve «Restablecer»: los de su rol en esta barbería. Sin él, los de fábrica. */
+  defaults?: Permissions;
 }
 
-export function PermissionsForm({ role, value, onChange }: PermissionsFormProps) {
+export function PermissionsForm({ role, value, onChange, defaults = ROLE_DEFAULT_PERMISSIONS[role] }: PermissionsFormProps) {
   const t = useAppT();
   const compact = useCompactViewport();
   const summary = permissionSummary(value);
@@ -41,7 +43,7 @@ export function PermissionsForm({ role, value, onChange }: PermissionsFormProps)
         <span className="flex items-center gap-2">
           <Badge variant="neutral">{t("teamMember.permissions.summary", { granted: summary.granted, total: summary.total })}</Badge>
           {onChange && (
-            <Button type="button" variant="outline" size="sm" onClick={() => onChange(ROLE_DEFAULT_PERMISSIONS[role])}>
+            <Button type="button" variant="outline" size="sm" onClick={() => onChange(defaults)}>
               <RotateCcw /> {t("teamMember.permissions.reset")}
             </Button>
           )}

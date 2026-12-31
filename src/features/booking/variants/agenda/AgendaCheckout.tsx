@@ -44,7 +44,7 @@ function WhoBooks() {
         <Text size="sm" weight="semibold" truncate>
           {state.customer.name}
         </Text>
-        <Text size="xs" tone="muted" tabular>
+        <Text size="ui" tone="muted" tabular>
           {formatPhone(state.customer.phone)}
         </Text>
       </div>
@@ -131,7 +131,7 @@ export function CheckoutFooter({ payment }: { payment: PaymentController | null 
           {t("booking.agenda.checkout.payLocked")}
         </Button>
       )}
-      <Text size="xs" tone="muted" className="text-center">
+      <Text size="ui" tone="muted" className="text-center">
         {t("booking.payment.policyAccept")}
       </Text>
     </div>

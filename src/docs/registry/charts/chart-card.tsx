@@ -28,7 +28,7 @@ const ERROR_MESSAGE = "El informe tardó demasiado en responder.";
 function PeriodSelect() {
   return (
     <Select defaultValue="q3">
-      <SelectTrigger size="sm" className="w-[160px]">
+      <SelectTrigger size="sm" aria-label="Periodo" className="w-[160px]">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -41,7 +41,7 @@ function PeriodSelect() {
 }
 
 const PERIOD_SELECT_CODE = `<Select defaultValue="q3">
-      <SelectTrigger size="sm" className="w-[160px]"><SelectValue /></SelectTrigger>
+      <SelectTrigger size="sm" aria-label="Periodo" className="w-[160px]"><SelectValue /></SelectTrigger>
       <SelectContent>
         <SelectItem value="q2">Q2 2026</SelectItem>
         <SelectItem value="q3">Q3 2026</SelectItem>
@@ -221,6 +221,13 @@ export const chartCardEntry = defineEntry({
     { name: "onChartReady", type: "(instance: EChartsInstance) => void", description: "Se reenvía hasta el EChart." },
     { name: "loadingShape", type: '"bar" | "line" | "donut"', default: '"bar"', description: "Silueta del skeleton mientras carga. Que coincida con la gráfica." },
   ],
+  choose: {
+    when: ["Un gráfico propio necesita título, filtros y sus estados."],
+    instead: [
+      { need: "Hay un gráfico ya hecho para eso", use: "bar-chart" },
+      { need: "El marco lo pone la pantalla", use: "chart-shell" },
+    ],
+  },
   guidelines: {
     do: [
       "Escribe títulos que digan qué se mide y en qué unidad: «Ingresos por barbero en pesos».",

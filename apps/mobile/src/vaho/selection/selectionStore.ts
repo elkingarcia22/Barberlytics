@@ -14,7 +14,7 @@ export interface SelectionRequest {
   mode: "single" | "multiple";
   options: readonly SelectOption[];
   value: string | readonly string[] | null;
-  onChange: (value: string | string[]) => void;
+  onValueChange: (value: string | string[]) => void;
   searchPlaceholder?: string;
   emptyMessage?: string;
   /** `true` fuerza el buscador aunque haya pocas (searchable-select); `false` lo quita (las horas). */

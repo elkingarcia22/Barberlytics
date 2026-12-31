@@ -1,4 +1,5 @@
 import * as React from "react"
+import { useCarouselState } from "@/components/ui/useCarouselState"
 import {
   Carousel,
   CarouselContent,
@@ -32,19 +33,8 @@ export function ThemaCarousel({
 }: ThemaCarouselProps) {
   const t = useT()
   const [api, setApi] = React.useState<CarouselApi>()
-  const [current, setCurrent] = React.useState(0)
-  const [count, setCount] = React.useState(0)
-
-  React.useEffect(() => {
-    if (!api) return
-
-    setCount(api.scrollSnapList().length)
-    setCurrent(api.selectedScrollSnap())
-
-    api.on("select", () => {
-      setCurrent(api.selectedScrollSnap())
-    })
-  }, [api])
+  const current = useCarouselState(api, (carousel) => carousel.selectedScrollSnap(), 0)
+  const count = useCarouselState(api, (carousel) => carousel.scrollSnapList().length, 0)
 
   const scrollTo = React.useCallback(
     (index: number) => api?.scrollTo(index),
@@ -97,7 +87,7 @@ export function ThemaCarousel({
             <button
               key={i}
               type="button"
-              className="group/dot flex items-center justify-center rounded-full focus-visible:outline-none pointer-coarse:min-h-11 pointer-coarse:min-w-11"
+              className="group/dot flex min-h-6 min-w-6 items-center justify-center rounded-full focus-visible:outline-none pointer-coarse:min-h-11 pointer-coarse:min-w-11"
               onClick={() => scrollTo(i)}
               aria-label={t("media.goToSlide", { n: i + 1 })}
               aria-current={i === current ? "true" : undefined}
@@ -105,7 +95,7 @@ export function ThemaCarousel({
               <span
                 aria-hidden
                 className={cn(
-                  "block h-1.5 rounded-full transition-all duration-300 group-focus-visible/dot:ring-2 group-focus-visible/dot:ring-primary group-focus-visible/dot:ring-offset-2",
+                  "block h-1.5 rounded-full transition-[width,background-color,box-shadow] duration-normal group-focus-visible/dot:ring-2 group-focus-visible/dot:ring-primary group-focus-visible/dot:ring-offset-2",
                   i === current
                     ? "w-6 bg-primary"
                     : "w-1.5 bg-muted-foreground/30 group-hover/dot:bg-muted-foreground/50"

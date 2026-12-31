@@ -68,7 +68,7 @@ export function MetricsFiltersControls({ report, filters, section, onFilter }: M
   const folded = foldedCountOf(filters);
   return (
     <>
-      <div className="w-full sm:w-48 xl:shrink-0">
+      <div className="w-full min-w-0 sm:w-48">
         <SingleSelect
           data-testid="metrics-barber"
           aria-label={names.barber}
@@ -76,17 +76,17 @@ export function MetricsFiltersControls({ report, filters, section, onFilter }: M
           onValueChange={(value) => onFilter({ barber: value === ANY ? null : value })}
           options={[{ value: ANY, label: t("book.ret.cohorts.anyBarber") }, ...barberOptionsOf(report, filters, t("book.ret.cohorts.formerBarber"))]}
           searchPlaceholder={t("calendar.filters.search")}
-          className="min-h-9 px-3 py-1.5"
+          className="min-h-10 px-3 py-1.5"
         />
       </div>
       <FilterPanel
         count={folded}
         onClear={() => onFilter({ source: null, stage: null, service: null, value: null })}
-        label={t("calendar.filters.button")}
+        label={t("book.met.filters.more")}
         ariaLabel={t("book.met.filters.label")}
         clearLabel={t("calendar.filters.clear")}
         testId="metrics-filters"
-        triggerClassName="xl:shrink-0"
+        triggerClassName="h-10 shrink-0"
         align="start"
       >
         <FoldedFields report={report} filters={filters} section={section} onFilter={onFilter} />
@@ -119,7 +119,7 @@ function FoldedFields({ report, filters, section, onFilter }: MetricsFiltersProp
         <PanelSelect id="metrics-stage" label={names.stage} value={filters.stage} anyLabel={t("book.met.filters.anyStage")} onChange={pick("stage")} options={STAGES.map((id) => ({ value: id, label: t(STAGE_KEYS[id]) }))} />
         <PanelSelect id="metrics-service" label={names.service} value={filters.service} anyLabel={t("book.met.filters.anyService")} onChange={pick("service")} options={services.map((name) => ({ value: name, label: name }))} />
         <PanelSelect id="metrics-value" label={names.value} value={filters.value} anyLabel={t("book.met.filters.anyValue")} onChange={pick("value")} options={VALUE_TIERS.map((id) => ({ value: id, label: t(VALUE_KEYS[id]) }))} />
-        {section === "nuevos" && <p className="text-xs text-text-muted">{t("book.met.filters.firstHint")}</p>}
+        {section === "nuevos" && <p className="text-ui text-text-muted">{t("book.met.filters.firstHint")}</p>}
     </>
   );
 }

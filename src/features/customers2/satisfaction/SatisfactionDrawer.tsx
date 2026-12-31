@@ -153,7 +153,7 @@ function DetailBody({ item, ...noteProps }: { item: SatisfactionResponse } & Not
           title={<Rating value={item.rating} readOnly size="lg" label={t("book.sat.detail.ratingAria", { rating: formatNumber(item.rating) })} />}
           aside={
             item.nps === null || group === null ? (
-              <Text size="xs" tone="muted">
+              <Text size="ui" tone="muted">
                 {t("book.sat.detail.noNps")}
               </Text>
             ) : (

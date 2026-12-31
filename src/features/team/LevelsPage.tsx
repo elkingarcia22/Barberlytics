@@ -14,6 +14,7 @@ import { ScreenActions } from "@/components/app-shell";
 import { IconTile } from "@/components/utility";
 import { ConfirmDialog } from "@/components/overlays";
 import { EmptyState } from "@/components/feedback";
+import { SearchField } from "@/components/search";
 import { Field } from "@/components/forms";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { RowActionsMenu } from "@/components/data-display";
@@ -21,12 +22,15 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AvatarGroup, AvatarGroupCount } from "@/components/ui/avatar";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useAccess } from "@/features/access";
+import { useBranches } from "@/features/branches";
+import { matchesSearchText } from "@/lib/search/personSearch";
 import { useOpenKey } from "@/features/calendar/calendarFormat";
-import { useCreateLevel, useLevelsQuery, useMembersQuery, useRemoveLevel, useUpdateLevel } from "./queries";
+import { useCreateLevel, useLevelsQuery, useMembersQuery, useOrderQuery, useRemoveLevel, useUpdateLevel } from "./queries";
 import { ListGroupSkeleton, MemberAvatar } from "./teamShared";
 import { isBarberRole, type Level, type TeamMember } from "./types";
-import { useBranchId } from "./teamUtils";
+import { rankedBy, useBranchId } from "./teamUtils";
 import { LevelReadiness, LevelRulesDialog } from "./operations/LevelRules";
 import { useLevelSummary } from "./operations/levelSummary";
 import { FormDrawer, ModuleShell } from "@/components/blocks";
@@ -37,6 +41,8 @@ import { FormDrawer, ModuleShell } from "@/components/blocks";
  */
 
 const MAX_FACES = 4;
+/** «Todas las sucursales» en el filtro. */
+const ANY_BRANCH = "todas";
 
 export function LevelsPage() {
   const t = useAppT();
@@ -57,8 +63,23 @@ export function LevelsPage() {
   const [pendingDelete, setPendingDelete] = React.useState<Level | null>(null);
   const [rulesOf, setRulesOf] = React.useState<Level | null>(null);
   const manages = access.role === "owner" || access.role === "admin";
-  const barbers = (members.data?.items ?? []).filter((member) => isBarberRole(member.role) && member.status !== "inactive");
-  const byLevel = (id: string | null) => barbers.filter((member) => member.levelId === id);
+  const branches = useBranches();
+  const [query, setQuery] = React.useState("");
+  const [branchFilter, setBranchFilter] = React.useState(ANY_BRANCH);
+  // El orden de «Ordenar barberos › Nivel»: el de la sucursal filtrada o, con todas, el de la cabecera.
+  const homeOrder = useOrderQuery(branchId);
+  const shownOrder = useOrderQuery(branchFilter === ANY_BRANCH ? branchId : branchFilter);
+  const order = shownOrder.data ?? homeOrder.data;
+  const team = (members.data?.items ?? []).filter((member) => isBarberRole(member.role) && member.status !== "inactive");
+  const barbers = rankedBy(rankedBy(team, order?.calendar ?? []), order?.byLevel ?? []);
+  const isFiltering = query.trim() !== "" || branchFilter !== ANY_BRANCH;
+  const clearFilters = () => {
+    setQuery("");
+    setBranchFilter(ANY_BRANCH);
+  };
+  const byLevel = (id: string | null) => barbers.filter((member) => member.levelId === id && (branchFilter === ANY_BRANCH || member.branchIds.includes(branchFilter)));
+  // Con una sucursal elegida, los niveles que tienen a alguien allí.
+  const isShown = (name: string, id: string | null) => matchesSearchText(name, query) && (branchFilter === ANY_BRANCH || byLevel(id).length > 0);
 
   return (
     <ModuleShell
@@ -91,16 +112,64 @@ export function LevelsPage() {
           ),
         }}
       >
-        {(data) => members.isPending ? <ListGroupSkeleton avatar={false} /> : (
-          <ListItemGroup data-testid="levels-list">
-            {data.items.map((level) => (
-              <LevelRow key={level.id} level={level} barbers={byLevel(level.id)} onRules={manages ? () => setRulesOf(level) : undefined} onEdit={canEdit ? () => setDialog({ mode: "edit", level }) : undefined} onDelete={canDelete ? () => setPendingDelete(level) : undefined} onOpen={(id) => navigate(`/usuarios/miembros/${id}`)} />
-            ))}
-            {byLevel(null).length > 0 && (
-              <ListItem leading={<IconTile icon={<Layers />} tone="neutral" />} title={t("teamLevels.unassigned")} description={<span className="max-lg:whitespace-normal">{t("teamLevels.unassignedHint")}</span>} meta={compact ? undefined : <Faces members={byLevel(null)} onOpen={(id) => navigate(`/usuarios/miembros/${id}`)} />} />
-            )}
-          </ListItemGroup>
-        )}
+        {(data) => {
+          if (members.isPending || homeOrder.isPending) return <ListGroupSkeleton avatar={false} />;
+          const shown = rankedBy(data.items, order?.levels ?? []).filter((level) => isShown(level.name, level.id));
+          const showsUnassigned = byLevel(null).length > 0 && isShown(t("teamLevels.unassigned"), null);
+          return (
+            <>
+              <div className="flex flex-wrap items-center gap-2">
+                <SearchField size="sm" className="min-w-40 flex-1 sm:max-w-xs" value={query} onChange={setQuery} placeholder={t("teamLevels.search")} data-testid="levels-search" />
+                {branches.length > 1 && (
+                  <Select value={branchFilter} onValueChange={setBranchFilter}>
+                    <SelectTrigger className="h-8 w-full text-xs sm:w-52" aria-label={t("teamLevels.branch")} data-testid="levels-branch">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={ANY_BRANCH}>{t("teamLevels.anyBranch")}</SelectItem>
+                      {branches.map((branch) => (
+                        <SelectItem key={branch.id} value={branch.id}>
+                          {branch.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              </div>
+              {shown.length === 0 && !showsUnassigned ? (
+                <EmptyState
+                  variant="filtered"
+                  title={t("teamLevels.noMatch")}
+                  action={
+                    isFiltering ? (
+                      <Button size="sm" variant="outline" onClick={clearFilters}>
+                        {t("teamLevels.clearFilters")}
+                      </Button>
+                    ) : undefined
+                  }
+                />
+              ) : (
+                <ListItemGroup records data-testid="levels-list">
+                  {shown.map((level) => (
+                    <LevelRow
+                      key={level.id}
+                      level={level}
+                      barbers={byLevel(level.id)}
+                      hasBarbers={barbers.some((member) => member.levelId === level.id)}
+                      onRules={manages ? () => setRulesOf(level) : undefined}
+                      onEdit={canEdit ? () => setDialog({ mode: "edit", level }) : undefined}
+                      onDelete={canDelete ? () => setPendingDelete(level) : undefined}
+                      onOpen={(id) => navigate(`/usuarios/miembros/${id}`)}
+                    />
+                  ))}
+                  {showsUnassigned && (
+                    <ListItem leading={<IconTile icon={<Layers />} tone="neutral" />} title={t("teamLevels.unassigned")} description={<span className="max-lg:whitespace-normal">{t("teamLevels.unassignedHint")}</span>} meta={compact ? undefined : <Faces members={byLevel(null)} onOpen={(id) => navigate(`/usuarios/miembros/${id}`)} />} />
+                  )}
+                </ListItemGroup>
+              )}
+            </>
+          );
+        }}
       </QueryBoundary>
 
       {manages && <LevelReadiness branchId={branchId} />}
@@ -171,7 +240,19 @@ function Faces({ members, onOpen }: { members: readonly TeamMember[]; onOpen: (i
   );
 }
 
-function LevelRow({ level, barbers, onRules, onEdit, onDelete, onOpen }: { level: Level; barbers: readonly TeamMember[]; onRules?: () => void; onEdit?: () => void; onDelete?: () => void; onOpen: (id: string) => void }) {
+interface LevelRowProps {
+  level: Level;
+  /** Los que se están viendo: con una sucursal elegida, los de esa sucursal. */
+  barbers: readonly TeamMember[];
+  /** Si lo tiene alguien en cualquier sucursal: entonces no se borra, aunque aquí no salga nadie. */
+  hasBarbers: boolean;
+  onRules?: () => void;
+  onEdit?: () => void;
+  onDelete?: () => void;
+  onOpen: (id: string) => void;
+}
+
+function LevelRow({ level, barbers, hasBarbers, onRules, onEdit, onDelete, onOpen }: LevelRowProps) {
   const t = useAppT();
   const summary = useLevelSummary();
   const compact = useCompactViewport();
@@ -179,7 +260,7 @@ function LevelRow({ level, barbers, onRules, onEdit, onDelete, onOpen }: { level
   const rowActions = [
     ...(onRules ? [{ id: "rules", label: t("teamLevels.rules.open"), icon: <SlidersHorizontal />, onSelect: onRules }] : []),
     ...(onEdit ? [{ id: "edit", label: t("teamLevels.edit"), icon: <Pencil />, onSelect: onEdit }] : []),
-    ...(onDelete ? [{ id: "delete", label: t("teamLevels.delete"), icon: <Trash2 />, tone: "danger" as const, blockedReason: count > 0 ? t("teamLevels.deleteHint") : null, onSelect: onDelete }] : []),
+    ...(onDelete ? [{ id: "delete", label: t("teamLevels.delete"), icon: <Trash2 />, tone: "danger" as const, blockedReason: hasBarbers ? t("teamLevels.deleteHint") : null, onSelect: onDelete }] : []),
   ];
   return (
     <ListItem

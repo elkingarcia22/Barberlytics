@@ -142,7 +142,7 @@ const RULES: DosCase[] = [
   {
     title: "Colores del tema, nunca hex",
     bad: {
-      node: <code className="rounded-lg bg-surface-subtle px-3 py-2 font-mono text-sm text-text-primary">bg-[#8A6420]</code>,
+      node: <code className="rounded-lg bg-surface-subtle px-3 py-2 font-mono text-sm text-text-primary">bg-[#855F1E]</code>,
       note: "Es el oro de Premium escrito a mano: en Esmeralda o en oscuro sigue siendo oro.",
     },
     good: {

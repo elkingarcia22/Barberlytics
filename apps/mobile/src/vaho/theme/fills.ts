@@ -10,7 +10,7 @@ import type { ResolvedMode } from "@/themes/buildTokens";
  */
 const STRENGTH: Record<ResolvedMode, number> = { light: 0.07, dark: 0.09 };
 
-const FILLS = ["muted", "secondary", "surfaceMuted", "tabTrack"] as const;
+type Fill = "muted" | "secondary" | "surfaceMuted" | "tabTrack";
 
 interface FillSource {
   background: string;
@@ -19,7 +19,7 @@ interface FillSource {
 }
 
 /** Los cuatro rellenos del tema, ya visibles sobre el fondo y sobre la tarjeta. */
-export function fillsFor(colors: FillSource, mode: ResolvedMode): Record<(typeof FILLS)[number], string> {
+export function fillsFor(colors: FillSource, mode: ResolvedMode): Record<Fill, string> {
   // En claro el fondo es lo más oscuro de los dos; en oscuro, la tarjeta es la más clara.
   const base = mode === "dark" ? colors.card : colors.background;
   const fill = mix(base, colors.textPrimary, STRENGTH[mode]);

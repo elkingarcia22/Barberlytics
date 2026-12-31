@@ -1,8 +1,8 @@
-import { router } from "expo-router";
 import * as React from "react";
 
 import { toast } from "~/vaho/feedback";
 import { Field, FormSheet, Input, Stepper, Textarea } from "~/vaho/forms";
+import { goBack } from "~/vaho/navigation/goBack";
 
 const STEPS = [
   { id: "motivo", label: "Motivo" },
@@ -25,7 +25,7 @@ export default function FormSheetTestScreen() {
     await new Promise((resolve) => setTimeout(resolve, 700));
     setPending(false);
     toast.success("Reembolso registrado");
-    router.back();
+    goBack();
   };
 
   return (

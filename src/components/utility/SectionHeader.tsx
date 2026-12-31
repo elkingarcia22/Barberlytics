@@ -36,7 +36,7 @@ export function SectionHeader({
         {eyebrow && <p className="text-xs font-semibold text-muted-foreground">{eyebrow}</p>}
         <h3 className="text-lg font-semibold tracking-tight text-foreground">{title}</h3>
       </div>
-      {description && <p className="text-sm text-muted-foreground max-lg:order-last max-lg:w-full lg:col-start-1">{description}</p>}
+      {description && <p className="text-sm text-muted-foreground max-lg:order-last max-lg:w-full lg:col-start-1 lg:line-clamp-1">{description}</p>}
       {actions && (
         <div className={cn("flex items-center gap-2 lg:col-start-2 lg:row-start-1 lg:self-end", description && "lg:row-span-2")}>{actions}</div>
       )}

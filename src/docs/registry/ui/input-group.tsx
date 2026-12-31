@@ -186,6 +186,14 @@ export const inputGroupEntry = defineEntry({
     { name: "InputGroupButton.variant", type: "ButtonProps[\"variant\"]", default: '"ghost"', description: "Variante del botón." },
     { name: "InputGroupText", type: 'React.ComponentProps<"span">', description: "Texto o icono+texto en color secundario." },
   ],
+  choose: {
+    when: ["El campo lleva algo pegado: un icono, una unidad o un botón."],
+    instead: [
+      { need: "Es un campo de texto sin nada más", use: "input" },
+      { need: "Se busca en una lista", use: "search-field" },
+      { need: "Es un teléfono con su país", use: "phone-input" },
+    ],
+  },
   guidelines: {
     do: ["Pon `aria-label` en los botones de solo icono dentro del grupo.", "Usa `InputGroupText` para unidades y prefijos fijos en lugar de placeholder.", "Mantén un solo botón por lado."],
     dont: ["No mezcles InputGroup (32px) con Input (40px) en la misma fila sin ajustar alturas.", "No anides otro InputGroup dentro.", "No uses addons `block-*` con inputs de una línea; son para textarea."],

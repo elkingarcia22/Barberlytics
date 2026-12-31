@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { ROLE_DEFAULT_PERMISSIONS } from "@/features/team/permissionsCatalog";
 import { buildAccess, TEAM_ROLES } from "./access";
 import { hasOwnTab, MAX_MOBILE_TABS, mobileTabsFor, moreEntriesFor } from "./mobileTabs";
 
@@ -37,6 +38,12 @@ describe("pestañas del teléfono por rol", () => {
   it("un permiso quitado quita la pestaña", () => {
     const access = buildAccess({ role: "recepcion", permissions: { calendar: { active: true, view: true } } as never });
     expect(mobileTabsFor(access).map((tab) => tab.id)).toEqual(["agenda", "clipper", "mas"]);
+  });
+
+  it("el sitio de un permiso quitado lo toma el siguiente destino que sí puede abrir", () => {
+    const rest = { ...ROLE_DEFAULT_PERMISSIONS.admin, kpis: undefined } as never;
+    const access = buildAccess({ role: "admin", permissions: rest });
+    expect(mobileTabsFor(access).map((tab) => tab.id)).toEqual(["agenda", "clientes", "clipper", "caja", "mas"]);
   });
 
   it("«Más» no repite lo que ya tiene pestaña", () => {

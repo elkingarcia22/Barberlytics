@@ -69,7 +69,7 @@ function MomentBody({ item }: { item: MomentImpact }) {
           </ListItemGroup>
         </PanelQuestion>
       )}
-      <Text as="p" size="xs" tone="muted">
+      <Text as="p" size="ui" tone="muted">
         {foot.join(" · ")}
       </Text>
     </div>

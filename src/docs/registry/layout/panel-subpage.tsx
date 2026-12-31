@@ -80,6 +80,13 @@ export const panelSubpageEntry = defineEntry({
     { name: "onBack", type: "() => void", description: "«Volver»; recibe el foco al entrar." },
     { name: "aside", type: "ReactNode", description: "Una acción a la derecha del título." },
   ],
+  choose: {
+    when: ["Un formulario corto se abre dentro del panel, sin perder lo que se estaba viendo."],
+    instead: [
+      { need: "Es una tarea aparte con su propio panel", use: "drawer-shell" },
+      { need: "Es un sí o no", use: "confirm-dialog" },
+    ],
+  },
   guidelines: { do: ["Un solo botón principal en la página."], dont: ["No anides subpáginas más de un nivel."] },
   visual: panelSubpageVisual,
   related: ["nav-row", "panel-card"],

@@ -16,8 +16,8 @@ export interface CardOption {
   disabled?: boolean;
 }
 
-type Single = { mode?: "single"; value: string | null; onChange: (value: string) => void };
-type Multiple = { mode: "multiple"; value: readonly string[]; onChange: (value: string[]) => void };
+type Single = { mode?: "single"; value: string | null; onValueChange: (value: string) => void };
+type Multiple = { mode: "multiple"; value: readonly string[]; onValueChange: (value: string[]) => void };
 
 export type CardSelectionProps = (Single | Multiple) & {
   options: readonly CardOption[];
@@ -28,8 +28,8 @@ export type CardSelectionProps = (Single | Multiple) & {
 export function CardSelection(props: CardSelectionProps) {
   const isChecked = (v: string) => (props.mode === "multiple" ? props.value.includes(v) : props.value === v);
   const press = (v: string) => {
-    if (props.mode === "multiple") props.onChange(props.value.includes(v) ? props.value.filter((x) => x !== v) : [...props.value, v]);
-    else props.onChange(v);
+    if (props.mode === "multiple") props.onValueChange(props.value.includes(v) ? props.value.filter((x) => x !== v) : [...props.value, v]);
+    else props.onValueChange(v);
   };
   return (
     <View accessibilityRole={props.mode === "multiple" ? undefined : "radiogroup"} accessibilityLabel={props["aria-label"]} className="gap-2">

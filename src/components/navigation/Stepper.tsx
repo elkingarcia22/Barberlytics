@@ -47,7 +47,7 @@ const MARK_BY_SIZE = {
     verticalLine: "left-3.5 top-8",
   },
   sm: {
-    mark: "size-6 text-[11px] [&>svg]:size-3",
+    mark: "size-6 text-caption [&>svg]:size-3",
     horizontalLine: "top-3 left-8",
     verticalLine: "left-3 top-7",
   },
@@ -86,7 +86,7 @@ function CompactStepper({ steps, current, className, ...props }: Pick<StepperPro
   if (!step) return null;
   const isError = resolveStatus(step, index, current) === "error";
   return (
-    <div role="group" aria-label="Progreso" data-orientation="compact" {...props} className={cn("flex w-full flex-col gap-2", className)}>
+    <div role="group" aria-label={t("common.progress")} data-orientation="compact" {...props} className={cn("flex w-full flex-col gap-2", className)}>
       <p className="text-sm text-text-secondary">
         {t("stepper.stepOf", { current: index + 1, total: steps.length })} ·{" "}
         <span aria-current="step" className={cn("font-medium", isError ? "text-destructive" : "text-text-primary")}>
@@ -117,6 +117,7 @@ export function Stepper({
   className,
   ...props
 }: StepperProps) {
+  const t = useT();
   const compact = useCompactViewport();
   const isVertical = orientation === "vertical";
   if (compact && !isVertical) return <CompactStepper steps={steps} current={current} className={className} {...props} />;
@@ -124,7 +125,7 @@ export function Stepper({
 
   return (
     <ol
-      aria-label="Progreso"
+      aria-label={t("common.progress")}
       data-orientation={orientation}
       className={cn("flex", isVertical ? "flex-col" : "w-full items-start", className)}
       {...props}
@@ -146,7 +147,7 @@ export function Stepper({
             <StepMark status={status} index={index} size={size} />
             <span className={cn("flex min-w-0 flex-col gap-0.5", isVertical && "pt-1")}>
               <span className={cn("text-sm font-medium leading-tight", LABEL_BY_STATUS[status])}>{step.label}</span>
-              {step.description && <span className="text-xs text-text-secondary">{step.description}</span>}
+              {step.description && <span className="text-xs text-text-secondary lg:line-clamp-1">{step.description}</span>}
             </span>
           </>
         );

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DEFAULT_WINDOW_DAYS } from "@/lib/booking/window";
 import { bookingAppearanceSchema } from "@/lib/booking/appearance";
 import type { CardTokenInput } from "@/features/payments/gateway";
 import { ONLINE_METHODS } from "@/features/settings/gatewayProviders";
@@ -11,6 +12,27 @@ import { ONLINE_METHODS } from "@/features/settings/gatewayProviders";
  */
 
 export const tipOptionSchema = z.object({ id: z.string(), type: z.enum(["percent", "amount"]), value: z.number() });
+
+/** Lo que la reserva aplica: lo del negocio o, en una sucursal con ajustes propios, lo suyo. */
+export const bookingRulesSchema = z.object({
+  /** Los precios ya traen el impuesto (lo normal con IVA). */
+  taxInclusive: z.boolean().optional(),
+  minNoticeMinutes: z.number(),
+  slotMinutes: z.number(),
+  /** Cuántos días hacia delante se puede reservar. */
+  windowDays: z.number().default(DEFAULT_WINDOW_DAYS),
+  cancelHours: z.number(),
+  lateFeePercent: z.number(),
+  maxCancellations: z.number(),
+  policy: z.string(),
+  tipOptions: z.array(tipOptionSchema),
+  defaultTipId: z.string().nullable(),
+  payment: z.object({ card: z.boolean(), payAtShop: z.boolean() }),
+  /** El recargo por pagar con tarjeta que la barbería tiene encendido en Configuración, o nada. */
+  cardFee: z.object({ name: z.string(), rate: z.number(), type: z.enum(["percent", "amount"]) }).nullable(),
+  /** El anticipo que se pide a algunos clientes para pagar en la barbería, o nada si no se pide. */
+  deposit: z.object({ percent: z.number() }).nullable().default(null),
+});
 
 export const bookingBranchSchema = z.object({
   id: z.string(),
@@ -31,10 +53,12 @@ export const bookingBranchSchema = z.object({
   onlineMethods: z.array(z.enum(ONLINE_METHODS)).optional(),
   /** El país de la sede (CO, US, MX…): decide el texto del consentimiento. */
   country: z.string().optional(),
+  /** Lo que manda ahí; sin esto, lo de la barbería. */
+  rules: bookingRulesSchema.optional(),
 });
 export type BookingBranch = z.infer<typeof bookingBranchSchema>;
 
-export const bookingShopSchema = z.object({
+export const bookingShopSchema = bookingRulesSchema.extend({
   name: z.string(),
   logoUrl: z.string().nullable(),
   /** La versión del logo para fondos oscuros. */
@@ -42,25 +66,10 @@ export const bookingShopSchema = z.object({
   coverUrl: z.string().nullable(),
   phone: z.string(),
   currency: z.string(),
-  /** Los precios ya traen el impuesto (lo normal con IVA). */
-  taxInclusive: z.boolean().optional(),
-  minNoticeMinutes: z.number(),
-  slotMinutes: z.number(),
-  cancelHours: z.number(),
-  lateFeePercent: z.number(),
-  maxCancellations: z.number(),
-  policy: z.string(),
-  tipOptions: z.array(tipOptionSchema),
-  defaultTipId: z.string().nullable(),
-  payment: z.object({ card: z.boolean(), payAtShop: z.boolean() }),
-  /** El recargo por pagar con tarjeta que la barbería tiene encendido en Configuración, o nada. */
-  cardFee: z.object({ name: z.string(), rate: z.number(), type: z.enum(["percent", "amount"]) }).nullable(),
   /** El cupón de bienvenida que se aplica solo al cliente nuevo; `null` si la barbería no tiene uno. */
   welcomePromo: z.string().nullable().default(null),
   /** Paquetes que la barbería vende en línea: N visitas de un servicio, con vencimiento. */
   packages: z.array(z.object({ id: z.string(), name: z.string(), serviceId: z.string(), sessions: z.number(), price: z.number(), validDays: z.number(), regular: z.number().default(0) })).default([]),
-  /** El anticipo que se pide a algunos clientes para pagar en la barbería, o nada si no se pide. */
-  deposit: z.object({ percent: z.number() }).nullable().default(null),
   branches: z.array(bookingBranchSchema),
   /** La apariencia que eligió la barbería para la reserva; `null` = la general. */
   appearance: bookingAppearanceSchema.nullable().default(null),
@@ -136,10 +145,14 @@ export const bookingProductSchema = z.object({
 });
 export type BookingProduct = z.infer<typeof bookingProductSchema>;
 
+export const surgeSchema = z.object({ type: z.enum(["percent", "amount"]), increase: z.number(), days: z.array(z.string()) });
+
 export const bookingCatalogSchema = z.object({
   services: z.array(bookingServiceSchema),
   barbers: z.array(bookingBarberSchema),
   products: z.array(bookingProductSchema),
+  /** El aumento por alta demanda y los días que ya lo tienen; `null` si la barbería no lo usa. */
+  surge: surgeSchema.nullable().default(null),
 });
 export type BookingCatalog = z.infer<typeof bookingCatalogSchema>;
 

@@ -55,7 +55,7 @@ const [value, setValue] = React.useState([65]);
   <Label htmlFor="volume"><Volume2 /> Volumen</Label>
   <span className="text-xs tabular-nums">{value[0]}%</span>
 </div>
-<Slider id="volume" value={value} onValueChange={setValue} max={100} step={1} />
+<Slider id="volume" aria-label="Volumen" value={value} onValueChange={setValue} max={100} step={1} />
 ```
 
 ### Rango (dos pulgares)
@@ -65,7 +65,7 @@ Con dos valores se pintan dos pulgares; `minStepsBetweenThumbs` evita que se cru
 ```tsx
 const [range, setRange] = React.useState([25000, 60000]);
 
-<Slider value={range} onValueChange={setRange} min={0} max={100000} step={1000} minStepsBetweenThumbs={2} />
+<Slider thumbLabels={["Precio mínimo", "Precio máximo"]} value={range} onValueChange={setRange} min={0} max={100000} step={1000} minStepsBetweenThumbs={2} />
 ```
 
 ### Escala discreta
@@ -76,7 +76,7 @@ Pasos enteros con etiquetas debajo: útil para escalas Likert.
 const LABELS = ["Nunca", "Rara vez", "A veces", "Seguido", "Siempre"];
 const [value, setValue] = React.useState([2]);
 
-<Slider value={value} onValueChange={setValue} min={0} max={LABELS.length - 1} step={1} />
+<Slider aria-label="¿Cada cuánto?" value={value} onValueChange={setValue} min={0} max={LABELS.length - 1} step={1} />
 <div className="flex justify-between text-[11px]">
   {LABELS.map((label, i) => <span key={label} className={i === value[0] ? "font-semibold text-primary" : ""}>{label}</span>)}
 </div>
@@ -88,6 +88,6 @@ Con `orientation="vertical"` el contenedor define la altura (mínimo 160px).
 
 ```tsx
 <div className="h-48">
-  <Slider orientation="vertical" value={[value]} onValueChange={([v]) => setValue(v)} max={100} step={5} />
+  <Slider aria-label={label} orientation="vertical" value={[value]} onValueChange={([v]) => setValue(v)} max={100} step={5} />
 </div>
 ```

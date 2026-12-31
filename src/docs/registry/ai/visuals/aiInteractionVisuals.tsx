@@ -318,7 +318,7 @@ export const aiLoaderVisual: DocVisual = {
     { id: "progress", title: "Progreso solo si es real", detail: "Sin un número de verdad, deja el esqueleto.", code: "progress={read / total * 100}" },
     { id: "swap", title: "Ocupa el sitio del resultado", detail: "block va donde irá el texto, para que no salte al llegar.", code: '<AILoader variant="block" />' },
   ],
-  history: [{ date: "21 dic 2026", title: "Rótulos con la voz", body: "Los rótulos por defecto ahora hablan con la voz: «Pensando…», «Revisando los datos…» y «No pudimos terminar la respuesta»." }, MOLD_HISTORY, { date: "20 sep 2026", title: "Nace AILoader", body: "Tres formas (inline, block, card) y cinco estados de la espera de IA." }],
+  history: [{ date: "24 dic 2026", title: "Se traduce con la app", body: "Los textos que trae de fábrica salen de `useT`: en inglés ya no aparecen en español. Si pasas los tuyos, ganan igual que antes." }, { date: "21 dic 2026", title: "Rótulos con la voz", body: "Los rótulos por defecto ahora hablan con la voz: «Pensando…», «Revisando los datos…» y «No pudimos terminar la respuesta»." }, MOLD_HISTORY, { date: "20 sep 2026", title: "Nace AILoader", body: "Tres formas (inline, block, card) y cinco estados de la espera de IA." }],
 };
 
 /* ── AiAnalyzingState ──────────────────────────────────────────────────────────────────── */
@@ -757,5 +757,5 @@ export const saveIndicatorVisual: DocVisual = {
     { id: "color", title: "No solo color", detail: "Cada estado cambia también de icono y de texto.", code: 'status="error"' },
     { id: "place", title: "Un solo indicador por formulario", detail: "En la cabecera, junto al título de lo que se edita.", code: "<SaveIndicator status={status} />" },
   ],
-  history: [MOLD_HISTORY, { date: "20 sep 2026", title: "Nace SaveIndicator", body: "Cinco estados del guardado automático en una línea." }],
+  history: [MOLD_HISTORY, { date: "24 dic 2026", title: "Se traduce con la app", body: "Los textos que trae de fábrica salen de `useT`: en inglés ya no aparecen en español. Si pasas los tuyos, ganan igual que antes." }, { date: "20 sep 2026", title: "Nace SaveIndicator", body: "Cinco estados del guardado automático en una línea." }],
 };

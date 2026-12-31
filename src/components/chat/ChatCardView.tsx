@@ -22,7 +22,9 @@ export function ChatCardView({ card, className }: { card: ChatCard; className?: 
           {card.rows.map((row) => (
             <div key={row.label} className="grid grid-cols-[4.5rem_1fr_3rem] items-center gap-3">
               <dt className="truncate text-sm text-text-primary">{row.label}</dt>
-              <Progress value={(row.value / max) * 100} className="h-1.5" />
+              <dd aria-hidden="true">
+                <Progress value={(row.value / max) * 100} aria-hidden="true" className="h-1.5" />
+              </dd>
               <dd className="text-right text-xs tabular-nums text-text-secondary">{row.display ?? `${row.value}%`}</dd>
             </div>
           ))}
@@ -42,7 +44,7 @@ export function ChatCardView({ card, className }: { card: ChatCard; className?: 
           <div key={item.label} className="flex flex-col gap-0.5">
             <dt className="text-xs text-text-muted">{item.label}</dt>
             <dd className="text-xl font-semibold tabular-nums tracking-tight text-text-primary">{item.value}</dd>
-            {item.delta && <span className={cn("text-xs", TONE[item.tone ?? "neutral"])}>{item.delta}</span>}
+            {item.delta && <dd className={cn("text-xs", TONE[item.tone ?? "neutral"])}>{item.delta}</dd>}
           </div>
         ))}
       </dl>

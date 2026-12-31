@@ -24,6 +24,15 @@ import { ImportCsvPanel } from "@/components/upload"
 | `actions` | `React.ReactNode` |  | Botones del pie (importar, cancelar). |
 | `className` | `string` |  | Clases extra para la Card. |
 
+## Cuándo usarlo
+
+- Se cargan muchos registros desde un archivo y hay que revisarlos antes.
+
+Es otra pieza si:
+
+- Son adjuntos, no datos → `upload-zone`
+- Se sigue el avance desde otra pantalla → `process-center`
+
 ## Guías
 
 - Sí: Parsea en cliente solo para la previsualización; la validación definitiva va en el servidor.

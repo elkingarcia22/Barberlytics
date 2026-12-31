@@ -219,7 +219,7 @@ export function GuidedTour({ steps, open, onOpenChange, onComplete, labels }: Gu
         aria-hidden
         onClick={close}
         style={{ clipPath: spotlightClipPath(hole) }}
-        className="fixed inset-0 z-overlay bg-black/50 animate-in fade-in duration-normal motion-reduce:animate-none"
+        className="fixed inset-0 z-dialog bg-black/50 animate-in fade-in duration-normal motion-reduce:animate-none"
       />
       {hole && (
         <div
@@ -229,7 +229,7 @@ export function GuidedTour({ steps, open, onOpenChange, onComplete, labels }: Gu
             height: hole.height,
             transform: `translate3d(${hole.left}px, ${hole.top}px, 0)`,
           }}
-          className="pointer-events-none fixed left-0 top-0 z-overlay rounded-xl ring-2 ring-primary ring-offset-2 ring-offset-background transition-transform duration-normal ease-out-expo motion-reduce:transition-none"
+          className="pointer-events-none fixed left-0 top-0 z-dialog rounded-xl ring-2 ring-primary ring-offset-2 ring-offset-background transition-transform duration-normal ease-out-expo motion-reduce:transition-none"
         />
       )}
 

@@ -53,8 +53,8 @@ Además reemplaza al embudo en el teléfono (ola F).
 Esto manda sobre la decisión de arriba.
 
 - Se toca la fila y no la barra: 8 pt no es una zona de toque.
-- `onSegmentPress` abre el detalle con el segundo toque.
+- `onItemPress` abre el detalle con el segundo toque.
 
 ## Dudas abiertas
 
-- ¿Destacar sirve sin abrir nada? Si la pantalla tiene detalle, añadir `onSegmentPress`.
+- ¿Destacar sirve sin abrir nada? Si la pantalla tiene detalle, añadir `onItemPress`.

@@ -9,6 +9,7 @@ import { cn } from "~/vaho/utils";
 import { isDayAllowed } from "./dateLimits";
 import { longDate } from "./dateText";
 import { monthTitle, monthWeeks, sameDay, shiftMonth, WEEKDAY_INITIALS } from "./monthDays";
+import { PeriodSwipe } from "./PeriodSwipe";
 
 interface MonthGridProps {
   value: Date | null;
@@ -17,34 +18,61 @@ interface MonthGridProps {
   min?: Date;
   max?: Date;
   onPick: (date: Date) => void;
+  /** A todo el ancho, y deslizar de lado pasa de mes: el mes que se despliega dentro de una pantalla. */
+  stretch?: boolean;
 }
 
 const DAY_SIZE = 40;
 
 /**
  * El mes de Vaho, para Expo web y la doc: allí no hay calendario del sistema y el del navegador sale con
- * los colores de Chrome. En el teléfono no se usa: iOS y Android pintan el suyo.
+ * los colores de Chrome. En el teléfono, iOS y Android pintan el suyo, salvo el mes que la agenda despliega bajo
+ * la fecha (`stretch`): Android solo tiene el suyo en un diálogo, que la taparía.
  */
-export function MonthGrid({ value, initial, min, max, onPick }: MonthGridProps) {
+export function MonthGrid({ value, initial, min, max, onPick, stretch = false }: MonthGridProps) {
   const [month, setMonth] = React.useState(() => shiftMonth(value ?? initial, 0));
+  const [seen, setSeen] = React.useState(value);
+  // Si el día cambia desde fuera, el mes que se ve lo sigue.
+  if (value && seen?.getTime() !== value.getTime()) {
+    setSeen(value);
+    setMonth(shiftMonth(value, 0));
+  }
   const today = new Date();
   const previous = shiftMonth(month, -1);
   const next = shiftMonth(month, 1);
   const lastOfPrevious = new Date(month.getFullYear(), month.getMonth(), 0);
+  const canGoBack = isDayAllowed(lastOfPrevious, min);
+  const canGoOn = isDayAllowed(next, undefined, max);
+  const buttonSize = stretch ? "icon" : "icon-sm";
+  const weeks = monthWeeks(month).map((week) => (
+    <View key={week[0].getTime()} className="flex-row justify-between">
+      {week.map((day) => (
+        <DayCell
+          key={day.getTime()}
+          day={day}
+          isOutside={day.getMonth() !== month.getMonth()}
+          isSelected={value !== null && sameDay(day, value)}
+          isToday={sameDay(day, today)}
+          disabled={!isDayAllowed(day, min, max)}
+          onPick={onPick}
+        />
+      ))}
+    </View>
+  ));
   return (
-    <View style={{ width: DAY_SIZE * 7 }} className="gap-1">
+    <View style={stretch ? undefined : { width: DAY_SIZE * 7 }} className="gap-1">
       <View className="flex-row items-center justify-between">
-        <Button variant="ghost" size="icon-sm" aria-label="Mes anterior" disabled={!isDayAllowed(lastOfPrevious, min)} onPress={() => setMonth(previous)}>
+        <Button variant="ghost" size={buttonSize} aria-label="Mes anterior" disabled={!canGoBack} onPress={() => setMonth(previous)}>
           <ThemaIcon name="chevronLeft" size="sm" />
         </Button>
         <Text weight="semibold" size="sm" aria-live="polite">
           {monthTitle(month)}
         </Text>
-        <Button variant="ghost" size="icon-sm" aria-label="Mes siguiente" disabled={!isDayAllowed(next, undefined, max)} onPress={() => setMonth(next)}>
+        <Button variant="ghost" size={buttonSize} aria-label="Mes siguiente" disabled={!canGoOn} onPress={() => setMonth(next)}>
           <ThemaIcon name="chevronRight" size="sm" />
         </Button>
       </View>
-      <View className="flex-row" aria-hidden>
+      <View className="flex-row justify-between" aria-hidden>
         {WEEKDAY_INITIALS.map((initialLetter) => (
           <View key={initialLetter} style={{ width: DAY_SIZE }} className="items-center py-1">
             <Text size="xs" tone="muted">
@@ -53,21 +81,13 @@ export function MonthGrid({ value, initial, min, max, onPick }: MonthGridProps) 
           </View>
         ))}
       </View>
-      {monthWeeks(month).map((week) => (
-        <View key={week[0].getTime()} className="flex-row">
-          {week.map((day) => (
-            <DayCell
-              key={day.getTime()}
-              day={day}
-              isOutside={day.getMonth() !== month.getMonth()}
-              isSelected={value !== null && sameDay(day, value)}
-              isToday={sameDay(day, today)}
-              disabled={!isDayAllowed(day, min, max)}
-              onPick={onPick}
-            />
-          ))}
-        </View>
-      ))}
+      {stretch ? (
+        <PeriodSwipe nextDisabled={!canGoOn} onStep={(direction) => (direction === 1 || canGoBack) && setMonth(direction === 1 ? next : previous)}>
+          {weeks}
+        </PeriodSwipe>
+      ) : (
+        weeks
+      )}
     </View>
   );
 }

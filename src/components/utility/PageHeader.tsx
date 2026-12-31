@@ -1,5 +1,6 @@
 import * as React from "react"
 import { createPortal } from "react-dom"
+import { ScreenActionsRow } from "@/components/action-rail/CompactActionsRow"
 import { cn } from "@/lib/utils"
 import { usePageHeaderExtras } from "./pageHeaderExtras"
 import { usePageActionsRef } from "./pageActionsSlot"
@@ -48,7 +49,7 @@ export function PageHeader({
       <>
         {createPortal(<h1 className="text-lg font-semibold leading-tight tracking-tight text-foreground [overflow-wrap:anywhere]">{title}</h1>, titleHost)}
         {(phoneDescription || meta || actions || resolvedExtras) && (
-          // Unas acciones que se fueron al botón redondo y al «⋯» no pintan nada aquí: entonces tampoco queda hueco.
+          // Unas acciones que se fueron a la fila de la pantalla no pintan nada aquí: entonces tampoco queda hueco.
           <div className={cn("flex flex-col gap-2 pb-4 empty:hidden [&:not(:has(>:not(:empty)))]:hidden", className)} {...props}>
             {phoneDescription && (
               <p data-slot="page-description" className="text-sm text-muted-foreground">
@@ -62,6 +63,7 @@ export function PageHeader({
             </div>
           </div>
         )}
+        <ScreenActionsRow place="header" className="mb-section" />
       </>
     )
   }
@@ -79,7 +81,7 @@ export function PageHeader({
           {/* En escritorio, una línea (en el teléfono salta y se lee entera: no hay puntero que la descubra). Si no cabe se corta con «…» y el texto completo sale en el tooltip
               global de texto cortado (`TruncationTooltip`, montado en los providers). */}
           {description && (
-            <p data-slot="page-description" className="text-muted-foreground lg:truncate">
+            <p data-slot="page-description" className="text-muted-foreground lg:line-clamp-1">
               {description}
             </p>
           )}

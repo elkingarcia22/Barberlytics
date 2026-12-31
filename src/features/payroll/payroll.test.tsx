@@ -15,7 +15,7 @@ import { PayrollPage } from "./PayrollPage";
 import { payrollApi } from "./api";
 import { columnIdsFor, columnValue } from "./payrollHome";
 import { countByPayout, summarizePayroll, toCsv } from "./payrollUtils";
-import type { PayrollMember } from "./types";
+import { ALL_BRANCHES, type PayrollMember } from "./types";
 
 const TOKEN = "mock-acc_admin-test";
 /** Lo que espera una prueba de pantalla entera y, dentro, lo que espera cada cosa en aparecer. */
@@ -219,6 +219,33 @@ describe("contrato de nómina (mock)", () => {
     await withSession();
     await expect(payrollApi.get({ branchId: "ma", from: PAST_TO, to: PAST_FROM })).rejects.toMatchObject({ status: 422 });
   });
+
+  test("todas las sucursales: suma las sedes, es del dueño, no mezcla monedas y no se aprueba", async () => {
+    await withSession();
+    const range = { from: PAST_FROM, to: PAST_TO };
+    const one = await payrollApi.get({ branchId: "ma", ...range });
+    const all = await payrollApi.get({ branchId: ALL_BRANCHES, ...range });
+    expect(all.run).toBeNull();
+    expect(all.members.length).toBeGreaterThan(one.members.length);
+    expect(new Set(all.members.map((item) => `${item.memberId}:${item.payout}`)).size).toBe(all.members.length);
+    expect(all.members.every((item) => (item.branchIds ?? []).length > 0 && item.lines.every((row) => row.branchId))).toBe(true);
+    await expect(payrollApi.approve({ branchId: ALL_BRANCHES, ...range })).rejects.toMatchObject({ status: 422 });
+    db.settings.lists.branches = db.settings.lists.branches.map((item) => (item.id === "ut" ? { ...item, currency: "COP" } : item));
+    await expect(payrollApi.get({ branchId: ALL_BRANCHES, ...range })).rejects.toMatchObject({ status: 409 });
+    db.sessions.set(TOKEN, "acc_manager");
+    await expect(payrollApi.get({ branchId: ALL_BRANCHES, ...range })).rejects.toMatchObject({ status: 403 });
+  }, 30_000);
+
+  test("fechas libres: cuentan los ajustes de los periodos que caben enteros", async () => {
+    await withSession();
+    const period = { branchId: "ma", from: PAST_FROM, to: PAST_TO };
+    const { members } = await payrollApi.get(period);
+    const memberId = members[0].memberId;
+    await payrollApi.addAdjustment({ ...period, memberId, kind: "bonus", amount: 25, note: "Bono" });
+    const totalOf = async (from: string, to: string) => (await payrollApi.get({ branchId: "ma", from, to, range: "free" })).members.find((item) => item.memberId === memberId)?.adjustmentsTotal;
+    expect(await totalOf("2026-09-20", "2026-09-28")).toBe(25);
+    expect(await totalOf("2026-09-22", "2026-09-28")).toBe(0);
+  });
 });
 
 /** jsdom no trae IntersectionObserver y el centinela de «cargar al bajar» de la lista lo pide. */
@@ -250,6 +277,36 @@ describe("pantalla de nómina", () => {
     expect(await screen.findByRole("button", { name: "Valeria Marín" })).toBeInTheDocument();
     expect(screen.getAllByText(/^Debe /).length).toBeGreaterThan(0);
   });
+
+  test("fechas libres: solo consulta, sin aprobar ni ajustar", async () => {
+    renderApp("/nomina?periodo=rango&desde=2026-09-22&hasta=2026-09-25");
+    expect(await screen.findByTestId("payroll-read-only")).toHaveTextContent("Solo consulta");
+    expect(screen.queryByTestId("payroll-run")).toBeNull();
+    await userEvent.setup().click(await screen.findByRole("button", { name: "Andrés Beltrán" }));
+    await screen.findByTestId("payroll-detail");
+    expect(screen.queryByTestId("payroll-payslip")).toBeNull();
+    expect(screen.queryByTestId("payroll-adjustments")).toBeNull();
+  }, PAGE_TIMEOUT);
+
+  test("un rango imposible en la URL cae en el ciclo que se paga", async () => {
+    renderApp("/nomina?periodo=rango&desde=2026-01-01&hasta=2026-09-25&fecha=2026-09-21");
+    expect(await screen.findByTestId("payroll-read-only")).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Andrés Beltrán" })).toBeInTheDocument();
+  }, PAGE_TIMEOUT);
+
+  test("todas las sucursales: cada persona dice dónde trabajó y no se aprueba", async () => {
+    renderApp(`/nomina?fecha=${PAST_FROM}&sucursales=todas`);
+    expect(await screen.findByTestId("payroll-read-only")).toHaveTextContent(/elige una sola/);
+    expect(await screen.findByRole("button", { name: "Andrés Beltrán" }, { timeout: LOAD_TIMEOUT })).toBeInTheDocument();
+    expect(screen.queryByTestId("payroll-approve")).toBeNull();
+  }, 30_000);
+
+  test("el ciclo se elige de la lista y dice dónde corta", async () => {
+    db.settings.sections = { ...db.settings.sections, payrollCycle: { cycle: "biweekly", startDay: 1 } };
+    renderApp(`/nomina?fecha=${PAST_FROM}`);
+    expect(await screen.findByText(/del 1 al 15 y del 16 a fin de mes/)).toBeInTheDocument();
+    expect(screen.getByTestId("payroll-cycle-pick")).toHaveTextContent(/Quincena · 16/);
+  }, PAGE_TIMEOUT);
 
   test("abrir a un barbero enseña sus reglas y servicio por servicio", async () => {
     renderApp(`/nomina?fecha=${PAST_FROM}`);
@@ -308,6 +365,12 @@ describe("el pago del propio barbero", () => {
     },
     PAGE_TIMEOUT,
   );
+
+  test("«Lo que llevo» abre en el ciclo de pago y lo dice con sus fechas", async () => {
+    db.settings.sections = { ...db.settings.sections, payrollCycle: { cycle: "biweekly", startDay: 1 } };
+    renderMyPay("barbero-comision");
+    expect(await screen.findByText(/Quincena · 16 .*30 /, {}, { timeout: LOAD_TIMEOUT })).toBeInTheDocument();
+  }, PAGE_TIMEOUT);
 
   test("«Mi negocio»: el de renta ve ventas, renta y deducciones, y un neto negativo explicado", async () => {
     db.team.members = db.team.members.map((item) => (item.role === "barbero-renta" && item.payments ? { ...item, payments: { ...item.payments, rentBase: 100_000 } } : item));

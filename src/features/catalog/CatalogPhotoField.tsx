@@ -18,6 +18,8 @@ export interface CatalogPhotoFieldProps {
   onChange: (value: string | null) => void;
   /** El icono de respaldo de la ficha (las tijeras, la caja). */
   icon: React.ReactNode;
+  /** Dónde se ve; por defecto, lo de un servicio o un producto. */
+  hint?: string;
   error?: string;
   testId?: string;
 }
@@ -33,7 +35,7 @@ const readAsDataUrl = (file: File): Promise<string> =>
     reader.readAsDataURL(file);
   });
 
-export function CatalogPhotoField({ value, onChange, icon, error, testId }: CatalogPhotoFieldProps) {
+export function CatalogPhotoField({ value, onChange, icon, hint, error, testId }: CatalogPhotoFieldProps) {
   const t = useAppT();
   const [cropSource, setCropSource] = React.useState<string | null>(null);
   const [readError, setReadError] = React.useState<string | null>(null);
@@ -56,7 +58,7 @@ export function CatalogPhotoField({ value, onChange, icon, error, testId }: Cata
   };
 
   return (
-    <Field label={t("catalog.photo.label")} description={t("catalog.photo.hint")} error={readError ?? error}>
+    <Field label={t("catalog.photo.label")} description={hint ?? t("catalog.photo.hint")} error={readError ?? error}>
       <div className="flex items-center gap-4" data-testid={testId}>
         <IconTile icon={icon} tone="neutral" size="xl" src={value} />
         <div className="flex flex-wrap gap-2">

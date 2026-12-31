@@ -3,7 +3,7 @@ import { afterEach, beforeEach, vi } from "vitest";
 const original = window.matchMedia;
 
 /** jsdom no lo trae y las listas del teléfono lo usan para cargar más al llegar al final. */
-class StillIntersectionObserver {
+export class StillIntersectionObserver {
   observe = () => undefined;
   unobserve = () => undefined;
   disconnect = () => undefined;

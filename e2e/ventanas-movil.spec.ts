@@ -8,6 +8,20 @@ test.describe.configure({ timeout: 60_000 });
 
 const KEYBOARD = 320;
 
+/** Anota desde dónde entra cada página de dentro: hacia adentro por la derecha, al volver por la izquierda. */
+async function recordSlides(page: Page) {
+  await page.evaluate(() => {
+    const slides: string[] = [];
+    Object.assign(globalThis, { slides });
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (frames, options) {
+      if (Array.isArray(frames)) slides.push(String(frames[0].transform));
+      return animate.call(this, frames, options);
+    };
+  });
+  return () => page.evaluate(() => (globalThis as unknown as { slides: string[] }).slides.filter((from) => from.includes("100%")));
+}
+
 /** Todo lo que se toca en la ventana de encima cabe, y el pie es una sola línea. */
 async function expectFits(page: Page) {
   // Con reintento: la hoja tarda un momento en subir.
@@ -44,6 +58,28 @@ test("un formulario: «Cancelar» arriba, un botón abajo y pregunta antes de pe
   await form.getByRole("button", { name: "Cancelar" }).click();
   await page.getByRole("button", { name: "Descartar" }).click();
   await expect(form).toBeHidden();
+});
+
+test("descartar lo pregunta la misma hoja, en su pie, y no otra ventana encima", async ({ page }) => {
+  await page.goto("/configuracion/cupones");
+  await page.getByRole("button", { name: "Crear cupón" }).click();
+  const form = page.getByRole("dialog", { name: "Crear cupón" });
+  await form.getByRole("textbox").first().fill("VERANO");
+  await form.getByRole("button", { name: "Cancelar" }).click();
+  const ask = page.locator('[data-compact-sheet] [role="alertdialog"]');
+  // Pegada a los tres bordes de la hoja: es su pie, no una tarjeta flotando.
+  await expect.poll(async () => { const box = await ask.boundingBox(); return box && [box.x, box.width, box.y + box.height].map(Math.round); }).toEqual([0, 375, 812]);
+  // Con fondo propio: el vidrio de la hoja se lo quitaba y los botones no se leían.
+  expect(await ask.evaluate((element) => getComputedStyle(element).backgroundColor)).not.toMatch(/, 0(\.\d+)?\)$|transparent/);
+});
+
+test("una tarea sube desde abajo y un detalle entra de lado", async ({ page }) => {
+  await page.goto("/configuracion/cupones");
+  await page.getByRole("button", { name: "Crear cupón" }).click();
+  await expect(page.locator('[data-compact-sheet="step"]')).not.toHaveCSS("animation-name", "compact-push-in");
+  await page.goto("/clientes/metricas");
+  await page.getByRole("button", { name: "Ver detalle: Clientes" }).click();
+  await expect(page.locator('[data-compact-sheet="page"]')).toHaveCSS("animation-name", "compact-push-in");
 });
 
 test("el pie sube con el teclado", async ({ page }) => {
@@ -216,6 +252,30 @@ test("«atrás» en un formulario pregunta antes de perder lo escrito, también 
   await expect(page).toHaveURL(/\/configuracion\/cupones$/);
 });
 
+test("un segundo «atrás» pegado al primero cierra la pregunta aunque el equipo vaya lento", async ({ page }) => {
+  await page.goto("/configuracion/cupones");
+  await page.getByRole("button", { name: "Crear cupón" }).click();
+  const form = page.getByRole("dialog", { name: "Crear cupón" });
+  await form.getByRole("textbox").first().fill("VERANO");
+  // El segundo cae justo al pintarse la pregunta, cuando el teclado todavía es del formulario.
+  await page.evaluate(() => {
+    const back = () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    const painted = new Promise<void>((done) => {
+      const observer = new MutationObserver(() => {
+        if (document.querySelector<HTMLElement>('[role="alertdialog"][data-state="open"]')?.style.pointerEvents !== "auto") return;
+        observer.disconnect();
+        back();
+        done();
+      });
+      observer.observe(document.body, { subtree: true, childList: true, attributes: true });
+    });
+    back();
+    return painted;
+  });
+  await expect(page.getByRole("alertdialog")).toBeHidden();
+  await expect(form.getByRole("textbox").first()).toHaveValue("VERANO");
+});
+
 test("«atrás» en un cajón que vive en la dirección lo cierra; el siguiente vuelve a la pantalla de antes", async ({ page }) => {
   const back = await withBackButton(page);
   await page.goto("/servicios");
@@ -231,6 +291,21 @@ test("«atrás» en un cajón que vive en la dirección lo cierra; el siguiente 
   await expect(page).toHaveURL(/\/clientes/);
   await page.goBack();
   await expect(page).toHaveURL(/\/servicios$/);
+});
+
+test("de la lista a la ficha se entra por la derecha y se vuelve por la izquierda", async ({ page }) => {
+  await page.goto("/clientes");
+  await page.getByRole("list").getByRole("button").filter({ hasNotText: /^$/ }).first().click();
+  const full = page.getByRole("button", { name: /Abrir ficha/ }).or(page.getByRole("link", { name: /Abrir ficha/ })).first();
+  await expect(full).toBeVisible();
+  const slides = await recordSlides(page);
+  await full.click();
+  await expect(page).toHaveURL(/\/clientes\/[^/?]+/);
+  await expect.poll(slides).toEqual(["translate3d(100%, 0, 0)"]);
+  // Al pasar de lado nada ensancha la página.
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+  await page.goBack();
+  await expect.poll(slides).toEqual(["translate3d(100%, 0, 0)", "translate3d(-100%, 0, 0)"]);
 });
 
 for (const path of ["/servicios", "/gastos"]) {
@@ -257,7 +332,9 @@ for (const path of ["/servicios", "/gastos"]) {
 test("en los ajustes, el interruptor va a la derecha de su nombre", async ({ page }) => {
   await page.goto("/docs#/components/settings");
   const toggles = page.locator("main").getByRole("switch");
-  await expect(toggles.first()).toBeVisible();
+  // En frío, el servidor de desarrollo puede tardar más de 20 s en servir la doc entera.
+  test.setTimeout(90_000);
+  await expect(toggles.first()).toBeVisible({ timeout: 60_000 });
   const misplaced = await toggles.evaluateAll((elements) => elements.flatMap((element) => {
     const label = document.querySelector<HTMLElement>(`label[for="${element.id}"]`);
     if (!label) return [];
@@ -280,10 +357,12 @@ test("«atrás» en una cita vuelve de a un paso: de la página de dentro a la c
   await appointment.click();
   const window = page.locator('[data-compact-sheet="page"]');
   const activity = window.getByRole("button", { name: "Actividad de la cita" });
+  const slides = await recordSlides(page);
   await activity.click();
   await expect(window.getByRole("heading", { name: "Actividad de la cita" })).toBeVisible();
   await back();
   await expect(activity).toBeVisible();
+  expect(await slides()).toEqual(["translate3d(100%, 0, 0)", "translate3d(-100%, 0, 0)"]);
   await back();
   await expect(window).toBeHidden();
   await expect(page).toHaveURL(/\/calendario/);

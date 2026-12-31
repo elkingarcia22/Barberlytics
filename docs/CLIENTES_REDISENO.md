@@ -85,7 +85,7 @@ Gilbert y Elkin lo acordaron en la llamada:
 | Próxima visita con huecos reales | `CustomerNextVisit.tsx` | **Se queda** en el Resumen, dentro de la tarjeta «Su ritmo» |
 | Cortes con fórmula y fotos | `CustomerCutsTab`, `loyalty.ts` | **Se queda** |
 | Privacidad: exportar, borrar, solicitudes, permiso de salud | `CustomerPrivacy.tsx`, `PrivacyRequestsDrawer` | **Se queda**, en Mensajes y permisos |
-| Importar CSV y detectar duplicados | `CustomerImportDrawer`, `importColumns.ts` | **Se queda**; lo importado entra con preferencia «desconocida» |
+| Importar Excel o CSV y detectar duplicados | `CustomerImportDrawer`, `customerImport/`, `importColumns.ts` | **Se queda**; lo importado entra con preferencia «desconocida» |
 | Actitud y «Lo importante» en el panel de la cita | `features/calendar/ClientHighlights.tsx` | **Se queda** y suma la etapa, la relación y «nuevo para ti» |
 | Riesgo de no venir | `mocks/calendar/risk.ts` | **Se muestra** también en la ficha y en la tarjeta de la cita (lo pidió Gilbert) |
 | Comisión de «cliente nuevo» en nómina | `ruleOf` en `mocks/payroll/compute.ts` | **Cambia**: hoy solo existe «nuevo para la barbería»; falta «nuevo para el barbero», que según Gilbert paga distinto |

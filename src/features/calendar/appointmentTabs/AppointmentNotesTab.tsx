@@ -13,6 +13,7 @@ import { EmptyState } from "@/components/feedback";
 import { useAddClientNote } from "../queries";
 import { ClientNoteList, MIN_NOTE_LENGTH, NoteKindChips } from "../clientNotes/ClientNotes";
 import { NOTE_KIND_KEYS, noteKindSchema, type Client, type NoteKind } from "../types";
+import { useCustomerPermissions } from "@/features/customers/customerAccess";
 import { toastError } from "@/lib/query";
 
 /**
@@ -33,10 +34,13 @@ export function AppointmentNotesTab({ client }: AppointmentNotesTabProps) {
   const [draftKind, setDraftKind] = React.useState<NoteKind>("note");
   const [text, setText] = React.useState("");
   const addNote = useAddClientNote();
+  const perms = useCustomerPermissions();
 
   if (!client || client.type === "walkin") {
     return <Text variant="muted">{t("calendar.notes.walkIn")}</Text>;
   }
+
+  if (!perms.canSeeNotes) return <Text variant="muted">{t("calendar.notes.noAccess")}</Text>;
 
   const visible = client.notes.filter((note) => note.kind === kind);
   const hasAny = client.notes.length > 0;
@@ -65,7 +69,7 @@ export function AppointmentNotesTab({ client }: AppointmentNotesTabProps) {
       badge={String(client.notes.length)}
       action={
         // Sin ninguna nota, el botón vive en el estado vacío: dos «Agregar nota» juntos sobran.
-        hasAny ? (
+        hasAny && perms.canCreateNotes ? (
           <Button size="xs" variant="outline" onClick={() => setAdding((current) => !current)}>
             <Plus /> {t("calendar.notes.add")}
           </Button>
@@ -117,7 +121,7 @@ export function AppointmentNotesTab({ client }: AppointmentNotesTabProps) {
             title={t("calendar.notes.emptyTitle", { kind: t(NOTE_KIND_KEYS[kind]).toLowerCase() })}
             description={t("calendar.notes.emptyHint")}
             className="border-none bg-transparent shadow-none"
-            action={
+            action={perms.canCreateNotes &&
               <Button
                 size="sm"
                 variant="outline"

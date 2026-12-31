@@ -23,6 +23,15 @@ import { QuarterSelector } from "@/components/date"
 | `disabled` | `boolean` | `false` | Desactiva el campo. |
 | `className` | `string` |  | Clases extra para el contenedor y el botón. |
 
+## Cuándo usarlo
+
+- El dato se mira por trimestre: metas, resultados, impuestos.
+
+Es otra pieza si:
+
+- Se necesita un mes → `month-picker`
+- Es un rango que no cae en trimestres → `date-range-picker`
+
 ## Guías
 
 - Sí: Úsalo en metas y reportes trimestrales.

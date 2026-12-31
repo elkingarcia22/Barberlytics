@@ -1,5 +1,5 @@
-import { formatClock } from "@/components/scheduling";
-import { findClient, isActive, serviceSlots, type ModelContext } from "./calendarModel";
+import { formatClock } from "@/components/scheduling/scheduleUtils";
+import { attendeeName, isActive, serviceSlots, type ModelContext } from "./calendarModel";
 import type { Appointment, CalendarCatalog } from "./types";
 
 /**
@@ -115,7 +115,7 @@ export function resourceConflict<T extends ResourceCandidate>(resources: readonl
 /** El choque en una frase, como los demás de la agenda: qué recurso, a qué hora y quién lo ocupa. */
 export function resourceReason(conflict: ResourceConflict | null, ctx: Pick<ModelContext, "t" | "catalog" | "intl">): string | null {
   if (!conflict) return null;
-  const names = conflict.with.map((item) => findClient(ctx.catalog, item.clientId)?.name.split(" ")[0] ?? "").filter(Boolean);
+  const names = conflict.with.map((item) => attendeeName(ctx.catalog, item)?.split(" ")[0] ?? "").filter(Boolean);
   return ctx.t("calendar.clash.resource", { resource: conflict.resource.name, time: formatClock(conflict.at, ctx.intl), names: names.join(", ") });
 }
 

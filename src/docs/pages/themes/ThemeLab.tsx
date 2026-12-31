@@ -60,22 +60,45 @@ function useOnceInView(run: () => void): React.RefObject<HTMLDivElement | null> 
   return ref;
 }
 
-/** Una lista de pasos, uno cada `everyMs`. Devuelve cómo arrancarla y cómo pararla. */
-function useTour(everyMs: number): { run: (steps: readonly (() => void)[]) => void; stop: () => void } {
+interface Tour {
+  run: (steps: readonly (() => void)[]) => void;
+  stop: () => void;
+  /** Va en marcha: del primer paso a un momento después del último. */
+  playing: boolean;
+}
+
+/** Una lista de pasos, uno cada `everyMs`. Devuelve cómo arrancarla, cómo pararla y si va en marcha. */
+function useTour(everyMs: number): Tour {
+  const [playing, setPlaying] = React.useState(false);
   const timers = React.useRef<ReturnType<typeof setTimeout>[]>([]);
-  const stop = React.useCallback(() => {
+  const clear = React.useCallback(() => {
     timers.current.forEach(clearTimeout);
     timers.current = [];
   }, []);
+  const stop = React.useCallback(() => {
+    clear();
+    setPlaying(false);
+  }, [clear]);
   const run = React.useCallback(
     (steps: readonly (() => void)[]) => {
-      stop();
-      timers.current = steps.map((step, index) => setTimeout(step, index * everyMs));
+      clear();
+      setPlaying(true);
+      timers.current = [...steps, () => setPlaying(false)].map((step, index) => setTimeout(step, index * everyMs));
     },
-    [everyMs, stop]
+    [everyMs, clear]
   );
-  React.useEffect(() => stop, [stop]);
-  return { run, stop };
+  React.useEffect(() => clear, [clear]);
+  return { run, stop, playing };
+}
+
+/** Arranca el recorrido y, mientras va, lo detiene. */
+function PlayButton({ tour, onPlay, className }: { tour: Tour; onPlay: () => void; className?: string }) {
+  return (
+    <Button variant="outline" size="sm" onClick={tour.playing ? tour.stop : onPlay} className={className}>
+      <ThemaIcon name={tour.playing ? "pause" : "refresh"} size="sm" />
+      {tour.playing ? "Detener" : "Reproducir"}
+    </Button>
+  );
 }
 
 /** Todo lo de dentro cambia despacio: así se ve el borde redondearse, el aire abrirse y el color llegar. */
@@ -159,15 +182,21 @@ const DENSITY_STEPS = Object.keys(DENSITY_LABELS) as DensityScale[];
 const RADIUS_OPTIONS = RADIUS_STEPS.map((value) => ({ value, label: RADIUS_LABELS[value] }));
 const DENSITY_OPTIONS = DENSITY_STEPS.map((value) => ({ value, label: DENSITY_LABELS[value] }));
 
+/** Lo que dura cada paso: la transición (500 ms) y un momento para mirarla. */
+const SHAPE_STEP_MS = 1200;
+
 type ShapeFocus = "radius" | "density";
 
-/** La cita cambia de esquina y de aire. Lo que se está tocando se marca sobre la propia tarjeta. */
+/**
+ * La cita cambia de esquina y de aire. Lo que se está tocando se marca sobre la propia tarjeta. Al reproducir, la vista
+ * se acerca a la esquina mientras cambia el radio (son pocos píxeles) y un rótulo dice qué paso va.
+ */
 export function ShapeLab() {
   const theme = useTheme();
   const [radius, setRadius] = React.useState<RadiusScale>(theme.radius);
   const [density, setDensity] = React.useState<DensityScale>(theme.density);
   const [focus, setFocus] = React.useState<ShapeFocus>("radius");
-  const tour = useTour(850);
+  const tour = useTour(SHAPE_STEP_MS);
   const radii = buildRadiusTokens(radius);
   const space = buildSpacingTokens(density);
 
@@ -175,6 +204,7 @@ export function ShapeLab() {
     tour.run([
       ...RADIUS_STEPS.map((step) => () => {
         setFocus("radius");
+        setDensity("normal");
         setRadius(step);
       }),
       () => setRadius("md"),
@@ -202,9 +232,15 @@ export function ShapeLab() {
       <div ref={stage}>
         <ScopedTheme
           options={{ preset: theme.preset, mode: theme.resolvedMode, radius, density, font: theme.font, headingFont: theme.headingFont }}
-          className={cn("flex h-[340px] items-center justify-center rounded-3xl border border-border/60 p-6", SLOW)}
+          className={cn("relative flex h-[340px] items-center justify-center overflow-hidden rounded-3xl border border-border/60 p-6", SLOW)}
         >
-          <div className="relative w-full max-w-[320px]">
+          <span
+            aria-live="polite"
+            className={cn("absolute left-4 top-4 z-raised rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground", tour.playing ? "opacity-100" : "opacity-0")}
+          >
+            {tour.playing && (focus === "radius" ? `Radio · ${RADIUS_LABELS[radius]} · ${radii["--radius-xl"]}` : `Densidad · ${DENSITY_LABELS[density]} · ${space["--space-card"]}`)}
+          </span>
+          <div className={cn("relative w-full max-w-[320px] origin-top-left", tour.playing && focus === "radius" && "scale-[2.2]")}>
             <AppointmentCard />
             {/* La esquina que cambia con el radio. */}
             <span
@@ -239,10 +275,7 @@ export function ShapeLab() {
           </div>
           <SegmentedControl ariaLabel="Densidad" size="sm" options={DENSITY_OPTIONS} value={density} onChange={pickDensity} />
         </div>
-        <Button variant="outline" size="sm" onClick={play} className="self-start">
-          <ThemaIcon name="refresh" size="sm" />
-          Reproducir
-        </Button>
+        <PlayButton tour={tour} onPlay={play} className="self-start" />
       </div>
     </div>
   );
@@ -340,10 +373,7 @@ export function CustomLab() {
         <span className="mx-1 h-6 w-px bg-border" />
         <ColorWell label="Primario" value={colors.primary} onChange={(primary) => choose({ ...colors, primary })} />
         <ColorWell label="Secundario" value={colors.secondary} onChange={(secondary) => choose({ ...colors, secondary })} />
-        <Button variant="outline" size="sm" onClick={play} className="ml-auto">
-          <ThemaIcon name="refresh" size="sm" />
-          Reproducir
-        </Button>
+        <PlayButton tour={tour} onPlay={play} className="ml-auto" />
       </div>
     </div>
   );

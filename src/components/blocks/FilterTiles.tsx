@@ -64,10 +64,10 @@ export function FilterTiles({ title, label, hint, actions, items, value, onChang
   const columns = columnsFor(items.length || UNKNOWN_TILES.length)
   return (
     <section aria-label={label} className={cn("min-w-0 shrink-0", className)} data-slot="filter-tiles" data-testid={testId}>
-      <div className="mb-stack flex min-w-0 items-baseline gap-2">
-        <h2 className="shrink-0 text-sm font-semibold text-text-secondary">{title}</h2>
+      <div className="flex min-w-0 items-baseline gap-2 lg:mb-stack">
+        <h2 className="shrink-0 text-sm font-semibold text-text-secondary max-lg:sr-only">{title}</h2>
         {hint && (
-          <p className="min-w-0 flex-1 truncate text-xs text-text-muted" data-testid={testId && `${testId}-hint`}>
+          <p className="min-w-0 flex-1 truncate text-ui text-text-muted max-lg:sr-only" data-testid={testId && `${testId}-hint`}>
             {hint}
           </p>
         )}

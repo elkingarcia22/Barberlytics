@@ -7,7 +7,7 @@ import { useVahoTheme } from "~/vaho/theme";
 import { segmentText, type SegmentedControlProps } from "./segmentedTypes";
 
 /** iOS: el segmentado de UIKit (SwiftUI `Picker` en estilo segmentado), con el color del tema. */
-export function SegmentedControl({ options, value, onChange, disabled = false }: SegmentedControlProps) {
+export function SegmentedControl({ options, value, onValueChange, disabled = false }: SegmentedControlProps) {
   const { theme } = useVahoTheme();
   return (
     <Host matchContents={{ vertical: true }} style={{ width: "100%" }}>
@@ -16,7 +16,7 @@ export function SegmentedControl({ options, value, onChange, disabled = false }:
         onSelectionChange={(next: string) => {
           if (next === value) return;
           haptic("selection");
-          onChange(next);
+          onValueChange(next);
         }}
         modifiers={[pickerStyle("segmented"), tint(theme.colors.primary), disabledModifier(disabled)]}
       >

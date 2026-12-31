@@ -62,7 +62,7 @@ export function WelcomeStep() {
         <Text size="sm" weight="semibold" tabular truncate className="first-letter:uppercase">
           {when ? `${fmt.dayShort(when)} · ${fmt.time(when)}` : t("booking.welcome.pickTime")}
         </Text>
-        <Text size="xs" tone="muted" tabular>
+        <Text size="ui" tone="muted" tabular>
           {fmt.money(price)}
           {customer.credit > 0 ? ` · ${t("booking.welcome.creditShort", { amount: fmt.money(customer.credit) })}` : ""}
         </Text>
@@ -98,7 +98,7 @@ export function WelcomeStep() {
                   <Text weight="semibold" truncate id="rhythm-usual">
                     {services.map((item) => item.name).join(" + ")}
                   </Text>
-                  <Text size="xs" tone="muted" truncate>
+                  <Text size="ui" tone="muted" truncate>
                     {t("booking.services.minutes", { count: durationMin })}
                     {barber ? ` · ${t("booking.welcome.with", { name: barber.name })}` : ""}
                   </Text>
@@ -140,7 +140,7 @@ export function WelcomeStep() {
                         <Text as="span" size="lg" weight="semibold" tabular>
                           {fmt.time(date)}
                         </Text>
-                        <Text as="span" size="xs" tone="muted" truncate>
+                        <Text as="span" size="ui" tone="muted" truncate>
                           {item.sameBarber ? t("booking.welcome.yourBarber") : t("booking.welcome.otherBarber")}
                           {who ? ` · ${who.name}` : ""}
                         </Text>

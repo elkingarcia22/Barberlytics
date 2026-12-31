@@ -327,6 +327,25 @@ export const scheduleHandlers = [
     return HttpResponse.json(closure.value, { status: 201 });
   }),
 
+  /** Cambiar un cierre. Moverlo a un día que ya tiene otro no lo pisa: se dice. */
+  http.put(`${BASE}/team/schedule/closures/:id`, async ({ request, params }) => {
+    await delay(LATENCY_MS);
+    if (!requireAuth(request)) return error(401, "unauthorized", "Tu sesión expiró.");
+    if (!managesBranch(request)) return forbidden("Los festivos y cierres son del dueño o el administrador.");
+    const existing = (db.team.closures ?? []).find((item) => item.id === params.id);
+    if (!existing) return error(404, "not_found", "Ese cierre ya no existe.");
+    const input = asRecord(await request.json().catch(() => ({})));
+    const closure = closureOfInput({ ...input, id: existing.id, branchId: existing.branchId });
+    if ("error" in closure) return error(422, "validation", closure.error);
+    const next = closure.value;
+    if ((db.team.closures ?? []).some((item) => item.id !== next.id && item.branchId === next.branchId && item.date === next.date)) return error(409, "conflict", "Ese día ya tiene otro cierre. Elige otro día o edita ese.");
+    db.team.closures = (db.team.closures ?? []).map((item) => (item.id === next.id ? next : item));
+    // Al moverlo cambian dos días: el que vuelve a abrir y el que ahora cierra.
+    for (const date of new Set([existing.date, next.date])) notifyBranch(request, next.branchId, date, input.notify !== false);
+    db.persist();
+    return HttpResponse.json(next);
+  }),
+
   http.delete(`${BASE}/team/schedule/closures/:id`, async ({ request, params }) => {
     await delay(LATENCY_MS);
     if (!requireAuth(request)) return error(401, "unauthorized", "Tu sesión expiró.");

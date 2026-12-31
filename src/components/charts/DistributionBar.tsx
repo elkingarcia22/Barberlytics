@@ -1,4 +1,5 @@
 import * as React from "react"
+import { useT } from "@/i18n"
 import { Card } from "@/components/ui/card"
 import { toneAccent, type Tone } from "@/lib/tone"
 import { goldCss } from "./theme"
@@ -64,11 +65,13 @@ export function DistributionBar({
   formatValue = (value) => defaultFormatter.format(value),
   unit,
   actions,
-  emptyLabel = "Sin datos en este periodo",
+  emptyLabel: emptyLabelProp,
   legend = "column",
   ariaLabel,
   className,
 }: DistributionBarProps) {
+  const t = useT()
+  const emptyLabel = emptyLabelProp ?? t("chart.noPeriodData")
   const total = segments.reduce((sum, segment) => sum + segment.value, 0)
   const isEmpty = total <= 0
   // Con tono, su color (el rojo de lo que está mal); sin tono, un paso de la escala dorada de la marca.

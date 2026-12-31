@@ -21,10 +21,12 @@ npm ci
 npm run api             # el backend de demo de la web, para entrar y ver datos (déjalo corriendo aparte)
 npx expo start          # servidor; abre en el teléfono con una development build o en simulador
 npm run typecheck       # tsc --noEmit
+npm run lint            # ESLint con las reglas de Expo y de React; ni un aviso
+npm run check:compiler  # que el React Compiler optimice todas las piezas
 npm run export:check    # empaqueta para iOS y Android sin simulador: si compila, el JS está bien
 npm test                # piezas con lógica, cada una como iOS y como Android (Jest)
 npm run e2e             # gestos con el dedo en Expo para web (Playwright de la raíz)
-npm run verify          # tipos, lo compartido, pruebas y empaquetado: antes de subir
+npm run verify          # tipos, ESLint, compilador, lo compartido, pruebas y empaquetado: antes de subir
 npx expo-doctor         # dependencias y configuración
 ```
 

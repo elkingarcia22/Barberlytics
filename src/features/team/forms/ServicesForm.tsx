@@ -41,7 +41,7 @@ const FIELD_KEYS = {
   splitCommission: "teamMember.services.splitCommission",
   extraCommission: "teamMember.services.extraCommission",
 } as const;
-const MONEY_FIELDS: readonly string[] = ["price", "newClientPrice", "loyaltyPrice"];
+const MONEY_FIELDS: readonly string[] = ["price", "newClientPrice", "loyaltyPrice", "extraCommission"];
 const OVERRIDE_FIELDS = ["price", "newClientPrice", "loyaltyPrice", "durationMin", "splitCommission", "extraCommission"] as const;
 type OverrideField = (typeof OVERRIDE_FIELDS)[number];
 
@@ -57,6 +57,13 @@ export function ServicesForm({ services, value, onChange, formatMoney }: Service
   const upsert = (next: ServiceOverride) => onChange([...value.filter((item) => item.serviceId !== next.serviceId), next]);
   const offeredCount = services.filter((service) => overrideFor(value, service.id).offered).length;
 
+  const allOffered = services.length > 0 && offeredCount === services.length;
+  /** Marca o quita todos; los ajustes propios de cada servicio se conservan. */
+  const setAll = (offered: boolean) => {
+    const listed = new Set(services.map((service) => service.id));
+    onChange([...value.filter((item) => !listed.has(item.serviceId)), ...services.map((service) => ({ ...overrideFor(value, service.id), offered }))]);
+  };
+
   const openAdjust = (service: Service) => {
     setEditing(service);
     setDraft({ ...overrideFor(value, service.id) });
@@ -64,8 +71,12 @@ export function ServicesForm({ services, value, onChange, formatMoney }: Service
 
   return (
     <div className="space-y-3" data-testid="services-form">
-      <div className="flex items-center justify-between">
-        <Text variant="muted">{t("teamMember.services.hint")}</Text>
+      <Text variant="muted">{t("teamMember.services.hint")}</Text>
+      <div className="flex items-center justify-between gap-3">
+        <label className="flex min-h-8 items-center gap-3 px-4 pointer-coarse:min-h-11">
+          <Checkbox checked={allOffered ? true : offeredCount > 0 ? "indeterminate" : false} onCheckedChange={() => setAll(!allOffered)} disabled={services.length === 0} data-testid="services-all" />
+          <Text weight="medium">{t("teamMember.services.all")}</Text>
+        </label>
         <Badge variant="neutral">{t("teamMember.services.offered", { count: offeredCount, total: services.length })}</Badge>
       </div>
       <ListItemGroup>
@@ -123,7 +134,7 @@ export function ServicesForm({ services, value, onChange, formatMoney }: Service
             <OverrideNumber label={t("teamMember.services.loyaltyPrice")} catalog={formatMoney(editing.price)} value={draft.loyaltyPrice} onChange={(loyaltyPrice) => setDraft({ ...draft, loyaltyPrice })} prefix={currencySymbol} />
             <OverrideNumber label={t("teamMember.services.duration")} catalog={`${editing.durationMin} min`} value={draft.durationMin} onChange={(durationMin) => setDraft({ ...draft, durationMin })} suffix="min" step={5} />
             <OverrideNumber label={t("teamMember.services.splitCommission")} catalog="—" value={draft.splitCommission} onChange={(splitCommission) => setDraft({ ...draft, splitCommission })} suffix="%" max={100} />
-            <OverrideNumber label={t("teamMember.services.extraCommission")} catalog="—" value={draft.extraCommission} onChange={(extraCommission) => setDraft({ ...draft, extraCommission })} suffix="%" max={100} />
+            <OverrideNumber label={t("teamMember.services.extraCommission")} hint={t("teamMember.services.extraCommissionHint")} value={draft.extraCommission} onChange={(extraCommission) => setDraft({ ...draft, extraCommission })} prefix={currencySymbol} />
           </div>
         )}
       </ModalShell>
@@ -131,10 +142,10 @@ export function ServicesForm({ services, value, onChange, formatMoney }: Service
   );
 }
 
-function OverrideNumber({ label, catalog, value, onChange, prefix, suffix, step = 1, max }: { label: string; catalog: string; value: number | null; onChange: (value: number | null) => void; prefix?: string; suffix?: string; step?: number; max?: number }) {
+function OverrideNumber({ label, catalog = "—", hint, value, onChange, prefix, suffix, step = 1, max }: { label: string; catalog?: string; /** En vez del valor del catálogo, cuando no lo tiene. */ hint?: string; value: number | null; onChange: (value: number | null) => void; prefix?: string; suffix?: string; step?: number; max?: number }) {
   const t = useAppT();
   return (
-    <Field label={label} description={t("teamMember.services.catalogValue", { value: catalog })}>
+    <Field label={label} description={hint ?? t("teamMember.services.catalogValue", { value: catalog })}>
       <NumberField value={value} onValueChange={onChange} min={0} max={max} step={step} prefix={prefix} suffix={suffix} size="sm" />
     </Field>
   );
@@ -197,7 +208,7 @@ export function ServicesView({ services, value, formatMoney }: { services: reado
                       <IconTile icon={<Scissors />} size="sm" tone={isCustom(override) ? "primary" : "neutral"} />
                       <span className="flex flex-col">
                         <span className="font-medium text-text-primary">{service.name}</span>
-                        <span className="text-xs text-text-muted">{service.category}</span>
+                        <span className="text-ui text-text-muted">{service.category}</span>
                       </span>
                     </span>
                   </TableCell>
@@ -206,7 +217,7 @@ export function ServicesView({ services, value, formatMoney }: { services: reado
                   <TableCell className="text-right tabular-nums">{cell("loyaltyPrice", override)}</TableCell>
                   <TableCell className="text-right tabular-nums">{cell("durationMin", override, false)}</TableCell>
                   <TableCell className="text-right tabular-nums">{cell("splitCommission", override, false)}</TableCell>
-                  <TableCell className="text-right tabular-nums">{cell("extraCommission", override, false)}</TableCell>
+                  <TableCell className="text-right tabular-nums">{cell("extraCommission", override)}</TableCell>
                 </TableRow>
               );
             })}

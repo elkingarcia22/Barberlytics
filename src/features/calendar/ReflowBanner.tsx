@@ -5,7 +5,7 @@ import { useAppT } from "@/app/i18n";
 import { AttentionStrip } from "@/components/feedback";
 import { Button } from "@/components/ui/button";
 import { formatClock } from "@/components/scheduling";
-import { findClient, type ModelContext } from "./calendarModel";
+import { attendeeName, type ModelContext } from "./calendarModel";
 import { moveStart, planShiftMinutes, type ReflowPlan } from "./reflowModel";
 
 /**
@@ -27,9 +27,9 @@ export function ReflowBanner({ plan, ctx, busy = false, onApply, onDiscard }: Re
   const t = useAppT();
   const overflow = plan.moves.filter((move) => move.overflow).length;
   const first = plan.moves[0];
-  const firstClient = first ? (findClient(ctx.catalog, first.appointment.clientId)?.name ?? "") : "";
+  const firstClient = first ? (attendeeName(ctx.catalog, first.appointment) ?? "") : "";
   const detail = [
-    t("calendar.reflow.because", { name: findClient(ctx.catalog, plan.anchor.clientId)?.name ?? "" }),
+    t("calendar.reflow.because", { name: attendeeName(ctx.catalog, plan.anchor) ?? "" }),
     first ? t("calendar.reflow.firstMove", { name: firstClient, time: formatClock(moveStart(plan, first), ctx.intl) }) : null,
     overflow > 0 ? t("calendar.reflow.overflow", { count: overflow }) : null,
   ]

@@ -38,7 +38,7 @@ function ConfigScrollspyDemo({ orientation }: { orientation: (typeof ORIENTATION
         updateHash={false}
         className={isVertical ? "w-44 shrink-0" : undefined}
       />
-      <div ref={scrollContainer} className="min-h-0 flex-1 space-y-4 overflow-auto rounded-xl border border-border p-4">
+      <div ref={scrollContainer} tabIndex={0} className="min-h-0 flex-1 space-y-4 overflow-auto rounded-xl border border-border p-4">
         {CONFIG_SECTIONS.map((section) => (
           <ConfigSectionBlock key={section.id} id={section.id} title={section.label} />
         ))}
@@ -66,7 +66,7 @@ function ClientFileScrollspy() {
         updateHash={false}
         className="w-48 shrink-0"
       />
-      <div ref={scrollContainer} className="min-h-0 flex-1 space-y-4 overflow-auto rounded-xl border border-border p-4">
+      <div ref={scrollContainer} tabIndex={0} className="min-h-0 flex-1 space-y-4 overflow-auto rounded-xl border border-border p-4">
         {CLIENT_SECTIONS.map((section) => (
           <ConfigSectionBlock key={section.id} id={section.id} title={section.label} />
         ))}
@@ -102,7 +102,7 @@ function ManualHookDemo() {
           </button>
         ))}
       </nav>
-      <div ref={scrollContainer} className="min-h-0 flex-1 space-y-4 overflow-auto rounded-xl border border-border p-4">
+      <div ref={scrollContainer} tabIndex={0} className="min-h-0 flex-1 space-y-4 overflow-auto rounded-xl border border-border p-4">
         {CONFIG_SECTIONS.map((section) => (
           <ConfigSectionBlock key={section.id} id={section.id} title={section.label} />
         ))}

@@ -342,7 +342,7 @@ export const SPECS_LOTE03: PieceSpecs = {
         app: "Pegada al teclado con `KeyboardStickyView`. Las sugerencias van encima, en una fila que se desliza.",
       },
       lector: {
-        web: "El campo se llama «Mensaje para el agente»; enviar, voz y adjuntar llevan su `aria-label`.",
+        web: "El campo se llama «Mensaje para Clipper»; enviar, voz y adjuntar llevan su `aria-label`.",
         app: "El campo se llama «Pregunta a Clipper» y el botón dice «Enviar», «Detener» o «Hablar con Clipper».",
       },
       soloApp: {
@@ -371,7 +371,7 @@ export const SPECS_LOTE03: PieceSpecs = {
       },
       tocar: {
         web: "Escape o la equis lo cierran. El reloj cambia al historial y «+» abre un chat nuevo.",
-        app: "Deslizar abajo cierra la ruta modal. «Historial» en el menú «⋯» empuja la lista.",
+        app: "Deslizar abajo cierra la ruta modal. El botón del historial empuja la lista.",
       },
       estados: {
         web: "Cerrado, abierto con saludo e ideas, con hilo, con historial y, bajo 768 px, a pantalla completa.",

@@ -1,13 +1,14 @@
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import * as React from "react";
-import { ScrollView, View } from "react-native";
+import { View } from "react-native";
 
 import { FORMAT_LOCALE } from "~/l10n/locale";
 import { IconTile } from "~/vaho/data-display/IconTile";
 import { ListItem, ListSection, SwipeRow } from "~/vaho/lists";
-import { KeyboardFooter } from "~/vaho/overlays";
+import { KeyboardFooter, ScreenScroll } from "~/vaho/overlays";
 import { Button } from "~/vaho/primitives";
 import { Text } from "~/vaho/typography";
+import { goBack } from "~/vaho/navigation/goBack";
 
 import { EmptyState } from "./EmptyState";
 import { useAttentionEntry, type AttentionCase, type AttentionTopic } from "./attentionStore";
@@ -17,10 +18,9 @@ function Page({ title, footer, children }: { title: string; footer?: React.React
   return (
     <View className="flex-1 bg-background">
       <Stack.Screen options={{ title }} />
-      <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerClassName="gap-4 p-page">
+      <ScreenScroll contentContainerStyle={{ gap: 16 }} footer={footer ? <KeyboardFooter>{footer}</KeyboardFooter> : null}>
         {children}
-      </ScrollView>
-      {footer ? <KeyboardFooter>{footer}</KeyboardFooter> : null}
+      </ScreenScroll>
     </View>
   );
 }
@@ -39,7 +39,7 @@ function Topics({ topics, onOpen }: { topics: readonly AttentionTopic[]; onOpen:
             description={topic.hint}
             meta={topic.count.toLocaleString(FORMAT_LOCALE)}
             accessory="chevron"
-            accessibilityLabel={[topic.label, `${topic.count} ${topic.count === 1 ? "caso" : "casos"}`, word, topic.hint].filter(Boolean).join(", ")}
+            aria-label={[topic.label, `${topic.count} ${topic.count === 1 ? "caso" : "casos"}`, word, topic.hint].filter(Boolean).join(", ")}
             onPress={() => onOpen(topic)}
           />
         );
@@ -81,7 +81,7 @@ function CaseRow({ item, separator, onOpen }: { item: AttentionCase; separator?:
 export function AttentionScreen() {
   const { id, topic: topicId, case: caseId } = useLocalSearchParams<{ id: string; topic?: string; case?: string }>();
   const entry = useAttentionEntry(id);
-  if (!entry) return <EmptyState icon="info" title="Esta lista ya no está abierta" action={<Button onPress={() => router.back()}>Volver</Button>} />;
+  if (!entry) return <EmptyState icon="info" title="Esta lista ya no está abierta" action={<Button onPress={goBack}>Volver</Button>} />;
   const push = (params: { topic: string; case?: string }) => router.push({ pathname: "/atencion/[id]", params: { id, ...params } });
 
   if (!topicId) {

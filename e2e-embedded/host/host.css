@@ -1,0 +1,45 @@
+/*
+ * La app anfitriona de la prueba. Copia lo que de verdad choca de Bootstrap 5 y de la app de Barberlytics: utilidades con
+ * `!important` que se llaman como las de Tailwind, reglas sobre etiquetas sueltas y animaciones de nombre corriente.
+ */
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; font: 400 15px/1.7 Verdana, sans-serif; color: rgb(33, 37, 41); background: #fff; }
+.dark body { color: rgb(240, 240, 240); background: #222; }
+h1, h2, h3 { margin: 0 0 8px; font-weight: 500; font-size: 40px; color: rgb(120, 0, 0); }
+p { margin: 0 0 16px; }
+a { color: rgb(13, 110, 253); text-decoration: underline; }
+ul { padding-left: 2rem; margin: 0 0 1rem; }
+label { display: inline-block; margin-bottom: 9px; }
+button { border-radius: 0; text-transform: uppercase; letter-spacing: 2px; }
+input, select, textarea { font-family: monospace; margin: 7px; }
+input[type="text"] { background: rgb(255, 250, 200); border: 3px solid rgb(200, 0, 0); }
+table { caption-side: bottom; border-collapse: collapse; }
+th, td { padding: 13px; border-bottom: 4px solid rgb(0, 0, 200); }
+svg { vertical-align: middle; }
+.btn { display: inline-block; padding: .375rem .75rem; border: 1px solid transparent; }
+.card { position: relative; display: flex; flex-direction: column; border: 1px solid rgba(0, 0, 0, .125); }
+.collapse:not(.show) { display: none; }
+.container { width: 100%; max-width: 1140px; padding: 0 12px; margin: 0 auto; }
+.row { display: flex; margin: 0 -12px; }
+.text-center { text-align: center !important; }
+.border { border: 1px solid rgb(222, 226, 230) !important; }
+.border-0 { border: 0 !important; }
+.rounded { border-radius: 2px !important; }
+.rounded-lg, .rounded-xl, .rounded-full { border-radius: 1px !important; }
+.bg-primary { background-color: rgb(13, 110, 253) !important; }
+.bg-white, .bg-surface, .bg-card { background-color: rgb(255, 0, 255) !important; }
+.text-primary { color: rgb(13, 110, 253) !important; }
+.text-muted { color: rgb(108, 117, 125) !important; }
+.flex { display: block !important; }
+.p-1 { padding: .25rem !important; } .p-2 { padding: .5rem !important; } .p-3 { padding: 1rem !important; }
+.p-4, .p-5, .p-6 { padding: 3rem !important; }
+.px-2, .px-3, .px-4 { padding-left: 3rem !important; padding-right: 3rem !important; }
+.gap-1, .gap-2, .gap-3, .gap-4 { gap: 3rem !important; }
+.mb-1, .mb-2, .mb-3, .mb-4, .mt-1, .mt-2, .mt-3, .mt-4 { margin: 3rem !important; }
+.h-8, .size-4, .w-full { height: 99px !important; width: 99px !important; }
+.shadow, .shadow-sm { box-shadow: 0 0 20px red !important; }
+.spin { animation: spin 2s linear infinite; }
+@keyframes spin { to { transform: rotate(180deg); } }
+@keyframes pulse { to { opacity: .1; } }
+[role="dialog"] { outline: 3px solid rgb(0, 128, 0); }
+::placeholder { color: rgb(200, 0, 0); }

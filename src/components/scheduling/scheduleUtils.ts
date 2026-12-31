@@ -1,4 +1,4 @@
-import { differenceInMinutes, isSameDay, startOfDay } from "date-fns";
+import { addDays, differenceInMinutes, isSameDay, startOfDay } from "date-fns";
 import type { ScheduleEvent, ScheduleResource, ScheduleWorkingHours, ShiftRow } from "./scheduleTypes";
 
 /**
@@ -90,6 +90,38 @@ export function earliestWorkingMinute(resources: readonly ScheduleResource[]): n
 
 export const eventMinutes = (event: ScheduleEvent): number => Math.max(5, differenceInMinutes(event.end, event.start));
 
+const DAY_MINUTES = 24 * 60;
+
+/** Un tramo en minutos desde la medianoche de su día. */
+export interface MinuteSpan {
+  start: number;
+  end: number;
+}
+
+/** Lo que un evento ocupa de ese día: una ausencia de varios días lo ocupa entero en los de en medio. */
+export function eventSpan(event: ScheduleEvent, day: Date = event.start): MinuteSpan {
+  if (isSameDay(event.start, event.end)) {
+    const start = minutesOfDay(event.start);
+    return { start, end: start + eventMinutes(event) };
+  }
+  return { start: isSameDay(event.start, day) ? minutesOfDay(event.start) : 0, end: isSameDay(event.end, day) ? minutesOfDay(event.end) : DAY_MINUTES };
+}
+
+/**
+ * Las horas visibles, ampliadas para que se vea un bloqueo que cae del todo fuera de ellas. Uno que las cruza no las
+ * amplía, solo se corta: si no, un bloqueo de todo el día estiraría la agenda a 24 horas.
+ */
+export function hoursWithBlocks(startHour: number, endHour: number, events: readonly ScheduleEvent[]): { startHour: number; endHour: number } {
+  const outside = events
+    .filter((event) => event.kind === "block")
+    .map((event) => eventSpan(event))
+    .filter(({ start, end }) => !rangesOverlap(start, end, startHour * 60, endHour * 60));
+  return {
+    startHour: Math.min(startHour, ...outside.map(({ start }) => Math.floor(start / 60))),
+    endHour: Math.min(24, Math.max(endHour, ...outside.map(({ end }) => Math.ceil(end / 60)))),
+  };
+}
+
 /** Dos tramos se pisan si uno empieza antes de que el otro termine. */
 export const rangesOverlap = (aStart: number, aEnd: number, bStart: number, bEnd: number): boolean => aStart < bEnd && bStart < aEnd;
 
@@ -107,15 +139,16 @@ export function findConflicts(events: readonly ScheduleEvent[], resourceId: stri
       event.resourceId === resourceId &&
       event.id !== excludeId &&
       occupiesSlot(event) &&
-      isSameDay(event.start, start) &&
       rangesOverlap(event.start.getTime(), event.end.getTime(), start.getTime(), end.getTime())
   );
 }
 
-/** Los eventos que caen en un día y en una columna, por hora de inicio. */
+/** Los eventos que caen en un día y en una columna, por hora de inicio. Uno de varios días sale en todos. */
 export function eventsForResource(events: readonly ScheduleEvent[], day: Date, resourceId: string): ScheduleEvent[] {
+  const dayStart = startOfDay(day);
+  const dayEnd = addDays(dayStart, 1);
   return events
-    .filter((event) => event.resourceId === resourceId && isSameDay(event.start, day))
+    .filter((event) => event.resourceId === resourceId && (isSameDay(event.start, day) || (event.start < dayEnd && event.end > dayStart)))
     .sort((a, b) => a.start.getTime() - b.start.getTime());
 }
 
@@ -125,6 +158,8 @@ export interface EventLayout {
   top: number;
   /** Alto en porcentaje de la columna. */
   height: number;
+  /** Lo que se ve de él, en minutos desde la medianoche: lo que cae fuera de las horas visibles se corta. */
+  visible: MinuteSpan;
   column: number;
   columns: number;
 }
@@ -135,12 +170,19 @@ export interface EventLayout {
  * libre va detrás, a todo el ancho; uno que cae encima de citas (una ausencia
  * aprobada con citas aún sin mover) toma la mitad izquierda y esas citas la
  * derecha, para que los textos no se monten. Las propuestas van a todo el
- * ancho, encima.
+ * ancho, encima. Un bloqueo que cruza el borde visible se corta y uno que
+ * queda del todo fuera no se dibuja. `day` es el día de la columna: hace falta
+ * si puede haber eventos de varios días.
  */
-export function layoutEvents(events: readonly ScheduleEvent[], dayStart: number, dayEnd: number): EventLayout[] {
+export function layoutEvents(events: readonly ScheduleEvent[], dayStart: number, dayEnd: number, day?: Date): EventLayout[] {
   const total = dayEnd - dayStart;
   if (total <= 0) return [];
-  const sorted = [...events].sort((a, b) => a.start.getTime() - b.start.getTime());
+  const isShown = (event: ScheduleEvent) => {
+    if (event.kind !== "block") return true;
+    const { start, end } = eventSpan(event, day);
+    return rangesOverlap(start, end, dayStart, dayEnd);
+  };
+  const sorted = events.filter(isShown).sort((a, b) => a.start.getTime() - b.start.getTime());
   const isCard = (event: ScheduleEvent) => event.kind !== "block" && !event.ghost;
   const overlaps = (a: ScheduleEvent, b: ScheduleEvent) => a.start.getTime() < b.end.getTime() && b.start.getTime() < a.end.getTime();
   const cards = sorted.filter(isCard);
@@ -170,10 +212,11 @@ export function layoutEvents(events: readonly ScheduleEvent[], dayStart: number,
 
   return groups.flatMap((group) =>
     group.map((event, index) => {
-      const offset = minutesOfDay(event.start) - dayStart;
-      const top = (clamp(offset, 0, total) / total) * 100;
-      const height = (clamp(eventMinutes(event), 0, total - clamp(offset, 0, total)) / total) * 100;
-      const place = (column: number, columns: number) => ({ event, top, height: Math.max(height, 2), column, columns });
+      const span = eventSpan(event, day);
+      const visible = { start: clamp(span.start, dayStart, dayEnd), end: clamp(span.end, dayStart, dayEnd) };
+      const top = ((visible.start - dayStart) / total) * 100;
+      const height = ((visible.end - visible.start) / total) * 100;
+      const place = (column: number, columns: number) => ({ event, top, height: Math.max(height, 2), visible, column, columns });
       if (event.ghost) return place(0, 1);
       if (event.kind === "block") return sharing.includes(event) ? place(0, 2) : place(0, 1);
       // Una cita bajo un bloqueo pasa a la mitad derecha (con sus subcolumnas dentro).

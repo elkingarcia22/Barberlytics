@@ -202,7 +202,7 @@ function ProductList({ ctx, qtyOf, changeQty, count, total, onClose, onDone }: {
       footer={
         <>
           <span className="flex min-w-0 flex-1 flex-col">
-            <Text size="xs" tone="muted">
+            <Text size="ui" tone="muted">
               {t("calendar.productSale.count", { count })}
             </Text>
             <Text weight="semibold" tabular>

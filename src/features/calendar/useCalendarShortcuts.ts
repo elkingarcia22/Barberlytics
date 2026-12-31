@@ -1,4 +1,5 @@
 import * as React from "react";
+import { isLetterShortcut } from "@/lib/letterShortcut";
 
 /**
  * Los atajos de una letra del calendario, los de cualquier calendario
@@ -38,14 +39,6 @@ const KEYS: Record<string, keyof CalendarShortcutHandlers> = {
   h: "gaps",
 };
 
-/** Un elemento donde escribir: ahí las letras no son atajos. */
-function isTyping(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  if (target.isContentEditable) return true;
-  const tag = target.tagName;
-  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.getAttribute("role") === "combobox";
-}
-
 export function useCalendarShortcuts(handlers: CalendarShortcutHandlers, enabled = true): void {
   // Los manejadores cambian en cada render; el oyente se queda con los últimos sin volver a registrarse.
   const ref = React.useRef(handlers);
@@ -56,9 +49,7 @@ export function useCalendarShortcuts(handlers: CalendarShortcutHandlers, enabled
   React.useEffect(() => {
     if (!enabled) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || isTyping(event.target)) return;
-      // Con un diálogo o un menú abierto, las letras son suyas.
-      if (document.querySelector("[role='dialog'][data-state='open'], [role='menu'][data-state='open'], [role='listbox']")) return;
+      if (!isLetterShortcut(event)) return;
       const action = KEYS[event.key.toLowerCase()];
       const handler = action ? ref.current[action] : undefined;
       if (!handler) return;

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { AI_DARK_INK, buildFontTokens, buildRadiusTokens, buildSpacingTokens, buildThemeTokens, DENSITY_FACTORS, RADIUS_FACTORS, themeToCss } from "./buildTokens";
-import { contrastRatio, hexToHsl, hslToHex } from "./color";
+import { contrastRatio, hexToHsl, hslToHex, mix } from "./color";
 import { DEFAULT_THEME_ID, findPreset, THEME_PRESETS } from "./presets";
 
 const thema = findPreset("thema");
@@ -8,7 +8,7 @@ const thema = findPreset("thema");
 describe("buildThemeTokens", () => {
   test("uses the preset primary as brand and as the shadcn --primary channels", () => {
     const tokens = buildThemeTokens(thema, "light");
-    expect(tokens["--color-brand"]).toBe("#0C5BEF");
+    expect(tokens["--color-brand"]).toBe("#0C57E4");
     expect(tokens["--primary"]).toBe(tokens["--color-brand-hsl"]);
     expect(tokens["--ring"]).toBe(tokens["--primary"]);
   });
@@ -69,6 +69,12 @@ describe("buildThemeTokens", () => {
       expect(tokens["--shadow-glow-brand"]).toContain(tokens["--color-brand-rgb"]);
     }
   });
+
+  test("la luz del halo es el primario en oscuro y su versión encendida en claro", () => {
+    const premium = findPreset("premium");
+    expect(buildThemeTokens(premium, "dark")["--color-brand-glow-hsl"]).toBe(buildThemeTokens(premium, "dark")["--color-brand-hsl"]);
+    expect(buildThemeTokens(premium, "light")["--color-brand-glow-hsl"]).not.toBe(buildThemeTokens(premium, "light")["--color-brand-hsl"]);
+  });
 });
 
 describe("light text contrast", () => {
@@ -99,6 +105,7 @@ describe("dark text contrast", () => {
     for (const background of [...BACKGROUNDS.map((name) => tokens[name]), popover(tokens["--popover"])]) expect(contrastRatio(muted, background)).toBeGreaterThanOrEqual(4.5);
     expect(hexToHsl(muted).l).toBeLessThan(hexToHsl(tokens["--color-text-secondary"]).l);
     expect(hexToHsl(tokens["--color-text-secondary"]).l).toBeLessThan(hexToHsl(tokens["--color-text-primary"]).l);
+    expect(contrastRatio(tokens["--color-text-secondary"], tokens["--color-surface-muted"])).toBeGreaterThanOrEqual(4.5);
   });
 });
 
@@ -264,7 +271,7 @@ describe("themeToCss", () => {
     expect(css).toMatch(/^\/\* Tema "Azul"/);
     expect(css).toContain(":root {");
     expect(css).toContain(".dark {");
-    expect(css).toContain("--color-brand: #0C5BEF;");
+    expect(css).toContain("--color-brand: #0C57E4;");
     expect(css).toContain("--color-brand: #3865F5;");
   });
 
@@ -287,4 +294,31 @@ describe("findPreset", () => {
     // Un tema retirado que quedó guardado en el navegador.
     expect(findPreset("rose").id).toBe(DEFAULT_THEME_ID);
   });
+});
+
+test("el azul de marca se lee como texto sobre su propio tinte", () => {
+  const brand = buildThemeTokens(thema, "light")["--color-brand"];
+  // `text-primary` sobre `bg-primary/10`: la pestaña activa, la etiqueta elegida. Con #0C5BEF daba 4,49 en pantalla.
+  expect(contrastRatio(brand, mix("#ffffff", brand, 0.1))).toBeGreaterThanOrEqual(5);
+});
+
+test.each(THEME_PRESETS.flatMap((preset) => (["light", "dark"] as const).map((mode) => [preset.id, mode, preset] as const)))("%s en %s: la marca se lee como texto", (_id, mode, preset) => {
+  const tokens = buildThemeTokens(preset, mode);
+  const hex = (name: string) => {
+    const [h, s, l] = tokens[name]!.split(" ").map(Number.parseFloat);
+    return hslToHex({ h: h!, s: s!, l: l! });
+  };
+  const brand = tokens["--color-brand"]!;
+  for (const surface of [tokens["--color-surface"]!, tokens["--color-bg-app"]!]) {
+    expect(contrastRatio(hex("--primary-text"), surface)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(hex("--primary-text"), mix(surface, brand, 0.1))).toBeGreaterThanOrEqual(4.5);
+  }
+  expect(contrastRatio(hex("--nav-primary-text"), tokens["--color-surface-nav"]!)).toBeGreaterThanOrEqual(4.5);
+});
+
+test("un color de marca que ya se lee no se toca", () => {
+  for (const id of ["thema", "premium"]) {
+    const tokens = buildThemeTokens(findPreset(id), "light");
+    expect(tokens["--primary-text"]).toBe(tokens["--primary"]);
+  }
 });

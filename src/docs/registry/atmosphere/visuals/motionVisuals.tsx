@@ -37,7 +37,7 @@ function MiniCard({ title, body }: { title: string; body: string }) {
 
 function ServicesScroll() {
   return (
-    <div className="h-72 w-full max-w-sm overflow-y-auto rounded-3xl border border-border/60 bg-surface p-4 shadow-premium">
+    <div tabIndex={0} className="h-72 w-full max-w-sm overflow-y-auto rounded-3xl border border-border/60 bg-surface p-4 shadow-premium">
       <Heading level={5}>Servicios de La Esquina</Heading>
       <Text variant="caption" className="mb-40">Baja: cada servicio aparece al entrar.</Text>
       <ul className="flex flex-col gap-2">

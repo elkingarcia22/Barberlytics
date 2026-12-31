@@ -50,6 +50,30 @@ describe("GlobalSearch", () => {
     expect(JSON.parse((await AsyncStorage.getItem("vaho.search.recents")) ?? "[]")).toEqual([{ kind: "object", id: "1" }]);
   });
 
+  test("mientras llegan no dice «Nada coincide»; si fallan, lo dice, deja reintentar y las pantallas siguen", async () => {
+    const onRetry = jest.fn();
+    const navigate = [{ id: "n", path: ["Más", "Nómina"], onSelect: jest.fn() }];
+    await renderVaho(<GlobalSearch loading navigate={navigate} />);
+    await type("zoe");
+    expect(screen.queryByText("Nada coincide")).toBeNull();
+    await screen.rerender(<GlobalSearch error="Sin conexión" onRetry={onRetry} navigate={navigate} />);
+    expect(screen.queryByText("Nada coincide")).toBeNull();
+    await fireEvent.press(screen.getByText("Intentar de nuevo"));
+    expect(onRetry).toHaveBeenCalledTimes(1);
+    await type("nomina");
+    expect(screen.getByText("Nómina")).toBeTruthy();
+  });
+
+  test("con más de cinco dice cuántos son, y el detalle no se busca", async () => {
+    const objects = Array.from({ length: 7 }, (_, i) => ({ ...client(`${i}`, `Ana ${i}`, "300"), detail: "2 visitas" }));
+    await renderVaho(<GlobalSearch objects={objects} byPhone={false} />);
+    await type("ana");
+    expect(screen.getByText("5 de 7")).toBeTruthy();
+    expect(screen.getAllByText("2 visitas")).toHaveLength(5);
+    await type("visitas");
+    expect(screen.getByText("Nada con «visitas». Prueba con otra palabra.")).toBeTruthy();
+  });
+
   test("unos recientes guardados a medias no rompen la pantalla", async () => {
     await AsyncStorage.setItem("vaho.search.recents", "{roto");
     await renderVaho(<GlobalSearch objects={[client("1", "Andrés Gómez", "300")]} />);

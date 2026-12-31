@@ -109,7 +109,7 @@ function DisputeItem({ item, canAnswer }: { item: PayDispute; canAnswer: boolean
         <StatusBadge status={open ? "pending" : "completed"} label={t(open ? "payroll.dispute.open" : "payroll.dispute.closed")} />
       </div>
       <Text size="sm">«{item.message}»</Text>
-      <Text size="xs" tone="muted">
+      <Text size="ui" tone="muted">
         {[canAnswer ? item.memberName : null, formatDate(new Date(item.createdAt), WHEN)].filter(Boolean).join(" · ")}
       </Text>
       {item.answer && (

@@ -1,8 +1,6 @@
 import * as React from "react";
 import { useAppT } from "@/app/i18n";
-import { REASON_KEYS } from "./bookModel";
-import { loyaltyInsightOf, loyaltyRowsOf, type LoyaltyInsight, type LoyaltyWay } from "./clientLoyaltyModel";
-import { FOLLOW_UP_ACTION_KEYS } from "./followUpModel";
+import { loyaltyInsightOf, loyaltyRowsOf, loyaltyWayKey, type LoyaltyInsight, type LoyaltyWay } from "./clientLoyaltyModel";
 import { useBookClientQuery, useClientTouchesQuery } from "./queries";
 import { touchLogOf } from "./touches";
 
@@ -20,5 +18,5 @@ export function useClientLoyaltyInsight(clientId: string): LoyaltyInsight | null
 /** Cómo se llama en pantalla cada camino: la acción, la campaña o el motivo. */
 export function useLoyaltyWayName(): (way: LoyaltyWay) => string {
   const t = useAppT();
-  return (way) => (way.action ? t(FOLLOW_UP_ACTION_KEYS[way.action]) : way.campaign ? t("book.mcase.wayCampaign") : way.reason ? t(REASON_KEYS[way.reason]) : t("book.touches.kind.moment"));
+  return (way) => t(loyaltyWayKey(way));
 }

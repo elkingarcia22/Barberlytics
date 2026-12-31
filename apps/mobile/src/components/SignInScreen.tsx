@@ -130,7 +130,7 @@ export function SignInScreen() {
 
         {isCode ? (
           <View className="items-center gap-4">
-            <InputOtp value={code} onChange={setCode} onComplete={submitCode} disabled={busy} errorKey={codeErrors} />
+            <InputOtp value={code} onValueChange={setCode} onComplete={submitCode} disabled={busy} errorKey={codeErrors} />
             <View className="items-center">
               <Button variant="link" disabled={busy || resend.left > 0} onPress={() => requestCode(channel)}>
                 {resend.left > 0 ? `Pedir otro código en ${resend.left} s` : "Pedir otro código"}

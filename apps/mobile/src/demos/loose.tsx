@@ -115,13 +115,13 @@ function EmptyGalleryDemo() {
     <View className="gap-4">
       <SegmentedControl
         value={state}
-        onChange={(next) => setState(next as typeof state)}
+        onValueChange={(next) => setState(next as typeof state)}
         options={[
           { value: "vacia", label: "Vacía" },
           { value: "cargando", label: "Cargando" },
           { value: "offline", label: "Sin red" },
         ]}
-        accessibilityLabel="Estado de la galería"
+        aria-label="Estado de la galería"
       />
       <EmptyGalleryState loading={state === "cargando"} offline={state === "offline"} onTakePhoto={say("Abre la cámara")} onPickPhoto={say("Abre tus fotos")} />
     </View>
@@ -193,21 +193,21 @@ function PickerFieldDemo() {
           options: SERVICES,
           multiple: true,
           value: services,
-          onChange: (next) => setServices(next as readonly string[]),
+          onValueChange: (next) => setServices(next as readonly string[]),
           summary: (ids) => ({ label: ids.length === 1 ? "1 servicio" : `${ids.length} servicios`, value: `$ ${SERVICES.filter((service) => ids.includes(service.value)).reduce((sum, service) => sum + service.price, 0).toLocaleString("es-CO")}` }),
         }}
       />
       <PickerField
         field={{ eyebrow: "Barbero", value: barber ?? "", placeholder: "Elige el barbero", icon: "users" }}
-        list={{ title: "Barbero", options: BARBERS.map((name) => ({ value: name, label: name })), value: barber, onChange: (next) => setBarber(next as string) }}
+        list={{ title: "Barbero", options: BARBERS.map((name) => ({ value: name, label: name })), value: barber, onValueChange: (next) => setBarber(next as string) }}
         next={() => hour.current?.open()}
       />
       <PickerField
         ref={hour}
         field={{ eyebrow: "Hora", value: time ?? "", placeholder: "Elige la hora", icon: "clock" }}
-        list={{ title: "Hora", options: ["10:00 a. m.", "10:30 a. m.", "11:00 a. m."].map((label) => ({ value: label, label })), value: time, onChange: (next) => setTime(next as string) }}
+        list={{ title: "Hora", options: ["10:00 a. m.", "10:30 a. m.", "11:00 a. m."].map((label) => ({ value: label, label })), value: time, onValueChange: (next) => setTime(next as string) }}
       />
-      <PickerField field={{ eyebrow: "Sucursal", value: "Chapinero", icon: "building", locked: true, lockedHint: "La cita ya se cobró" }} list={{ title: "Sucursal", options: [], value: null, onChange: () => undefined }} />
+      <PickerField field={{ eyebrow: "Sucursal", value: "Chapinero", icon: "building", locked: true, lockedHint: "La cita ya se cobró" }} list={{ title: "Sucursal", options: [], value: null, onValueChange: () => undefined }} />
     </PanelCard>
   );
 }
@@ -265,7 +265,7 @@ const DAY_EVENTS: readonly ScheduleEvent[] = [
   { id: "4", resourceId: "emilio", start: at(11, 30), end: at(11, 45), title: "Samuel Ruiz", color: 3, fill: "category", group: { id: "g", index: 2, size: 2, color: 4, highlight: true } },
   { id: "5", resourceId: "emilio", start: at(13), end: at(14), title: "Almuerzo", kind: "block" },
   { id: "6", resourceId: "emilio", start: at(14, 30), end: at(15, 30), title: "Julián Mora", subtitle: "Color", tone: "primary", urgent: "12 min tarde", warning: "Sin teléfono" },
-  { id: "7", resourceId: "emilio", start: at(16), end: at(16, 30), title: "Nicolás Peña", subtitle: "Corte", ghost: true, intent: "book", note: "Sin dejar hueco entre citas", tone: "primary" },
+  { id: "7", resourceId: "emilio", start: at(16), end: at(16, 30), title: "Nicolás Peña", subtitle: "Corte", ghost: true, note: "Sin dejar hueco entre citas", tone: "primary" },
   { id: "8", resourceId: "andres", start: at(10, 30), end: at(11, 30), title: "Felipe Cano", subtitle: "Corte y barba", color: 1, fill: "category" },
   { id: "9", resourceId: "andres", start: at(11), end: at(12), title: "Tomás Gil", subtitle: "Corte", color: 5, fill: "category" },
 ];

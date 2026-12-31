@@ -230,6 +230,13 @@ export const confirmActionPopoverEntry = defineEntry({
     { name: "icon / label / tone / blockedReason", type: "RailButton props", description: "Solo en RailConfirmButton: el botón de la barra que dispara la pregunta. `tone` colorea el botón, no la confirmación." },
     { name: "railButtonClass(variant, iconOnly)", type: '("ghost" | "primary" | "warning" | "danger", boolean) => string', description: "Las clases del botón con rótulo de un drawer, para un `<button>` crudo que hace de trigger." },
   ],
+  choose: {
+    when: ["Una acción de la barra flotante pide un sí o un no junto al botón."],
+    instead: [
+      { need: "Lo que se pierde es importante o no se recupera", use: "confirm-dialog" },
+      { need: "La acción no está en la barra", use: "alert-dialog" },
+    ],
+  },
   guidelines: {
     do: [
       "Pregunta solo cuando la acción es irreversible o afecta a varias filas; para el resto, actúa y ofrece deshacer.",

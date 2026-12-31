@@ -33,8 +33,8 @@ import { ModuleShell } from "@/components/blocks"
 
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
-| `actions` | `{ id, label, icon, onSelect, primary?, quiet?, textOnly?, disabled?, blockedReason?, testId? }[]` |  | Las acciones de la pantalla. La `primary` es el botón lleno y, en el teléfono, el redondo; las demás van al «⋯». |
-| `isBlocked` | `boolean` | `false` | Un panel tomó la pantalla: en el teléfono se recogen el botón redondo y el «⋯». |
+| `actions` | `{ id, label, icon, onSelect, primary?, quiet?, textOnly?, disabled?, blockedReason?, testId? }[]` |  | Las acciones de la pantalla. La `primary` es el botón lleno y, en el teléfono, cierra la fila, a la derecha; las demás van en «⋮». |
+| `isBlocked` | `boolean` | `false` | Un panel tomó la pantalla: en el teléfono la fila se queda quieta debajo. |
 
 ## Cuándo usarlo
 
@@ -83,7 +83,7 @@ Cambia de pestaña. La acción solo está donde sirve.
 
 ### Sus acciones, también en el teléfono
 
-PageActions recibe una lista. En escritorio son botones; por debajo de 1024 px, la principal es el botón redondo y el resto va en el «⋯».
+PageActions recibe una lista. En escritorio son botones; por debajo de 1024 px, una fila dentro de la pantalla: la principal en su icono, a la derecha, y el resto en «⋮».
 
 ```tsx
 <ModuleShell

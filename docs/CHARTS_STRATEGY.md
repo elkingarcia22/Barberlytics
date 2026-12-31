@@ -38,7 +38,7 @@ cae a sus defaults internos — el theming Thema no se aplica.
 **Regla obligatoria:** siempre resolver los valores reales de los tokens antes de pasarlos a ECharts:
 ```ts
 const color = getComputedStyle(document.documentElement).getPropertyValue('--color-brand').trim()
-// Produce: "#0c5bef" — valor concreto válido para Canvas
+// Produce: "#0c57e4" — valor concreto válido para Canvas
 ```
 
 Para tokens HSL-channel (shadcn, e.g. `--foreground: 215 19% 23%`), envolver en `hsl()` con comas:

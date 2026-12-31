@@ -15,7 +15,7 @@ const AUDIENCE_TREE: TreeNode[] = [
     children: [
       {
         id: "centro",
-        label: "Sede Centro",
+        label: "Sucursal Centro",
         icon: <Boxes />,
         children: [
           { id: "mateo", label: "Mateo", icon: <Users />, count: 8 },
@@ -25,7 +25,7 @@ const AUDIENCE_TREE: TreeNode[] = [
       },
       {
         id: "norte",
-        label: "Sede Norte",
+        label: "Sucursal Norte",
         icon: <Boxes />,
         children: [
           { id: "felipe", label: "Felipe", icon: <Users />, count: 4 },
@@ -104,7 +104,7 @@ export const treeEntry = defineEntry({
   name: "Tree",
   group: "data-display",
   description:
-    "Árbol jerárquico con expansión y selección: barbería → sedes → personas, o cualquier estructura anidada que haya que recorrer o elegir. Implementa el patrón ARIA `tree` completo (foco itinerante, `aria-level`, indeterminado en la selección múltiple) para navegarse entero con el teclado.",
+    "Árbol jerárquico con expansión y selección: barbería → sucursales → personas, o cualquier estructura anidada que haya que recorrer o elegir. Implementa el patrón ARIA `tree` completo (foco itinerante, `aria-level`, indeterminado en la selección múltiple) para navegarse entero con el teclado.",
   importPath: 'import { Tree } from "@/components/data-display/Tree"',
   sourcePath: "src/components/data-display/Tree.tsx",
   status: "stable",
@@ -142,7 +142,7 @@ export const treeEntry = defineEntry({
     {
       id: "audience-selection",
       title: "Elegir a quién le llega un mensaje",
-      description: "Marcar «Sede Centro» selecciona a sus tres barberos y deja a «El Corte» indeterminado. El nodo deshabilitado (Sergio) no cuenta ni se puede marcar.",
+      description: "Marcar «Sucursal Centro» selecciona a sus tres barberos y deja a «El Corte» indeterminado. El nodo deshabilitado (Sergio) no cuenta ni se puede marcar.",
       layout: "start",
       frameClassName: "min-h-[320px] items-start",
       code: `const [selectedIds, setSelectedIds] = React.useState(["mateo", "daniela"]);
@@ -176,7 +176,7 @@ export const treeEntry = defineEntry({
       code: `<Tree
   nodes={[
     { id: "corte", label: "El Corte", icon: <Building2 />, children: [
-      { id: "norte", label: "Sede Norte", icon: <Boxes />, children: [
+      { id: "norte", label: "Sucursal Norte", icon: <Boxes />, children: [
         { id: "felipe", label: "Felipe", icon: <Users />, count: 4 },
         { id: "sergio", label: "Sergio (de vacaciones)", icon: <Users />, count: 3, disabled: true },
       ]},

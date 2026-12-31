@@ -4,7 +4,7 @@ import { useBookingFormat } from "./bookingFormat";
 import type { BookingFlowValue, BookingLayout } from "./flow/BookingContext";
 import { useFunnelTracking, type BookingSurface } from "./funnel";
 import { useBookingCatalogQuery, useBookingShopQuery } from "./queries";
-import { useBookingTotals, activeBranch } from "./useBookingTotals";
+import { useBookingTotals, activeBranch, shopAt } from "./useBookingTotals";
 import { prefillAsLastVisit, readRebookLink } from "./rebookLink";
 
 interface BookingEngineOptions {
@@ -22,20 +22,24 @@ interface BookingEngineOptions {
 export function useBookingEngine({ layout, touch, surface, isPhone }: BookingEngineOptions) {
   const shopQuery = useBookingShopQuery();
   const [state, dispatch] = React.useReducer(bookingReducer, undefined, () => initialBookingState());
-  const shop = shopQuery.data;
+  // En cuanto se elige la sucursal mandan sus reglas, no las generales.
+  const general = shopQuery.data;
+  const shop = React.useMemo(() => (general ? shopAt(general, state.branchId) : undefined), [general, state.branchId]);
   const catalogQuery = useBookingCatalogQuery(state.branchId);
   const totals = useBookingTotals(state, catalogQuery.data, shop);
   // Cada sucursal cobra en su moneda; antes de elegirla, la de la barbería.
   const fmt = useBookingFormat(activeBranch(shop, state.branchId)?.currency ?? shop?.currency);
 
-  // La propina por defecto de la barbería, una vez que se sabe cuál es.
+  // La propina por defecto, en cuanto se sabe cuál es; al cambiar de sucursal, la suya si nadie eligió otra.
   const defaultTip = shop?.defaultTipId ?? null;
-  const tipSeeded = React.useRef(false);
+  const seededTip = React.useRef<string | null>(null);
+  const { tipId } = state;
   React.useEffect(() => {
-    if (tipSeeded.current || defaultTip === null) return;
-    tipSeeded.current = true;
-    dispatch({ type: "setTip", tipId: defaultTip });
-  }, [defaultTip]);
+    if (!shop || defaultTip === seededTip.current) return;
+    const isUntouched = tipId === seededTip.current;
+    seededTip.current = defaultTip;
+    if (isUntouched) dispatch({ type: "setTip", tipId: defaultTip });
+  }, [shop, defaultTip, tipId]);
 
   // Un enlace de reagendar (lo manda la barbería desde la agenda): al identificarse, va directo a la hora.
   const prefill = React.useMemo(() => (typeof window === "undefined" ? null : readRebookLink(window.location.search)), []);

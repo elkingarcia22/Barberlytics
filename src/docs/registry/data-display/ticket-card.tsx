@@ -7,9 +7,9 @@ import { ticketCardVisual } from "./visuals/badgeVisuals";
 function Stub({ current, total }: { current: number; total: number }) {
   return (
     <>
-      <span className="text-xs font-semibold uppercase tracking-wide opacity-80">Parte</span>
+      <span className="text-xs font-semibold uppercase tracking-wide">Parte</span>
       <span className="text-3xl font-semibold tabular-nums">{current}</span>
-      <span className="text-xs tabular-nums opacity-80">de {total}</span>
+      <span className="text-xs tabular-nums">de {total}</span>
     </>
   );
 }

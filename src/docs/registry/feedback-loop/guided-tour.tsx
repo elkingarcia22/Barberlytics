@@ -137,6 +137,14 @@ ${steps}
     { name: "onComplete", type: "() => void", description: "Solo al pulsar «Finalizar»; ✕, Escape o el velo cierran sin completar." },
     { name: "labels", type: "Partial<GuidedTourLabels>", description: "Textos de los botones y el formato de «Paso N de M»." },
   ],
+  choose: {
+    when: ["Se enseña por pasos algo nuevo sobre la propia pantalla."],
+    instead: [
+      { need: "Es una sola pista", use: "tooltip" },
+      { need: "También se pide opinión", use: "feedback-campaign" },
+      { need: "Son los pasos de una tarea", use: "stepper" },
+    ],
+  },
   guidelines: {
     do: [
       "Marca los objetivos con `data-tour` en vez de depender de clases de estilo.",

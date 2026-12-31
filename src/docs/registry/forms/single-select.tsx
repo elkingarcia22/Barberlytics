@@ -134,7 +134,7 @@ export const singleSelectEntry = defineEntry({
     { name: "value", type: "string", description: "Valor seleccionado (controlado)." },
     { name: "onValueChange", type: "(value: string) => void", description: "Se llama al elegir; el popover se cierra solo." },
     { name: "placeholder", type: "string", default: '"Seleccionar..."', description: "Texto del trigger sin selección." },
-    { name: "searchPlaceholder", type: "string", default: '"Buscar..."', description: "Placeholder del campo de búsqueda del popover." },
+    { name: "searchPlaceholder", type: "string", default: '"Buscar…"', description: "Placeholder del campo de búsqueda del popover." },
     { name: "emptyMessage", type: "string", default: '"No se encontraron resultados."', description: "Mensaje cuando la lista queda vacía." },
     { name: "disabled", type: "boolean", default: "false", description: "Deshabilita el trigger." },
     { name: "className", type: "string", description: "Clases extra para el trigger." },

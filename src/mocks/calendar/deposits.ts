@@ -5,7 +5,7 @@ import { profileOf } from "../customers/handlers";
 import { branchCurrency, branchOf } from "../settings/branchRules";
 import { appointmentAccount } from "./account";
 import { withSmsFooter } from "../messages/handlers";
-import type { MockAppointment, MockDepositRequest } from "./seed";
+import { isClosedStatus, type MockAppointment, type MockDepositRequest } from "./seed";
 import { mockLatency } from "../latency";
 import { idempotent } from "../idempotency";
 
@@ -123,7 +123,7 @@ export const depositHandlers = [
     const client = db.calendar.clients.find((item) => item.id === appointment.clientId);
     const barber = db.team.members.find((item) => item.id === appointment.barberId);
     return HttpResponse.json({
-      status: appointment.status === "cancelled" || appointment.status === "no_show" ? "inactive" : appointment.depositRequest.status,
+      status: isClosedStatus(appointment.status) ? "inactive" : appointment.depositRequest.status,
       amount: appointment.depositRequest.amount,
       currency: branchCurrency(appointment.branchId),
       start: appointment.start,

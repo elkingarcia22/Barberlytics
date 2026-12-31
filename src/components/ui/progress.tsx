@@ -12,6 +12,9 @@ const colorMap: Record<ProgressColor, string> = {
   destructive: "bg-destructive",
 }
 
+/** Una barra sin nombre se anuncia como «42 %» sin decir de qué: o lo lleva, o es decorativa junto a su cifra. */
+type ProgressName = { "aria-label": string } | { "aria-labelledby": string } | { "aria-hidden": true | "true" }
+
 function Progress({
   className,
   value,
@@ -19,7 +22,7 @@ function Progress({
   ...props
 }: React.ComponentProps<typeof ProgressPrimitive.Root> & {
   color?: ProgressColor
-}) {
+} & ProgressName) {
   return (
     <ProgressPrimitive.Root
       data-slot="progress"
@@ -33,7 +36,7 @@ function Progress({
     >
       <ProgressPrimitive.Indicator
         data-slot="progress-indicator"
-        className={cn("size-full flex-1 rounded-full transition-all", colorMap[color])}
+        className={cn("size-full flex-1 rounded-full transition", colorMap[color])}
         style={{ transform: `translateX(-${100 - (value || 0)}%)` }}
       />
     </ProgressPrimitive.Root>

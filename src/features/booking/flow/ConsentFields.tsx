@@ -31,29 +31,29 @@ export function ConsentFields({ id, marketing, onMarketingChange }: ConsentField
           <Label htmlFor={id} className="font-normal leading-snug">
             {pack.marketingLabel}
           </Label>
-          <Text size="xs" tone="muted">
+          <Text size="ui" tone="muted">
             {pack.marketingDisclosure}
           </Text>
         </div>
       </div>
       <Collapsible open={open} onOpenChange={setOpen}>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <Text size="xs" tone="muted" className="flex items-center gap-1.5">
+          <Text size="ui" tone="muted" className="flex items-center gap-1.5">
             <ThemaIcon name="lock" size="xs" />
             {pack.privacyShort}
           </Text>
-          <CollapsibleTrigger className="inline-flex items-center gap-1 rounded text-xs font-medium text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50" data-testid="booking-privacy-toggle">
+          <CollapsibleTrigger className="inline-flex items-center gap-1 rounded text-ui font-medium text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50" data-testid="booking-privacy-toggle">
             {t("booking.profile.privacyMore")}
             <ChevronDown className={cn("size-3 transition-transform motion-reduce:transition-none", open && "rotate-180")} aria-hidden />
           </CollapsibleTrigger>
         </div>
         <CollapsibleContent className="mt-2 space-y-1.5 rounded-lg bg-surface-subtle p-3">
           {pack.privacyNotice.map((paragraph) => (
-            <Text key={paragraph} size="xs" tone="secondary">
+            <Text key={paragraph} size="ui" tone="secondary">
               {paragraph}
             </Text>
           ))}
-          <a href={pack.policyHref} target="_blank" rel="noreferrer" className="inline-block text-xs font-medium text-primary underline-offset-2 hover:underline" data-testid="booking-privacy-policy">
+          <a href={pack.policyHref} target="_blank" rel="noreferrer" className="inline-block text-ui font-medium text-primary underline-offset-2 hover:underline" data-testid="booking-privacy-policy">
             {t("legal.booking.policy")}
           </a>
         </CollapsibleContent>

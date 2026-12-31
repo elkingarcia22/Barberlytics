@@ -28,7 +28,7 @@ const CLIENT_MENU: readonly MenuItem[] = [{ id: "edit", label: "Editar" }, { id:
 
 const SITES = ["Centro", "Chapinero", "Usaquén"].map((name) => ({ value: name, label: name }));
 /** La sede se elige en su lista. */
-const chooseSite = (value: string, onChange: (next: string) => void) => openSelection({ title: "Sede", mode: "single", options: SITES, value, onChange: (next) => onChange(String(next)) });
+const chooseSite = (value: string, onChange: (next: string) => void) => openSelection({ title: "Sede", mode: "single", options: SITES, value, onValueChange: (next) => onChange(String(next)) });
 
 function ClientFacts() {
   return (

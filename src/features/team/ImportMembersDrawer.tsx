@@ -95,12 +95,12 @@ export function ImportMembersDrawer({ open, onOpenChange, branchId }: ImportMemb
                 <span className="font-medium text-text-primary">
                   {row.firstName} {row.lastName}
                 </span>
-                <span className="text-xs text-text-muted">
+                <span className="text-ui text-text-muted">
                   {t(TEAM_ROLE_KEYS[row.role])} · {row.email}
                 </span>
               </li>
             ))}
-            {parsed.rows.length > 8 && <li className="px-3 py-2 text-xs text-text-muted">{t("team.import.more", { count: parsed.rows.length - 8 })}</li>}
+            {parsed.rows.length > 8 && <li className="px-3 py-2 text-ui text-text-muted">{t("team.import.more", { count: parsed.rows.length - 8 })}</li>}
           </ul>
         )}
         {parsed.problems.length > 0 && (

@@ -96,7 +96,7 @@ export function AbsenceReview({ absence, absences, ctx, canDecide, onOpenAppoint
           <Stat icon={<Users />} label={t("calendar.timeOff.workDays")}>{workDays}</Stat>
         </div>
         {absence.note && <Text className="border-l-2 border-primary/60 pl-3 italic">«{absence.note}»</Text>}
-        <Text size="xs" tone="muted">
+        <Text size="ui" tone="muted">
           {t("calendar.timeOff.requested", { name: absence.requestedBy, when: format(parseISO(absence.requestedAt), "d MMM, h:mm a", { locale: dateLocale }) })}
         </Text>
         {onShowInCalendar && <ShowInCalendar onClick={() => onShowInCalendar(coverage.find((day) => day.works)?.date ?? days[0])} />}
@@ -134,13 +134,13 @@ export function AbsenceReview({ absence, absences, ctx, canDecide, onOpenAppoint
                   ))}
                 </ListItemGroup>
                 {items.length > PER_DAY && (
-                  <Text size="xs" tone="muted">
+                  <Text size="ui" tone="muted">
                     {t("calendar.timeOff.moreThatDay", { count: items.length - PER_DAY })}
                   </Text>
                 )}
               </div>
             ))}
-            <Text size="xs" tone="muted">
+            <Text size="ui" tone="muted">
               {t("calendar.timeOff.bookedHint")}
             </Text>
           </div>
@@ -211,7 +211,7 @@ export function BlockReview({ block, ctx, canDecide, onShowInCalendar, onDone }:
             {`${barber?.name ?? ""} · ${when} · ${block.startTime}–${block.endTime}`}
           </Text>
           {block.requestedBy && (
-            <Text size="xs" tone="muted">
+            <Text size="ui" tone="muted">
               {t("calendar.timeOff.blockRequested", { name: block.requestedBy })}
             </Text>
           )}
@@ -221,7 +221,7 @@ export function BlockReview({ block, ctx, canDecide, onShowInCalendar, onDone }:
       {block.description && <Text className="border-l-2 border-primary/60 pl-3 italic">«{block.description}»</Text>}
       {canDecide && block.status === "pending" && (
         <PanelFooter className="flex-row gap-2">
-          <Button variant="outline" className="flex-1" disabled={remove.isPending} onClick={() => remove.mutate(block.id, done("calendar.timeOff.rejected"))}>
+          <Button variant="outline" className="flex-1" disabled={remove.isPending} onClick={() => remove.mutate({ id: block.id }, done("calendar.timeOff.rejected"))}>
             {t("calendar.timeOff.reject")}
           </Button>
           <Button className="flex-1" disabled={approve.isPending} onClick={() => approve.mutate(block.id, done("calendar.timeOff.approved"))} data-testid="block-approve">

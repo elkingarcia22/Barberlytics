@@ -84,7 +84,7 @@ export function ConductSection({ model, onReport }: { model: AppointmentModel; o
                   {reasonsOf(report)}
                 </Text>
                 {report.text && <Text size="sm">{report.text}</Text>}
-                <Text size="xs" tone="muted">
+                <Text size="ui" tone="muted">
                   {t("calendar.conduct.meta", { by: report.by, date: formatDate(new Date(report.createdAt), SHORT_DATE) })}
                 </Text>
               </span>

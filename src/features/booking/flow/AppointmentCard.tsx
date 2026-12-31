@@ -42,7 +42,7 @@ interface AppointmentCardProps {
 function DetailRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="grid grid-cols-[5.5rem_1fr] items-center gap-3">
-      <Text size="xs" tone="muted" as="dt">
+      <Text size="ui" tone="muted" as="dt">
         {label}
       </Text>
       <dd className="flex min-w-0 items-center gap-2">{children}</dd>

@@ -83,7 +83,7 @@ export function BarberProfileBody({ barber, serviceIds }: { barber: BookingBarbe
               </Text>
               <Rating value={Math.round(barber.rating * 2) / 2} allowHalf readOnly size="sm" aria-label={`${barber.rating.toFixed(1)} / 5`} />
               {barber.ratingSample && (
-                <Text as="span" size="xs" tone="muted" data-testid="barber-rating-sample">
+                <Text as="span" size="ui" tone="muted" data-testid="barber-rating-sample">
                   {t("booking.barber.sampleReviews")}
                 </Text>
               )}

@@ -11,21 +11,22 @@ import { JOURNEY, type ModelContext } from "../calendarModel";
 import { CLIENT_TYPE_KEYS } from "../types";
 import { ActionButton, LoyaltyStrip } from "./PanelParts";
 import { ConductSection } from "./ClientConduct";
-import { LoyaltyFacts, VisitGaps, VisitList } from "./ClientHistory";
+import { LoyaltyFacts, UpcomingVisits, VisitGaps, VisitList } from "./ClientHistory";
 import { lastVisitOf, useClientVisits } from "./clientVisits";
 import type { ClientTab } from "./clientHighlightsModel";
 import { NavRow } from "./bookingStyle";
 import { LOYALTY_EVERY, type AppointmentModel } from "./useAppointmentModel";
 import { PanelBox } from "@/components/panel";
+import { cn } from "@/lib/utils";
 import { Stat } from "@/components/layout";
 
 /**
  * El cliente dentro del panel (la tarjeta de la cita está en `ClientField`):
  * la fila que resume quién es y lleva a su página. La página va en cuatro
  * pestañas, por lo que se pregunta: «Resumen» (membresía, si cumple, su
- * recorrido nuevo → VIP, contacto y la ficha completa), «Cuidado» (sus notas
+ * recorrido nuevo → VIP, lo que deja —solo el dueño—, contacto y la ficha completa), «Cuidado» (sus notas
  * por tipo —alergias y medicamentos incluidos— y la actitud reportada), «Visitas» (su ritmo, los
- * días entre visitas y todas las visitas) y «Fidelidad» (con qué barbero se
+ * días entre visitas, las citas que vienen y todas las visitas) y «Fidelidad» (con qué barbero se
  * queda). Cada punto de «Sobre {nombre}» abre la suya.
  */
 
@@ -66,13 +67,14 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
   );
 }
 
-export function Fact({ label, value }: { label: string; value: string }) {
+/** Un dato con su rótulo. `verbatim` lo deja tal cual (una referencia no se pone en mayúscula). */
+export function Fact({ label, value, verbatim = false }: { label: string; value: string; verbatim?: boolean }) {
   return (
     <div className="flex items-center justify-between gap-4 py-1.5">
       <Text size="sm" tone="secondary">
         {label}
       </Text>
-      <Text size="sm" weight="medium" tabular className="text-right first-letter:uppercase">
+      <Text size="sm" weight="medium" tabular className={cn("text-right", !verbatim && "first-letter:uppercase")}>
         {value}
       </Text>
     </div>
@@ -123,6 +125,16 @@ export function ClientPageContent({ model, ctx, onOpenClient, onReportConduct, i
               <Stat label={t("calendar.client.cancelled")}>{known.cancellations}</Stat>
             </div>
           </Group>
+          {/* Cuánto deja: solo lo ve el dueño. */}
+          {(ctx.access?.canSeeClientMoney ?? true) && visits.customer && (
+            <Group title={t("calendar.panel.client.moneyTitle")}>
+              <div className="grid grid-cols-3 gap-2" data-testid="panel-client-money">
+                <Stat label={t("calendar.panel.client.spent")}>{ctx.formatMoney(visits.customer.ltv)}</Stat>
+                <Stat label={t("calendar.panel.client.avgTicket")}>{ctx.formatMoney(visits.customer.stats.avgTicket)}</Stat>
+                <Stat label={t("calendar.panel.client.avgTip")}>{ctx.formatMoney(visits.customer.stats.avgTip)}</Stat>
+              </div>
+            </Group>
+          )}
           <Group title={t("calendar.panel.client.journey")}>
             <Stepper size="sm" aria-label={t("calendar.panel.client.journey")} current={Math.max(0, JOURNEY.indexOf(known.type))} steps={JOURNEY.map((type) => ({ id: type, label: t(CLIENT_TYPE_KEYS[type]) }))} />
           </Group>
@@ -134,7 +146,7 @@ export function ClientPageContent({ model, ctx, onOpenClient, onReportConduct, i
                     <Text size="sm" tone="secondary" tabular>
                       {known.phone}
                     </Text>
-                    <Text size="xs" tone="muted" truncate>
+                    <Text size="ui" tone="muted" truncate>
                       {model.email || t("calendar.panel.write.noEmail")}
                     </Text>
                   </span>
@@ -174,6 +186,7 @@ export function ClientPageContent({ model, ctx, onOpenClient, onReportConduct, i
               </div>
             </PanelBox>
           </Group>
+          <UpcomingVisits appointments={visits.appointments} currentId={model.appointment.id} intl={ctx.intl} />
           <Group title={t("calendar.panel.client.visitsTitle")}>
             <VisitList ctx={ctx} appointments={visits.appointments} isLoading={visits.isLoading} isError={visits.isError} />
           </Group>

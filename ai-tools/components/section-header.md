@@ -18,6 +18,15 @@ import { SectionHeader } from "@/components/utility"
 | `actions` | `React.ReactNode` |  | Botones alineados a la derecha, con gap de 8px. |
 | `...props` | `React.HTMLAttributes<HTMLDivElement>` |  | Atributos del contenedor. |
 
+## Cuándo usarlo
+
+- Una pantalla tiene varios bloques y cada uno lleva su título.
+
+Es otra pieza si:
+
+- Es el título de toda la pantalla → `page-header`
+- Agrupa campos de un formulario → `form-section`
+
 ## Guías
 
 - Sí: Uno por bloque de contenido; deja que la línea inferior separe las secciones.

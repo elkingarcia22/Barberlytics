@@ -181,6 +181,13 @@ export const avatarEntry = defineEntry({
     { name: "AvatarGroup", type: 'React.ComponentProps<"div">', description: "Solapa los avatares hijos con un anillo del color de fondo." },
     { name: "AvatarGroupCount", type: 'React.ComponentProps<"div">', description: "Círculo final del grupo para «+N» o un icono de acción." },
   ],
+  choose: {
+    when: ["Se representa a una persona o a un equipo con su foto o sus iniciales."],
+    instead: [
+      { need: "Es un concepto o una categoría, no una persona", use: "icon-tile" },
+      { need: "Se elige a esa persona entre varias", use: "option-tile" },
+    ],
+  },
   guidelines: {
     do: ["Usa siempre un `AvatarFallback` con iniciales (máximo dos letras).", "Incluye `alt` descriptivo en la imagen.", "Limita el grupo a 3-4 avatares visibles y agrupa el resto en el contador."],
     dont: ["No mezcles tamaños dentro del mismo grupo.", "No uses el badge para más de un estado; un color, un significado.", "No lo uses como botón sin envolverlo en un control accesible."],

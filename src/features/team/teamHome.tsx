@@ -264,7 +264,7 @@ export function teamCells(t: Translate, { intlLocale, formatCount, formatMoney, 
             <Link to={`/usuarios/miembros/${row.id}`} className="font-semibold text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
               {row.name}
             </Link>
-            {showContact(row) && <span className="text-xs text-text-muted">{row.email}</span>}
+            {showContact(row) && <span className="text-ui text-text-muted">{row.email}</span>}
           </span>
         </span>
       ),
@@ -296,7 +296,7 @@ export function teamCells(t: Translate, { intlLocale, formatCount, formatMoney, 
           <span className="block text-right text-text-muted">{EMPTY}</span>
         ) : (
           <span className="flex items-center justify-end gap-inline">
-            <Progress value={Math.min(100, row.occupancy)} className="h-1.5 w-20" />
+            <Progress value={Math.min(100, row.occupancy)} aria-hidden="true" className="h-1.5 w-20" />
             <span className="w-10 text-right tabular-nums">{row.occupancy}%</span>
           </span>
         ),
@@ -322,7 +322,7 @@ export function teamCells(t: Translate, { intlLocale, formatCount, formatMoney, 
         return (
           <span className="flex items-baseline justify-end gap-inline">
             <span className="tabular-nums">{formatMoney(row.payout)}</span>
-            <span className="text-xs text-text-muted">{t(concept)}</span>
+            <span className="text-ui text-text-muted">{t(concept)}</span>
           </span>
         );
       },

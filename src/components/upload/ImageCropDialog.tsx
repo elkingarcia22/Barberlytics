@@ -1,4 +1,5 @@
 import * as React from "react"
+import { useT } from "@/i18n";
 import { AlertCircle } from "@/icons/glyphs/AlertCircle";
 import { Loader2 } from "@/icons/glyphs/Loader2";
 import { Button } from "@/components/ui/button"
@@ -40,7 +41,7 @@ function DefaultPreview({ src }: { src: string | null }) {
           <span className="flex items-center justify-center overflow-hidden rounded-lg border border-border bg-surface" style={{ width: size, height: size }}>
             {src ? <img src={src} alt="" className="size-full object-contain" /> : <Loader2 className="size-4 animate-spin text-text-muted" />}
           </span>
-          <Text as="span" size="xs" tone="muted" className="tabular-nums">
+          <Text as="span" size="ui" tone="muted" className="tabular-nums">
             {size} px
           </Text>
         </div>
@@ -59,16 +60,22 @@ export function ImageCropDialog({
   onOpenChange,
   onApply,
   image,
-  title = "Recorta la imagen",
-  description = "Encuadra lo importante dentro del recuadro.",
-  applyLabel = "Aplicar",
-  cancelLabel = "Cancelar",
+  title: titleProp,
+  description: descriptionProp,
+  applyLabel: applyLabelProp,
+  cancelLabel: cancelLabelProp,
   onSkip,
-  skipLabel = "Usar sin recortar",
+  skipLabel: skipLabelProp,
   output,
   renderPreview,
   ...cropperProps
 }: ImageCropDialogProps) {
+  const t = useT();
+  const title = titleProp ?? t("upload.crop.title");
+  const description = descriptionProp ?? t("upload.crop.description");
+  const applyLabel = applyLabelProp ?? t("common.apply");
+  const cancelLabel = cancelLabelProp ?? t("common.cancel");
+  const skipLabel = skipLabelProp ?? t("upload.crop.skip");
   const [value, setValue] = React.useState<ImageCropValue | null>(null)
   const [preview, setPreview] = React.useState<string | null>(null)
   const [isApplying, setIsApplying] = React.useState(false)
@@ -97,7 +104,7 @@ export function ImageCropDialog({
       onApply(result)
       onOpenChange(false)
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "No se pudo recortar la imagen.")
+      setError(reason instanceof Error ? reason.message : t("crop.failed"))
     } finally {
       setIsApplying(false)
     }
@@ -108,14 +115,14 @@ export function ImageCropDialog({
       <DialogContent compactAs="sheet" className="max-h-[92dvh] overflow-y-auto sm:max-w-3xl">
         <DialogHeader className="max-lg:border-b max-lg:bg-muted/30 max-lg:py-4 max-lg:pl-4 max-lg:pr-14 max-lg:pt-5">
           <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
+          <DialogDescription className="lg:line-clamp-1">{description}</DialogDescription>
         </DialogHeader>
 
         <div className="grid gap-6 max-lg:min-h-0 max-lg:flex-1 max-lg:overflow-y-auto max-lg:p-4 md:grid-cols-[minmax(0,1fr)_16rem]">
           <ImageCropper key={image} image={image} onChange={setValue} {...cropperProps} />
-          <section aria-label="Vista previa" className="space-y-3">
+          <section aria-label={t("upload.preview")} className="space-y-3">
             <Text size="sm" weight="semibold">
-              Vista previa
+              {t("upload.preview")}
             </Text>
             {renderPreview ? renderPreview(preview) : <DefaultPreview src={preview} />}
           </section>

@@ -192,6 +192,13 @@ const applyPreset = (days: number) => {
     { name: "locale", type: "string", default: '"es"', description: "Locale para el formato `Mié. 9 sep. 2026` de los campos y el calendario." },
     { name: "className", type: "string", description: "Clases extra para el contenedor." },
   ],
+  choose: {
+    when: ["Se comparan dos periodos: el actual y otro contra el que se mide."],
+    instead: [
+      { need: "Solo hay un periodo", use: "date-range-picker" },
+      { need: "Se avanza de semana en semana o de mes en mes", use: "period-navigator" },
+    ],
+  },
   guidelines: {
     do: ["Úsalo cuando inicio y cierre son campos de un formulario y cada uno puede tener su error.", "Dale al menos ~560px de ancho: el popover se alinea al ancho de los dos campos.", "Usa `onApply` para persistir y `onChange` solo para reflejar el estado."],
     dont: ["No lo uses como filtro rápido de tabla: ahí basta DateRangePicker.", "No cierres el popover desde fuera sin `open` controlado; el usuario espera confirmar con Aplicar."],

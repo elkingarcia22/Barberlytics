@@ -9,7 +9,7 @@ import { DEFAULT_MENU_LABEL, type MenuProps } from "./menuTypes";
 import { NativeMenuItems } from "./NativeMenuItems";
 
 /** iOS: el menú del sistema (UIMenu por SwiftUI), anclado al «⋯». Vibra y se cierra solo. */
-export function Menu({ items, onSelect, accessibilityLabel = DEFAULT_MENU_LABEL }: MenuProps) {
+export function Menu({ items, onSelect, "aria-label": accessibilityLabel = DEFAULT_MENU_LABEL }: MenuProps) {
   const { theme } = useVahoTheme();
   return (
     <Host style={{ width: TOUCH_TARGET, height: TOUCH_TARGET }}>

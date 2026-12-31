@@ -6,6 +6,8 @@ import { share, shareFile } from "~/vaho/device/share";
 export interface MediaItem {
   id: string;
   src: string;
+  /** La misma foto en pequeño (unos 400 px), para las rejillas. Sin ella se descarga `src` entera. */
+  thumb?: string;
   /** Qué se ve en la foto: «Corte degradado bajo». */
   alt: string;
   title?: string;

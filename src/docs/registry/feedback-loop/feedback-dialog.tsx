@@ -76,6 +76,13 @@ export const feedbackDialogEntry = defineEntry({
     { name: "minLength / maxLength", type: "number", default: "5 / 1000", description: "Límites del comentario, con contador." },
     { name: "labels", type: "Partial<FeedbackDialogLabels>", description: "Todos los textos, para traducir o ajustar el tono." },
   ],
+  choose: {
+    when: ["La persona envía un error, una idea o una mejora."],
+    instead: [
+      { need: "También hay que invitar a opinar", use: "feedback-campaign" },
+      { need: "Se comenta un punto de la pantalla con otras personas", use: "comment-layer" },
+    ],
+  },
   guidelines: {
     do: [
       "Usa este mismo diálogo desde cualquier puerta: menú lateral, campaña o un enlace de ayuda.",

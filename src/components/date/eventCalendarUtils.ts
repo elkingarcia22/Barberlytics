@@ -14,6 +14,7 @@ import {
   startOfWeek,
 } from "date-fns";
 import type { Locale } from "date-fns";
+import { formatLongDate } from "@/lib/formatLongDate";
 import { es } from "date-fns/locale";
 
 /**
@@ -106,13 +107,13 @@ export function formatEventRange(event: CalendarEvent, locale: Locale = es): str
 
 /** El texto que lee un lector de pantalla al llegar al chip del evento. */
 export function eventAriaLabel(event: CalendarEvent, locale: Locale = es): string {
-  const day = format(event.start, "d 'de' MMMM", { locale });
+  const day = formatLongDate(event.start, "d 'de' MMMM", { locale });
   return `${event.title}, ${day}, ${formatEventRange(event, locale)}`;
 }
 
 /** Título accesible de una celda de día: «martes, 15 de septiembre, 2 eventos». */
 export function dayCellAriaLabel(day: Date, count: number, locale: Locale = es): string {
-  const label = format(day, "EEEE, d 'de' MMMM", { locale });
+  const label = formatLongDate(day, "EEEE, d 'de' MMMM", { locale });
   const events = count === 0 ? "sin eventos" : count === 1 ? "1 evento" : `${count} eventos`;
   return `${capitalize(label)}, ${events}`;
 }
@@ -270,16 +271,16 @@ export function formatPeriodTitle(
   locale: Locale = es
 ): string {
   if (view === "month") return capitalize(format(date, "LLLL yyyy", { locale }));
-  if (view === "day") return capitalize(format(date, "EEEE, d 'de' MMMM 'de' yyyy", { locale }));
+  if (view === "day") return capitalize(formatLongDate(date, "EEEE, d 'de' MMMM 'de' yyyy", { locale }));
 
   const start = startOfWeek(date, { weekStartsOn: WEEK_STARTS_ON });
   const end = endOfWeek(date, { weekStartsOn: WEEK_STARTS_ON });
 
   if (isSameMonth(start, end)) {
-    return `${format(start, "d", { locale })}–${format(end, "d 'de' MMMM", { locale })}`;
+    return `${format(start, "d", { locale })}–${formatLongDate(end, "d 'de' MMMM", { locale })}`;
   }
   if (isSameYear(start, end)) {
-    return `${format(start, "d 'de' MMMM", { locale })} – ${format(end, "d 'de' MMMM", { locale })}`;
+    return `${formatLongDate(start, "d 'de' MMMM", { locale })} – ${formatLongDate(end, "d 'de' MMMM", { locale })}`;
   }
-  return `${format(start, "d 'de' MMMM 'de' yyyy", { locale })} – ${format(end, "d 'de' MMMM 'de' yyyy", { locale })}`;
+  return `${formatLongDate(start, "d 'de' MMMM 'de' yyyy", { locale })} – ${formatLongDate(end, "d 'de' MMMM 'de' yyyy", { locale })}`;
 }

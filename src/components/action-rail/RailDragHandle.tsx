@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useT } from "@/i18n";
 import { GripHorizontal } from "@/icons/glyphs/GripHorizontal";
 import { GripVertical } from "@/icons/glyphs/GripVertical";
 import { cn } from "@/lib/utils";
@@ -27,6 +28,7 @@ export function RailDragHandle({
   onPointerCancel,
   onDoubleClick,
 }: RailDragHandleProps) {
+  const t = useT();
   const isVertical = useRailIsVertical();
   const side = useRailPopoutSide();
   // The grip's own bars run across the rail, not along it — the same way a
@@ -38,7 +40,7 @@ export function RailDragHandle({
       <TooltipTrigger asChild>
         <button
           type="button"
-          aria-label="Mover barra de acciones"
+          aria-label={t("rail.move")}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
@@ -53,7 +55,7 @@ export function RailDragHandle({
           <GripIcon className="h-[18px] w-[18px]" strokeWidth={2} />
         </button>
       </TooltipTrigger>
-      <TooltipContent side={side}>Arrastra para mover · doble clic para volver a su sitio</TooltipContent>
+      <TooltipContent side={side}>{t("rail.moveHint")}</TooltipContent>
     </Tooltip>
   );
 }

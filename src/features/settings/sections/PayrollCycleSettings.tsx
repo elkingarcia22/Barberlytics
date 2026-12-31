@@ -23,7 +23,7 @@ const MONTH_DAYS = 28;
 export function PayrollCycleSettings() {
   const t = useAppT();
   return (
-    <SettingsDocument section="payrollCycle" schema={payrollCycleSchema}>
+    <SettingsDocument perBranch section="payrollCycle" schema={payrollCycleSchema}>
       {({ draft, set }) => {
         const weekly = draft.cycle === "weekly";
         const days = Array.from({ length: weekly ? WEEK_DAYS : MONTH_DAYS }, (_, index) => index + 1);

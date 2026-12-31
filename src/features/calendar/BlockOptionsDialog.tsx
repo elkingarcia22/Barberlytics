@@ -68,7 +68,7 @@ export function BlockOptionsDialog({ block, ctx, onOpenChange, onCreate, onEdit,
               data-testid="block-options-remove"
             />
           )}
-          <Text size="xs" tone="muted" className="flex items-center gap-1.5 pt-1">
+          <Text size="ui" tone="muted" className="flex items-center gap-1.5 pt-1">
             <Ban className="size-3.5" aria-hidden="true" />
             {t("calendar.blockOptions.note")}
           </Text>

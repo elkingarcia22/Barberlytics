@@ -217,6 +217,27 @@ function RailDivider() {
   return <span aria-hidden className="my-1 w-8 shrink-0 border-t border-border/60" />;
 }
 
+/** Una mitad del conmutador plegado, con el mismo relleno de elegido que el panel abierto. */
+function RailModeButton({ label, selected, onSelect, children }: { label: string; selected: boolean; onSelect: () => void; children: React.ReactNode }) {
+  return (
+    <Tooltip delayDuration={0}>
+      <TooltipTrigger asChild>
+        <button
+          type="button"
+          onClick={onSelect}
+          aria-label={label}
+          aria-pressed={selected}
+          className="group/mode relative flex size-8 items-center justify-center rounded-md text-text-muted transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11"
+        >
+          {selected && <span className="absolute inset-0 rounded-md bg-primary/15 ring-1 ring-primary/40" />}
+          <span className="relative flex">{children}</span>
+        </button>
+      </TooltipTrigger>
+      <TooltipContent side="right">{label}</TooltipContent>
+    </Tooltip>
+  );
+}
+
 export function SidebarIconRail({
   navigation,
   currentNodeId,
@@ -236,7 +257,7 @@ export function SidebarIconRail({
   const hasWorkspaceMenu = chrome.settings && settings.length > 0;
   return (
     <nav
-      aria-label="Navegación compacta"
+      aria-label={t("shell.compactNav")}
       className={cn(
         "flex h-full w-16 flex-col items-center gap-1 overflow-y-auto border-r border-border/60 bg-surface px-2 py-4",
         className
@@ -246,6 +267,7 @@ export function SidebarIconRail({
         <TooltipTrigger asChild>
           <button
             type="button"
+            data-sidebar-toggle
             onClick={onExpand}
             aria-label={t("shell.expandMenu")}
             aria-expanded={false}
@@ -254,7 +276,7 @@ export function SidebarIconRail({
             <PanelLeftOpen className="size-4" strokeWidth={2} />
           </button>
         </TooltipTrigger>
-        <TooltipContent side="right">Expandir menú</TooltipContent>
+        <TooltipContent side="right">{t("shell.expandMenu")}</TooltipContent>
       </Tooltip>
 
       {/* La marca del producto: está siempre, también en la documentación.
@@ -294,41 +316,14 @@ export function SidebarIconRail({
 
       {/* Workspace / Agente IA: el mismo conmutador del panel, apilado. */}
       {chrome.modeSwitch && (
-        <div className="mb-1 flex shrink-0 flex-col gap-0.5 rounded-lg border border-border/60 bg-background p-1 pointer-coarse:p-0">
-          <Tooltip delayDuration={0}>
-            <TooltipTrigger asChild>
-              <button
-                type="button"
-                onClick={() => onModeChange("workspace")}
-                aria-label={t("shell.mode.workspace")}
-                aria-pressed={mode === "workspace"}
-                className={cn(
-                  "flex size-7 items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 pointer-coarse:size-11",
-                  mode === "workspace" ? "bg-surface text-text-primary shadow-card" : "text-text-muted hover:text-text-primary"
-                )}
-              >
-                <LayoutGrid className="size-3.5" strokeWidth={2} />
-              </button>
-            </TooltipTrigger>
-            <TooltipContent side="right">{t("shell.mode.workspace")}</TooltipContent>
-          </Tooltip>
-          <Tooltip delayDuration={0}>
-            <TooltipTrigger asChild>
-              <button
-                type="button"
-                onClick={() => onModeChange("agent")}
-                aria-label={t("shell.mode.agent")}
-                aria-pressed={mode === "agent"}
-                className={cn(
-                  "flex size-7 items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 pointer-coarse:size-11",
-                  mode === "agent" ? "bg-surface-muted" : "text-text-muted hover:text-text-primary"
-                )}
-                              >
-                <ClipperIcon className="size-5" />
-              </button>
-            </TooltipTrigger>
-            <TooltipContent side="right">{t("shell.mode.agent")}</TooltipContent>
-          </Tooltip>
+        <div className="mb-1 flex shrink-0 flex-col gap-1 rounded-lg bg-tab-track p-1 pointer-coarse:p-0">
+          <RailModeButton label={t("shell.mode.workspace")} selected={mode === "workspace"} onSelect={() => onModeChange("workspace")}>
+            <LayoutGrid className={cn("size-4", mode === "workspace" && "text-primary")} strokeWidth={2} />
+          </RailModeButton>
+          <RailModeButton label={t("shell.mode.agent")} selected={mode === "agent"} onSelect={() => onModeChange("agent")}>
+            {/* A todo color parecía el elegido aunque no lo fuera: en reposo va apagado. */}
+            <ClipperIcon className={cn("size-5 transition", mode !== "agent" && "opacity-60 grayscale group-hover/mode:opacity-100 group-hover/mode:grayscale-0")} />
+          </RailModeButton>
         </div>
       )}
 
@@ -361,7 +356,7 @@ export function SidebarIconRail({
 
       <div className="mt-auto flex w-full flex-col items-center gap-1 pt-2">
         <RailDivider />
-        <RailButton label="Comentarios" onClick={onOpenFeedback}>
+        <RailButton label={t("common.comments")} onClick={onOpenFeedback}>
           <MessageSquare className="size-4" strokeWidth={2} />
         </RailButton>
       </div>

@@ -2,11 +2,12 @@ import * as React from "react";
 import { Navigate, useSearchParams } from "react-router";
 import { Info } from "@/icons/glyphs/Info";
 import { useAppT } from "@/app/i18n";
+import { cn } from "@/lib/utils";
 import { useCompactViewport } from "@/lib/viewport";
 import { FilterField, FilterSheetRow } from "../FilterSheetRow";
 import { useLocale } from "@/i18n";
 import { QueryBoundary } from "@/lib/query";
-import { EmptyState, LoadingRegion, SkeletonCards, SkeletonFilterRow, SkeletonList, SkeletonMetricRow, SkeletonTable } from "@/components/feedback";
+import { EmptyState, LoadingRegion, SkeletonCards, SkeletonList, SkeletonMetricRow, SkeletonTable } from "@/components/feedback";
 import { DateRangePicker } from "@/components/date";
 import { SingleSelect } from "@/components/forms/SingleSelect";
 import { Button } from "@/components/ui/button";
@@ -34,7 +35,7 @@ import { type Drill } from "./retentionFormat";
 import { StageLoop } from "./StageLoop";
 import { MetricsAppliedFilters, MetricsFilterFields, MetricsFiltersControls, type OnMetricsFilter } from "./MetricsFiltersBar";
 import { METRICS_FILTER_PARAM, parseMetricsFilters, serverFiltersOf, type MetricsFilterKey, type MetricsFilters } from "./metricsFilters";
-import { FilterBar } from "@/components/filters";
+import { MetricsFilterCard, MetricsFilterCardLoading } from "./MetricsFilterCard";
 
 const ALL = "all";
 const COMPARE_KEYS = { month: "book.ret.scope.compare.month", quarter: "book.ret.scope.compare.quarter", period: "book.ret.scope.compare.period" } as const;
@@ -87,21 +88,18 @@ export function RetentionPage({ fixed }: { fixed?: MetricsSectionId } = {}) {
       description={fixed === "barberos" ? t("book.ret.barbers.sectionHint") : t("book.met.description")}
       forbidden={perms.scope !== "all" ? t("book.ret.forbidden") : undefined}
     >
-      {/* El menú arriba, en una fila; la vista elegida debajo, a todo el ancho. En pantalla chica el menú comparte fila con «Filtros». */}
-      <div className={fixed ? "min-w-0" : "flex min-w-0 flex-col gap-section"} data-testid="metrics">
-        {!compact && menu}
-        <div className="min-w-0">
-          {!allowed ? (
-            <>
-              {compact && menu}
-              <EmptyState icon="lock" title={t("book.ret.forbidden")} />
-            </>
-          ) : section === "seguimiento" ? (
-            <FollowUpMetricsBoard menu={compact ? menu : undefined} />
-          ) : (
-            <RetentionView section={section} params={params} update={update} menu={compact ? menu : undefined} />
-          )}
-        </div>
+      {/* La vista se elige en la tarjeta de filtros; en pantalla chica comparte fila con el botón «Filtros». */}
+      <div className="min-w-0" data-testid="metrics">
+        {!allowed ? (
+          <div className="flex min-w-0 flex-col gap-section">
+            {compact ? menu : menu && <MetricsFilterCard menu={menu} />}
+            <EmptyState icon="lock" title={t("book.ret.forbidden")} />
+          </div>
+        ) : section === "seguimiento" ? (
+          <FollowUpMetricsBoard menu={menu} />
+        ) : (
+          <RetentionView section={section} params={params} update={update} menu={menu} />
+        )}
       </div>
     </Customers2Shell>
   );
@@ -169,14 +167,10 @@ const EMPTY_ROWS: readonly BookRow[] = [];
  */
 function RetentionLoading({ section, menu }: { section: DashboardSectionId; menu?: React.ReactNode }) {
   const t = useAppT();
+  const compact = useCompactViewport();
   return (
     <div className="flex min-w-0 flex-col gap-8" data-testid="retention-loading">
-      {menu}
-      {section !== "barberos" && !menu && (
-        <LoadingRegion>
-          <SkeletonFilterRow />
-        </LoadingRegion>
-      )}
+      {section !== "barberos" && (compact ? menu : <MetricsFilterCardLoading menu={menu} />)}
       {section === "hoy" && (
         <>
           <LoadingRegion>
@@ -235,7 +229,7 @@ interface RetentionHomeProps {
   onRange: (from: string | null, to: string | null) => void;
   /** Quita de una vez la sede, el periodo, la comparación y los filtros. */
   onClear: () => void;
-  /** El selector de la vista, en pantalla chica. */
+  /** El selector de la vista. */
   menu?: React.ReactNode;
 }
 
@@ -250,20 +244,22 @@ function RetentionHome({ report, rows, rowsPending, scope, section, filters, onF
   const openDrill = React.useCallback((drill: Drill) => setPanel({ kind: "people", drill }), []);
   const openBarber = React.useCallback((id: string) => setPanel({ kind: "barber", id }), []);
   return (
-    <div className="flex min-w-0 flex-col gap-8" data-testid="retention" aria-busy={refreshing}>
+    <div className={cn("flex min-w-0 flex-col gap-8", refreshing && "cursor-progress")} data-testid="retention" aria-busy={refreshing}>
       {/* En «Por barbero» no va: la sede se elige en los filtros de la tabla y el periodo es el de siempre. */}
       {section !== "barberos" && (
-        <div className="flex flex-wrap items-center justify-between gap-3 max-lg:block">
-          <ScopeBar report={report} scope={scope} section={section} filters={filters} onFilter={onFilter} compare={compare} onCompare={onCompare} onBranch={onBranch} onMonths={onMonths} onRange={onRange} onClear={onClear} menu={menu} />
-          {!compact && <ScopeInfo report={report} />}
-        </div>
+        <ScopeBar report={report} scope={scope} section={section} filters={filters} onFilter={onFilter} compare={compare} onCompare={onCompare} onBranch={onBranch} onMonths={onMonths} onRange={onRange} onClear={onClear} menu={menu} />
       )}
       {section !== "barberos" && <MetricsAppliedFilters report={report} filters={filters} section={section} onFilter={onFilter} />}
       {section === "clientela" && <ClientelaSection report={report} rows={rows} rowsPending={rowsPending} onOpen={openDrill} />}
       {section === "hoy" && (
         <div className="flex min-w-0 flex-col gap-8" data-testid="retention-tab-hoy">
           <RetentionAdvice report={report} onOpen={openDrill} onBarber={openBarber} />
-          <DashboardSection title={t("book.ret.pulse.section")} description={t("book.ret.pulse.sectionHint")}>
+          <DashboardSection
+            title={t("book.ret.pulse.section")}
+            description={t("book.ret.pulse.sectionHint")}
+            // Solo cambia estas cifras, así que va con ellas; en pantalla chica está en la hoja de filtros.
+            actions={!compact && <div className="w-52"><CompareSelect report={report} compare={compare} onCompare={onCompare} /></div>}
+          >
             <BookPulse report={report} compare={compare} onOpen={openDrill} />
           </DashboardSection>
         </div>
@@ -291,7 +287,7 @@ const MONTH_KEYS = { 1: "book.ret.scope.m1", 2: "book.ret.scope.m2", 3: "book.re
 
 /**
  * El alcance del informe: la sede; el periodo (el último mes, dos, el trimestre, seis o doce meses, o unas fechas a
- * mano); y, en «Hoy», contra qué se compara. La fecha de corte y cómo se cuenta van junto a las pestañas.
+ * mano). La fecha de corte y cómo se cuenta van al final. En pantalla chica suma, en «Hoy», contra qué se compara.
  */
 function ScopeBar({ report, scope, section, filters, onFilter, compare, onCompare, onBranch, onMonths, onRange, onClear, menu }: Omit<RetentionHomeProps, "refreshing" | "rows" | "rowsPending">) {
   const t = useAppT();
@@ -314,13 +310,13 @@ function ScopeBar({ report, scope, section, filters, onFilter, compare, onCompar
       value={report.branch ?? ALL}
       onValueChange={(value) => onBranch(value === ALL ? null : value)}
       options={[{ value: ALL, label: t("book.ret.scope.allBranches") }, ...report.branches.map((id) => ({ value: id, label: branchName(id) }))]}
-      className="min-h-9 px-3 py-1.5"
+      className="min-h-10 px-3 py-1.5"
     />
   );
   // El periodo en un solo filtro: los atajos (el último mes, dos, el trimestre…) y las fechas a mano.
   const rangeField = (
     <DateRangePicker
-      className="w-full sm:w-60 max-lg:w-full xl:shrink-0"
+      className="w-full min-w-0 sm:w-52 max-lg:w-full"
       placeholder={t("book.ret.scope.dates")}
       value={shown}
       onChange={pickRange}
@@ -332,16 +328,6 @@ function ScopeBar({ report, scope, section, filters, onFilter, compare, onCompar
       }}
       presetsLabel={t("book.ret.scope.months")}
       data-testid="retention-range"
-    />
-  );
-  const compareField = section === "hoy" && (
-    <SingleSelect
-      data-testid="retention-compare"
-      aria-label={t("book.ret.scope.compare")}
-      value={compare}
-      onValueChange={(value) => onCompare(value as CompareWith)}
-      options={COMPARE_OPTIONS.map((value) => ({ value, label: t(COMPARE_KEYS[value], { count: report.months }) }))}
-      className="min-h-9 px-3 py-1.5"
     />
   );
   if (compact) {
@@ -362,7 +348,11 @@ function ScopeBar({ report, scope, section, filters, onFilter, compare, onCompar
       >
         <FilterField label={t("book.ret.scope.branch")}>{branchField}</FilterField>
         <FilterField label={t("book.ret.scope.months")}>{rangeField}</FilterField>
-        {compareField && <FilterField label={t("book.ret.scope.compare")}>{compareField}</FilterField>}
+        {section === "hoy" && (
+          <FilterField label={t("book.ret.scope.compare")}>
+            <CompareSelect report={report} compare={compare} onCompare={onCompare} />
+          </FilterField>
+        )}
         <MetricsFilterFields report={report} filters={filters} section={section} onFilter={onFilter} />
         <FilterField label={t("book.ret.rules.title")}>
           <ScopeRules />
@@ -371,21 +361,28 @@ function ScopeBar({ report, scope, section, filters, onFilter, compare, onCompar
     );
   }
   return (
-    // En escritorio todo va en una sola línea; en pantallas angostas se acomoda en varias.
-    <FilterBar
-      variant="plain"
-      data-testid="retention-scope"
-      filters={
-        <>
-          <label htmlFor={branchId} className="sr-only">
-            {t("book.ret.scope.branch")}
-          </label>
-          <div className="w-full sm:w-44 xl:shrink-0">{branchField}</div>
-          {rangeField}
-          {compareField && <div className="w-full sm:w-52 xl:shrink-0">{compareField}</div>}
-          {section !== "barberos" && <MetricsFiltersControls report={report} filters={filters} section={section} onFilter={onFilter} />}
-        </>
-      }
+    <MetricsFilterCard menu={menu} actions={<ScopeInfo report={report} />} testId="retention-scope">
+      <label htmlFor={branchId} className="sr-only">
+        {t("book.ret.scope.branch")}
+      </label>
+      <div className="w-full min-w-0 sm:w-44">{branchField}</div>
+      {rangeField}
+      <MetricsFiltersControls report={report} filters={filters} section={section} onFilter={onFilter} />
+    </MetricsFilterCard>
+  );
+}
+
+/** Contra qué cierre se comparan las cifras de «La clientela hoy». */
+function CompareSelect({ report, compare, onCompare }: Pick<RetentionHomeProps, "report" | "compare" | "onCompare">) {
+  const t = useAppT();
+  return (
+    <SingleSelect
+      data-testid="retention-compare"
+      aria-label={t("book.ret.scope.compare")}
+      value={compare}
+      onValueChange={(value) => onCompare(value as CompareWith)}
+      options={COMPARE_OPTIONS.map((value) => ({ value, label: t(COMPARE_KEYS[value], { count: report.months }) }))}
+      className="min-h-10 px-3 py-1.5"
     />
   );
 }
@@ -394,7 +391,7 @@ function ScopeBar({ report, scope, section, filters, onFilter, compare, onCompar
 function ScopeRules() {
   const t = useAppT();
   return (
-    <ul className="flex list-disc flex-col gap-1.5 pl-4 text-xs text-text-secondary">
+    <ul className="flex list-disc flex-col gap-1.5 pl-4 text-ui text-text-secondary">
       {RULE_KEYS.map((key) => (
         <li key={key}>{t(key)}</li>
       ))}
@@ -402,24 +399,22 @@ function ScopeRules() {
   );
 }
 
-/** La fecha de corte y cómo se cuenta cada cifra, a la derecha del periodo. */
+/** La fecha de corte y cómo se cuenta cada cifra, detrás de un botón al final de la barra. */
 function ScopeInfo({ report }: { report: RetentionReport }) {
   const t = useAppT();
   const { formatDate } = useLocale();
   return (
-    <div className="flex items-center gap-2">
-      <span className="text-xs text-text-muted">{t("book.ret.scope.asOf", { date: formatDate(new Date(report.asOf), DATE) })}</span>
-      <Popover>
-        <PopoverTrigger asChild>
-          <Button variant="ghost" size="sm">
-            <Info /> {t("book.ret.rules.title")}
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent align="end" className="w-[min(26rem,calc(100vw-2rem))]">
-          <PopoverTitle className="mb-2 text-sm font-semibold text-text-primary">{t("book.ret.rules.title")}</PopoverTitle>
-          <ScopeRules />
-        </PopoverContent>
-      </Popover>
-    </div>
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button variant="ghost" size="icon" aria-label={t("book.ret.rules.title")} title={t("book.ret.rules.title")} data-testid="retention-rules">
+          <Info />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-[min(26rem,calc(100vw-2rem))]">
+        <PopoverTitle className="text-sm font-semibold text-text-primary">{t("book.ret.rules.title")}</PopoverTitle>
+        <p className="mb-2 text-ui text-text-muted">{t("book.ret.scope.asOf", { date: formatDate(new Date(report.asOf), DATE) })}</p>
+        <ScopeRules />
+      </PopoverContent>
+    </Popover>
   );
 }

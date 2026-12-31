@@ -2,6 +2,7 @@ import * as React from "react";
 import { Ticket } from "@/icons/glyphs/Ticket";
 import { CreditCard } from "@/icons/glyphs/CreditCard";
 import { toast } from "./bookingToast";
+import { shopAt } from "../useBookingTotals";
 import { useAppT } from "@/app/i18n";
 import { Spinner } from "@/components/feedback/Spinner";
 import { OptionTile } from "@/components/selection";
@@ -30,7 +31,9 @@ interface CancelDialogProps {
  */
 export function CancelDialog({ appointment, token, onOpenChange }: CancelDialogProps) {
   const t = useAppT();
-  const { shop, fmt } = useBookingFlow();
+  const { shop: business, fmt } = useBookingFlow();
+  // Manda la política de la sucursal de esa cita.
+  const shop = shopAt(business, appointment?.branchId);
   const cancel = useCancelMutation(token);
   const [refundTo, setRefundTo] = React.useState<"card" | "credit">("card");
   const terms = appointment

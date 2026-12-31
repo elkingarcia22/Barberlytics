@@ -2,6 +2,7 @@ import * as React from "react";
 import { AIInsightCard, AIPanel } from "@/components/ai";
 import { AiAgentDrawer, type AiAgentContext } from "@/components/ai/AiAgentDrawer";
 import { ShellAgentPanelSlotProvider } from "@/components/app-shell/shellAgentPanelSlot";
+import { PanelScope } from "@/components/overlays/exclusivePanel";
 import { AIButton } from "@/components/ai-interaction";
 import { Button } from "@/components/ui/button";
 import type { DocVisual } from "../../types";
@@ -92,7 +93,7 @@ export const aiInsightCardVisual: DocVisual = {
     { id: "action", title: "La acción no hace sola", detail: "onAction abre el siguiente paso con vista previa; no envía ni cambia nada.", code: 'actionLabel="Preparar mensajes"' },
     { id: "type", title: "El tipo no es solo color", detail: "El rótulo («Riesgo Detectado») dice lo mismo que el rojo.", code: 'type="risk"' },
   ],
-  history: [MOLD_HISTORY, { date: "19 oct 2026", title: "Sin cifras al azar", body: "Fuera los números inventados y las etiquetas de IA sobre reglas fijas." }, { date: "20 sep 2026", title: "Nace AIInsightCard", body: "Hallazgo de IA con tipo, confiabilidad, evidencia, impacto y acción." }],
+  history: [{ date: "30 dic 2026", title: "Con categoría", body: "`category` dice de qué trata la sugerencia, en un badge de la esquina." }, MOLD_HISTORY, { date: "24 dic 2026", title: "Se traduce con la app", body: "Los textos que trae de fábrica salen de `useT`: en inglés ya no aparecen en español. Si pasas los tuyos, ganan igual que antes." }, { date: "19 oct 2026", title: "Sin cifras al azar", body: "Fuera los números inventados y las etiquetas de IA sobre reglas fijas." }, { date: "20 sep 2026", title: "Nace AIInsightCard", body: "Hallazgo de IA con tipo, confiabilidad, evidencia, impacto y acción." }],
 };
 
 /* ── AIPanel ───────────────────────────────────────────────────────────────────────────── */
@@ -194,6 +195,7 @@ function DrawerHost({ context, initialOpen = true, customPanel }: { context: AiA
   const [host, setHost] = React.useState<HTMLDivElement | null>(null);
   return (
     <div style={PANEL_IN_FRAME} className="flex h-[440px] w-full gap-2 overflow-hidden rounded-2xl bg-background p-2 [container-type:inline-size]">
+      <PanelScope>
       <ShellAgentPanelSlotProvider value={host}>
         <div className="flex min-w-0 flex-1 flex-col gap-3 overflow-hidden rounded-2xl border border-border/60 bg-surface p-4 shadow-card">
           <Button size="sm" className="self-start" variant={open ? "outline" : "default"} onClick={() => setOpen((value) => !value)}>
@@ -208,6 +210,7 @@ function DrawerHost({ context, initialOpen = true, customPanel }: { context: AiA
         </div>
         <AiAgentDrawer open={open} onOpenChange={setOpen} context={context} customPanel={customPanel} />
       </ShellAgentPanelSlotProvider>
+      </PanelScope>
       <div ref={setHost} className="relative flex h-full shrink-0" />
     </div>
   );

@@ -15,6 +15,14 @@ import { Enter } from "@/components/atmosphere"
 | `delay` | `number` | `0` | Retardo de la animación en ms; la portada escalona de 60 a 80 ms por bloque. |
 | `...props` | `React.ComponentProps<"div">` |  | Atributos del div. |
 
+## Cuándo usarlo
+
+- Lo primero que se ve de una portada entra con una animación.
+
+Es otra pieza si:
+
+- Está más abajo y aparece al llegar → `reveal`
+
 ## Guías
 
 - Sí: Úsalo solo en lo que se ve al cargar: eyebrow, titular, párrafo, botones y el sello.

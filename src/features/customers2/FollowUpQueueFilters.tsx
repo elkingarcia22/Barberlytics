@@ -25,19 +25,21 @@ export interface QueueDateFilterProps {
   placeholder?: string;
   label?: string;
   testId?: string;
+  /** `default` (40 px) en una tarjeta de filtros; `sm` en la cabecera de una tabla. */
+  size?: "default" | "sm";
 }
 
 /**
  * La fecha de la tanda, a la vista en la cabecera de la tabla: el rango de la última visita. Un extremo solo
  * vale («desde el 1 de noviembre»); la cruz lo quita.
  */
-export function QueueDateFilter({ from, to, onChange, placeholder, label, testId = "follow-up-date-filter" }: QueueDateFilterProps) {
+export function QueueDateFilter({ from, to, onChange, placeholder, label, testId = "follow-up-date-filter", size = "sm" }: QueueDateFilterProps) {
   const t = useAppT();
   const value = from === null && to === null ? null : { from: fromDay(from), to: fromDay(to) };
   return (
-    <div className="flex items-center gap-1" data-testid={testId}>
+    <div className="flex shrink-0 items-center gap-1" data-testid={testId}>
       <DateRangePicker
-        size="sm"
+        size={size}
         /* Al ancho de lo que dice («Última visita» o el rango): fijo, con una fila marcada la cabecera saltaba de línea. */
         className="w-full sm:w-auto sm:max-w-44"
         placeholder={placeholder ?? t("book.fu.filter.anyDate")}

@@ -4,6 +4,7 @@ import * as React from "react";
 
 import { useVahoTheme } from "~/vaho/theme";
 
+import { systemRange } from "./dateLimits";
 import { DATE_LOCALE } from "./dateText";
 import { PickButton } from "./PickButton";
 import type { SystemPickerProps } from "./pickerTypes";
@@ -19,7 +20,7 @@ export function SystemPicker(props: SystemPickerProps) {
         title={label}
         selection={value}
         displayedComponents={["date"]}
-        range={min || max ? { start: min, end: max } : undefined}
+        range={systemRange(min, max)}
         onDateChange={onPick}
         modifiers={[datePickerStyle("compact"), labelsHidden(), tint(theme.colors.primary), environment("locale", DATE_LOCALE.replace("-", "_")), disabledModifier(disabled), ...(hint ? [accessibilityHint(hint)] : [])]}
       />

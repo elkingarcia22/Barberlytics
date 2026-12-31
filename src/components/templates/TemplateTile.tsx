@@ -199,15 +199,15 @@ export function TemplateTile({
           </TemplateStage>
           <span className="relative z-[1] flex min-w-0 flex-col gap-1 px-1">
             <span className="flex items-start gap-inline">
-              <span className="line-clamp-2 min-w-0 flex-1 text-[13.5px] font-semibold leading-snug text-text-primary">
+              <span className="line-clamp-2 min-w-0 flex-1 text-sm font-semibold leading-snug text-text-primary">
                 {template.name}
               </span>
               <TileChevron />
             </span>
-            <span className="line-clamp-2 text-xs leading-relaxed text-text-secondary">
+            <span className="line-clamp-2 lg:line-clamp-1 text-xs leading-relaxed text-text-secondary">
               {template.description}
             </span>
-            <span className="mt-1 text-[11px] font-medium text-text-muted">{template.meta}</span>
+            <span className="mt-1 text-caption font-medium text-text-muted">{template.meta}</span>
           </span>
         </>
       ) : isRow ? (
@@ -215,13 +215,13 @@ export function TemplateTile({
           <TemplateThumb template={template} dashed={dashed} />
           {/* Una sola línea recortada: los dos textos tienen que encogerse
               juntos, así que el `truncate` vive en el envoltorio. */}
-          <span className="relative z-[1] min-w-0 flex-1 truncate text-[13px] leading-tight">
+          <span className="relative z-[1] min-w-0 flex-1 truncate text-ui leading-tight">
             <span className="font-semibold text-text-primary">{template.name}</span>
             {template.description && (
               <span className="text-text-secondary"> — {template.description}</span>
             )}
           </span>
-          <span className="relative z-[1] hidden shrink-0 text-[11px] font-medium text-text-muted sm:block">
+          <span className="relative z-[1] hidden shrink-0 text-caption font-medium text-text-muted sm:block">
             {template.meta}
           </span>
           <TileChevron />
@@ -230,10 +230,10 @@ export function TemplateTile({
         <>
           <TemplateThumb template={template} dashed={dashed} />
           <span className="relative z-[1] flex min-w-0 flex-col gap-0.5">
-            <span className="truncate text-[13px] font-semibold leading-tight text-text-primary">
+            <span className="truncate text-ui font-semibold leading-tight text-text-primary">
               {template.label}
             </span>
-            <span className="truncate text-[11px] font-medium leading-tight text-text-muted">
+            <span className="truncate text-caption font-medium leading-tight text-text-muted">
               {template.meta}
             </span>
           </span>
@@ -252,7 +252,7 @@ function TileChevron() {
       strokeWidth={2}
       className={cn(
         "relative z-[1] mt-px h-4 w-4 shrink-0 -translate-x-1 text-text-muted opacity-0",
-        "transition-all duration-normal group-hover:translate-x-0 group-hover:text-primary group-hover:opacity-100",
+        "transition duration-normal group-hover:translate-x-0 group-hover:text-primary group-hover:opacity-100",
         "motion-reduce:transition-none motion-reduce:translate-x-0 motion-reduce:opacity-60"
       )}
     />

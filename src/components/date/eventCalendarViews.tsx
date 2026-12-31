@@ -1,7 +1,9 @@
 import * as React from "react";
 import { format, isSameDay, isSameMonth, isToday, setHours, setMinutes } from "date-fns";
+import { formatLongDate } from "@/lib/formatLongDate";
 import type { Locale } from "date-fns";
 
+import { useT } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
@@ -62,7 +64,7 @@ function EventChip({
         onEventClick?.(event);
       }}
       className={cn(
-        "flex w-full items-center gap-1.5 rounded-md px-1.5 py-0.5 text-left",
+        "flex min-h-6 w-full items-center gap-1.5 rounded-md px-1.5 py-0.5 text-left",
         "transition-colors duration-fast ease-out-expo hover:bg-surface-muted motion-reduce:transition-none",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
         className
@@ -148,6 +150,7 @@ export function MonthView({
   onFocusDay,
   registerCell,
 }: MonthViewProps) {
+  const t = useT();
   const days = React.useMemo(() => monthGridDays(date), [date]);
   const labels = React.useMemo(() => weekdayLabels(locale), [locale]);
   const weeks = React.useMemo(
@@ -158,7 +161,7 @@ export function MonthView({
   return (
     <div
       role="grid"
-      aria-label="Calendario mensual de eventos"
+      aria-label={t("date.monthCalendar")}
       className="overflow-hidden rounded-lg border border-border bg-surface"
     >
       <div role="row" className="grid grid-cols-7 border-b border-border bg-surface-subtle">
@@ -290,13 +293,14 @@ function DayOverflowPopover({
   hidden: number;
   onEventClick?: (event: CalendarEvent) => void;
 }) {
-  const dayLabel = format(day, "d 'de' MMMM", { locale });
+  const t = useT();
+  const dayLabel = formatLongDate(day, "d 'de' MMMM", { locale });
   return (
     <Popover>
       <PopoverTrigger asChild>
         <button
           type="button"
-          aria-label={`Ver los ${events.length} eventos del ${dayLabel}`}
+          aria-label={t("date.seeDayEvents", { n: events.length, day: dayLabel })}
           onClick={(nativeEvent) => nativeEvent.stopPropagation()}
           className={cn(
             "self-start rounded-md px-1.5 py-0.5 text-xs font-medium text-primary",
@@ -304,7 +308,7 @@ function DayOverflowPopover({
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
           )}
         >
-          +{hidden} más
+          {t("date.moreEvents", { n: hidden })}
         </button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-64 gap-1">
@@ -346,6 +350,7 @@ function TimeGrid({
   onEventClick,
   onSlotClick,
 }: TimeGridProps) {
+  const t = useT();
   const hours = React.useMemo(() => hourSlots(dayStart, dayEnd), [dayStart, dayEnd]);
   const from = hours[0];
   const to = hours[hours.length - 1] + 1;
@@ -379,7 +384,7 @@ function TimeGrid({
           className="grid border-b border-border"
           style={{ gridTemplateColumns: `4rem repeat(${days.length}, minmax(0, 1fr))` }}
         >
-          <div className="px-2 py-1.5 text-right text-xs text-text-muted">Todo el día</div>
+          <div className="px-2 py-1.5 text-right text-xs text-text-muted">{t("date.allDay")}</div>
           {days.map((day, index) => (
             <div key={day.toISOString()} className="flex flex-col gap-0.5 border-l border-border p-1">
               {allDay[index].map((event) => (
@@ -448,12 +453,13 @@ function DayColumn({
   onEventClick?: (event: CalendarEvent) => void;
   onSlotClick?: (date: Date) => void;
 }) {
+  const t = useT();
   const placed = React.useMemo(
     () => placeTimedEvents(events, dayStart, dayEnd),
     [events, dayStart, dayEnd]
   );
   const marker = now && isSameDay(now, day) ? nowOffset(now, dayStart, dayEnd) : null;
-  const dayLabel = format(day, "EEEE d 'de' MMMM", { locale });
+  const dayLabel = formatLongDate(day, "EEEE d 'de' MMMM", { locale });
 
   return (
     <div className="relative border-l border-border">
@@ -461,7 +467,7 @@ function DayColumn({
         <button
           key={hour}
           type="button"
-          aria-label={`Crear un evento el ${dayLabel} a las ${hour}:00`}
+          aria-label={t("date.createAt", { day: dayLabel, hour })}
           onClick={() => onSlotClick?.(setMinutes(setHours(day, hour), 0))}
           className={cn(
             HOUR_ROW,

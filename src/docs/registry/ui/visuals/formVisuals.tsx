@@ -42,7 +42,7 @@ function ClientForm() {
       <p className="text-sm font-semibold text-text-primary">Cliente nuevo</p>
       <div className="mt-4 flex flex-col gap-4">
         <Field label="Nombre">
-          <Input defaultValue="Andrés Gómez" />
+          <Input aria-label="Nombre" defaultValue="Andrés Gómez" />
         </Field>
         <Field label="Celular" hint={digits.length === 0 ? "Le llega el recordatorio de la cita." : missing ? `Faltan ${missing} dígitos` : "Listo"}>
           <Input inputMode="tel" placeholder="300 123 4567" value={phone} aria-invalid={digits.length > 10 || undefined} onChange={(event) => { setPhone(event.target.value); setSaved(false); }} />
@@ -186,7 +186,7 @@ function ReassignScene() {
 }
 
 export const selectVisual: DocVisual = {
-  history: [{ date: "22 dic 2026", title: "En el teléfono sube desde abajo", body: "Por debajo de 1024 px la lista es una hoja a lo ancho, con filas de 48. No cambia nada en el código que ya la usa." }],
+  history: [{ date: "24 dic 2026", title: "Las capas, con nombre", body: "Usa `z-popover` en vez de un `z-50` corregido con `!important` desde la hoja global. Si le pasas tu propio `z-*` por `className`, ahora se respeta." }, { date: "22 dic 2026", title: "En el teléfono sube desde abajo", body: "Por debajo de 1024 px la lista es una hoja a lo ancho, con filas de 48. No cambia nada en el código que ya la usa." }],
   ...selectMolde,
   sizes: {
     items: [

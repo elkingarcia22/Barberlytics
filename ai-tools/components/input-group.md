@@ -32,6 +32,16 @@ import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupTextarea, Input
 | `size` | `"xs" \| "sm" \| "icon-xs" \| "icon-sm"` | `"xs"` | Botón compacto (ghost por defecto) para acciones dentro del campo. |
 | `variant` | `ButtonProps["variant"]` | `"ghost"` | Variante del botón. |
 
+## Cuándo usarlo
+
+- El campo lleva algo pegado: un icono, una unidad o un botón.
+
+Es otra pieza si:
+
+- Es un campo de texto sin nada más → `input`
+- Se busca en una lista → `search-field`
+- Es un teléfono con su país → `phone-input`
+
 ## Guías
 
 - Sí: Pon `aria-label` en los botones de solo icono dentro del grupo.

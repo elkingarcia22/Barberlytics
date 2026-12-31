@@ -1,5 +1,6 @@
 import * as React from "react";
 import { ClipperIcon } from "@/components/ai-interaction";
+import { Button } from "@/components/ui/button";
 import { CommandItem, CommandShortcut } from "@/components/ui/command";
 import { CornerDownLeft } from "@/icons/glyphs/CornerDownLeft";
 import { Zap } from "@/icons/glyphs/Zap";
@@ -53,6 +54,7 @@ export function SearchRow({
   secondary,
   detail,
   action,
+  secondaryAction,
   ariaLabel,
   disabled,
   onSelect,
@@ -65,6 +67,8 @@ export function SearchRow({
   /** La frase donde aparece lo buscado, en hasta dos líneas. */
   detail?: string;
   action?: string;
+  /** Otra cosa que se hace con el resultado, en su propio botón: se llega con Tab y no abre la fila. */
+  secondaryAction?: { label: string; icon?: React.ReactNode; onSelect: () => void };
   /**
    * Etiqueta explícita: los «·» y «›» que separan las partes son decorativos,
    * así que sin esto un lector de pantalla leía "Corte clásicoservicio"
@@ -78,12 +82,30 @@ export function SearchRow({
     <CommandItem value={value} aria-label={ariaLabel} disabled={disabled} onSelect={onSelect} className="mx-1 items-center gap-3 px-2 py-2">
       {icon}
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[13.5px] font-medium text-text-primary">{title}</span>
-        {secondary && <span className="block truncate text-[12.5px] leading-snug text-text-secondary">{secondary}</span>}
-        {detail && <span className="mt-0.5 line-clamp-2 text-[12.5px] leading-snug text-text-muted">{detail}</span>}
+        <span className="block truncate text-sm font-medium text-text-primary">{title}</span>
+        {secondary && <span className="block truncate text-ui leading-snug text-text-secondary">{secondary}</span>}
+        {detail && <span className="mt-0.5 line-clamp-2 text-ui leading-snug text-text-muted">{detail}</span>}
       </span>
+      {secondaryAction && (
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          aria-label={`${secondaryAction.label}, ${title}`}
+          onClick={(event) => {
+            event.stopPropagation();
+            secondaryAction.onSelect();
+          }}
+          // La lista abre la fila activa con Enter: dentro del botón, Enter y espacio son suyos.
+          onKeyDown={(event) => (event.key === "Enter" || event.key === " ") && event.stopPropagation()}
+          data-testid={`${value}-secondary`}
+        >
+          {secondaryAction.icon}
+          <span className="max-sm:sr-only">{secondaryAction.label}</span>
+        </Button>
+      )}
       {action && (
-        <CommandShortcut className="flex shrink-0 items-center gap-1.5 text-[12.5px] font-medium tracking-normal opacity-0 group-data-selected/command-item:opacity-100 max-lg:hidden">
+        <CommandShortcut className="flex shrink-0 items-center gap-1.5 text-ui font-medium tracking-normal opacity-0 group-data-selected/command-item:opacity-100 max-lg:hidden">
           {action}
           <kbd className="grid h-5 w-6 place-items-center rounded-md border border-border/70 bg-surface">
             <CornerDownLeft className="size-3" />

@@ -59,7 +59,7 @@ for (const mode of ["dark", "light"] as const) {
     await expect(page.getByRole("heading", { name: "AiAgentDrawer", level: 1 })).toBeVisible({ timeout: 30_000 });
     // La ficha enseña más paneles abiertos y otras mallas: se mira solo el de «Pruébalo».
     const tryIt = page.locator("#pruebalo");
-    await tryIt.getByRole("button", { name: "Abrir Agente IA" }).click();
+    await tryIt.getByRole("button", { name: "Abrir Clipper" }).click();
 
     const background = await readBackground(tryIt.locator("[data-agent-panel-open] .ai-mesh-agent"));
 

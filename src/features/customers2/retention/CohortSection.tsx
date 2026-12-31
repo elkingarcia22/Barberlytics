@@ -5,7 +5,7 @@ import type { AppMessageKey } from "@/app/i18n/types";
 import { useLocale } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { useCompactViewport } from "@/lib/viewport";
-import { ChartCard, FAVORABILITY_BANDS, HeatmapExplorer, type HeatmapColumn, type HeatmapRow } from "@/components/charts";
+import { ChartCard, FAVORABILITY_BANDS, HeatmapExplorer, SegmentDonut, type HeatmapColumn, type HeatmapRow } from "@/components/charts";
 import { SegmentedControl } from "@/components/selection/SegmentedControl";
 import { SingleSelect } from "@/components/forms/SingleSelect";
 import { COHORT_RETURN_DAYS, SMALL_SAMPLE } from "@/features/customers/engine/retention";
@@ -253,13 +253,23 @@ function CohortTrend({ report, toggle }: { report: RetentionReport; toggle: Reac
   );
 }
 
-/** La cohorte madura (primera visita hace 90–180 días): cuántos volvieron y a quién, a lo ancho y en dos columnas. */
+/** La cohorte madura (primera visita hace 90–180 días): cuántos volvieron y a quién. El anillo y las barras comparten la parte destacada. */
 function ReturnedTo({ report, onOpen }: { report: RetentionReport; onOpen: OpenDrill }) {
   const t = useAppT();
   const percent = usePercent();
   const { formatDate, formatNumber } = useLocale();
   const mature = matureOf(report);
   const { buckets } = report.mature;
+  const [focus, setFocus] = React.useState<string | null>(null);
+  const parts = RETURNED_TO.map((item) => {
+    const ids = buckets[item.id];
+    return { ...item, ids, label: t(item.key), share: mature.size === 0 ? 0 : Math.round((ids.length / mature.size) * 1000) / 10 };
+  });
+  const focused = parts.find((part) => part.id === focus);
+  const openPart = (id: string) => {
+    const part = parts.find((item) => item.id === id);
+    if (part && part.ids.length > 0) onOpen({ title: part.label, groups: [{ label: t("book.ret.people.all"), ids: part.ids }], followUp: part.id === "none" ? "noSecond" : null });
+  };
   return (
     <InfoCard accent
       title={t("book.ret.returnedTo.title")}
@@ -269,30 +279,34 @@ function ReturnedTo({ report, onOpen }: { report: RetentionReport; onOpen: OpenD
       {mature.size === 0 ? (
         <p className="text-sm text-text-secondary">{t("book.ret.returnedTo.empty")}</p>
       ) : (
-        <div className="grid gap-x-10 gap-y-5 md:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] md:items-center">
-          {/* El titular: cuántos volvieron de la cohorte. */}
-          <div className="flex flex-col gap-1">
-            <span className="text-4xl font-semibold tabular-nums text-text-primary">{percent(mature.share)}</span>
-            <span className="text-sm text-text-secondary">{t("book.ret.returnedTo.headline", { returned: formatNumber(mature.returned), total: formatNumber(mature.size) })}</span>
-            {mature.size < SMALL_MATURE && <p className="mt-2 text-xs text-text-muted">{t("book.ret.small", { count: mature.size })}</p>}
+        <div className="grid gap-x-10 gap-y-5 md:grid-cols-[auto_minmax(0,1fr)] md:items-center">
+          {/* El reparto de la cohorte; en el centro, cuántos volvieron o la parte destacada. */}
+          <div className="flex flex-col items-center gap-1 md:px-4">
+            <SegmentDonut segments={parts.map((part) => ({ id: part.id, value: part.ids.length, color: part.color }))} focusId={focus} onFocusChange={setFocus} onSelect={openPart}>
+              <span className="text-3xl font-semibold tabular-nums text-text-primary">{percent(focused ? focused.share : mature.share)}</span>
+              <span className="max-w-32 text-ui text-text-secondary">{focused ? focused.label : t("book.ret.returnedTo.headline", { returned: formatNumber(mature.returned), total: formatNumber(mature.size) })}</span>
+            </SegmentDonut>
+            {mature.size < SMALL_MATURE && <p className="mt-2 text-ui text-text-muted">{t("book.ret.small", { count: mature.size })}</p>}
           </div>
           {/* Una barra por destino, a escala sobre la cohorte entera: se comparan de un vistazo y cada una abre a los suyos. */}
           <ul className="flex flex-col gap-1" aria-label={t("book.ret.returnedTo.title")} data-testid="retention-returned-bars">
-            {RETURNED_TO.map((item) => {
-              const ids = buckets[item.id];
-              const share = Math.round((ids.length / mature.size) * 1000) / 10;
+            {parts.map(({ ids, share, ...item }) => {
               return (
                 <li key={item.id}>
                   <button
                     type="button"
                     disabled={ids.length === 0}
-                    onClick={() => onOpen({ title: t(item.key), groups: [{ label: t("book.ret.people.all"), ids }], followUp: item.id === "none" ? "noSecond" : null })}
+                    onClick={() => openPart(item.id)}
+                    onMouseEnter={() => setFocus(ids.length > 0 ? item.id : null)}
+                    onMouseLeave={() => setFocus(null)}
+                    onFocus={() => setFocus(item.id)}
+                    onBlur={() => setFocus(null)}
                     className={cn("flex w-full flex-col gap-1.5 rounded-lg px-2 py-2 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", ids.length > 0 ? "hover:bg-surface-muted" : "opacity-50")}
                   >
                     <span className="flex w-full items-baseline gap-2">
-                      <span className="min-w-0 flex-1 truncate text-text-secondary">{t(item.key)}</span>
+                      <span className="min-w-0 flex-1 truncate text-text-secondary">{item.label}</span>
                       <span className="font-semibold tabular-nums text-text-primary">{formatNumber(ids.length)}</span>
-                      <span className="w-12 text-right text-xs tabular-nums text-text-muted">{percent(share)}</span>
+                      <span className="w-12 text-right text-ui tabular-nums text-text-muted">{percent(share)}</span>
                     </span>
                     <span aria-hidden className="h-2 w-full overflow-hidden rounded-full bg-border-strong/40">
                       <span className="block h-full rounded-full" style={{ width: `${share}%`, backgroundColor: item.color }} />

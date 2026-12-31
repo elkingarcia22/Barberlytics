@@ -37,7 +37,7 @@ function SelectablePlans() {
               }
             }}
             className={cn(
-              "cursor-pointer transition-all hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
+              "cursor-pointer transition hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
               isActive && "border-primary ring-2 ring-primary/20"
             )}
           >

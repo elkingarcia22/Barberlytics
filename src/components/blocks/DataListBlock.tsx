@@ -27,6 +27,8 @@ import {
   railSelectionTiers,
   useContextChangeKey,
   type RailActionSpec,
+  useScreenActionsPlace,
+  useScreenMenu,
 } from "@/components/action-rail";
 import { TableShell } from "@/components/data-display/TableShell";
 import { DataListCompactHeader, compactHeaders } from "./DataListCompactHeader";
@@ -62,10 +64,12 @@ export interface DataListNoMatch {
   onClear?: () => void;
   clearLabel?: string;
   testId?: string;
+  /** Otra salida según lo buscado («Crear cliente» con ese celular). */
+  action?: (query: string) => React.ReactNode;
 }
 
 /** Nada pasa los filtros: lo dice y ofrece quitarlos, sin parecerse a una lista que aún no empieza. */
-function NoMatch({ title, description, onClear, clearLabel, testId }: DataListNoMatch) {
+function NoMatch({ title, description, onClear, clearLabel, testId, action, query }: DataListNoMatch & { query: string }) {
   const t = useT();
   return (
     <EmptyState
@@ -73,10 +77,15 @@ function NoMatch({ title, description, onClear, clearLabel, testId }: DataListNo
       title={title}
       description={description}
       action={
-        onClear ? (
-          <Button size="sm" variant="outline" onClick={onClear} data-testid={testId}>
-            {clearLabel ?? t("blocks.clearFilters")}
-          </Button>
+        onClear || action ? (
+          <>
+            {onClear && (
+              <Button size="sm" variant="outline" onClick={onClear} data-testid={testId}>
+                {clearLabel ?? t("blocks.clearFilters")}
+              </Button>
+            )}
+            {action?.(query)}
+          </>
         ) : undefined
       }
     />
@@ -194,6 +203,11 @@ export interface DataListBlockProps<T> {
    */
   filterCount?: number;
   /**
+   * Es la lista de la pantalla: por debajo de 1024 px lleva sus acciones (`ScreenActions`, `PageActions`) en la
+   * cabecera, encima del buscador. Sin ella van arriba, antes del contenido. En una ficha con varias listas, ninguna.
+   */
+  hostsScreenActions?: boolean;
+  /**
    * La tabla cabe en su marco y nunca pide scroll horizontal: las columnas se reparten el ancho (las que declaran
    * un ancho en `headClassName` lo guardan, las demás se quedan con el resto) y el texto que no cabe se corta con
    * elipsis; el `TruncationTooltip` global lo enseña entero al pasar por encima. Si el marco es más angosto que
@@ -235,8 +249,8 @@ function selectionWord(count: number, gender: "f" | "m"): string {
  * descarga —sin fondo ni borde bajo la cabecera—: las filas ya traen su propio
  * borde, y encerrarlas otra vez sería una caja dentro de otra.
  *
- * Por debajo de 1024 px las filas van en un solo bloque con líneas y la cabecera
- * es una fila: buscador y «Filtros», que abre una hoja con todo lo demás.
+ * Por debajo de 1024 px las filas van en tarjetas y la cabecera trae la acción
+ * principal, «⋮» y «Filtros» en una fila, con el buscador debajo.
  *
  * @example
  * <DataListBlock
@@ -257,7 +271,7 @@ export function DataListBlock<T>({
   views,
   view,
   onViewChange,
-  viewsLabel = "Vista",
+  viewsLabel: viewsLabelProp,
   viewsVariant = "tabs",
   showCount = true,
   description,
@@ -268,7 +282,7 @@ export function DataListBlock<T>({
   getRowId,
   getRowLabel,
   searchBy,
-  searchPlaceholder = "Buscar por nombre",
+  searchPlaceholder: searchPlaceholderProp,
   renderListItem,
   renderDetail,
   server,
@@ -285,6 +299,7 @@ export function DataListBlock<T>({
   actions,
   filters,
   filterCount,
+  hostsScreenActions = false,
   fit = false,
   fitMinWidth = DEFAULT_FIT_MIN_WIDTH,
   className,
@@ -338,6 +353,8 @@ export function DataListBlock<T>({
   // En pantalla chica no hay páginas: se carga al llegar al final, como en la app (ola D, decisión 7).
   const compact = useCompactViewport();
   const t = useT();
+  const viewsLabel = viewsLabelProp ?? t("table.view");
+  const searchPlaceholder = searchPlaceholderProp ?? t("table.searchByName");
   const isLazy = config.isLazy || compact;
   const lazy = useLazyRows({
     total: filtered.length,
@@ -526,11 +543,15 @@ export function DataListBlock<T>({
     setPage(0);
   };
 
+  // Mientras se marca, la fila se esconde pero el sitio sigue siendo de esta lista: si no, saltaría arriba.
+  const carriesActions = useScreenActionsPlace("list", compact && hostsScreenActions);
+  const screenActions = useScreenMenu();
+
   const search = (text: string) => {
     setQuery(text);
     setPage(0);
   };
-  const searchLabel = searchPlaceholder ?? `Buscar en ${noun}`;
+  const searchLabel = searchPlaceholder ?? t("table.searchIn", { noun });
   const hasSearch = Boolean(searchBy || server);
   const pickView = (id: string) => {
     setPage(0);
@@ -561,7 +582,8 @@ export function DataListBlock<T>({
           )}
         </>
       }
-      description={description}
+      // En el teléfono salía cortada, y sin puntero no hay cómo leerla entera.
+      description={compact ? undefined : description}
       surface={asList ? "header" : "card"}
       loading={loading || isPageLoading}
       aria-busy={remote?.refreshing || undefined}
@@ -570,12 +592,12 @@ export function DataListBlock<T>({
         pageFailed ? (
           <LazyListSentinel lazy={{ ...lazy, hasMore: true, failed: true, loadMore: () => requestMore?.() }} noun={noun} />
         ) : noMatch ? (
-          <NoMatch {...noMatch} />
+          <NoMatch {...noMatch} query={query.trim()} />
         ) : emptyState ?? (
           <p className="py-6 text-center text-sm text-text-muted">
             {query
-              ? "Nada que coincida con esta búsqueda."
-              : `Todavía no hay ${noun}.`}
+              ? t("table.noMatch")
+              : t("table.noneYet", { noun })}
           </p>
         )
       }
@@ -608,8 +630,8 @@ export function DataListBlock<T>({
               >
                 <ListChecks />
                 {onlySelected
-                  ? "Ver todos"
-                  : `Ver seleccionados (${selected.size})`}
+                  ? t("table.showAll")
+                  : t("table.showSelected", { n: selected.size })}
               </Button>
             </AnimatedActionItem>
           )}
@@ -628,6 +650,7 @@ export function DataListBlock<T>({
               actions={actions}
               config={asList ? undefined : <TableConfigButton config={config} noun={noun} />}
               onSelect={usesCheckbox ? () => setCompactSelecting(true) : undefined}
+              screenActions={carriesActions ? screenActions : undefined}
             />
           )}
           {/* El orden de la cabecera es el mismo en todas las listas: buscador, vistas, filtros, acciones y columnas. */}
@@ -654,7 +677,7 @@ export function DataListBlock<T>({
     >
       {asList ? (
         <>
-          <ListItemGroup className="py-2 max-lg:py-0">
+          <ListItemGroup records className="py-2 max-lg:py-0">
           {visible.map((row) => {
             const id = getRowId(row);
             const detail = detailFor(row);
@@ -670,7 +693,7 @@ export function DataListBlock<T>({
                         <Checkbox
                           checked={selected.has(id)}
                           onCheckedChange={() => toggleRow(id)}
-                          aria-label={`Seleccionar ${getRowLabel?.(row) ?? id}`}
+                          aria-label={t("table.selectNamed", { name: getRowLabel?.(row) ?? id })}
                         />
                       ) : null,
                       detailToggle: detail.toggle,
@@ -700,13 +723,13 @@ export function DataListBlock<T>({
                   <Checkbox
                     checked={allOnPageSelected}
                     onCheckedChange={togglePage}
-                    aria-label="Seleccionar la página"
+                    aria-label={t("table.selectPage")}
                   />
                 </TableHead>
               )}
               {renderDetail && (
                 <TableHead className="w-12">
-                  <span className="sr-only">Detalle</span>
+                  <span className="sr-only">{t("table.detail")}</span>
                 </TableHead>
               )}
               <ConfigurableHeaderCells
@@ -718,7 +741,7 @@ export function DataListBlock<T>({
               {/* Con `fit` la tabla es `table-fixed` y un `w-px` dejaría el título en «Acc»: se le da lo que pide. */}
               {hasRowActions && (
                 <TableHead className={`table-pinned-head sticky right-0 z-[1] whitespace-nowrap text-right ${fit ? "w-24" : "w-px"}`}>
-                  Acciones
+                  {t("common.actions")}
                 </TableHead>
               )}
             </TableRow>
@@ -739,7 +762,7 @@ export function DataListBlock<T>({
                       <Checkbox
                         checked={selected.has(id)}
                         onCheckedChange={() => toggleRow(id)}
-                        aria-label={`Seleccionar ${getRowLabel?.(row) ?? id}`}
+                        aria-label={t("table.selectNamed", { name: getRowLabel?.(row) ?? id })}
                       />
                     </TableCell>
                   )}

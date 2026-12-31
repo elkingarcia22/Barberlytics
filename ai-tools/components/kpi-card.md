@@ -23,6 +23,15 @@ import { KpiCard } from "@/components/charts"
 | `ariaLabel` | `string` | `title` | Etiqueta accesible del valor principal. |
 | `className` | `string` |  | Clases para la Card. |
 
+## Cuándo usarlo
+
+- Un indicador suelto lleva su valor, su cambio y, si ayuda, una línea pequeña.
+
+Es otra pieza si:
+
+- Es una fila de indicadores del tablero → `metric-card`
+- Son cifras sin tarjeta → `metric-row`
+
 ## Guías
 
 - Sí: Formatea el valor antes de pasarlo: «$5.470.000», «165», «63 %». La tarjeta no formatea.

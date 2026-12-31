@@ -284,6 +284,17 @@ describe("Clientes 2 › Seguimiento", () => {
       expect(within(matrix).getByText("Van tarde")).toBeInTheDocument();
       expect(within(matrix).queryByText("Para recuperar")).not.toBeInTheDocument();
       expect(screen.getByTestId("follow-up-metrics-kpis")).toBeInTheDocument();
+      // Los responsables: los que más casos cerraron, y todos al pedirlo.
+      const owners = within(screen.getByTestId("follow-up-by-owner"));
+      expect(owners.getAllByRole("listitem").length).toBeLessThanOrEqual(8 + 2); // ocho filas y las dos de la leyenda
+      const before = owners.getAllByRole("listitem").length;
+      await user.click(owners.getByRole("button", { name: /^Ver los/ }));
+      expect(owners.getAllByRole("listitem").length).toBeGreaterThan(before);
+      expect(within(screen.getByTestId("follow-up-by-channel")).getByText("Llamada")).toBeInTheDocument();
+      expect(within(screen.getByTestId("follow-up-by-channel")).getByText("WhatsApp")).toBeInTheDocument();
+      expect(within(screen.getByTestId("follow-up-by-channel")).queryByText("Sin casos cerrados")).not.toBeInTheDocument();
+      // La vista se elige en la misma tarjeta de filtros que en las demás.
+      expect(within(screen.getByTestId("follow-up-metrics-filters")).getByRole("combobox", { name: "Vista" })).toHaveTextContent("Seguimiento");
     },
     PAGE_TIMEOUT
   );

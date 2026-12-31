@@ -1,6 +1,6 @@
 # ChatScreen (beta)
 
-El chat a pantalla completa: lo que AdminShell enseña en modo «Agente IA» cuando la app lo pasa en `config.agentView`. A la izquierda, el historial con «Nuevo chat» (ChatHistoryPanel), que se pliega a una tira; una conversación nueva arranca en la portada de Clipper —la misma de la reserva—: rejilla de puntos, orbe, nombre y saludo, la caja y las ideas numeradas debajo (ChatIdeas); con hilo, los mensajes ocupan la pantalla y la caja se queda abajo.
+El chat a pantalla completa: lo que AdminShell enseña en modo «Clipper» cuando la app lo pasa en `config.agentView`. A la izquierda, el historial con «Nuevo chat» (ChatHistoryPanel), que se pliega a una tira; una conversación nueva arranca en la portada de Clipper —la misma de la reserva—: rejilla de puntos, orbe, nombre y saludo, la caja y las ideas numeradas debajo (ChatIdeas); con hilo, los mensajes ocupan la pantalla y la caja se queda abajo.
 
 Familia: IA · Doc: `/docs#/components/chat-screen` · Fuente: `src/components/chat/ChatScreen.tsx`
 
@@ -14,6 +14,15 @@ import { ChatScreen, ChatHistoryList } from "@/components/chat"
 |---|---|---|---|
 | `history` | `boolean` | `true` | El historial a la izquierda, con «Nuevo chat»; se pliega y recuerda cómo lo dejaste. |
 | `onMore` | `(messageId, action) => void` |  | El menú «Más» de cada respuesta. |
+
+## Cuándo usarlo
+
+- Conversar con el agente es lo único que se hace, con su historial.
+
+Es otra pieza si:
+
+- Se consulta mientras se trabaja en otra pantalla → `chat-panel`
+- Solo falta la bienvenida → `agent-view`
 
 ## Guías
 

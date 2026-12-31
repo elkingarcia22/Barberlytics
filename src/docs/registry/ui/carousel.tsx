@@ -253,6 +253,13 @@ React.useEffect(() => {
     { name: "CarouselItem.className", type: "string", description: "Usa `basis-1/2`, `basis-1/3`… para mostrar varios ítems por vista." },
     { name: "CarouselPrevious / CarouselNext", type: "ButtonProps", description: "Botones absolutos; aceptan `variant`, `size` y `className` para reposicionarlos." },
   ],
+  choose: {
+    when: ["Se recorren tarjetas o imágenes en orden y los controles los pone la pantalla."],
+    instead: [
+      { need: "Falta el título, las flechas y los puntos", use: "thema-carousel" },
+      { need: "Todo tiene que verse a la vez", use: "image-grid" },
+    ],
+  },
   guidelines: {
     do: ["Deja espacio lateral (`px-12`) para las flechas o reposiciónalas con `className`.", "Muestra indicadores cuando hay más de 3 slides.", "Activa `loop` solo en colecciones cortas donde tenga sentido volver al inicio."],
     dont: ["No lo uses como único acceso a contenido importante; el usuario puede no desplazarse.", "No añadas autoplay sin control de pausa.", "No mezcles alturas distintas entre slides del mismo carrusel."],

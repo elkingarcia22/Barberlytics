@@ -197,7 +197,7 @@ export const NATIVE_IMPLEMENTATIONS: Readonly<Record<string, NativeImplementatio
     sourcePath: "apps/mobile/src/vaho/navigation/ModuleScreen.tsx",
     status: "beta",
     demo: true,
-    notes: "El título va en la cabecera del sistema y las migas las hace «Atrás». Arriba a la derecha, una acción y el «⋯». Con `forbidden`, el motivo y nada más.",
+    notes: "El título va en la cabecera del sistema y las migas las hace «Atrás». Las acciones van debajo, en una fila. Con `forbidden`, el motivo y nada más.",
   },
   "page-header": {
     importPath: 'import { ModuleScreen } from "~/vaho/navigation"',
@@ -491,7 +491,7 @@ export const NATIVE_IMPLEMENTATIONS: Readonly<Record<string, NativeImplementatio
     sourcePath: "apps/mobile/src/vaho/lists/ListItem.tsx",
     status: "beta",
     demo: true,
-    notes: "Grupo de filas con título y pie, en un bloque con borde. La última fila no lleva separador.",
+    notes: "Grupo de filas con título y pie, en un bloque con borde. Con `records`, cada fila es su tarjeta.",
   },
   "swipe-row": {
     importPath: 'import { SwipeRow } from "~/vaho/lists"',
@@ -554,7 +554,7 @@ export const NATIVE_IMPLEMENTATIONS: Readonly<Record<string, NativeImplementatio
     sourcePath: "apps/mobile/src/vaho/search/SearchField.tsx",
     status: "beta",
     demo: true,
-    notes: "En una pantalla, useScreenSearch pone la búsqueda en la cabecera del sistema. En una hoja o una ficha, SearchField: tecla «Buscar», ✕ para vaciar y «Cancelar» mientras tiene el foco. El lector oye cuántos resultados quedan.",
+    notes: "En una lista, DataList lo abre desde su icono de buscar. En una pantalla que solo busca, useScreenSearch lo pone en la cabecera del sistema. En una hoja o una ficha, SearchField: tecla «Buscar», ✕ para vaciar y «Cancelar» mientras tiene el foco. El lector oye cuántos resultados quedan.",
   },
   "filter-panel": {
     importPath: 'import { FilterSheet } from "~/vaho/filters"',
@@ -575,7 +575,7 @@ export const NATIVE_IMPLEMENTATIONS: Readonly<Record<string, NativeImplementatio
     sourcePath: "apps/mobile/src/vaho/filters/FilterTiles.tsx",
     status: "beta",
     demo: true,
-    notes: "Chips de una sola elección con su cifra, en fila con scroll. La primera quita el filtro. Sin acciones ni pista: van al «⋯» y al resumen de la lista.",
+    notes: "Chips de una sola elección con su cifra, en fila con scroll. La primera quita el filtro. Sin acciones ni pista: van a la fila de acciones y al resumen de la lista.",
   },
   "rail-selection-chip": {
     importPath: 'import { DataList } from "~/vaho/lists"',
@@ -596,7 +596,7 @@ export const NATIVE_IMPLEMENTATIONS: Readonly<Record<string, NativeImplementatio
     sourcePath: "apps/mobile/src/vaho/search/GlobalSearch.tsx",
     status: "beta",
     demo: true,
-    notes: "Una pantalla con la barra de búsqueda del sistema (ruta /buscar). Antes de escribir, recientes guardados en el teléfono y preguntas para Clipper; al escribir, grupos por tipo, Pantallas y «Preguntar a Clipper». La regla de búsqueda es la de la web.",
+    notes: "Una pantalla con la barra de búsqueda del sistema (ruta /buscar). Antes de escribir, recientes guardados en el teléfono y preguntas para Clipper; al escribir, grupos por tipo, Pantallas y «Preguntar a Clipper». La regla de búsqueda es la de la web. Con `loading` y `error` no dice «Nada coincide» antes de tiempo, y lo de `detail` se lee pero no se busca.",
   },
   "date-picker": {
     importPath: 'import { DatePicker } from "~/vaho/date"',
@@ -624,7 +624,7 @@ export const NATIVE_IMPLEMENTATIONS: Readonly<Record<string, NativeImplementatio
     sourcePath: "apps/mobile/src/vaho/date/PeriodStepper.tsx",
     status: "beta",
     demo: true,
-    notes: 'Una sola forma: flechas, periodo al centro y «Hoy». `picker` abre el calendario del sistema. Envuelve el contenido con `PeriodSwipe` para pasar también deslizando.',
+    notes: 'Una sola forma: flechas, periodo al centro y «Hoy». `picker` abre el calendario del sistema; con `picker.panel` lo pintas tú debajo de la fila. Envuelve el contenido con `PeriodSwipe` para pasar también deslizando.',
   },
   "period-navigator": {
     importPath: 'import { PeriodNavigator } from "~/vaho/date"',
@@ -715,7 +715,7 @@ export const NATIVE_IMPLEMENTATIONS: Readonly<Record<string, NativeImplementatio
     sourcePath: "apps/mobile/src/vaho/charts/CompositionDonut.tsx",
     status: "beta",
     demo: true,
-    notes: 'Anillo de 120 con la leyenda debajo. Con `onSliceClick`, el primer toque destaca y el segundo abre.',
+    notes: 'Anillo de 120 con la leyenda debajo. Con `onItemPress`, el primer toque destaca y el segundo abre.',
   },
   "chart-legend": {
     importPath: 'import { ChartLegend } from "~/vaho/charts"',
@@ -729,7 +729,7 @@ export const NATIVE_IMPLEMENTATIONS: Readonly<Record<string, NativeImplementatio
     sourcePath: "apps/mobile/src/vaho/charts/DistributionBar.tsx",
     status: "beta",
     demo: true,
-    notes: 'Se toca la fila de la leyenda, no la barra. Un tramo diminuto mide al menos 4. `onSegmentPress` abre su detalle.',
+    notes: 'Se toca la fila de la leyenda, no la barra. Un tramo diminuto mide al menos 4. `onItemPress` abre su detalle.',
   },
   "waffle-chart": {
     importPath: 'import { WaffleChart } from "~/vaho/charts"',
@@ -771,7 +771,14 @@ export const NATIVE_IMPLEMENTATIONS: Readonly<Record<string, NativeImplementatio
     sourcePath: "apps/mobile/src/vaho/data-display/JourneyLoop.tsx",
     status: "beta",
     demo: true,
-    notes: 'Dos listas de arriba abajo, sin dibujo, con lo que pasa de una etapa a otra escrito. `accessibilityLabel` en vez de `ariaLabel`.',
+    notes: 'Dos listas de arriba abajo, sin dibujo, con lo que pasa de una etapa a otra escrito. El nombre va en `aria-label`.',
+  },
+  "compact-actions-row": {
+    importPath: 'import { ScreenActionsRow } from "~/vaho/actions"',
+    sourcePath: "apps/mobile/src/vaho/actions/ScreenActionsRow.tsx",
+    status: "beta",
+    demo: true,
+    notes: "Se llama ScreenActionsRow. La ponen `ModuleScreen` y `DataList`. `search` es el icono; el campo lo pone `DataList`.",
   },
   "action-fab": {
     importPath: 'import { ActionFab } from "~/vaho/actions"',
@@ -1065,7 +1072,7 @@ export const NATIVE_IMPLEMENTATIONS: Readonly<Record<string, NativeImplementatio
     sourcePath: "apps/mobile/src/vaho/scheduling/ResourceDayGrid.tsx",
     status: "beta",
     demo: true,
-    notes: "Una persona por página, elegida en la tira. Deslizar pasa de día. Mantener abre las acciones; mantener y mover cambia la hora. Ocupa la pantalla y trae su propio desplazamiento.",
+    notes: "Una persona por página, elegida en la tira. Deslizar pasa de día. Abre en «ahora» o al empezar la jornada; con `openAt`, a la hora que se le dé. Mantener abre las acciones; mantener y mover cambia la hora. Ocupa la pantalla y trae su propio desplazamiento.",
   },
   "shift-week-compact": {
     importPath: 'import { ShiftWeekCompact } from "~/vaho/scheduling"',
@@ -1198,7 +1205,7 @@ export const NATIVE_IMPLEMENTATIONS: Readonly<Record<string, NativeImplementatio
     sourcePath: "apps/mobile/src/vaho/feedback-loop/FeedbackDialog.tsx",
     status: "beta",
     demo: true,
-    notes: "La hoja `/comentario/[id]`, con la captura ya puesta. Sin conexión queda en cola.",
+    notes: "La hoja `/comentario/[id]`, con la captura ya puesta. Sin conexión queda en cola. Con `canSend={false}` dice «Guardar»: así está hoy en la app.",
   },
   "offline-banner": {
     importPath: 'import { OfflineBanner, useOnline, createOfflineQueue } from "~/vaho/device"',

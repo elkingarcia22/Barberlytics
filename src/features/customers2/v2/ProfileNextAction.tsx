@@ -179,7 +179,7 @@ function SlotPicker({ customerId, from, barbers, fallback, compact = false }: { 
       onClick={() => setPicked(option.start)}
     >
       <span className="text-sm font-medium text-text-primary first-letter:uppercase">{when(option.start)}</span>
-      <span className="text-xs text-text-muted">{option.barberName}</span>
+      <span className="text-ui text-text-muted">{option.barberName}</span>
     </SelectableRow>
   ));
   if (compact) {
@@ -190,7 +190,7 @@ function SlotPicker({ customerId, from, barbers, fallback, compact = false }: { 
           {rows}
         </div>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-text-muted">{t("customers.rhythm.slotsHint")}</p>
+          <p className="text-ui text-text-muted">{t("customers.rhythm.slotsHint")}</p>
           {schedule}
         </div>
       </div>
@@ -201,7 +201,7 @@ function SlotPicker({ customerId, from, barbers, fallback, compact = false }: { 
       <div role="radiogroup" aria-label={t("book.v2.next.slots")} className="flex flex-col gap-1 rounded-xl border border-input bg-surface p-1.5" data-testid="customer-next-visit">
         {rows}
       </div>
-      <p className="text-xs text-text-muted">{t("customers.rhythm.slotsHint")}</p>
+      <p className="text-ui text-text-muted">{t("customers.rhythm.slotsHint")}</p>
       {schedule}
     </PanelQuestion>
   );

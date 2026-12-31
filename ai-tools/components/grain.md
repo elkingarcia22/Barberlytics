@@ -15,6 +15,15 @@ import { Grain } from "@/components/atmosphere"
 | `scope` | `"page" \| "container"` | `"container"` | `page` lo fija al viewport (una vez por página); `container`, al padre relative. |
 | `className` | `string` |  | Opacidad o mezcla distintas (`opacity-30`). |
 
+## Cuándo usarlo
+
+- El fondo de una portada se ve plano y le falta material.
+
+Es otra pieza si:
+
+- Falta luz en un punto → `halo`
+- Hay que oscurecer los bordes → `vignette`
+
 ## Guías
 
 - Sí: Uno por página, junto a la atmósfera del tema (`.page-atmosphere`) y la viñeta.

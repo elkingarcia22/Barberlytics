@@ -19,12 +19,12 @@ export function ActionHeadline({ icon, tone, eyebrow, title, hint }: ActionHeadl
     <div className="flex min-w-0 items-center gap-3">
       <IconTile icon={icon} tone={tone} size="lg" />
       <div className="flex min-w-0 flex-col gap-0.5">
-        <Text as="span" size="xs" weight="medium" tone="muted">
+        <Text as="span" size="ui" weight="medium" tone="muted">
           {eyebrow}
         </Text>
         <span className="text-base font-semibold text-text-primary">{title}</span>
         {hint && (
-          <Text as="span" size="xs" tone="secondary">
+          <Text as="span" size="ui" tone="secondary" className="lg:line-clamp-1">
             {hint}
           </Text>
         )}

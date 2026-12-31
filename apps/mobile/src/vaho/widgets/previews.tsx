@@ -22,7 +22,7 @@ export function AgendaWidgetPreview({ props, size = "small" }: { props: AgendaWi
       </Text>
       {next ? (
         <View>
-          <Text size="xl" weight="bold" tabular className="text-primary">
+          <Text size="xl" weight="bold" tabular className="text-primary-text">
             {next.time}
           </Text>
           <Text size="sm" weight="semibold" numberOfLines={1}>

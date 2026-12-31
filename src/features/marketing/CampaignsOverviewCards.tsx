@@ -1,5 +1,6 @@
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
+import { useCompactViewport } from "@/lib/viewport";
 import { MetricRow, MetricSummary } from "@/components/blocks";
 import { MetricRing } from "@/components/charts";
 import { useMoney } from "@/features/calendar/calendarFormat";
@@ -17,6 +18,7 @@ export function CampaignsOverviewSkeleton() {
   const t = useAppT();
   return (
     <MetricSummary
+      phone="none"
       loading
       label={t("campaigns.ov.aria")}
       className="mb-section"
@@ -41,15 +43,14 @@ export interface CampaignTotals {
 }
 
 /** Cuántos reservaron, lo cobrado y el retorno: las mismas tres cifras en la pestaña y en la página de cada campaña. */
-export function CampaignTotalsRow({ totals, label, className, testId, summary = false }: { /** Acompañan a una lista: en pantalla chica, en una línea. */ summary?: boolean; totals: CampaignTotals; label: string; className?: string; testId: string }) {
+export function CampaignTotalsRow({ totals, label, className, testId }: { totals: CampaignTotals; label: string; className?: string; testId: string }) {
   const t = useAppT();
   const formatMoney = useMoney();
   const { formatNumber } = useLocale();
   const rate = pct(totals.booked, totals.sent);
   const cost = formatNumber(totals.cost, { style: "currency", currency: "USD", minimumFractionDigits: 2 });
-  const Row = summary ? MetricSummary : MetricRow;
   return (
-    <Row
+    <MetricRow
       label={label}
       className={className}
       testId={testId}
@@ -82,7 +83,9 @@ export function CampaignTotalsRow({ totals, label, className, testId, summary = 
  */
 export function CampaignsOverviewCards({ items }: { items: readonly Campaign[] }) {
   const t = useAppT();
+  const compact = useCompactViewport();
   const overview = overviewOf(items);
-  if (overview.counted === 0) return null;
-  return <CampaignTotalsRow summary totals={overview} label={t("campaigns.ov.aria")} className="mb-section" testId="campaigns-overview" />;
+  // En pantalla chica no salen: ya están en Métricas y aquí empujaban la lista.
+  if (compact || overview.counted === 0) return null;
+  return <CampaignTotalsRow totals={overview} label={t("campaigns.ov.aria")} className="mb-section" testId="campaigns-overview" />;
 }

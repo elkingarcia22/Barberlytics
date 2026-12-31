@@ -131,7 +131,7 @@ function Shortage({ closure }: { closure: RegisterClosure }) {
           description: t("transactions.register.shortageHint"),
           options: (team.data ?? []).filter(({ isActive }) => isActive).map(({ id, name }) => ({ value: id, label: name })),
           value: null,
-          onChange: (value) => void discount(String(value)),
+          onValueChange: (value) => void discount(String(value)),
         })
       }
     >

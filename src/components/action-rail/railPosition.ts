@@ -27,11 +27,17 @@ export interface RailPosition {
 }
 
 let position: RailPosition | null = null;
-const listeners = new Set<(value: RailPosition | null) => void>();
+const listeners = new Set<() => void>();
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+};
 
 export function setRailPosition(value: RailPosition | null): void {
   position = value;
-  listeners.forEach((listener) => listener(value));
+  listeners.forEach((listener) => listener());
 }
 
 /** The shared drag position, and the setter dragging and the reset both call. */
@@ -39,16 +45,6 @@ export function useRailPosition(): readonly [
   RailPosition | null,
   (value: RailPosition | null) => void,
 ] {
-  const [value, setValue] = React.useState(position);
-
-  React.useEffect(() => {
-    listeners.add(setValue);
-    // A rail mounting after another one moved it must not show a stale spot.
-    setValue(position);
-    return () => {
-      listeners.delete(setValue);
-    };
-  }, []);
-
+  const value = React.useSyncExternalStore(subscribe, () => position, () => position);
   return [value, setRailPosition];
 }

@@ -30,7 +30,7 @@ export function GiftCardField() {
           {t("booking.gift.covers", { amount: fmt.money(totals.gift) })}
         </Text>
         {left > 0 && (
-          <Text size="xs" tone="muted" tabular className="basis-full">
+          <Text size="ui" tone="muted" tabular className="basis-full">
             {t("booking.gift.left", { amount: fmt.money(left) })}
           </Text>
         )}

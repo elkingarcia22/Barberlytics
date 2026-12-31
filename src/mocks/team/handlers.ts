@@ -1,3 +1,5 @@
+import { scaleProblem } from "@/features/payroll/scale";
+import { rolePermissionHandlers, rolePermissions, sanitizePermissions } from "./rolePermissions";
 import { validBreaks } from "@/features/team/shiftRanges";
 import { closureOn, cycleIndex, insertPlan, logChange, patternRange, planOn, shiftRange } from "./scheduleModel";
 import { dateKey } from "../calendar/seed";
@@ -8,12 +10,9 @@ import { isMaskedAccount, managesMember, redactFor, RENTER_SELF_EDITABLE, SELF_E
 import {
   isBarberRole,
   memberName,
-  PERMISSION_ROWS,
-  ROLE_PERMISSION_DEFAULTS,
   type MockBranchOrder,
   type MockLevel,
   type MockLineupEntry,
-  type MockPermissions,
   type MockScheduleOverride,
   type MockTeamMember,
   type MockTeamRole,
@@ -50,24 +49,23 @@ const asRecord = (body: DefaultBodyType): Record<string, unknown> => (body && ty
 const text = (value: unknown): string => (typeof value === "string" ? value.trim() : "");
 const branchOf = (request: Request) => new URL(request.url).searchParams.get("branchId") ?? "ma";
 
+const stringsOf = (value: unknown): string[] => (Array.isArray(value) ? value.filter((item): item is string => typeof item === "string" && item !== "") : []);
+
+/** Los datos del banco que no valen: la cuenta, solo números y hasta 40; el documento, hasta 25. */
+function bankProblems(payments: Record<string, unknown>): Record<string, string[]> {
+  const account = text(payments.accountNumber).replace(/\s/g, "");
+  return {
+    ...(account && !isMaskedAccount(account) && !/^\d{1,40}$/.test(account) ? { accountNumber: ["La cuenta lleva solo números, máximo 40."] } : {}),
+    ...(text(payments.documentNumber).length > 25 ? { documentNumber: ["El documento tiene máximo 25 caracteres."] } : {}),
+  };
+}
+
 const findMember = (id: string | readonly string[] | undefined) => db.team.members.find((item) => item.id === id);
 
 function saveMember(updated: MockTeamMember) {
   db.team.members = db.team.members.map((item) => (item.id === updated.id ? updated : item));
   db.persist();
   return HttpResponse.json(withMaskedBank(updated));
-}
-
-/** Recorta la matriz a las columnas que existen en cada fila. */
-function sanitizePermissions(input: unknown, fallback: MockPermissions): MockPermissions {
-  if (!input || typeof input !== "object") return fallback;
-  const result: MockPermissions = {};
-  for (const row of PERMISSION_ROWS) {
-    const cells = (input as Record<string, unknown>)[row.id];
-    if (!cells || typeof cells !== "object") continue;
-    result[row.id] = Object.fromEntries(row.columns.filter((column) => typeof (cells as Record<string, unknown>)[column] === "boolean").map((column) => [column, (cells as Record<string, boolean>)[column]]));
-  }
-  return result;
 }
 
 export function validateProfile(input: Record<string, unknown>, existing?: MockTeamMember) {
@@ -161,7 +159,7 @@ export function buildMember(input: Record<string, unknown>, role: MockTeamRole, 
     ...values,
     role,
     homeBranchId: branchId,
-    branchIds: role === "owner" ? ["ma", "nc", "ri", "ut"] : [branchId],
+    branchIds: role === "owner" ? ["ma", "nc", "ri", "ut"] : [...new Set([branchId, ...stringsOf(input.branchIds)])],
     status: "invited",
     avatarUrl: text(input.avatarUrl) || null,
     code: String(1000 + Math.floor(Math.random() * 9000)),
@@ -173,10 +171,10 @@ export function buildMember(input: Record<string, unknown>, role: MockTeamRole, 
     gallery: Array.isArray(input.gallery) ? input.gallery.filter((item): item is string => typeof item === "string").slice(0, 5) : [],
     isAlsoBarber: input.isAlsoBarber === true,
     services: Array.isArray(input.services) ? (input.services as MockTeamMember["services"]) : [],
-    compensation: role === "barbero-comision" ? ((input.compensation as MockTeamMember["compensation"]) ?? { type: "commission", basic: 40, recurring: null, walkIn: null, noPreference: null, newClient: null, productPercent: null, salary: null, scale: [] }) : null,
+    compensation: role === "barbero-comision" || (role !== "barbero-renta" && input.isAlsoBarber === true) ? ((input.compensation as MockTeamMember["compensation"]) ?? { type: "commission", basic: 40, recurring: null, walkIn: null, noPreference: null, newClient: null, productPercent: null, salary: null, scale: [] }) : null,
     payments: role === "barbero-renta" ? ((input.payments as MockTeamMember["payments"]) ?? { rentBase: 0, walkInDeduction: 0, newClientDeduction: 0, noPreferenceDeduction: 0, bankName: "", accountNumber: "" }) : null,
     schedule: validateSchedule(input.schedule) ?? Object.fromEntries(["0", "1", "2", "3", "4", "5", "6"].map((day) => [day, null])),
-    permissions: sanitizePermissions(input.permissions, ROLE_PERMISSION_DEFAULTS[role]),
+    permissions: sanitizePermissions(input.permissions, rolePermissions(role)),
     options: (input.options as MockTeamMember["options"]) ?? {
       tips: true,
       multipleAppointments: false,
@@ -193,20 +191,21 @@ export function buildMember(input: Record<string, unknown>, role: MockTeamRole, 
   };
 }
 
-/** La suma al equipo y, si atiende, al final del orden de su sucursal. */
+/** La suma al equipo y, si atiende, al final del orden de cada sucursal donde trabaja. */
 export function addMember(member: MockTeamMember): void {
-  const branchId = member.homeBranchId;
   const id = member.id;
   db.team.members = [member, ...db.team.members];
   if (!isBarberRole(member.role)) return;
   db.team.orders = db.team.orders.map((order) =>
-    order.branchId === branchId
+    member.branchIds.includes(order.branchId)
       ? { ...order, calendar: [...order.calendar, id], walkIn: [...order.walkIn, { memberId: id, enabled: true }], noPreference: [...order.noPreference, { memberId: id, enabled: true }] }
       : order
   );
 }
 
 export const teamHandlers = [
+  ...rolePermissionHandlers,
+
   http.get(`${BASE}/team/members`, async ({ request }) => {
     await delay(LATENCY_MS);
     if (!requireAuth(request)) return error(401, "unauthorized", "Tu sesión expiró.");
@@ -240,6 +239,8 @@ export const teamHandlers = [
     const { fields, values } = validateProfile(input);
     const isBarber = isBarberRole(role);
     if (isBarber && !values.levelId) fields.levelId = ["Elige el nivel del barbero."];
+    if (Array.isArray(input.branchIds) && stringsOf(input.branchIds).length === 0) fields.branchIds = ["Elige al menos una sucursal."];
+    if (role === "barbero-renta") Object.assign(fields, bankProblems(asRecord(input.payments as DefaultBodyType)));
     if (Object.keys(fields).length > 0) return error(422, "validation", "Revisa los campos marcados.", { fields });
     const member = buildMember(input, role, values, text(input.branchId) || "ma");
     addMember(member);
@@ -272,8 +273,13 @@ export const teamHandlers = [
       const payments = input.payments as Record<string, unknown>;
       const current = existing.payments?.accountNumber ?? "";
       const keep = isMaskedAccount(payments.accountNumber) || payments.accountNumber === current;
-      if (!keep && !hasStepUp(request)) return stepUpRequired();
-      input.payments = { ...payments, accountNumber: keep ? current : String(payments.accountNumber ?? "").replace(/\s/g, "") };
+      const problems = bankProblems(payments);
+      if (Object.keys(problems).length > 0) return error(422, "validation", "Revisa los campos marcados.", { fields: problems });
+      // El número de ruta también dice a dónde va la plata: cambiar el que ya había pide lo mismo que la cuenta.
+      const reroutes = Boolean(existing.payments?.routingNumber) && "routingNumber" in payments && text(payments.routingNumber) !== existing.payments?.routingNumber;
+      if ((!keep || reroutes) && !hasStepUp(request)) return stepUpRequired();
+      const documentNumber = isMaskedAccount(payments.documentNumber) ? (existing.payments?.documentNumber ?? "") : text(payments.documentNumber);
+      input.payments = { ...existing.payments, ...payments, accountNumber: keep ? current : String(payments.accountNumber ?? "").replace(/\s/g, ""), documentNumber };
     }
     const fields: Record<string, string[]> = {};
     let next: MockTeamMember = { ...existing };
@@ -295,6 +301,9 @@ export const teamHandlers = [
     if (input.compensation && typeof input.compensation === "object") {
       const compensation = input.compensation as MockTeamMember["compensation"];
       if (compensation && compensation.type === "commission" && (typeof compensation.basic !== "number" || compensation.basic <= 0 || compensation.basic > 100)) fields.basic = ["La comisión básica va de 1 a 100 %."];
+      if (compensation?.type === "scale" && scaleProblem(compensation.scale ?? [])) fields.scale = ["Pon al menos un tramo, sin repetir desde dónde empieza."];
+      if (compensation?.productType === "scale" && scaleProblem(compensation.productScale ?? [])) fields.productScale = ["Pon al menos un tramo, sin repetir desde dónde empieza."];
+      if (compensation?.productType === "fixed" && !((compensation.productAmount ?? 0) > 0)) fields.productAmount = ["Escribe cuánto gana por unidad."];
       next = { ...next, compensation };
     }
     if (input.payments && typeof input.payments === "object") next = { ...next, payments: input.payments as MockTeamMember["payments"] };
@@ -419,6 +428,8 @@ export const teamHandlers = [
       calendar: Array.isArray(input.calendar) ? input.calendar.filter((id): id is string => typeof id === "string" && ids.includes(id)) : existing.calendar,
       walkIn: lineupFrom(input.walkIn, ids) ?? existing.walkIn,
       noPreference: lineupFrom(input.noPreference, ids) ?? existing.noPreference,
+      levels: Array.isArray(input.levels) ? stringsOf(input.levels).filter((id) => db.team.levels.some((level) => level.id === id)) : existing.levels,
+      byLevel: Array.isArray(input.byLevel) ? stringsOf(input.byLevel).filter((id) => ids.includes(id)) : existing.byLevel,
     };
     db.team.orders = [...db.team.orders.filter((item) => item.branchId !== branchId), next];
     db.persist();

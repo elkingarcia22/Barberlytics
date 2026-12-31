@@ -3,12 +3,13 @@ import { hexToRgb } from "@/themes/color";
 import type { ThemePreset } from "@/themes/presets";
 
 import { fillsFor } from "./fills";
+import { readableColors } from "./readable";
 import { bezierOf, colorOf, cssVarsFor, dimensionOf, durationOf, type CssVars } from "./resolveTokens";
 import { SCREEN_MARGIN } from "./spacing";
 
 /**
  * El tema de Vaho para React Native. Sale de los mismos datos que la web (tokens.json +
- * buildThemeTokens): no hay un solo color escrito aquí. Lo único que cambia son los rellenos suaves (`fills.ts`). Los nombres son los de las clases de la web
+ * buildThemeTokens): no hay un solo color escrito aquí. Cambian los rellenos suaves (`fills.ts`) y lo que no llegaba al contraste mínimo (`readable.ts`). Los nombres son los de las clases de la web
  * (`bg-primary`, `text-text-secondary`…), para que una pantalla se lea igual en las dos.
  */
 
@@ -80,7 +81,12 @@ export const COLOR_VARS = {
   indigo: "--color-indigo",
 } as const;
 
-export type ColorName = keyof typeof COLOR_VARS;
+/** Lo que solo existe en la app (`readable.ts`). */
+const NATIVE_VARS = { primaryText: "--primary-text" } as const;
+
+const ALL_VARS = { ...COLOR_VARS, ...NATIVE_VARS };
+
+export type ColorName = keyof typeof ALL_VARS;
 
 const RADII = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
 export type RadiusName = (typeof RADII)[number] | "full";
@@ -89,10 +95,11 @@ const SPACES = ["1", "2", "3", "4", "5", "6", "8", "10", "12", "16", "inline", "
 export type SpaceName = (typeof SPACES)[number];
 
 /**
- * En el teléfono hay un solo margen: 16, en la pantalla (`page`) y dentro de un bloque (`card`). No sigue
- * a la densidad ni al 24 de la web (`docs/movil/REGLAS.md`, regla 2).
+ * En el teléfono hay un solo margen: 16, en la pantalla (`page`), dentro de un bloque (`card`). Entre
+ * secciones van 20: separa sin mandar la lista abajo. No siguen a la densidad ni al 24 de la web (`docs/movil/REGLAS.md`, regla 2).
  */
-const PHONE_SPACE: Partial<Record<SpaceName, number>> = { page: SCREEN_MARGIN, card: SCREEN_MARGIN };
+const SECTION_GAP = 20;
+const PHONE_SPACE: Partial<Record<SpaceName, number>> = { page: SCREEN_MARGIN, card: SCREEN_MARGIN, section: SECTION_GAP };
 
 const DURATIONS = ["instant", "fast", "normal", "slow"] as const;
 export type DurationName = (typeof DURATIONS)[number];
@@ -128,8 +135,9 @@ export function buildNativeTheme(options: NativeThemeOptions): NativeTheme {
   const vars: CssVars = cssVarsFor(options);
   const webColors = Object.fromEntries(
     Object.entries(COLOR_VARS).map(([name, cssVar]) => [name, colorOf(vars, cssVar)]),
-  ) as Record<ColorName, string>;
-  const colors = { ...webColors, ...fillsFor(webColors, options.mode) };
+  ) as Record<keyof typeof COLOR_VARS, string>;
+  const filled = { ...webColors, ...fillsFor(webColors, options.mode) };
+  const colors = { ...filled, ...readableColors(filled, options.mode) };
 
   const radius = {
     ...(Object.fromEntries(RADII.map((r) => [r, dimensionOf(vars, `--radius-${r}`)])) as Record<(typeof RADII)[number], number>),
@@ -139,7 +147,7 @@ export function buildNativeTheme(options: NativeThemeOptions): NativeTheme {
   const duration = Object.fromEntries(DURATIONS.map((d) => [d, durationOf(vars, `--duration-${d}`)])) as Record<DurationName, number>;
 
   const nativewindVars: Record<string, string> = {};
-  for (const [name, cssVar] of Object.entries(COLOR_VARS)) nativewindVars[cssVar] = channels(colors[name as ColorName]);
+  for (const [name, cssVar] of Object.entries(ALL_VARS)) nativewindVars[cssVar] = channels(colors[name as ColorName]);
   for (const r of RADII) nativewindVars[`--radius-${r}`] = `${radius[r]}px`;
   for (const s of SPACES) nativewindVars[`--space-${s}`] = `${space[s]}px`;
 

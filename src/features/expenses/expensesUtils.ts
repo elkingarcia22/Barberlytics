@@ -22,6 +22,13 @@ export function monthlyEquivalent(expense: Pick<Expense, "kind" | "amount" | "fr
 /** «AAAA-MM-DD» cae en el mes de `reference`. */
 const sameMonth = (day: string, reference: Date): boolean => day.slice(0, 7) === `${reference.getFullYear()}-${String(reference.getMonth() + 1).padStart(2, "0")}`;
 
+/** El gasto que más pesa: en un fijo, lo que vale al mes; en un variable, lo que costó. */
+export interface BiggestExpense {
+  id: string;
+  name: string;
+  amount: number;
+}
+
 export interface ExpensesSummary {
   /** Lo que suman los fijos llevados a un mes. */
   fixedMonthly: number;
@@ -31,6 +38,10 @@ export interface ExpensesSummary {
   variableThisMonth: number;
   variableThisMonthCount: number;
   variableLastMonth: number;
+  /** Lo que cuesta en promedio cada variable del mes. */
+  variableAverage: number;
+  biggestFixed: BiggestExpense | null;
+  biggestVariable: BiggestExpense | null;
   /** Fijos del mes más variables del mes: lo que hay que cubrir para no perder. */
   monthTotal: number;
   /** De ese total, qué parte es fija. */
@@ -45,6 +56,9 @@ export function activeInMonth(expense: Pick<Expense, "kind" | "date" | "createdA
   if (expense.kind === "variable") return start >= from && start <= to;
   return start <= to && (!expense.endDate || expense.endDate >= from);
 }
+
+const biggestOf = (expenses: readonly Expense[], weight: (expense: Expense) => number): BiggestExpense | null =>
+  expenses.reduce<BiggestExpense | null>((top, expense) => (top === null || weight(expense) > top.amount ? { id: expense.id, name: expense.name, amount: weight(expense) } : top), null);
 
 /** `now`: un día del mes que se resume; `today`: desde cuándo un fijo terminado deja de pesar. */
 export function summarizeExpenses(expenses: readonly Expense[], now = new Date(), today?: string): ExpensesSummary {
@@ -63,6 +77,9 @@ export function summarizeExpenses(expenses: readonly Expense[], now = new Date()
     variableThisMonth,
     variableThisMonthCount: thisMonth.length,
     variableLastMonth: round(variable.filter((expense) => sameMonth(expenseDateOf(expense), lastMonthDate)).reduce((sum, expense) => sum + expense.amount, 0)),
+    variableAverage: thisMonth.length === 0 ? 0 : round(variableThisMonth / thisMonth.length),
+    biggestFixed: biggestOf(fixed, (expense) => monthlyEquivalent(expense) ?? 0),
+    biggestVariable: biggestOf(thisMonth, (expense) => expense.amount),
     monthTotal,
     fixedShare: monthTotal === 0 ? 0 : Math.round((fixedMonthly / monthTotal) * 1000) / 10,
   };

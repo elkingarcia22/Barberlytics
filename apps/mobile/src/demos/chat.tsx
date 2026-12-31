@@ -7,7 +7,6 @@ import type { ChatAction, ChatMessage } from "@/lib/chat/types";
 import type { RecognizerOptions, VoiceEngine } from "@/lib/chat/voiceTypes";
 import { AiAnalyzingState, AIButton, AiGeneratedBadge, AIInsightCard, AIPanel, AiSparkGlyph, ClipperOrb } from "~/vaho/ai";
 import { ChatActionCard, ChatComposer, ChatProvider, ChatQuestionCard, ChatScreen, ChatThread, ChatVoiceMode, type ChatIdea } from "~/vaho/chat";
-import { Badge } from "~/vaho/data-display";
 import { toast } from "~/vaho/feedback";
 import { Textarea } from "~/vaho/forms";
 import { Button } from "~/vaho/primitives";

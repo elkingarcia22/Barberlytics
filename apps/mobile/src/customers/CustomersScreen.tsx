@@ -1,3 +1,4 @@
+import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
 
 import { customerPermissions } from "@/features/customers/customerPermissions";
@@ -13,11 +14,11 @@ import { DataList, type DataListAction, type ListItemSpec } from "~/vaho/lists";
 import { Button } from "~/vaho/primitives";
 
 import { callCustomer, writeCustomer } from "./contactCustomer";
-import { CustomerFilters } from "./CustomerFilters";
+import { CustomerFilters, CustomerFilterSheet } from "./CustomerFilters";
 import { newCustomer, openCustomer } from "./customerRoutes";
 import { BLOCKED_LABEL, CONDITION_VOCABULARY, rowText } from "./customerText";
 import { setListOrder } from "./listOrder";
-import { useCustomerList } from "./useCustomerList";
+import { conditionRequest, useCustomerList } from "./useCustomerList";
 
 function statusOf(row: BookRow): React.ReactNode {
   if (row.restrictions.includes("blocked")) return <StatusBadge status="error" label={BLOCKED_LABEL} />;
@@ -48,10 +49,13 @@ export function CustomersScreen({ title }: { title: string }) {
   const { data, error, isPending, refetch, dataUpdatedAt } = useCustomers();
   const { canCreate, showContact, showMoney } = customerPermissions(access);
   const rows = data?.items ?? EMPTY;
-  const list = useCustomerList(rows);
+  const { condicion, pedido } = useLocalSearchParams<{ condicion?: string; pedido?: string }>();
+  const list = useCustomerList(rows, conditionRequest(condicion, pedido));
   const isFiltered = list.visible.length < rows.length;
   // En la doc no hay servidor: la lista se enseña vacía.
   const loading = isPending && status !== "demo";
+
+  const filterProps = { rows, barbers: data?.barbers ?? EMPTY, list, showMoney };
 
   return (
     <DataList
@@ -67,6 +71,8 @@ export function CustomersScreen({ title }: { title: string }) {
       // El celular es un permiso aparte: sin él no se enseña, ni se busca, ni se llama.
       actions={showContact ? CONTACT_ACTIONS : undefined}
       screenActions={canCreate ? [{ id: "create", label: t("customers.action.create"), icon: "userAdd", scope: ["screen"], primary: true, create: true, onSelect: newCustomer }] : undefined}
+      // Sin «Crear cliente» no hay fila que cerrar: los filtros se quedan en la tira de condiciones.
+      filters={canCreate && rows.length > 0 ? <CustomerFilterSheet {...filterProps} iconOnly /> : undefined}
       searchBy={(row) => [row.name, ...(showContact ? [row.phone, row.email] : [])].join(" ")}
       searchPlaceholder={showContact ? "Buscar por nombre o celular" : "Buscar por nombre"}
       loading={loading}
@@ -78,7 +84,7 @@ export function CustomersScreen({ title }: { title: string }) {
       header={
         <>
           <OfflineBanner lastSync={dataUpdatedAt ? new Date(dataUpdatedAt) : undefined} />
-          {loading || rows.length > 0 ? <CustomerFilters rows={rows} barbers={data?.barbers ?? EMPTY} list={list} showMoney={showMoney} loading={loading} /> : null}
+          {loading || rows.length > 0 ? <CustomerFilters {...filterProps} hasSheet={!canCreate} loading={loading} /> : null}
         </>
       }
       emptyState={

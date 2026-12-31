@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useT } from "@/i18n";
 import { GripVertical } from "@/icons/glyphs/GripVertical";
 import { cn } from "@/lib/utils";
 import { useDragReorder } from "@/hooks/useDragReorder";
@@ -96,6 +97,7 @@ export function Sortable<T>({
     [items, getId, getLabel]
   );
 
+  const t = useT();
   const [liftedId, setLiftedId] = React.useState<string | null>(null);
   const [announcement, setAnnouncement] = React.useState("");
   const snapshotRef = React.useRef<T[] | null>(null);
@@ -120,7 +122,7 @@ export function Sortable<T>({
     const to = from + delta;
     if (from === -1 || to < 0 || to >= ids.length) return;
     onReorder(moveItem(items, from, to));
-    setAnnouncement(`${labels.get(id) ?? "Elemento"} movida a la posición ${to + 1} de ${ids.length}`);
+    setAnnouncement(t("sortable.moved", { name: labels.get(id) ?? t("sortable.item"), n: to + 1, total: ids.length }));
   };
 
   const onItemKeyDown = (id: string, event: React.KeyboardEvent<HTMLElement>) => {
@@ -128,7 +130,7 @@ export function Sortable<T>({
     const isLifted = liftedId === id;
     const previousKey = orientation === "vertical" ? "ArrowUp" : "ArrowLeft";
     const nextKey = orientation === "vertical" ? "ArrowDown" : "ArrowRight";
-    const label = labels.get(id) ?? "Elemento";
+    const label = labels.get(id) ?? t("sortable.item");
     const index = ids.indexOf(id);
 
     if (event.key === " " || event.key === "Enter") {
@@ -220,13 +222,14 @@ export interface SortableItemProps extends Omit<React.LiHTMLAttributes<HTMLLIEle
 }
 
 export function SortableItem({ id, children, className, ...props }: SortableItemProps) {
+  const t = useT();
   const context = useSortableContext("SortableItem");
   const { disabled, handle, draggingId, overId, liftedId, labels } = context;
 
   const isDragging = draggingId === id;
   const isOver = overId === id && !isDragging;
   const isLifted = liftedId === id;
-  const label = labels.get(id) ?? "Elemento";
+  const label = labels.get(id) ?? t("sortable.item");
 
   const dragProps = disabled ? undefined : context.getHandleProps(id);
   const dropProps = disabled ? undefined : context.getDropTargetProps(id);
@@ -273,7 +276,7 @@ export function SortableItem({ id, children, className, ...props }: SortableItem
         type="button"
         ref={(element) => context.registerRef(id, element)}
         disabled={disabled}
-        aria-label={`Reordenar ${label}`}
+        aria-label={t("table.reorder", { name: label })}
         aria-roledescription="agarre de reordenación"
         aria-pressed={isLifted}
         onKeyDown={(event) => context.onItemKeyDown(id, event)}

@@ -14,6 +14,7 @@ const textVariants = cva("", {
   variants: {
     size: {
       xs: "text-xs leading-4",
+      ui: "text-ui leading-5",
       sm: "text-sm leading-5",
       base: "text-base leading-6",
       lg: "text-lg leading-7",

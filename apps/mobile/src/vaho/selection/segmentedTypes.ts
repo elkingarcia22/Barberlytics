@@ -14,9 +14,9 @@ export interface SegmentedOption {
 export interface SegmentedControlProps {
   options: readonly SegmentedOption[];
   value: string;
-  onChange: (value: string) => void;
+  onValueChange: (value: string) => void;
   /** Lo que lee el lector si no hay texto que lo nombre («Vista»). */
-  accessibilityLabel?: string;
+  "aria-label"?: string;
   disabled?: boolean;
 }
 

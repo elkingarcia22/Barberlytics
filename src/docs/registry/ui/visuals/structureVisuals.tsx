@@ -242,7 +242,7 @@ function ServicePicker() {
         const isPicked = picked === service.id;
         return (
           <button key={service.id} type="button" role="radio" aria-checked={isPicked} onClick={() => setPicked(service.id)} className="rounded-2xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-            <Card className={cn("overflow-hidden transition-all motion-reduce:transition-none", isPicked ? "border-primary ring-2 ring-primary/30" : "hover:-translate-y-0.5 hover:shadow-premium")}>
+            <Card className={cn("overflow-hidden transition motion-reduce:transition-none", isPicked ? "border-primary ring-2 ring-primary/30" : "hover:-translate-y-0.5 hover:shadow-premium")}>
               <img src={SERVICE_PHOTOS[service.id]} alt="" width={160} height={88} loading="lazy" className="h-[88px] w-full object-cover" />
               <div className="flex flex-col gap-0.5 p-3">
                 <span className="text-sm font-semibold text-text-primary">{service.name}</span>
@@ -354,10 +354,10 @@ function VisitHistory({ height = "h-[180px]" }: { height?: string }) {
     <ScrollArea className={cn("w-[260px] rounded-2xl border border-border/60", height)}>
       <ul className="p-3 text-sm">
         {HISTORY.map((visit, index) => (
-          <React.Fragment key={visit}>
+          <li key={visit} className="tabular-nums text-text-primary">
             {index > 0 && <Separator className="my-2" />}
-            <li className="tabular-nums text-text-primary">{visit}</li>
-          </React.Fragment>
+            {visit}
+          </li>
         ))}
       </ul>
     </ScrollArea>
@@ -410,6 +410,7 @@ function BarberStrip() {
 
 export const scrollAreaVisual: DocVisual = {
   ...scrollAreaExtras,
+  history: [{ date: "24 dic 2026", title: "Se recorre con el teclado", body: "Si se desborda y no tiene nada enfocable dentro, entra en el orden de Tab." }, ...(scrollAreaExtras.history ?? [])],
   variants: {
     layout: "wide",
     lead: "Vertical para listas largas en un hueco fijo; horizontal para una fila que no cabe.",
@@ -498,6 +499,7 @@ function PayrollTable({ selectable, withFooter }: { selectable?: boolean; withFo
 
 export const tableVisual: DocVisual = {
   ...tableExtras,
+  history: [{ date: "24 dic 2026", title: "Se recorre con el teclado", body: "Si se desborda y no tiene nada enfocable dentro, entra en el orden de Tab." }, ...(tableExtras.history ?? [])],
   variants: {
     layout: "wide",
     lead: "La tabla base para leer; con pie cuando hay un total; con selección cuando se actúa en lote.",

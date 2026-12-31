@@ -183,9 +183,9 @@ export function ChatComposer({
         data-testid="chat-composer"
       >
         <MovingBorderBeam duration={6000} borderWidth={1.5} rx={22} ry={22} colorFrom="hsl(var(--ai-gradient-start))" colorTo="hsl(var(--ai-gradient-end))" />
-        <div aria-hidden className="chat-composer-wash pointer-events-none absolute inset-0 z-0" />
+        <div aria-hidden className="chat-composer-wash pointer-events-none absolute inset-0 z-base" />
 
-        <div className="relative z-10 flex flex-col">
+        <div className="relative z-raised flex flex-col">
           {showNews && (
             <div className="flex items-center gap-2 border-b border-border/50 px-4 py-2" data-testid="chat-news">
               <ThemaIcon name="magicWand" size="xs" tone="muted" decorative />
@@ -315,7 +315,7 @@ export function ChatComposer({
                   disabled={!canSend}
                   aria-label={t("chat.send")}
                   data-testid="chat-send"
-                  className="tap-target relative flex size-9 items-center justify-center rounded-full bg-ai-gradient text-text-inverse transition-all hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-40"
+                  className="tap-target relative flex size-9 items-center justify-center rounded-full bg-ai-gradient text-text-inverse transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-40"
                 >
                   <ThemaIcon className="text-current" name="send" size="sm" decorative />
                 </button>

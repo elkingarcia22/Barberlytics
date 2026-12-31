@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useKeyboardScroll } from "@/hooks/useKeyboardScroll";
 import { cn } from "@/lib/utils";
 import { FitToBox } from "../components/FitToBox";
 import { MOBILE_LOOK_CLASS, usePlatformView } from "./platformViewState";
@@ -77,6 +78,11 @@ interface PaneProps {
 
 function Pane({ side, label, unit, aspect, first, stacked, onScale }: PaneProps) {
   const box = React.useRef<HTMLDivElement>(null);
+  const scroller = useKeyboardScroll();
+  const setBox = React.useCallback((element: HTMLDivElement | null) => {
+    box.current = element;
+    return scroller(element);
+  }, [scroller]);
   const height = useMeasuredHeight(box, Boolean(aspect.measure), `${aspect.id}-${side}`);
   return (
     <section
@@ -87,7 +93,7 @@ function Pane({ side, label, unit, aspect, first, stacked, onScale }: PaneProps)
         {label}
         {height !== null && height > 0 && <span className="ml-2 font-mono normal-case tracking-normal"><span className="sr-only">alto </span>{height} {unit}</span>}
       </span>
-      <div ref={box} onClickCapture={keepLabelInside} className={cn("flex flex-1 justify-center overflow-y-auto px-5 py-6 [align-items:safe_center]", stacked ? "max-h-[22rem]" : "max-h-[36rem]", side === "app" && MOBILE_LOOK_CLASS)}>
+      <div ref={setBox} onClickCapture={keepLabelInside} className={cn("flex flex-1 justify-center overflow-y-auto px-5 py-6 [align-items:safe_center]", stacked ? "max-h-[22rem]" : "max-h-[36rem]", side === "app" && MOBILE_LOOK_CLASS)}>
         {/* Un texto con «…» se queda como es: ensanchar la pieza para enseñarlo la dejaba diminuta. */}
         <FitToBox key={(side === "app" && aspect.appKey) || aspect.id} onScale={onScale} widen={false}>
           {/* A todo el ancho: una barra o un campo que se estira no tiene ancho propio y desaparecería. */}
@@ -140,7 +146,7 @@ export function PlatformCompare({ aspects, other = "App" }: { aspects: readonly 
             aria-checked={i === index}
             onClick={() => choose(i)}
             className={cn(
-              "rounded-full border px-3.5 py-1.5 text-sm transition-all",
+              "rounded-full border px-3.5 py-1.5 text-sm transition",
               i === index ? "border-primary/60 bg-primary/10 font-semibold text-text-primary" : "border-border/60 text-text-secondary hover:bg-muted"
             )}
           >

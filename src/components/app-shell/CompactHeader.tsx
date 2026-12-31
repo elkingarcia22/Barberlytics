@@ -1,9 +1,11 @@
 import { PanelLeft } from "@/icons/glyphs/PanelLeft";
-import { CurrentScreenMenu } from "@/components/action-rail";
-import { GlobalSearch } from "@/components/search";
+import { Search } from "@/icons/glyphs/Search";
+import { GlobalSearch, openGlobalSearch } from "@/components/search";
 import { useT } from "@/i18n";
 import { AccountSheet } from "./AccountSheet";
+import { CompactNotifications } from "./CompactNotifications";
 import { useShellConfig } from "./shellConfig";
+import { COMPACT_ICON_BUTTON } from "./shellPanel";
 
 export interface CompactHeaderProps {
   /** Abre el menú entero. Solo sale si el marco no tiene pestañas: con ellas ya está «Más». */
@@ -17,13 +19,16 @@ export interface CompactHeaderProps {
 }
 
 /**
- * La cabecera por debajo de 1024 px: «Atrás» si hay de dónde volver, el título entero y un solo «⋯» con todo lo de la
- * pantalla. En las pantallas de las pestañas va además el avatar, que abre la cuenta. La acción principal no va aquí:
- * es el botón redondo de abajo. Si el título es largo pasa a dos líneas; nunca se corta.
+ * La cabecera por debajo de 1024 px: «Atrás» si hay de dónde volver, y el título entero.
+ * En las pantallas de las pestañas van además la búsqueda, los avisos y el chip de la cuenta: el avatar con la
+ * sucursal y el rol activos. Lo demás de la cabecera ancha va en el pie del menú (`ShellMenuRows`). Las acciones
+ * de la pantalla no van aquí: van en su fila, dentro de ella (`CompactActionsRow`). Si el título es largo pasa a dos líneas; nunca se corta.
  */
 export function CompactHeader({ onOpenMenu, onSlotRef, onTitleRef, title }: CompactHeaderProps) {
   const t = useT();
   const { chrome, search, mobileTabs } = useShellConfig();
+  const hasAccount = chrome.profile || chrome.company;
+  const hasSearch = chrome.search && search !== undefined;
   const hasTabs = Boolean(mobileTabs?.length);
 
   return (
@@ -38,20 +43,28 @@ export function CompactHeader({ onOpenMenu, onSlotRef, onTitleRef, title }: Comp
           <PanelLeft className="size-5" strokeWidth={2} />
         </button>
       )}
-      <div className="flex min-w-0 flex-1 items-center">
+      {/* El título manda: si no caben los dos, el chip de la cuenta se estrecha antes de partir una palabra del título. */}
+      <div className="flex min-w-min flex-1 items-center [&_*]:[overflow-wrap:break-word]">
         <div ref={onSlotRef} className="flex min-w-0 items-center gap-2 empty:hidden" />
         <div ref={onTitleRef} data-shell-title className="min-w-0 flex-1 empty:hidden" />
         {title && <h1 className="text-lg font-semibold leading-tight tracking-tight text-foreground">{title}</h1>}
       </div>
       {/* Con «Atrás» se está dentro de algo: la cuenta queda en la pestaña, un toque más arriba. */}
-      {(chrome.profile || chrome.company) && (
-        <div className="flex shrink-0 group-has-[[data-shell-back]]/compact-header:hidden">
-          <AccountSheet />
+      {hasAccount && (
+        <div className="flex min-w-0 items-center gap-1 group-has-[[data-shell-back]]/compact-header:hidden">
+          {hasSearch && (
+            <button type="button" data-testid="shell-search" aria-label={t("shell.search")} onClick={openGlobalSearch} className={COMPACT_ICON_BUTTON}>
+              <Search className="size-5" strokeWidth={2} />
+            </button>
+          )}
+          {chrome.notifications && <CompactNotifications />}
+          <div className="flex min-w-11 max-w-60">
+            <AccountSheet />
+          </div>
         </div>
       )}
-      <CurrentScreenMenu />
-      {/* Sin botón: se abre desde la hoja de la cuenta (o con ⌘K). Sin cuenta, con su propio botón. */}
-      {chrome.search && search && <GlobalSearch {...search} className={chrome.profile || chrome.company ? "hidden" : "shrink-0"} />}
+      {/* La ventana de búsqueda. Sin cuenta al lado, con su propio botón. */}
+      {hasSearch && <GlobalSearch {...search} className={hasAccount ? "hidden" : "shrink-0"} />}
     </header>
   );
 }

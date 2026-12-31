@@ -150,10 +150,8 @@ export function formatMonthYear(
  */
 export function formatQuarter(
   year: number,
-  quarter: 1 | 2 | 3 | 4,
-  _locale: string = DEFAULT_LOCALE
+  quarter: 1 | 2 | 3 | 4
 ): string {
-  // Simple format, can be localized if needed
   return `Q${quarter} ${year}`
 }
 

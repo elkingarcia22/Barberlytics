@@ -22,6 +22,16 @@ import { AIPanel } from "@/components/ai"
 | `emptyState` | `React.ReactNode` |  | Estado vacío a medida; por defecto usa EmptyState. |
 | `className` | `string` |  | Clases extra para la Card. |
 
+## Cuándo usarlo
+
+- Se agrupan los hallazgos de la IA en un mismo bloque.
+
+Es otra pieza si:
+
+- Es un solo hallazgo → `ai-insight-card`
+- Se conversa con la IA → `chat-panel`
+- El contenido no es de la IA → `card`
+
 ## Guías
 
 - Sí: Agrupa aquí todo lo que generó la IA en la vista, en vez de dispersar tarjetas.

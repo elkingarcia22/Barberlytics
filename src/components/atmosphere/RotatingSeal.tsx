@@ -33,7 +33,7 @@ export function RotatingSeal({ text = DEFAULT_TEXT, children, size = 128, classN
           <path id={trackId} d="M80,80 m-62,0 a62,62 0 1,1 124,0 a62,62 0 1,1 -124,0" />
         </defs>
         <circle cx="80" cy="80" r="78" fill="none" stroke={VIA} strokeOpacity="0.35" strokeWidth="1" />
-        <text fill={VIA} className="font-body text-[10px] font-semibold uppercase" textLength={TRACK_LENGTH} lengthAdjust="spacing">
+        <text fill={VIA} className="font-body text-micro font-semibold uppercase" textLength={TRACK_LENGTH} lengthAdjust="spacing">
           <textPath href={`#${trackId}`}>{text}</textPath>
         </text>
       </svg>

@@ -1,5 +1,6 @@
 import * as React from "react"
 
+import { useT } from "@/i18n"
 import { cn } from "@/lib/utils"
 import { Input } from "@/components/ui/input"
 
@@ -19,7 +20,7 @@ export interface ColorPickerSwatch {
 }
 
 export interface ColorPickerProps {
-  /** Color actual en HEX `#RRGGBB`. */
+  /** Color actual en HEX `#RRGGBB`; vacío si no hay ninguno elegido (solo sin espectro). */
   value: string
   /** Se llama con el HEX en mayúsculas mientras se arrastra, se teclea o se elige una muestra. */
   onChange: (color: string) => void
@@ -29,6 +30,8 @@ export interface ColorPickerProps {
   swatches?: readonly ColorPickerSwatch[]
   /** Título de la fila de muestras. */
   swatchesLabel?: string
+  /** `false` deja solo las muestras: se elige uno de una lista cerrada. Por defecto, `true`. */
+  spectrum?: boolean
   className?: string
 }
 
@@ -107,7 +110,10 @@ const THUMB =
   "pointer-events-none absolute size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_0_1px_rgba(0,0,0,0.35),0_1px_3px_rgba(0,0,0,0.4)]"
 const FOCUSABLE = "outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
 
-export function ColorPicker({ value, onChange, label = "Color", swatches, swatchesLabel = "Sugeridos", className }: ColorPickerProps) {
+export function ColorPicker({ value, onChange, label: labelProp, swatches, swatchesLabel: swatchesLabelProp, spectrum = true, className }: ColorPickerProps) {
+  const t = useT()
+  const label = labelProp ?? t("forms.color")
+  const swatchesLabel = swatchesLabelProp ?? t("forms.swatches")
   // El matiz se guarda aparte: en un gris o en el negro el HEX no lo conserva, y la
   // barra saltaría al rojo en cuanto la saturación o el brillo tocaran cero.
   const [hsv, setHsv] = React.useState<Hsv>(() => hexToHsv(value))
@@ -177,7 +183,7 @@ export function ColorPicker({ value, onChange, label = "Color", swatches, swatch
           <p className="text-xs font-medium text-text-secondary">{swatchesLabel}</p>
           <div role="group" aria-label={swatchesLabel} className="flex flex-wrap gap-1.5">
             {swatches.map((swatch) => {
-              const active = normalizeHex(swatch.color) === current
+              const active = normalizeHex(swatch.color) === (spectrum ? current : normalizeHex(value))
               return (
                 <button
                   key={swatch.color}
@@ -186,12 +192,15 @@ export function ColorPicker({ value, onChange, label = "Color", swatches, swatch
                   aria-pressed={active}
                   onClick={() => {
                     const hex = normalizeHex(swatch.color)
-                    if (hex) commit(hexToHsv(hex))
+                    if (!hex) return
+                    // Sin espectro no hay nada que recordar: sale el color tal cual, también si se vuelve a elegir.
+                    if (spectrum) commit(hexToHsv(hex))
+                    else onChange(hex)
                   }}
                   className={cn(
-                    "size-7 rounded-md ring-1 ring-inset ring-black/10 transition-transform hover:scale-110 dark:ring-white/15",
+                    "size-7 rounded-md transition-transform hover:scale-110",
                     FOCUSABLE,
-                    active && "ring-2 ring-primary ring-offset-2 ring-offset-surface"
+                    active ? "ring-2 ring-primary ring-offset-2 ring-offset-surface" : "ring-1 ring-inset ring-black/10 dark:ring-white/15"
                   )}
                   style={{ backgroundColor: swatch.color }}
                 />
@@ -201,60 +210,64 @@ export function ColorPicker({ value, onChange, label = "Color", swatches, swatch
         </div>
       )}
 
-      <div
-        {...area}
-        role="slider"
-        tabIndex={0}
-        aria-label={`${label}: saturación y brillo`}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={Math.round(hsv.s)}
-        aria-valuetext={`Saturación ${Math.round(hsv.s)} %, brillo ${Math.round(hsv.v)} %`}
-        onKeyDown={onAreaKey}
-        className={cn("relative h-32 w-full cursor-crosshair touch-none rounded-lg", FOCUSABLE)}
-        style={{
-          backgroundColor: `hsl(${hsv.h} 100% 50%)`,
-          backgroundImage: "linear-gradient(to top, black, transparent), linear-gradient(to right, white, transparent)",
-        }}
-      >
-        <span className={THUMB} style={{ left: `${hsv.s}%`, top: `${100 - hsv.v}%`, backgroundColor: current }} />
-      </div>
+      {spectrum && (
+        <>
+          <div
+            {...area}
+            role="slider"
+            tabIndex={0}
+            aria-label={t("forms.colorArea", { name: label })}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(hsv.s)}
+            aria-valuetext={`Saturación ${Math.round(hsv.s)} %, brillo ${Math.round(hsv.v)} %`}
+            onKeyDown={onAreaKey}
+            className={cn("relative h-32 w-full cursor-crosshair touch-none rounded-lg", FOCUSABLE)}
+            style={{
+              backgroundColor: `hsl(${hsv.h} 100% 50%)`,
+              backgroundImage: "linear-gradient(to top, black, transparent), linear-gradient(to right, white, transparent)",
+            }}
+          >
+            <span className={THUMB} style={{ left: `${hsv.s}%`, top: `${100 - hsv.v}%`, backgroundColor: current }} />
+          </div>
 
-      <div
-        {...hueBar}
-        role="slider"
-        tabIndex={0}
-        aria-label={`${label}: matiz`}
-        aria-valuemin={0}
-        aria-valuemax={360}
-        aria-valuenow={Math.round(hsv.h)}
-        aria-valuetext={`${Math.round(hsv.h)}°`}
-        onKeyDown={onHueKey}
-        className={cn("relative h-3 w-full cursor-pointer touch-none rounded-full", FOCUSABLE)}
-        style={{ backgroundImage: "linear-gradient(to right, red, yellow, lime, cyan, blue, magenta, red)" }}
-      >
-        <span className={cn(THUMB, "top-1/2")} style={{ left: `${(hsv.h / 360) * 100}%`, backgroundColor: `hsl(${hsv.h} 100% 50%)` }} />
-      </div>
+          <div
+            {...hueBar}
+            role="slider"
+            tabIndex={0}
+            aria-label={`${label}: matiz`}
+            aria-valuemin={0}
+            aria-valuemax={360}
+            aria-valuenow={Math.round(hsv.h)}
+            aria-valuetext={`${Math.round(hsv.h)}°`}
+            onKeyDown={onHueKey}
+            className={cn("relative h-3 w-full cursor-pointer touch-none rounded-full", FOCUSABLE)}
+            style={{ backgroundImage: "linear-gradient(to right, red, yellow, lime, cyan, blue, magenta, red)" }}
+          >
+            <span className={cn(THUMB, "top-1/2")} style={{ left: `${(hsv.h / 360) * 100}%`, backgroundColor: `hsl(${hsv.h} 100% 50%)` }} />
+          </div>
 
-      <div className="flex items-center gap-2">
-        <span aria-hidden className="size-9 shrink-0 rounded-md ring-1 ring-inset ring-black/10 dark:ring-white/15" style={{ backgroundColor: current }} />
-        <Input
-          aria-label={`${label}: código HEX`}
-          aria-invalid={draftInvalid || undefined}
-          value={draft}
-          spellCheck={false}
-          autoComplete="off"
-          maxLength={7}
-          onChange={(event) => setDraft(event.target.value)}
-          onBlur={applyDraft}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") {
-              event.preventDefault()
-              applyDraft()
-            }
-          }}
-        />
-      </div>
+          <div className="flex items-center gap-2">
+            <span aria-hidden className="size-9 shrink-0 rounded-md ring-1 ring-inset ring-black/10 dark:ring-white/15" style={{ backgroundColor: current }} />
+            <Input
+              aria-label={t("forms.colorHex", { name: label })}
+              aria-invalid={draftInvalid || undefined}
+              value={draft}
+              spellCheck={false}
+              autoComplete="off"
+              maxLength={7}
+              onChange={(event) => setDraft(event.target.value)}
+              onBlur={applyDraft}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.preventDefault()
+                  applyDraft()
+                }
+              }}
+            />
+          </div>
+        </>
+      )}
     </div>
   )
 }

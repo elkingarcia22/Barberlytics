@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { collapseMenu, login } from "./helpers";
+import { collapseMenu, docsHomeSearch, login } from "./helpers";
 
 /**
  * La documentación no tiene shell propio: monta el mismo `AdminShell` que la
@@ -18,13 +18,13 @@ test.describe("shell de la documentación", () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 950 });
     await page.goto("/docs#/");
-    // Espera determinista: el botón de búsqueda es la última pieza del header
-    // en montarse, así que verlo garantiza que el shell y su atajo de teclado
-    // ya están vivos. Con un `waitForTimeout` el ⌘K se perdía a veces.
+    // Espera determinista: el buscador del Inicio llega con la página, dentro
+    // del shell, así que verlo garantiza que el shell y su atajo de teclado ya
+    // están vivos. Con un `waitForTimeout` el ⌘K se perdía a veces.
     // En desarrollo, el paquete de la documentación se compila a demanda y
     // pesa más de un megabyte: con varios workers a la vez, el primero en
     // pedirlo espera bastante más que los 5s del timeout por defecto.
-    await expect(page.getByRole("button", { name: /Buscar en el sistema/i })).toBeVisible({ timeout: DOCS_BOOT_TIMEOUT });
+    await expect(docsHomeSearch(page)).toBeVisible({ timeout: DOCS_BOOT_TIMEOUT });
   });
 
   test("usa el menú, la cabecera y el pie del producto", async ({ page }) => {
@@ -89,7 +89,30 @@ test.describe("shell de la documentación", () => {
     await expect(crumbs).toContainText(/Bot[oó]n|Button/);
   });
 
+  test("la portada tiene un solo buscador, el grande, y responde en su sitio", async ({ page }) => {
+    const headerTrigger = page.locator("header").getByRole("button", { name: /Buscar en el sistema/i });
+    const search = docsHomeSearch(page);
+    await expect(search).toHaveCount(1);
+    await expect(headerTrigger).toHaveCount(0);
+    await page.keyboard.press("/");
+    await expect(search).toBeFocused();
+    await search.fill("espaciado");
+    await expect(page.getByRole("option", { name: /Espaciado/i }).first()).toBeVisible();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    // Escape borra lo escrito y, ya vacío, cierra.
+    await page.keyboard.press("Escape");
+    await expect(search).toHaveValue("");
+    await page.keyboard.press("Escape");
+    await expect(search).not.toBeFocused();
+    await expect(page.getByRole("option")).toHaveCount(0);
+    await search.fill("espaciado");
+    await page.getByRole("option", { name: /Espaciado/i }).first().click();
+    await expect(page).toHaveURL(/#\/foundations\/spacing/);
+    await expect(headerTrigger).toHaveCount(1);
+  });
+
   test("la búsqueda del header abre la paleta del sistema y navega", async ({ page }) => {
+    await page.evaluate(() => { window.location.hash = "#/components/button"; });
     await page.getByRole("button", { name: /Buscar en el sistema/i }).click();
     const input = page.getByRole("dialog").getByPlaceholder("Busca o pregunta algo");
     await expect(input).toBeVisible();
@@ -120,7 +143,12 @@ test.describe("shell de la documentación", () => {
     await expect(page).toHaveURL(/\/login/, { timeout: DOCS_BOOT_TIMEOUT });
   });
 
-  test("⌘K abre la misma paleta", async ({ page }) => {
+  test("⌘K va al buscador del Inicio y, en las demás páginas, abre la paleta", async ({ page }) => {
+    await page.locator("body").press("ControlOrMeta+k");
+    await expect(docsHomeSearch(page)).toBeFocused();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await page.evaluate(() => { window.location.hash = "#/components/button"; });
+    await expect(page.locator("header").getByRole("button", { name: /Buscar en el sistema/i })).toBeVisible();
     await page.locator("body").press("ControlOrMeta+k");
     await expect(page.getByRole("dialog").getByPlaceholder("Busca o pregunta algo")).toBeVisible();
   });

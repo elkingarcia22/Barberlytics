@@ -60,7 +60,7 @@ export function AIButton({ children, variant = "primary", size = "md", loading =
   // Cada icono en su `View`: en la web, un svg suelto queda debajo del fondo del botón.
   const icon = (name: IconName) => (
     <View>
-      <ThemaIcon name={name} size="sm" color={primary || off ? ink : colors.primary} />
+      <ThemaIcon name={name} size="sm" color={primary || off ? ink : colors.primaryText} />
     </View>
   );
   return (
@@ -85,7 +85,7 @@ export function AIButton({ children, variant = "primary", size = "md", loading =
       >
         {!off && primary ? <PoleFill /> : null}
         {!off && outlined ? <GradientEdge height={height} /> : null}
-        {loading ? <Spinner tone={primary ? "aiInk" : "primary"} label={loadingLabel} /> : leftIcon ? icon(leftIcon) : primary ? null : (
+        {loading ? <Spinner tone={primary ? "aiInk" : "primaryText"} label={loadingLabel} /> : leftIcon ? icon(leftIcon) : primary ? null : (
           <View>
             <ClipperOrb size={ORB[size]} />
           </View>

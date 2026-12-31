@@ -207,13 +207,13 @@ function ClientsDashboard() {
       />
       <DashboardSection title="Qué piden" description="Los servicios y por dónde llegan">
         <SegmentedControl
-          accessibilityLabel="Periodo"
+          aria-label="Periodo"
           options={[
             { value: "week", label: "Semana" },
             { value: "month", label: "Mes" },
           ]}
           value={period}
-          onChange={setPeriod}
+          onValueChange={setPeriod}
         />
         <BarList
           title="Lo más pedido"
@@ -274,7 +274,7 @@ function ServiceCatalog() {
                 { value: "color", label: "Color", count: countOf("color") },
               ]}
               value={category}
-              onChange={setCategory}
+              onValueChange={setCategory}
             />
           </View>
         }
@@ -327,7 +327,7 @@ function AccountsLoading() {
                 { value: "pending", label: "Por cobrar", count: all.filter((account) => !account.paid).length },
               ]}
               value={status}
-              onChange={setStatus}
+              onValueChange={setStatus}
             />
           </View>
         }
@@ -613,7 +613,7 @@ function WalkInSale() {
             inSheet: true,
             options: services.map((service) => ({ value: service.id, label: service.name, detail: `${service.minutes} min · $ ${formatNumber(service.price)}` })),
             value: picked,
-            onChange: (next) => setPicked([...next]),
+            onValueChange: (next) => setPicked([...next]),
           }}
         />
       </PanelQuestion>
@@ -655,7 +655,7 @@ function BookingFields() {
           title: "¿Quién viene?",
           options: clients,
           value: clientId,
-          onChange: (next) => setClientId(String(next)),
+          onValueChange: (next) => setClientId(String(next)),
           search: true,
           searchPlaceholder: "Nombre o celular",
           emptyMessage: "Nadie coincide",
@@ -671,13 +671,13 @@ function BookingFields() {
           multiple: true,
           options: services,
           value: serviceIds,
-          onChange: (next) => setServiceIds([...next]),
+          onValueChange: (next) => setServiceIds([...next]),
           summary: (ids) => (ids.length > 0 ? { label: "Total", value: totalOf(ids) } : null),
         }}
       />
       <PickerField
         field={{ eyebrow: "Barbero", value: barber ?? "", placeholder: "Elige al barbero", round: true }}
-        list={{ title: "¿Con quién?", options: barbers, value: barber, onChange: (next) => setBarber(String(next)) }}
+        list={{ title: "¿Con quién?", options: barbers, value: barber, onValueChange: (next) => setBarber(String(next)) }}
       />
     </View>
   );
@@ -718,7 +718,7 @@ export const BLOCKS_EXAMPLES = defineScenes({
   "module-shell": {
     ejemplos: {
       module: { full: true, note: "Cambia de pestaña. «Crear cliente» solo está en la lista.", render: () => <ClientsModule /> },
-      "page-actions": { full: true, note: "Lo principal es el botón redondo. «Copiar semana anterior», en el «⋯».", render: () => <WorkHoursScreen /> },
+      "page-actions": { full: true, note: "Lo principal va a lo ancho y «Copiar semana anterior», a su lado.", render: () => <WorkHoursScreen /> },
       loading: { full: true, note: "La cabecera dice «Cliente» y pasa a su nombre al llegar los datos. «Actualizar», en el «⋯», lo repite.", render: () => <ClientRecord /> },
     },
   },

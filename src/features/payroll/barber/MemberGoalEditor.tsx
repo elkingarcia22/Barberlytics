@@ -42,7 +42,7 @@ export function MemberGoalEditor({ branchId, memberId, formatMoney }: { branchId
     <section aria-label={t("payroll.goal.editTitle")} className="space-y-3" data-testid="member-goal-editor">
       <div>
         <Text variant="label">{t("payroll.goal.editTitle")}</Text>
-        <Text size="xs" tone="muted">
+        <Text size="ui" tone="muted">
           {query.data ? t("payroll.goal.editHint", { sales: formatMoney(query.data.progress.serviceSales), rebook: query.data.progress.rebookRate }) : null}
         </Text>
       </div>

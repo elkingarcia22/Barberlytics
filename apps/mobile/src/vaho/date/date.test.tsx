@@ -5,7 +5,7 @@ import { AccessibilityInfo } from "react-native";
 import SelectionRoute from "~/app/seleccion-hoja/[id]";
 import { FilterSheetScreen } from "~/vaho/filters";
 import { renderVaho } from "~/test/render";
-import { clampDay, isDayAllowed } from "./dateLimits";
+import { clampDay, isDayAllowed, systemRange } from "./dateLimits";
 import { DatePicker } from "./DatePicker";
 import { DateRangePicker } from "./DateRangePicker";
 import { shortDate, shortRange, spokenRange } from "./dateText";
@@ -54,20 +54,34 @@ describe("fechas escritas", () => {
   });
 });
 
+describe("los límites que recibe iOS", () => {
+  test("dos horas del mismo día no salen al revés", () => {
+    const range = systemRange(at(18, 0), at(8, 0));
+    expect(range?.start).toEqual(at(0, 0));
+    expect(range!.end! > range!.start!).toBe(true);
+  });
+
+  test("dos días al revés no llegan juntos, y sin límites no hay rango", () => {
+    expect(systemRange(day(12, 23), day(12, 22))).toEqual({ start: day(12, 23) });
+    expect(systemRange(undefined, at(8, 0))?.start).toBeUndefined();
+    expect(systemRange()).toBeUndefined();
+  });
+});
+
 describe("DatePicker", () => {
   test("una fecha fuera de los límites sale vacía y propone la más cercana", async () => {
-    await renderVaho(<DatePicker label="Fecha" value={day(12, 1)} onChange={jest.fn()} minDate={day(12, 25)} />);
+    await renderVaho(<DatePicker label="Fecha" value={day(12, 1)} onValueChange={jest.fn()} minDate={day(12, 25)} />);
     expect(screen.getByText("Elegir")).toBeTruthy();
     expect(mockPicker.props.initial).toEqual(day(12, 25));
   });
 
   test("solo se quita si es opcional y tiene valor", async () => {
     const onChange = jest.fn();
-    await renderVaho(<DatePicker label="Repetir hasta" value={day(12, 30)} onChange={onChange} clearable error="Elige otra" />);
+    await renderVaho(<DatePicker label="Repetir hasta" value={day(12, 30)} onValueChange={onChange} clearable error="Elige otra" />);
     expect(mockPicker.props).toMatchObject({ invalid: true, hint: "Elige otra", valueText: "30 dic" });
     await fireEvent.press(screen.getByLabelText("Quitar repetir hasta"));
-    expect(onChange).toHaveBeenCalledWith(undefined);
-    await screen.rerender(<DatePicker label="Repetir hasta" value={null} onChange={onChange} clearable />);
+    expect(onChange).toHaveBeenCalledWith(null);
+    await screen.rerender(<DatePicker label="Repetir hasta" value={null} onValueChange={onChange} clearable />);
     expect(screen.queryByLabelText("Quitar repetir hasta")).toBeNull();
   });
 });
@@ -83,7 +97,7 @@ describe("TimePicker", () => {
 
   test("la lista va por pasos, sin buscador, y la hora guardada fuera del paso sigue ahí", async () => {
     const onChange = jest.fn();
-    await renderVaho(<TimePicker label="Empieza" value="09:10" onChange={onChange} min="08:00" max="12:00" />);
+    await renderVaho(<TimePicker label="Empieza" value="09:10" onValueChange={onChange} min="08:00" max="12:00" />);
     await openList();
     expect(screen.getAllByRole("radio")).toHaveLength(10);
     expect(screen.queryByLabelText("Buscar")).toBeNull();
@@ -95,12 +109,12 @@ describe("TimePicker", () => {
 
   test("una hora bloqueada dice por qué y no se elige; la opcional se quita", async () => {
     const onChange = jest.fn();
-    await renderVaho(<TimePicker label="Empieza" value="12:00" onChange={onChange} step={60} min="12:00" max="14:00" clearable isTimeDisabled={(time) => time === "13:00" && "Es la hora del almuerzo"} />);
+    await renderVaho(<TimePicker label="Empieza" value="12:00" onValueChange={onChange} step={60} min="12:00" max="14:00" clearable isTimeDisabled={(time) => time === "13:00" && "Es la hora del almuerzo"} />);
     await openList();
     await fireEvent.press(screen.getByLabelText(/^1:00.*, Es la hora del almuerzo$/));
     expect(onChange).not.toHaveBeenCalled();
     await fireEvent.press(screen.getByText("Sin hora"));
-    expect(onChange).toHaveBeenCalledWith("");
+    expect(onChange).toHaveBeenCalledWith(null);
   });
 });
 
@@ -110,7 +124,7 @@ describe("DateRangePicker", () => {
     const onChange = jest.fn();
     const ui = () => (
       <>
-        <DateRangePicker label="Periodo" value={{ from: day(12, 2), to: day(12, 9) }} onChange={onChange} presets={[{ id: "month", label: "Este mes" }]} onPresetChange={onPresetChange} />
+        <DateRangePicker label="Periodo" value={{ from: day(12, 2), to: day(12, 9) }} onValueChange={onChange} presets={[{ id: "month", label: "Este mes" }]} onPresetChange={onPresetChange} />
         <FilterSheetScreen />
       </>
     );
@@ -128,6 +142,23 @@ describe("DateRangePicker", () => {
     await fireEvent.press(screen.getByText("Este mes"));
     expect(onPresetChange).toHaveBeenCalledWith("month");
     expect(router.back).toHaveBeenCalledTimes(1);
+  });
+
+  test("una fecha fuera de los límites no deja sin días a la otra", async () => {
+    const ui = () => (
+      <>
+        <DateRangePicker label="Periodo" value={{ from: day(12, 30), to: day(12, 1) }} onValueChange={jest.fn()} minDate={day(12, 10)} maxDate={day(12, 20)} />
+        <FilterSheetScreen />
+      </>
+    );
+    await renderVaho(ui());
+    await fireEvent.press(screen.getByLabelText(/^Periodo, /));
+    const { params } = (router.push as jest.Mock).mock.lastCall[0] as { params: { id: string } };
+    (useLocalSearchParams as jest.Mock).mockReturnValue(params);
+    await screen.rerender(ui());
+    const { Desde: from, Hasta: to } = mockPicker.byLabel;
+    expect(from).toMatchObject({ min: day(12, 10), max: day(12, 20) });
+    expect(to).toMatchObject({ min: day(12, 10), max: day(12, 20) });
   });
 });
 

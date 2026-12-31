@@ -18,6 +18,7 @@ npm run docs:index          # regenera el índice del buscador de la doc (lo cor
 npm run codemap             # regenera ai-tools/CODEMAP.md (rutas, endpoints, exports) desde src/
 npm run mcp                 # servidor MCP de Vaho (lo arranca la IA de otro proyecto, no tú)
 npm run e2e                 # Playwright (antes: npm run e2e:install)
+npm run build:embedded      # Vaho para otra app (docs/INTEGRACION.md); luego npm run e2e:embedded
 npm run estado              # qué copias (worktrees) tienen trabajo que main no tiene
 npm run movil:matriz        # regenera docs/movil/MATRIZ.md (Vaho en móvil) desde el catálogo
 ```
@@ -56,6 +57,8 @@ Para el centro de ayuda en local: `ayuda-contenido` (sirve el `dist/` del repo v
   `pages/guides/` (Empezar y Patrones), `router.ts` (hash), `docsNavigation.ts`, `docsSearchIndex.ts`.
   La doc monta el `AdminShell` real; no tiene shell propio.
 - `src/app/` — router, providers, layout, páginas de error. `src/features/` — auth, users, dashboard.
+- `src/app/search/` — el buscador de la cabecera (⌘K): pantallas, clientes, equipo, catálogo y ajustes según el rol,
+  sobre `src/lib/search/textSearch.ts`. Si algo no se encuentra con su nombre corriente, súmalo en `searchWords.ts`.
 - `src/lib/api/` (cliente, `ApiError`), `src/lib/query/` (`QueryBoundary`, `queryClient`).
 - `src/mocks/` — MSW; implementa `docs/API_CONTRACT.md`.
 - `ai-tools/` — catálogo generado: `CATALOG.md` (índice, lo único que se lee entero),
@@ -76,16 +79,23 @@ al `index.ts` del grupo. La ficha abre con la pieza viva (el `playground` o, sin
 reales»: guardar, esperar y deshacer si falla (demos en `registry/recipes/`). Las props se separan por subpieza
 (`KanbanItem.title`) o, en las tablas de 15 o más, por `registry/propSections.ts`. `choose` dice cuál elegir: `when` (cuándo es esta), `instead` (la
 necesidad y el id de la pieza que la resuelve) y `pitfalls` (lo que sorprende). Lo de «no es esta, es
-aquella» va ahí, no en `guidelines.dont`. Es obligatorio en selección, formularios, overlays, datos y
-bloques. `registryProps.test.ts` compara las props contadas con los tipos: una prop nueva sin contar falla. Un grupo nuevo se declara en `registry/types.ts` (`DocGroupId` +
+aquella» va ahí, no en `guidelines.dont`. Es obligatorio en todas las
+fichas. `registryProps.test.ts` compara las props contadas con los tipos: una prop nueva sin contar falla. Un grupo nuevo se declara en `registry/types.ts` (`DocGroupId` +
 `DOC_GROUPS`), en `registry/index.ts` y en `docsNavigation.ts` (`GROUP_ICONS`). Luego `npm run catalog`.
 Las páginas de guía viven en `docs/guidePages.ts` + `pages/guides/`.
 
-**El buscador de la doc** (`src/docs/search/`) lee hasta el último párrafo: las fichas y las notas de móvil
+**Dónde está cada componente** (`platformOf` en `src/docs/componentFilter.ts`) sale en el menú con el icono del filtro:
+celular «Solo app», pantalla «Solo web», y los dos juntos «App y web». Todos salen solo al pasar por la fila. Escrito cortaba los nombres.
+
+**El buscador de la doc** (`src/docs/search/`; en el Inicio, `GlobalSearch variant="inline"`) lee hasta el último párrafo: las fichas y las notas de móvil
 salen de sus datos; el texto de las páginas, de `pageSections.json` (`npm run docs:index`; una prueba falla si
 está viejo). Cuando una búsqueda razonable no encuentra algo, suma el sinónimo o el nombre corriente en
 `concepts.ts` (`PIECE_NAMES` y `PAGE_NAMES` dicen qué sale primero); el código y los ejemplos de lo que no va solo se
-encuentran pegados tal cual (`verbatim`); `answers.ts` es solo para respuestas repartidas entre varias páginas. El motor es genérico y
+encuentran pegados tal cual (`verbatim`); `answers.ts` es solo para respuestas repartidas entre varias páginas. **Las preguntas** («cómo hago», «cómo
+importo», «cuál uso», «reglas de», «qué es») se entienden en `asks.ts`; si nombran una pieza, `pieceAnswers.ts` arma la
+respuesta con su ficha, y lo que pregunta quien no conoce nada está escrito en `firstAnswers.ts`: ahí va una pregunta nueva, con su inglés en `englishAnswers.ts`. Lo que Vaho no tiene se dice
+en `missing.ts` (al crear la pieza, se quita), y las clases, tokens y colores pegados se leen en `codeWords.ts`.
+Lo que no tuvo respuesta va a una hoja de Google (`docs/PREGUNTAS_BUSCADOR.md`). El motor es genérico y
 vive en `src/lib/search/textSearch.ts`.
 **Lo de móvil** de un fundamento o una guía va en `src/docs/mobileNotes/` y sale solo como sección «En
 móvil»: cada nota enseña la pieza viva en la web y en la app (`piece` + `scene`) o, si habla de una medida o un
@@ -138,6 +148,16 @@ Tres niveles, del más barato al más caro; sube solo si el anterior no basta:
 - **El ancho de la página es del marco**: `AdminShell` aplica `config.contentWidth`
   (`narrow` 720 · `normal` 1140 · `wide` 1600 · `full`). Antes era un `max-w-7xl` fijo. Una
   pantalla que escriba su propio `max-w-` de página falla el check.
+
+## Pruebas: una tanda a la vez
+
+Las tandas de más de 25 archivos hacen fila en todo el computador, aunque salgan de copias distintas
+(`scripts/vitest-turn.mjs`): si otra está corriendo, Vitest lo dice y espera. Por eso:
+
+- **Mientras trabajas, prueba solo lo que cambiaste**: `npx vitest run <archivo> <archivo>`. Pasa sin esperar.
+- **Todo completo, una vez, al cerrar**: `npx vitest run --maxWorkers=4` o `npm run verify`. En segundo
+  plano, porque puede esperar su turno.
+- **No la partas con `--shard` ni lances otra** mientras espera: las partes hacen fila una detrás de otra.
 
 ## Cómo cerrar un trabajo
 

@@ -1,6 +1,6 @@
 import { addDays, differenceInCalendarDays, format, parseISO } from "date-fns";
 import { workingHoursOn } from "../calendarModel";
-import type { Barber, TimeBlock } from "../types";
+import type { Barber, BlockInput, TimeBlock } from "../types";
 
 /**
  * Lo que la agenda necesita saber de las ausencias y los bloqueos para
@@ -74,12 +74,28 @@ export const ABSENCE_BLOCK_PREFIX = "blk_abs_";
 export const isAbsenceBlock = (block: Pick<TimeBlock, "id" | "category">): boolean => block.id.startsWith(ABSENCE_BLOCK_PREFIX) || block.category === "vacation" || block.category === "sick";
 
 /** Si un bloqueo (con su repetición) cae en un día. */
-export function blockAppliesOn(block: Pick<TimeBlock, "startDate" | "endDate" | "repeat">, date: Date): boolean {
+export function blockAppliesOn(block: Pick<TimeBlock, "startDate" | "endDate" | "repeat" | "days" | "skipDates">, date: Date): boolean {
   const day = keyOf(date);
-  if (day < block.startDate || day > block.endDate) return false;
+  if (day < block.startDate || day > block.endDate || block.skipDates?.includes(day)) return false;
+  if (block.repeat === "custom") return block.days?.some((item) => item.weekday === date.getDay()) ?? false;
   if (block.repeat === "weekly") return parseISO(block.startDate).getDay() === date.getDay();
   if (block.repeat === "monthly") return parseISO(block.startDate).getDate() === date.getDate();
   return true;
+}
+
+/** Si toca más de un día: cambiar o quitar uno pregunta si es solo ese o también los que siguen. */
+export const isBlockSeries = (block: Pick<TimeBlock, "startDate" | "endDate">): boolean => block.startDate !== block.endDate;
+
+/** Lo que se guarda de un bloqueo, sin lo que pone el servidor. */
+export const blockInputOf = ({ barberId, category, repeat, startDate, endDate, startTime, endTime, description, days, allowBooking }: TimeBlock): BlockInput => ({ barberId, category, repeat, startDate, endDate, startTime, endTime, description, days, allowBooking });
+
+/** El bloqueo de un solo día, con las horas que tenía ese día. */
+export const singleDayBlock = (block: TimeBlock, on: string): BlockInput => ({ ...blockInputOf(block), repeat: "none", startDate: on, endDate: on, days: undefined });
+
+/** La serie desde un día, con las horas de ese día de la semana cambiadas si cada día tiene las suyas. */
+export function seriesFrom(block: TimeBlock, on: string, hours: { startTime: string; endTime: string }): BlockInput {
+  const weekday = parseISO(on).getDay();
+  return { ...blockInputOf(block), ...hours, startDate: on, days: block.days?.map((item) => (item.weekday === weekday ? { ...item, ...hours } : item)) };
 }
 
 /**
@@ -94,6 +110,8 @@ export interface TimeOffPreview {
   startDate: string;
   endDate: string;
   repeat?: TimeBlock["repeat"];
+  /** Con repetición personalizada: los días y sus horas. */
+  days?: TimeBlock["days"];
   /** Solo los bloqueos: «13:00» – «14:00». Sin ellos, la jornada de ese día. */
   startTime?: string;
   endTime?: string;
@@ -101,7 +119,9 @@ export interface TimeOffPreview {
 
 /** El tramo (en «HH:mm») que ocupa en un día, o `null` si ese día no le toca o no trabaja. */
 export function previewSpanOn(preview: TimeOffPreview, date: Date, hours: readonly { start: string; end: string }[]): { start: string; end: string } | null {
-  if (!blockAppliesOn({ startDate: preview.startDate, endDate: preview.endDate, repeat: preview.repeat ?? "none" }, date)) return null;
+  if (!blockAppliesOn({ startDate: preview.startDate, endDate: preview.endDate, repeat: preview.repeat ?? "none", days: preview.days }, date)) return null;
+  const own = preview.repeat === "custom" ? preview.days?.find((item) => item.weekday === date.getDay()) : undefined;
+  if (own) return own.startTime < own.endTime ? { start: own.startTime, end: own.endTime } : null;
   if (preview.startTime && preview.endTime) return preview.startTime < preview.endTime ? { start: preview.startTime, end: preview.endTime } : null;
   if (hours.length === 0) return null;
   return { start: hours[0].start, end: hours[hours.length - 1].end };

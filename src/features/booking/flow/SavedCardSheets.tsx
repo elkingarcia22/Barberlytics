@@ -27,7 +27,7 @@ function CardSummary({ card }: { card: SavedCard }) {
         <Text as="span" size="sm" weight="medium" tabular>
           {card.brand} •••• {card.last4}
         </Text>
-        <Text as="span" size="xs" tone="muted" tabular>
+        <Text as="span" size="ui" tone="muted" tabular>
           {t("booking.payment.savedCardExpires", { date: savedCardExpiry(card) })}
         </Text>
       </span>

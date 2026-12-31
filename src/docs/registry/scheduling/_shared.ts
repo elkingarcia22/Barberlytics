@@ -60,14 +60,14 @@ export const SEGMENTED_EVENTS: readonly ScheduleEvent[] = [
     meta: "$65.000",
     action: { label: "Ingresar", onClick: noop },
   },
-  { id: "s2", resourceId: "nicolas", start: at(25, 10), end: at(25, 10, 45), title: "Laura Rincón", subtitle: "Fade · $45.000", tone: "primary", status: { label: "Agendada", tone: "neutral" }, group: { id: "laura", index: 1, size: 2, color: 3 } },
-  { id: "s3", resourceId: "nicolas", start: at(25, 10, 45), end: at(25, 11, 15), title: "Laura Rincón", subtitle: "Barba · $25.000", tone: "primary", group: { id: "laura", index: 2, size: 2, color: 3 } },
+  { id: "s2", resourceId: "nicolas", start: at(25, 10), end: at(25, 10, 45), title: "Carolina Rincón", subtitle: "Fade · $45.000", tone: "primary", status: { label: "Agendada", tone: "neutral" }, group: { id: "carolina", index: 1, size: 2, color: 3 } },
+  { id: "s3", resourceId: "nicolas", start: at(25, 10, 45), end: at(25, 11, 15), title: "Carolina Rincón", subtitle: "Barba · $25.000", tone: "primary", group: { id: "carolina", index: 2, size: 2, color: 3 } },
 ];
 
 export const GROUPED_EVENTS: readonly ScheduleEvent[] = [
-  { id: "g1", resourceId: "andres", start: at(25, 10), end: at(25, 10, 45), title: "Laura Rincón", subtitle: "Corte clásico · $35.000", tone: "primary", action: { label: "Ingresar", onClick: noop }, status: { label: "Agendada", tone: "neutral" }, group: { id: "laura", index: 1, size: 3, color: 1, highlight: true } },
-  { id: "g2", resourceId: "andres", start: at(25, 10, 45), end: at(25, 11, 15), title: "Laura Rincón", subtitle: "Barba · $25.000", tone: "primary", group: { id: "laura", index: 2, size: 3, color: 1, highlight: true } },
-  { id: "g3", resourceId: "nicolas", start: at(25, 10, 30), end: at(25, 11, 15), title: "Sofía Rincón (hija)", subtitle: "Corte niña · $25.000", tone: "primary", status: { label: "Agendada", tone: "neutral" }, group: { id: "laura", index: 3, size: 3, color: 1, highlight: true } },
+  { id: "g1", resourceId: "andres", start: at(25, 10), end: at(25, 10, 45), title: "Carolina Rincón", subtitle: "Corte clásico · $35.000", tone: "primary", action: { label: "Ingresar", onClick: noop }, status: { label: "Agendada", tone: "neutral" }, group: { id: "carolina", index: 1, size: 3, color: 1, highlight: true } },
+  { id: "g2", resourceId: "andres", start: at(25, 10, 45), end: at(25, 11, 15), title: "Carolina Rincón", subtitle: "Barba · $25.000", tone: "primary", group: { id: "carolina", index: 2, size: 3, color: 1, highlight: true } },
+  { id: "g3", resourceId: "nicolas", start: at(25, 10, 30), end: at(25, 11, 15), title: "Martina Rincón (hija)", subtitle: "Corte niña · $25.000", tone: "primary", status: { label: "Agendada", tone: "neutral" }, group: { id: "carolina", index: 3, size: 3, color: 1, highlight: true } },
   { id: "g4", resourceId: "nicolas", start: at(25, 11, 30), end: at(25, 12), title: "Pedro Gil", subtitle: "Corte clásico · $35.000", tone: "primary", group: { id: "pedro", index: 1, size: 2, color: 2, highlight: true } },
   { id: "g5", resourceId: "andres", start: at(25, 11, 30), end: at(25, 12), title: "Pedro Gil", subtitle: "Barba · $25.000", tone: "primary", group: { id: "pedro", index: 2, size: 2, color: 2, highlight: true } },
 ];

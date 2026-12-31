@@ -138,7 +138,7 @@ export function HelpSearchBox({ initialQuery = "", size = "default", autoFocus, 
           aria-label={t("help.searchButton")}
           title={t("help.searchButton")}
           className={cn(
-            "relative z-10 flex shrink-0 items-center justify-center gap-2 rounded-full bg-ai-gradient font-semibold text-text-inverse shadow-ai-premium transition-all hover:-translate-y-0.5 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
+            "relative z-10 flex shrink-0 items-center justify-center gap-2 rounded-full bg-ai-gradient font-semibold text-text-inverse shadow-ai-premium transition hover:-translate-y-0.5 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
             isHero ? "h-11 px-5 text-sm" : "size-9"
           )}
         >
@@ -155,7 +155,7 @@ export function HelpSearchBox({ initialQuery = "", size = "default", autoFocus, 
               key={suggestion}
               type="button"
               onClick={() => navigate(`${helpPath()}/buscar?q=${encodeURIComponent(suggestion)}`)}
-              className="rounded-full border border-border/70 bg-surface px-3 py-1 text-xs font-medium text-text-secondary transition-all hover:-translate-y-0.5 hover:border-ai-border hover:text-text-primary hover:shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+              className="rounded-full border border-border/70 bg-surface px-3 py-1 text-xs font-medium text-text-secondary transition hover:-translate-y-0.5 hover:border-ai-border hover:text-text-primary hover:shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
             >
               {suggestion}
             </button>

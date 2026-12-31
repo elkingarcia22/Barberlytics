@@ -64,7 +64,7 @@ export function CommandLights() {
                 setRun((value) => value + 1);
               }}
               className={cn(
-                "group flex flex-col items-center gap-3 rounded-3xl border p-4 text-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-6",
+                "group flex flex-col items-center gap-3 rounded-3xl border p-4 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-6",
                 on ? "border-primary/60 bg-primary/10" : "border-border/60 bg-surface hover:-translate-y-0.5 motion-reduce:hover:translate-y-0"
               )}
             >
@@ -123,7 +123,7 @@ export function MainTrack() {
               >
                 <span
                   className={cn(
-                    "flex size-12 items-center justify-center rounded-2xl border transition-all group-focus-visible:ring-2 group-focus-visible:ring-ring",
+                    "flex size-12 items-center justify-center rounded-2xl border transition group-focus-visible:ring-2 group-focus-visible:ring-ring",
                     i === picked ? "border-primary bg-primary text-primary-foreground shadow-glow-brand" : "border-border/60 bg-muted text-primary group-hover:-translate-y-0.5"
                   )}
                 >

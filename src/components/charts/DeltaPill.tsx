@@ -33,8 +33,8 @@ const TONE_CLASSES: Readonly<Record<DeltaTone, string>> = {
 }
 
 const SIZE_CLASSES: Readonly<Record<NonNullable<DeltaPillProps["size"]>, string>> = {
-  xs: "gap-0.5 px-1.5 py-0 text-[10px]",
-  sm: "gap-1 px-2 py-0.5 text-[11px]",
+  xs: "gap-0.5 px-1.5 py-0 text-micro",
+  sm: "gap-1 px-2 py-0.5 text-caption",
   md: "gap-1.5 px-2.5 py-1 text-xs",
 }
 

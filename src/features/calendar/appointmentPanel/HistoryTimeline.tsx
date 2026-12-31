@@ -4,7 +4,7 @@ import { useLocale } from "@/i18n";
 import { Timeline, TimelineItem } from "@/components/data-display/Timeline";
 import { formatClock } from "@/components/scheduling";
 import { Text } from "@/components/typography";
-import { appointmentEnd, appointmentStart, durationLabel, historyLabel, type ModelContext } from "../calendarModel";
+import { appointmentEnd, appointmentStart, durationLabel, historyChange, historyTitle, type ModelContext } from "../calendarModel";
 import { PAYMENT_METHOD_KEYS } from "../types";
 import type { AppointmentModel } from "./useAppointmentModel";
 
@@ -14,7 +14,8 @@ import type { AppointmentModel } from "./useAppointmentModel";
  * sentado y salida de Open Dental). Lo hecho, con su hora y cuánto tardó; el
  * paso en curso, marcado «Ahora»; lo que falta, en gris con la hora en
  * que debería pasar; y al final, la próxima visita que toca por su ritmo. Los
- * cambios (movida, otro barbero) aparecen donde ocurrieron.
+ * cambios (movida, otro barbero, otro precio) aparecen donde ocurrieron, con lo
+ * que había, lo que quedó y quién lo hizo.
  */
 
 type Tone = "default" | "primary" | "positive" | "negative" | "warning";
@@ -30,7 +31,9 @@ interface Step {
 }
 
 const minutesBetween = (from: Date, to: Date) => Math.round((to.getTime() - from.getTime()) / 60_000);
-const CHANGE_KINDS = new Set(["moved", "barber", "duration", "linked", "unlinked", "reason", "barber_ready"]);
+const CHANGE_KINDS = new Set(["moved", "barber", "client", "services", "price", "duration", "notes", "linked", "unlinked", "split", "split-from", "waitlisted", "reason", "barber_ready"]);
+/** Lo que pasó con el dinero tras cerrar la cita: va después del cierre. */
+const MONEY_KINDS = new Set(["refund", "prepaid-kept"]);
 
 function visitSteps(model: AppointmentModel, ctx: ModelContext, t: ReturnType<typeof useAppT>, formatDay: (date: Date) => string, formatDate: (date: Date, options: Intl.DateTimeFormatOptions) => string): Step[] {
   const { appointment, playbook, stepTimes } = model;
@@ -38,7 +41,7 @@ function visitSteps(model: AppointmentModel, ctx: ModelContext, t: ReturnType<ty
   const start = appointmentStart(appointment);
   const end = appointmentEnd(appointment);
   const clock = (date: Date) => formatClock(date, ctx.intl);
-  const closed = stage === "noShow" || stage === "cancelled";
+  const closed = stage === "noShow" || stage === "cancelled" || stage === "missed";
 
   const booked: Step = {
     id: "booked",
@@ -50,9 +53,9 @@ function visitSteps(model: AppointmentModel, ctx: ModelContext, t: ReturnType<ty
   };
 
   // Los cambios que tuvo por el camino, en el orden en que pasaron.
-  const changes: Step[] = appointment.history
-    .filter((entry) => CHANGE_KINDS.has(entry.event.split(":")[0]))
-    .map((entry) => ({ id: entry.id, title: historyLabel(entry.event, ctx), time: formatDay(new Date(entry.at)), description: entry.actor, tone: "default" as const, state: "done" as const }));
+  const stepsOf = (kinds: ReadonlySet<string>): Step[] => appointment.history
+    .filter((entry) => kinds.has(entry.event.split(":")[0]))
+    .map((entry) => ({ id: entry.id, title: historyTitle(entry, ctx), time: formatDay(new Date(entry.at)), description: [historyChange(entry, ctx), entry.actor].filter(Boolean).join(" · "), tone: "default" as const, state: "done" as const }));
 
   // El estado manda: una cita en silla ya llegó aunque su historial no guarde la hora.
   const hasArrived = stepTimes.arrived !== null || appointment.status === "arrived" || appointment.status === "seated" || appointment.status === "paid";
@@ -119,9 +122,9 @@ function visitSteps(model: AppointmentModel, ctx: ModelContext, t: ReturnType<ty
 
   if (closed) {
     const ended: Step = { id: "ended", title: model.headline, description: t("calendar.panel.visit.ended"), tone: "negative", state: "done" };
-    return [booked, ...changes, ended, { ...next, state: "current", tone: "primary" }];
+    return [booked, ...stepsOf(CHANGE_KINDS), ended, ...stepsOf(MONEY_KINDS), { ...next, state: "current", tone: "primary" }];
   }
-  return [booked, ...changes, arrived, seated, finish, pay, next];
+  return [booked, ...stepsOf(CHANGE_KINDS), arrived, seated, finish, pay, ...stepsOf(MONEY_KINDS), next];
 }
 
 /** La visita contada con horas reales: lo hecho, lo que va ahora y lo que falta. */

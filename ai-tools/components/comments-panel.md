@@ -15,6 +15,16 @@ import { CommentsPanel } from "@/components/comments"
 | `onNavigate` | `(thread: CommentThread) => void` |  | Se ejecuta al seleccionar un hilo de otro contexto/dispositivo para navegar a él. |
 | `className` | `string` |  | Clases adicionales para el contenedor del panel lateral. |
 
+## Cuándo usarlo
+
+- Se leen, se contestan y se resuelven los comentarios de una pantalla.
+
+Es otra pieza si:
+
+- Hay que poner el marcador en su sitio → `comment-layer`
+- Solo falta el botón que lo abre → `comments-toggle`
+- Es una conversación con la IA → `chat-panel`
+
 ## Guías
 
 - Sí: Combínalo con CommentsProvider, CommentLayer y CommentsToggle para una experiencia completa.

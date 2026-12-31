@@ -22,7 +22,7 @@ interface AppHeaderProps {
 /** La cabecera desde 1024 px. Por debajo, el marco monta `CompactHeader`. */
 export const AppHeader: React.FC<AppHeaderProps> = ({ onSlotRef }) => {
   const [notifOpen, setNotifOpen] = React.useState(false);
-  const notifOrigin = useLiquidOrigin();
+  const { triggerRef: notifTriggerRef, contentRef: notifContentRef, style: notifStyle } = useLiquidOrigin();
 
   const t = useT();
   const {
@@ -130,8 +130,8 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ onSlotRef }) => {
         {chrome.notifications && (
           <Popover open={notifOpen} onOpenChange={setNotifOpen}>
             <PopoverTrigger asChild>
-              <button
-                ref={notifOrigin.triggerRef}
+              <button type="button"
+                ref={notifTriggerRef}
                 className={cn(
                   "tap-target relative flex h-8 w-8 items-center justify-center rounded-full border border-border/70 bg-surface text-text-muted transition-colors hover:bg-surface-muted hover:text-text-primary",
                   notifOpen && "bg-surface-muted text-text-primary"
@@ -147,18 +147,18 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ onSlotRef }) => {
               </button>
             </PopoverTrigger>
             <PopoverContent
-              ref={notifOrigin.contentRef}
+              ref={notifContentRef}
               align="end"
               sideOffset={8}
               liquid
-              style={notifOrigin.style}
+              style={notifStyle}
               className={cn("w-[340px] p-0 overflow-hidden", SHELL_MENU_PANEL)}
             >
               {/* Header */}
               <div className="flex items-center justify-between border-b border-border/60 px-4 py-3">
-                <span className="text-[13px] font-bold text-text-primary">{t("shell.notifications")}</span>
+                <span className="text-ui font-bold text-text-primary">{t("shell.notifications")}</span>
                 {unreadCount > 0 && (
-                  <span className="inline-flex h-5 items-center rounded-full bg-primary px-2 text-[11px] font-bold text-primary-foreground">
+                  <span className="inline-flex h-5 items-center rounded-full bg-primary px-2 text-caption font-bold text-primary-foreground">
                     {t("shell.notificationsNew", { count: unreadCount })}
                   </span>
                 )}

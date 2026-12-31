@@ -24,6 +24,8 @@ interface VisitFiltersPopoverProps {
   onServicesChange: (services: string[]) => void;
   /** Estado y «solo con hitos» de las citas; sin ellos (otras sub-pestañas) el panel solo trae barbero y servicios. */
   history?: { filters: HistoryFilters; onChange: (patch: Partial<HistoryFilters>) => void };
+  /** Las formas de pago, en la sub-pestaña de pagos. */
+  methods?: { options: { value: string; label: string }[]; value: readonly string[]; onChange: (next: string[]) => void };
   /** El periodo, cuando va dentro del panel (pantalla chica) y si hay uno puesto. */
   period?: { field: React.ReactNode; active: boolean };
   onClear: () => void;
@@ -33,10 +35,10 @@ interface VisitFiltersPopoverProps {
  * Los filtros del historial en un solo botón, como en la agenda: barbero, sede, servicios, estado y «solo con hitos» dentro de
  * un panel; el botón dice cuántos hay puestos. Lo marcado también sale como chips bajo la barra.
  */
-export function VisitFiltersPopover({ barbers = [], barberId = null, onBarberChange, branches = [], branchId = null, onBranchChange, services, selectedServices, onServicesChange, history, period, onClear }: VisitFiltersPopoverProps) {
+export function VisitFiltersPopover({ barbers = [], barberId = null, onBarberChange, branches = [], branchId = null, onBranchChange, services, selectedServices, onServicesChange, history, methods, period, onClear }: VisitFiltersPopoverProps) {
   const t = useAppT();
   // Cuenta solo lo que vive dentro del panel: lo que va suelto en la barra ya se ve allí.
-  const active = (period?.active ? 1 : 0) + (onBarberChange && barberId ? 1 : 0) + (onBranchChange && branchId ? 1 : 0) + selectedServices.length + (history ? history.filters.statuses.length + (history.filters.milestonesOnly ? 1 : 0) : 0);
+  const active = (period?.active ? 1 : 0) + (onBarberChange && barberId ? 1 : 0) + (onBranchChange && branchId ? 1 : 0) + selectedServices.length + (methods?.value.length ?? 0) + (history ? history.filters.statuses.length + (history.filters.milestonesOnly ? 1 : 0) : 0);
 
   return (
     <FilterPanel count={active} onClear={onClear} label={t("calendar.filters.button")} ariaLabel={t("book.v2.explorer.filtersTitle")} clearLabel={t("calendar.filters.clear")} testId="visits-filters" triggerTestId="visits-filters" contentTestId="visits-filters-panel" triggerClassName="h-10 max-lg:h-11 max-lg:shrink-0">
@@ -67,6 +69,19 @@ export function VisitFiltersPopover({ barbers = [], barberId = null, onBarberCha
             data-testid="visits-filter-services"
           />
         </Field>
+        {methods && (
+          <Field label={t("transactions.column.method")}>
+            <MultiSelect
+              className="min-h-9 px-3 py-1.5"
+              ariaLabel={t("transactions.methodFilter")}
+              placeholder={t("transactions.methodAll")}
+              options={methods.options}
+              value={[...methods.value]}
+              onValueChange={methods.onChange}
+              data-testid="visits-filter-method"
+            />
+          </Field>
+        )}
         {history && (
           <>
             <Field label={t("book.v2.explorer.statusLabel")}>

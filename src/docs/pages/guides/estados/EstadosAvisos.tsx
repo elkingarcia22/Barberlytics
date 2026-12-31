@@ -119,7 +119,7 @@ export function AlertGallery() {
             aria-checked={item.variant === current.variant}
             onClick={() => setSelected(item.variant)}
             className={cn(
-              "shrink-0 rounded-xl border px-4 py-2.5 text-left text-sm transition-all",
+              "shrink-0 rounded-xl border px-4 py-2.5 text-left text-sm transition",
               item.variant === current.variant
                 ? "border-primary/60 bg-primary/10 font-semibold text-text-primary"
                 : "border-transparent text-text-secondary hover:bg-muted",

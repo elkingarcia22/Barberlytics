@@ -13,8 +13,8 @@ const kbdVariants = cva(
   {
     variants: {
       size: {
-        default: "h-5 min-w-5 px-1.5 text-[11px] leading-none [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-4 min-w-4 px-1 text-[10px] leading-none [&_svg:not([class*='size-'])]:size-2.5",
+        default: "h-5 min-w-5 px-1.5 text-caption leading-none [&_svg:not([class*='size-'])]:size-3",
+        sm: "h-4 min-w-4 px-1 text-micro leading-none [&_svg:not([class*='size-'])]:size-2.5",
       },
     },
     defaultVariants: {
@@ -31,6 +31,8 @@ function Kbd({
   return (
     <kbd
       data-slot="kbd"
+      // «⌘» con nombre («Comando») se lee como imagen: HTML no deja etiquetar un `<kbd>`.
+      role={props["aria-label"] ? "img" : undefined}
       data-size={size}
       className={cn(kbdVariants({ size }), className)}
       {...props}
@@ -58,7 +60,7 @@ function KbdGroup({
   return (
     <kbd
       data-slot="kbd-group"
-      className={cn("inline-flex items-center gap-1 font-sans text-[11px] text-text-muted", className)}
+      className={cn("inline-flex items-center gap-1 font-sans text-caption text-text-muted", className)}
       {...props}
     >
       {items.map((child, index) => (

@@ -1,4 +1,3 @@
-import * as React from "react";
 import { cva } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n";
@@ -6,7 +5,7 @@ import { ThemaIcon } from "@/icons/ThemaIcon";
 import type { ChipProps } from "./aiInteractionTypes";
 
 const chipVariants = cva(
-  "inline-flex items-center justify-center gap-1.5 rounded-full border transition-all focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-1 disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex items-center justify-center gap-1.5 rounded-full border transition focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-1 disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       tone: {
@@ -70,11 +69,6 @@ export function Chip({
   const isAI = tone === "ai";
   const t = useT();
 
-  const handleRemove = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (onRemove) onRemove();
-  };
-
   const Content = (
     <>
       {icon && (
@@ -93,7 +87,7 @@ export function Chip({
       </span>
       {typeof count === "number" && (
         <span className={cn(
-          "ml-0.5 flex h-4 min-w-[1rem] items-center justify-center rounded-full px-1 text-[10px] font-bold",
+          "ml-0.5 flex h-4 min-w-[1rem] items-center justify-center rounded-full px-1 text-micro font-bold",
           selected ? "bg-white/20 text-current" : "bg-muted-foreground/10 text-muted-foreground",
           isAI && !selected && "bg-ai-bg text-ai-gradient"
         )}>
@@ -103,9 +97,10 @@ export function Chip({
       {removable && (
         <button
           type="button"
-          onClick={handleRemove}
+          onClick={onRemove}
+          disabled={disabled}
           className={cn(
-            "tap-target ml-1 -mr-1 flex h-4 w-4 items-center justify-center rounded-full transition-colors hover:bg-black/10 dark:hover:bg-white/10",
+            "tap-target relative z-[1] ml-1 -mr-1 flex h-4 w-4 items-center justify-center rounded-full transition-colors hover:bg-black/10 dark:hover:bg-white/10",
             disabled && "pointer-events-none"
           )}
           aria-label={t("common.removeNamed", { name: label })}
@@ -115,6 +110,16 @@ export function Chip({
       )}
     </>
   );
+
+  // Se elige y además se quita: dos botones hermanos, porque un botón no puede llevar otro dentro.
+  if (isClickable && removable) {
+    return (
+      <div className={cn(chipVariants({ tone, size, selected, className }), "relative cursor-pointer has-[>[aria-pressed]:focus-visible]:ring-2 has-[>[aria-pressed]:focus-visible]:ring-ring")}>
+        <button type="button" onClick={onClick} aria-pressed={selected} aria-label={label} className="absolute inset-0 rounded-full focus-visible:outline-none" />
+        {Content}
+      </div>
+    );
+  }
 
   if (isClickable) {
     return (

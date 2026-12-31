@@ -134,7 +134,7 @@ export function CampaignRecipientsStep(props: CampaignRecipientsStepProps) {
               <Text as="span" weight="medium" className="truncate">
                 {row.name}
               </Text>
-              <Text as="span" size="xs" tone="muted" className="truncate">
+              <Text as="span" size="ui" tone="muted" className="truncate">
                 {[t(STAGE_KEYS[row.state.stage]), row.state.condition ? t(CONDITION_KEYS[row.state.condition.kind]) : null].filter(Boolean).join(" · ")}
               </Text>
             </SelectableRow>
@@ -142,7 +142,7 @@ export function CampaignRecipientsStep(props: CampaignRecipientsStepProps) {
         </div>
       )}
       {shown.length > VISIBLE_LIMIT && (
-        <Text size="xs" tone="muted">
+        <Text size="ui" tone="muted">
           {t("campaigns.who.more", { shown: formatNumber(VISIBLE_LIMIT), total: formatNumber(shown.length) })}
         </Text>
       )}

@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Platform, Pressable, type Insets, type PressableProps } from "react-native";
 
+import { useVahoTheme } from "~/vaho/theme";
 import { cn } from "~/vaho/utils";
 
 /**
@@ -25,8 +26,8 @@ export interface VahoPressableProps extends Omit<PressableProps, "children"> {
   visualSize?: { height: number; width?: number };
   /** Clases del pulsado en iOS y web (`active:bg-primary/80`). En Android lo hace el ripple. */
   pressedClassName?: string;
-  /** El color del ripple de Android: el del texto de la variante. */
-  rippleColor?: string;
+  /** El color del ripple de Android: el de lo que va encima. Sin él, el del texto. `null` lo quita. */
+  rippleColor?: string | null;
 }
 
 export const VahoPressable = React.forwardRef<React.ElementRef<typeof Pressable>, VahoPressableProps>(function VahoPressable(
@@ -34,13 +35,17 @@ export const VahoPressable = React.forwardRef<React.ElementRef<typeof Pressable>
   ref,
 ) {
   const slop = hitSlop ?? (visualSize ? hitSlopFor(visualSize.height, visualSize.width) : undefined);
+  const { theme } = useVahoTheme();
   const android = Platform.OS === "android";
+  // Solo onda lo que hace algo: una tarjeta que no abre nada no finge que sí.
+  const responds = Boolean(props.onPress ?? props.onLongPress ?? props.onPressIn);
+  const ripple = rippleColor === undefined ? theme.colors.textPrimary : rippleColor;
   return (
     <Pressable
       ref={ref}
       disabled={disabled}
       hitSlop={slop}
-      android_ripple={android && rippleColor ? { color: `${rippleColor}1A`, borderless: false, foreground: true } : undefined}
+      android_ripple={android && responds && ripple ? { color: `${ripple}1A`, borderless: false, foreground: true } : undefined}
       className={cn(className, !android && pressedClassName, disabled && "opacity-50")}
       aria-disabled={disabled || undefined}
       {...props}

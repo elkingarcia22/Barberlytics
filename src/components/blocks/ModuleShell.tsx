@@ -1,4 +1,5 @@
 import type * as React from "react"
+import { ScreenActionsRow } from "@/components/action-rail"
 import { ShellHeaderSlot } from "@/components/app-shell/shellHeaderSlot"
 import { EmptyState } from "@/components/feedback/EmptyState"
 import { Breadcrumbs } from "@/components/navigation/Breadcrumbs"
@@ -45,6 +46,9 @@ export interface ModuleShellProps {
  * conserva el título —se sabe dónde se está— y en vez de la pantalla se dice por qué no se ve.
  */
 export function ModuleShell({ breadcrumbs, title, description, phoneDescription, leading, meta, actions, tabs = [], back = tabs.length < 2, tab, onTabChange, forbidden, className, children }: ModuleShellProps) {
+  // En pantalla chica y sin una lista que las lleve, las acciones van aquí.
+  const isRecord = leading !== undefined
+  const actionsRow = <ScreenActionsRow place="module" className="mb-section" />
   return (
     <div className={cn("flex min-h-0 flex-1 flex-col", className)} data-slot="module-shell">
       <ShellHeaderSlot>
@@ -72,7 +76,10 @@ export function ModuleShell({ breadcrumbs, title, description, phoneDescription,
         <EmptyState icon="lock" title={forbidden} />
       ) : (
         <>
+          {/* En la ficha de un registro las acciones son del registro, sin importar la pestaña: van antes. Si no, son de la pestaña. */}
+          {isRecord && actionsRow}
           {tabs.length > 1 && <ThemaTabs className="mb-section" variant="page" fitContent tabs={[...tabs]} activeTabId={tab ?? tabs[0].id} onTabChange={(id) => onTabChange?.(id)} />}
+          {!isRecord && actionsRow}
           {children}
         </>
       )}

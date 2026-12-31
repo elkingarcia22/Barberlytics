@@ -1,9 +1,11 @@
 import { Eye } from "@/icons/glyphs/Eye";
+import { Hourglass } from "@/icons/glyphs/Hourglass";
 import { Trash2 } from "@/icons/glyphs/Trash2";
 import { UserRound } from "@/icons/glyphs/UserRound";
 import type { RowAction } from "@/components/data-display";
 import { ACTION_ICON, ACTION_LABEL } from "./appointmentActions";
 import { appointmentPlaybook, type AppointmentActionId } from "./appointmentPlaybook";
+import { canReturnToWaitlist } from "./waitlistModel";
 import { findClient, type ModelContext } from "./calendarModel";
 import { canRemoveBlock, FULL_CALENDAR_ACCESS } from "./calendarAccess";
 import type { Appointment, TimeBlock } from "./types";
@@ -20,7 +22,10 @@ export interface AppointmentContextHandlers {
   open: (appointment: Appointment) => void;
   run: (action: AppointmentActionId, appointment: Appointment) => void;
   openClient: (clientId: string) => void;
+  /** Cancelarla y que la persona vuelva a esperar: lo mismo que arrastrarla a la lista. */
+  toWaitlist?: (appointment: Appointment) => void;
 }
+
 
 /** Lo que no tiene vuelta atrás: va separado, al final y en rojo. */
 const DANGER: readonly AppointmentActionId[] = ["noShow", "cancel"];
@@ -32,7 +37,7 @@ export function appointmentContextActions(appointment: Appointment, ctx: ModelCo
   const known = client && client.type !== "walkin" ? client : undefined;
   // Sin «Información del cliente» no se ofrece llamar ni escribir: el enlace revelaría el número.
   const phone = known?.phone && (ctx.access?.canContact ?? true) ? phoneDigits(known.phone) : "";
-  const playbook = appointmentPlaybook(appointment, ctx.now, { hasPhone: phone !== "" });
+  const playbook = appointmentPlaybook(appointment, ctx.now, { hasPhone: phone !== "", access: ctx.access });
   // «Editar» es abrir la cita: el menú ya empieza por ahí.
   const steps = [...new Set([...playbook.primary, ...playbook.secondary, ...playbook.more])].filter((action) => action !== "edit");
 
@@ -40,7 +45,8 @@ export function appointmentContextActions(appointment: Appointment, ctx: ModelCo
     const Icon = ACTION_ICON[action];
     return {
       id: action,
-      label: ctx.t(ACTION_LABEL[action]),
+      // En la hoja del celular, «Cancelar» a secas es cerrarla.
+      label: action === "cancel" ? ctx.t("calendar.cancel.confirm") : ctx.t(ACTION_LABEL[action]),
       icon: <Icon />,
       tone: DANGER.includes(action) ? "danger" : "default",
       onSelect: () => {
@@ -52,9 +58,10 @@ export function appointmentContextActions(appointment: Appointment, ctx: ModelCo
   };
 
   return [
-    { id: "open", label: ctx.t("calendar.context.open"), icon: <Eye />, onSelect: () => handlers.open(appointment) },
+    ...(ctx.access?.canViewAppointments ?? true ? [{ id: "open", label: ctx.t("calendar.context.open"), icon: <Eye />, onSelect: () => handlers.open(appointment) }] : []),
     ...steps.filter((action) => !DANGER.includes(action)).map(toAction),
     ...(known ? [{ id: "client", label: ctx.t("calendar.context.client"), icon: <UserRound />, onSelect: () => handlers.openClient(known.id) }] : []),
+    ...(handlers.toWaitlist && canReturnToWaitlist(appointment, Boolean(known)) ? [{ id: "waitlist", label: ctx.t("calendar.context.waitlist"), icon: <Hourglass />, onSelect: () => handlers.toWaitlist?.(appointment) }] : []),
     ...steps.filter((action) => DANGER.includes(action)).map(toAction),
   ];
 }

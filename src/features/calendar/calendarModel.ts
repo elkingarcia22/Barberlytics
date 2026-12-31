@@ -1,13 +1,15 @@
 import { addMinutes, differenceInMinutes, format, isSameDay, isValid, parseISO } from "date-fns";
 import type { AppMessageKey } from "@/app/i18n/types";
 import type { MessageParams } from "@/i18n/translate";
-import type { ScheduleEvent, ScheduleEventGroup, ScheduleMarker, ScheduleResource, ScheduleTone, ScheduleWorkingHours } from "@/components/scheduling/scheduleTypes";
+import type { ScheduleColor, ScheduleEvent, ScheduleEventGroup, ScheduleMarker, ScheduleResource, ScheduleTone, ScheduleWorkingHours } from "@/components/scheduling/scheduleTypes";
 import { atMinutes, formatClock, formatClockRange, minutesOfDay, parseClock, rangesOverlap, workingMinutes } from "@/components/scheduling/scheduleUtils";
 import { DEFAULT_CARD_PREFS, type CalendarCardPref, type CalendarCardPrefs } from "./calendarCardDefaults";
-import type { CalendarAccess } from "./calendarAccess";
-import {
+import { canEditBlock, FULL_CALENDAR_ACCESS, type CalendarAccess } from "./calendarAccess";
+import { type HistoryEntry,
   BLOCK_CATEGORY_KEYS,
   CLIENT_TYPE_KEYS,
+  PAYMENT_METHOD_KEYS,
+  STATUS_KEYS,
   type Appointment,
   type AppointmentStatus,
   type Barber,
@@ -63,17 +65,25 @@ export const appointmentStart = (appointment: Pick<Appointment, "start">): Date 
 export const appointmentEnd = (appointment: Appointment): Date => addMinutes(appointmentStart(appointment), appointment.durationMin);
 
 export const findClient = (catalog: CalendarCatalog, id: string): Client | undefined => catalog.clients.find((client) => client.id === id);
+/** Quién se sienta en la silla: el invitado, si la cita es para uno, o el cliente. */
+export const attendeeName = (catalog: CalendarCatalog, appointment: Pick<Appointment, "clientId" | "guestName">): string | undefined => appointment.guestName ?? findClient(catalog, appointment.clientId)?.name;
+/** El invitado de una cita para copiarlo a otra; `null` si es para el cliente o ese invitado ya no está. */
+export const guestToRepeat = (client: Pick<Client, "guests"> | undefined, appointment: Pick<Appointment, "guestId">): string | null =>
+  appointment.guestId && client?.guests?.some((guest) => guest.id === appointment.guestId) ? appointment.guestId : null;
 export const findBarber = (catalog: CalendarCatalog, id: string | null): Barber | undefined => catalog.barbers.find((barber) => barber.id === id);
 /** Lo que cobra ese barbero por el servicio (su precio en Equipo) o, si no tiene uno propio, el de la carta. */
 export const priceFor = (catalog: Pick<CalendarCatalog, "barbers">, barberId: string | null | undefined, service: Pick<Service, "id" | "price">): number =>
   (barberId ? catalog.barbers.find((barber) => barber.id === barberId)?.prices?.[service.id] : undefined) ?? service.price;
 
-/** Los servicios de una cita, cada uno al precio de su barbero: es lo que se le cobra al cliente. */
-export const servicesOf = (catalog: Pick<CalendarCatalog, "services" | "barbers">, appointment: Pick<Appointment, "serviceIds"> & { barberId?: string }): Service[] =>
-  appointment.serviceIds
-    .map((id) => catalog.services.find((service) => service.id === id))
-    .filter((service): service is Service => Boolean(service))
-    .map((service) => ({ ...service, price: priceFor(catalog, appointment.barberId, service) }));
+/** De esos servicios, los que el barbero no hace. Sin su lista no se da ninguno por descartado. */
+export const notOfferedBy = (barber: Pick<Barber, "notOffered"> | undefined, serviceIds: readonly string[]): string[] => serviceIds.filter((id) => barber?.notOffered?.includes(id));
+
+/** Los servicios de una cita, cada uno al precio acordado en ella o, si no, al de su barbero: es lo que se le cobra al cliente. */
+export const servicesOf = (catalog: Pick<CalendarCatalog, "services" | "barbers">, appointment: Pick<Appointment, "serviceIds" | "servicePrices"> & { barberId?: string }): Service[] =>
+  appointment.serviceIds.flatMap((id, index) => {
+    const service = catalog.services.find((item) => item.id === id);
+    return service ? [{ ...service, price: appointment.servicePrices?.[index] ?? priceFor(catalog, appointment.barberId, service) }] : [];
+  });
 
 export const servicesPrice = (services: readonly Service[]): number => services.reduce((sum, service) => sum + service.price, 0);
 export const servicesMinutes = (services: readonly Service[]): number => services.reduce((sum, service) => sum + service.durationMin, 0);
@@ -101,8 +111,26 @@ export function visibleBarbers(barbers: readonly Barber[], team: TeamFilter, dat
   return barbers.filter((barber) => ids.includes(barber.id));
 }
 
+/**
+ * «Trabajando» no esconde un día con citas: si nadie tiene horario pero hay citas (movidas a mano, o el
+ * horario cambió después de reservar), se ve todo el equipo. Los bloqueos y las canceladas no cuentan.
+ */
+export function teamOnDay(barbers: readonly Barber[], team: TeamFilter, date: Date, appointments: readonly Appointment[]): TeamFilter {
+  if (team !== "working" || visibleBarbers(barbers, team, date).length > 0) return team;
+  return appointments.some((item) => isActive(item) && barbers.some((barber) => barber.id === item.barberId)) ? "all" : team;
+}
+
+/** Cuánto atrás se puede agendar todavía: quien ya está en la silla y nadie apuntó. */
+export const PAST_BOOKING_GRACE_HOURS = 2;
+
+/** Desde qué momento se puede agendar. */
+export const earliestBooking = (now: Date): Date => addMinutes(now, -PAST_BOOKING_GRACE_HOURS * 60);
+
+/** Los estados que sueltan el hueco. */
+const CLOSED_STATUSES: readonly AppointmentStatus[] = ["cancelled", "no_show", "missed"];
+
 /** Una cita cuenta para la agenda mientras no esté anulada. */
-export const isActive = (appointment: Pick<Appointment, "status">): boolean => appointment.status !== "cancelled" && appointment.status !== "no_show";
+export const isActive = (appointment: Pick<Appointment, "status">): boolean => !CLOSED_STATUSES.includes(appointment.status);
 
 export const isUnpaid = (appointment: Appointment): boolean => isActive(appointment) && appointment.status !== "paid";
 
@@ -113,6 +141,7 @@ const STATUS_TONE: Record<AppointmentStatus, ScheduleTone> = {
   paid: "positive",
   no_show: "negative",
   cancelled: "neutral",
+  missed: "negative",
 };
 
 export const statusTone = (status: AppointmentStatus): ScheduleTone => STATUS_TONE[status];
@@ -250,7 +279,7 @@ export function placementProblem(
 /** El problema en una frase, para un toast o para la sombra de arrastre. */
 export function placementReason(problem: PlacementProblem, ctx: ModelContext, barber: Barber): string | null {
   if (!problem) return null;
-  if (problem.kind === "appointment") return ctx.t("calendar.clash.appointment", { name: findClient(ctx.catalog, problem.appointment.clientId)?.name ?? "" });
+  if (problem.kind === "appointment") return ctx.t("calendar.clash.appointment", { name: attendeeName(ctx.catalog, problem.appointment) ?? "" });
   if (problem.kind === "block") return ctx.t("calendar.clash.block", { name: ctx.t(BLOCK_CATEGORY_KEYS[problem.block.category]) });
   return ctx.t("calendar.clash.offHours", { name: barber.name.split(" ")[0] });
 }
@@ -288,6 +317,13 @@ export function toResource(barber: Barber, date: Date, appointments: readonly Ap
     subtitle: `${lead} · ${ctx.t("calendar.meta.appointments", { count })}`,
     progress: hours.length > 0 ? barberLoad(barber, date, appointments) : undefined,
   };
+}
+
+/** La píldora de una cita que ya no ocupa su hueco: por qué se cayó. */
+export function closedBadge(appointment: Appointment, ctx: Pick<ModelContext, "t">): { label: string; tone: ScheduleTone } | undefined {
+  if (isActive(appointment)) return undefined;
+  if (appointment.status === "cancelled" && appointment.cancellationType === "last_minute") return { label: ctx.t("calendar.card.lastMinute"), tone: "warning" };
+  return { label: ctx.t(STATUS_KEYS[appointment.status]), tone: statusTone(appointment.status) };
 }
 
 /** En qué va una cita ahora mismo, de lo más urgente a lo ya cerrado. */
@@ -409,10 +445,10 @@ export function categoryTone(catalog: CalendarCatalog, category: string | undefi
   return index === -1 ? "neutral" : SERVICE_TONES[index % SERVICE_TONES.length];
 }
 
-/** El color de un servicio en la paleta de la agenda: uno distinto por servicio, según su sitio en el catálogo. */
-export function serviceColor(catalog: CalendarCatalog, serviceId: string | undefined): number | undefined {
+/** El color de un servicio en la agenda: el que se le puso en Servicios o, sin él, uno de la paleta según su sitio en el catálogo. */
+export function serviceColor(catalog: CalendarCatalog, serviceId: string | undefined): ScheduleColor | undefined {
   const index = serviceId ? catalog.services.findIndex((service) => service.id === serviceId) : -1;
-  return index === -1 ? undefined : index + 1;
+  return index === -1 ? undefined : (catalog.services[index].color ?? index + 1);
 }
 
 /** La categoría que da color a una cita: la de su primer servicio. */
@@ -443,6 +479,11 @@ export function appointmentMarkers(appointment: Appointment, client: Client | un
   else if (appointment.source === "online") markers.push({ id: "online", icon: "online", label: ctx.t("calendar.marker.online") });
   if (firstVisit) markers.push({ id: "new", icon: "new", label: ctx.t("calendar.marker.new") });
   if (appointment.requestedBarberId && appointment.requestedBarberId === appointment.barberId) markers.push({ id: "requested", icon: "requested", label: ctx.t("calendar.marker.requested") });
+  // Reservó en línea sin elegir barbero. En una cita interna no se sabe si alguien lo preguntó, así que no se dice.
+  if (!appointment.requestedBarberId && appointment.source === "online") markers.push({ id: "anyBarber", icon: "anyBarber", label: ctx.t("calendar.marker.anyBarber") });
+  // Lo que conviene saber antes de atenderlo: está bloqueado o el equipo reportó su actitud.
+  if (client?.blocked) markers.push({ id: "blocked", icon: "blocked", label: ctx.t("calendar.marker.blocked") });
+  if (client?.conduct?.length) markers.push({ id: "conduct", icon: "conduct", label: ctx.t("calendar.marker.conduct", { count: client.conduct.length }) });
   if (appointment.repeat !== "none" && !firstVisit && !appointment.walkIn) markers.push({ id: "repeat", icon: "repeat", label: ctx.t("calendar.marker.repeat") });
   if (appointment.notes) markers.push({ id: "note", icon: "note", label: ctx.t("calendar.marker.note") });
   // Las notas de la ficha (preferencias, medicación); la alergia ya avisa aparte con su alerta.
@@ -464,6 +505,9 @@ const MARKER_PREF: Record<string, CalendarCardPref | null> = {
   walkIn: "origin",
   new: "firstVisit",
   requested: "requested",
+  anyBarber: "requested",
+  blocked: "conduct",
+  conduct: "conduct",
   repeat: "repeat",
   note: "notes",
   confirmed: "status",
@@ -519,7 +563,7 @@ export function visitContinuations(appointments: readonly Appointment[]): Set<st
   const active = appointments.filter((item) => isActive(item) && item.linkId);
   return new Set(
     active
-      .filter((item) => active.some((other) => other.id !== item.id && other.linkId === item.linkId && other.clientId === item.clientId && other.barberId === item.barberId && appointmentEnd(other).getTime() === appointmentStart(item).getTime()))
+      .filter((item) => active.some((other) => other.id !== item.id && other.linkId === item.linkId && other.clientId === item.clientId && (other.guestId ?? null) === (item.guestId ?? null) && other.barberId === item.barberId && appointmentEnd(other).getTime() === appointmentStart(item).getTime()))
       .map((item) => item.id)
   );
 }
@@ -564,8 +608,9 @@ export function toEvent(
   const services = servicesOf(ctx.catalog, appointment);
   const step = nextStep(appointment.status);
   const sold = productCount(appointment);
-  const details = [options.showBarber ? barber?.name : null, appointment.walkIn ? ctx.t("calendar.card.walkIn") : null].filter(Boolean);
   const card = ctx.card ?? DEFAULT_CARD_PREFS;
+  const paidWith = card.payment && appointment.payment ? ctx.t(PAYMENT_METHOD_KEYS[appointment.payment.method]) : null;
+  const details = [appointment.guestName ? ctx.t("calendar.guest.of", { name: client?.name ?? "" }) : null, options.showBarber ? barber?.name : null, appointment.walkIn ? ctx.t("calendar.card.walkIn") : null, paidWith].filter(Boolean);
   const stage = ctx.colorBy === "status" ? appointmentStage(appointment, ctx.now) : null;
   const subtitle = [
     card.service ? services.map((service) => service.name).join(" + ") || "—" : null,
@@ -581,7 +626,7 @@ export function toEvent(
     start: appointmentStart(appointment),
     end: appointmentEnd(appointment),
     kind: "appointment",
-    title: client?.name ?? ctx.t("calendar.clientType.walkin"),
+    title: attendeeName(ctx.catalog, appointment) ?? ctx.t("calendar.clientType.walkin"),
     subtitle: subtitle.length > 0 ? subtitle.join(" · ") : undefined,
     segments,
     meta: segments && card.price ? ctx.formatMoney(appointmentTotal(ctx.catalog, appointment)) : undefined,
@@ -594,15 +639,16 @@ export function toEvent(
     color: isActive(appointment) ? serviceColor(ctx.catalog, services[0]?.id) : undefined,
     fill: ctx.colorBy === "service" ? "category" : ctx.colorBy === "status" || ctx.colorBy === "client" ? "tone" : "neutral",
     badge: card.clientType && client && client.type !== "walkin" ? { label: ctx.t(CLIENT_TYPE_KEYS[client.type]), tone: clientTypeTone(client.type) } : undefined,
-    status: card.status ? stageBadge(appointment, ctx) : undefined,
+    // Por qué se cayó se dice siempre: una tarjeta tachada sin más no se entiende.
+    status: closedBadge(appointment, ctx) ?? (card.status ? stageBadge(appointment, ctx) : undefined),
     // En una visita de dos citas seguidas el cliente se ingresa una vez, en la primera.
-    action: card.nextStep && step && ctx.onNextStep && !(options.continuesVisit && appointment.status === "scheduled") ? { label: ctx.t(step.labelKey), onClick: () => ctx.onNextStep?.(appointment) } : undefined,
+    action: card.nextStep && step && ctx.onNextStep && (ctx.access?.canEditAppointments ?? true) && !(options.continuesVisit && appointment.status === "scheduled") ? { label: ctx.t(step.labelKey), onClick: () => ctx.onNextStep?.(appointment) } : undefined,
     warning: isActive(appointment) ? appointmentWarning(appointment, ctx) : undefined,
     flexible: isFlexible(appointment),
     faded: options.faded,
     group: options.group,
     muted: !isActive(appointment),
-    locked: !isUnpaid(appointment),
+    locked: !isUnpaid(appointment) || !(ctx.access?.canEditAppointments ?? true),
   };
 }
 
@@ -614,12 +660,13 @@ export function blockToEvent(block: TimeBlock, date: Date, ctx: ModelContext): S
     start: parseLocal(`${day}T${block.startTime}:00`),
     end: parseLocal(`${day}T${block.endTime}:00`),
     kind: "block",
+    // Los barberos no los mueven; uno pendiente o que deja una ausencia se cambia en su revisión.
     // Pendiente de aprobar (lo puso un barbero): rayado y dicho, hasta que la barbería lo apruebe.
     title: block.status === "pending" ? ctx.t("calendar.timeOff.ghost", { kind: ctx.t(BLOCK_CATEGORY_KEYS[block.category]) }) : ctx.t(BLOCK_CATEGORY_KEYS[block.category]),
     subtitle: block.description ?? undefined,
     tone: block.status === "pending" ? "warning" : "neutral",
     ghost: block.status === "pending" || undefined,
-    locked: true,
+    locked: !canEditBlock(ctx.access ?? FULL_CALENDAR_ACCESS, block),
   };
 }
 
@@ -627,9 +674,45 @@ export function blockToEvent(block: TimeBlock, date: Date, ctx: ModelContext): S
 export const appointmentRange = (appointment: Appointment, intl: string): string =>
   formatClockRange(appointmentStart(appointment), appointmentEnd(appointment), intl);
 
+/** «vie, 25 sept, 10:30» de una hora guardada en el historial. */
+const historyMoment = (iso: string, intl: string): string => {
+  const date = parseLocal(iso);
+  return Number.isNaN(date.getTime()) ? iso : new Intl.DateTimeFormat(intl, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(date);
+};
+
+const CHANGE_TITLE_KEYS: Readonly<Record<string, AppMessageKey>> = {
+  moved: "calendar.history.changed.moved",
+  barber: "calendar.history.changed.barber",
+  client: "calendar.history.changed.client",
+  guest: "calendar.history.changed.guest",
+  duration: "calendar.history.changed.duration",
+};
+
+/** El título de una línea: con el antes y el después aparte, dice solo qué cambió. */
+export function historyTitle(entry: HistoryEntry, ctx: ModelContext): string {
+  const key = entry.change ? CHANGE_TITLE_KEYS[entry.event.split(":")[0]] : undefined;
+  return key ? ctx.t(key) : historyLabel(entry.event, ctx);
+}
+
+/** «10:00 → 10:30»: lo que había y lo que quedó. Sin eso guardado, `null`. */
+export function historyChange(entry: HistoryEntry, ctx: ModelContext): string | null {
+  if (!entry.change) return null;
+  const kind = entry.event.split(":")[0];
+  const show = (value: string): string => {
+    if (value === "") return ctx.t("calendar.history.changed.empty");
+    if (kind === "moved") return historyMoment(value, ctx.intl);
+    if (kind === "price") return ctx.formatMoney(Number(value));
+    if (kind === "duration") return durationLabel(Number(value));
+    return value;
+  };
+  return `${show(entry.change.from)} → ${show(entry.change.to)}`;
+}
+
 /** Lo que dice cada línea del historial. */
 export function historyLabel(event: string, ctx: ModelContext): string {
-  const [kind, value = ""] = event.split(":");
+  const [kind] = event.split(":");
+  // Todo lo que va tras los primeros dos puntos: una hora («10:30») o un nombre también los llevan.
+  const value = event.slice(kind.length + 1);
   if (kind === "status") {
     const map: Record<string, AppMessageKey> = {
       arrived: "calendar.history.arrived",
@@ -650,12 +733,20 @@ export function historyLabel(event: string, ctx: ModelContext): string {
     moved: "calendar.history.moved",
     barber: "calendar.history.barber",
     client: "calendar.history.client",
+    guest: "calendar.history.guest",
     refund: "calendar.history.refund",
+    "prepaid-kept": "calendar.history.prepaidKept",
     voided: "calendar.history.voided",
     duration: "calendar.history.duration",
+    services: "calendar.history.services",
+    price: "calendar.history.price",
+    notes: "calendar.history.notes",
     paid: "calendar.history.paidWith",
     linked: "calendar.history.linked",
     unlinked: "calendar.history.unlinked",
+    split: "calendar.history.split",
+    "split-from": "calendar.history.splitFrom",
+    waitlisted: "calendar.history.waitlisted",
     confirmed: "calendar.history.confirmed",
   };
   if (kind === "reply") {
@@ -663,7 +754,7 @@ export function historyLabel(event: string, ctx: ModelContext): string {
     return ctx.t(replies[value] ?? "calendar.history.reply.other");
   }
   const key = map[kind] ?? "calendar.history.created";
-  return ctx.t(key, { value: kind === "moved" ? value.replace("T", " ") : value });
+  return ctx.t(key, { value: kind === "moved" ? historyMoment(value, ctx.intl) : kind === "refund" || kind === "prepaid-kept" ? ctx.formatMoney(Number(value)) : value });
 }
 
 /** Los meses del selector de mes: «2026-09». */

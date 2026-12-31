@@ -9,6 +9,7 @@ import { useShellSidePanelHost } from "@/components/app-shell/shellAgentPanelSlo
 import { AGENT_PANEL_WIDTH, OVERLAY_INSET, agentPanelTransition } from "@/components/ai/agentPanelMotion";
 import { DrawerShell, type DrawerShellProps } from "./DrawerShell";
 import { LoadingRegion, SkeletonPanel } from "@/components/feedback/Skeletons";
+import { PanelAncestorsProvider, useExclusivePanel } from "./exclusivePanel";
 import { PANEL_FOOTER_SLOT_CLASS, PanelFooterSlotProvider, usePanelFooterSlot } from "./PanelFooter";
 
 /**
@@ -28,11 +29,11 @@ import { PANEL_FOOTER_SLOT_CLASS, PanelFooterSlotProvider, usePanelFooterSlot } 
  * desde abajo cuando no hay sitio para dos columnas (celular y tablet) o no hay
  * shell alrededor: como las ventanas de la reserva en línea.
  *
- * No es modal: no atrapa el foco ni pone velo. Solo debe haber uno abierto a
- * la vez; quien lo monta decide cuál.
+ * No es modal: no atrapa el foco ni pone velo. Solo hay uno abierto a la vez en
+ * toda la app: al abrirse cierra el que hubiera (`exclusivePanel`).
  */
 
-export type SidePanelShellProps = Pick<DrawerShellProps, "open" | "onOpenChange" | "title" | "description" | "leading" | "headerActions" | "children" | "loading" | "footer" | "actions" | "size" | "className" | "showCloseButton" | "disablePadding" | "compactAs" | "compactCancelLabel" | "closeDisabled" | "confirmDiscard" | "compactBack">;
+export type SidePanelShellProps = Pick<DrawerShellProps, "open" | "onOpenChange" | "title" | "description" | "leading" | "headerActions" | "tabs" | "children" | "loading" | "footer" | "actions" | "size" | "className" | "showCloseButton" | "disablePadding" | "compactAs" | "compactCancelLabel" | "closeDisabled" | "confirmDiscard" | "compactBack">;
 
 /** A partir de este ancho de ventana caben la página y el panel uno junto al otro. */
 const SIDE_BY_SIDE_QUERY = WIDE_QUERY;
@@ -52,25 +53,30 @@ function subscribe(onChange: () => void) {
 const fits = () => typeof window.matchMedia === "function" && window.matchMedia(SIDE_BY_SIDE_QUERY).matches;
 
 export function SidePanelShell(props: SidePanelShellProps) {
-  const { open = false, onOpenChange, title, description, leading, headerActions, children, loading = false, footer, actions, className, showCloseButton = true, disablePadding = false } = props;
+  const { open = false, onOpenChange, title, description, leading, headerActions, tabs, children, loading = false, footer, actions, className, showCloseButton = true, disablePadding = false } = props;
   const t = useT();
   const host = useShellSidePanelHost();
   const sideBySide = React.useSyncExternalStore(subscribe, fits, () => false);
   const panelRef = React.useRef<HTMLElement>(null);
   const inline = host !== null && sideBySide;
   const [footerSlot, setFooterSlot] = usePanelFooterSlot();
+  // Sin sitio al lado, quien se apunta es el `DrawerShell` en que se convierte.
+  const { covered, lineage } = useExclusivePanel(inline && open, "beside", () => onOpenChange?.(false));
 
   // Escape cierra, como en un drawer, y al abrir el foco entra al panel.
   React.useEffect(() => {
-    if (!inline || !open) return;
-    panelRef.current?.focus({ preventScroll: true });
+    // Solo al abrirse: con `onOpenChange` nuevo en cada repintado, le quitaba el foco a un filtro abierto y lo cerraba.
+    if (inline && open && !covered) panelRef.current?.focus({ preventScroll: true });
+  }, [inline, open, covered]);
+  React.useEffect(() => {
+    if (!inline || !open || covered) return;
     const onKey = (event: KeyboardEvent) => {
       // Un menú o un select abierto dentro se cierra primero con su propio Escape.
       if (event.key === "Escape" && !event.defaultPrevented) onOpenChange?.(false);
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [inline, open, onOpenChange]);
+  }, [inline, open, covered, onOpenChange]);
 
   // En celular y tablet no hay sitio para dos columnas: sube desde abajo, al alcance del pulgar, como
   // las ventanas de la reserva en línea. Deja ver un poco de la página arriba.
@@ -79,8 +85,9 @@ export function SidePanelShell(props: SidePanelShellProps) {
   return createPortal(
     <div
       className="h-full shrink-0 overflow-hidden"
-      data-side-panel-open={open || undefined}
-      style={{ width: open ? PANEL_OUTER_WIDTH : 0, transition: agentPanelTransition("width") }}
+      data-side-panel-open={(open && !covered) || undefined}
+      inert={covered}
+      style={{ width: open && !covered ? PANEL_OUTER_WIDTH : 0, transition: agentPanelTransition("width") }}
     >
       <div className="h-full" style={{ width: PANEL_OUTER_WIDTH, padding: `${OVERLAY_INSET}px ${OVERLAY_INSET}px ${OVERLAY_INSET}px 0` }}>
         {open && (
@@ -108,6 +115,7 @@ export function SidePanelShell(props: SidePanelShellProps) {
                 )}
               </header>
             )}
+            {tabs && <div className="shrink-0 overflow-hidden px-5 pb-1 pt-3 [scrollbar-gutter:stable]">{tabs}</div>}
             <div className={cn("flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden [scrollbar-gutter:stable]", !disablePadding && "p-5")}>
               <PanelFooterSlotProvider value={footerSlot}>
                 {loading ? (
@@ -115,7 +123,7 @@ export function SidePanelShell(props: SidePanelShellProps) {
                     <SkeletonPanel />
                   </LoadingRegion>
                 ) : (
-                  children
+                  <PanelAncestorsProvider value={lineage}>{children}</PanelAncestorsProvider>
                 )}
               </PanelFooterSlotProvider>
             </div>

@@ -36,7 +36,7 @@ export function HeldAppointments({ count }: { count: number }) {
           <Text as="span" size="sm" weight="semibold">
             {t("booking.agenda.heldTitle", { count })}
           </Text>
-          <Text as="span" size="xs" tone="muted" tabular className="truncate first-letter:uppercase">
+          <Text as="span" size="ui" tone="muted" tabular className="truncate first-letter:uppercase">
             {[when, serviceNames(last.serviceIds).join(" + ")].filter(Boolean).join(" · ")}
           </Text>
         </span>

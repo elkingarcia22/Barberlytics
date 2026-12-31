@@ -11,11 +11,14 @@ import { PageActions } from "@/components/blocks";
 import { Bell } from "@/icons/glyphs/Bell";
 import { BellOff } from "@/icons/glyphs/BellOff";
 import { SettingsReadOnlyContext } from "../settingsReadOnly";
-import { Switch } from "@/components/ui/switch";
 import { Text } from "@/components/typography";
-import { ThemaIcon } from "@/icons/ThemaIcon";
+import { MessagePreviewDrawer, type PreviewedEvent } from "@/features/messaging/MessagePreviewDrawer";
+import { hasPreview } from "@/features/messaging/clientMessages";
+import { Eye } from "@/icons/glyphs/Eye";
+import { ChannelSwitch } from "./ChannelSwitch";
+import { ReminderSettings } from "./ReminderSettings";
 import { SettingsCard, SettingsDocument } from "../SettingsFormParts";
-import { DEFAULT_REMINDER_HOURS, MAX_REMINDERS, notificationsSchema, type NotificationSettings as Notifications } from "../settingsTypes";
+import { DEFAULT_REMINDER_HOURS, notificationsSchema, type NotificationSettings as Notifications } from "../settingsTypes";
 import { AUDIENCES, NOTIFICATION_CATALOG, thresholdKey, toggleKey, type NotificationAudience, type NotificationChannel, type NotificationGroup } from "./notificationCatalog";
 
 const AUDIENCE_KEYS: Readonly<Record<NotificationAudience, AppMessageKey>> = {
@@ -46,6 +49,7 @@ export function NotificationSettings() {
   const [searchParams, setSearchParams] = useSearchParams();
   const param = searchParams.get("para");
   const audience: NotificationAudience = AUDIENCES.find((item) => item === param) ?? "owner";
+  const [preview, setPreview] = React.useState<PreviewedEvent | null>(null);
   const pickAudience = (value: string) =>
     setSearchParams(
       (current) => {
@@ -111,7 +115,10 @@ export function NotificationSettings() {
                 </Button>
               </div>
             </div>
-            {audience === "clients" && <ReminderHours hours={draft.reminderHours ?? [...DEFAULT_REMINDER_HOURS]} enabled={isOn(draft.toggles, toggleKey("clients", "bookingReminder", "whatsapp"))} onChange={(hours) => set("reminderHours", hours)} />}
+            {audience === "clients" && <ReminderSettings hours={draft.reminderHours ?? [...DEFAULT_REMINDER_HOURS]} channels={draft.reminderChannels ?? []} isWhatsAppOn={isOn(draft.toggles, toggleKey("clients", "bookingReminder", "whatsapp"))} onChange={(hours, channels) => {
+              set("reminderHours", hours);
+              set("reminderChannels", channels);
+            }} />}
             {groups.map((group) => (
               <SettingsCard key={group.id} title={t(group.labelKey)}>
                 <ul className="divide-y divide-border/60">
@@ -132,6 +139,11 @@ export function NotificationSettings() {
                             />
                           </span>
                         )}
+                        {audience === "clients" && hasPreview(item.id) && (
+                          <Button type="button" size="xs" variant="ghost" onClick={() => setPreview({ event: item.id, label: t(item.labelKey) })} aria-label={t("messaging.preview.openAria", { event: t(item.labelKey) })} data-testid={`preview-${item.id}`}>
+                            <Eye /> {t("messaging.preview.open")}
+                          </Button>
+                        )}
                       </span>
                       <span className="flex shrink-0 items-center gap-4 max-lg:min-h-11 max-lg:gap-6">
                         {item.channels.map((channel) => (
@@ -143,57 +155,10 @@ export function NotificationSettings() {
                 </ul>
               </SettingsCard>
             ))}
+            <MessagePreviewDrawer event={preview} onClose={() => setPreview(null)} />
           </>
         );
       }}
     </SettingsDocument>
-  );
-}
-
-const DEFAULT_NEW_REMINDER = 1;
-
-/** Cuántas horas antes sale cada recordatorio al cliente: hasta tres, que usa el motor de mensajes. */
-function ReminderHours({ hours, enabled, onChange }: { hours: readonly number[]; enabled: boolean; onChange: (hours: number[]) => void }) {
-  const t = useAppT();
-  return (
-    <SettingsCard title={t("cfg.notify.reminders.title")} description={t("cfg.notify.reminders.hint")}>
-      <div className="space-y-3" data-testid="reminder-hours">
-        {!enabled && <Text variant="muted">{t("cfg.notify.reminders.off")}</Text>}
-        <ul className="flex flex-wrap gap-3">
-          {hours.map((value, index) => (
-            <li key={index} className="flex items-end gap-2">
-              <label className="space-y-1">
-                <span className="block text-xs text-text-secondary">{t("cfg.notify.reminders.item", { n: index + 1 })}</span>
-                <span className="block w-32">
-                  <NumberField size="sm" value={value} min={1} max={168} suffix="h" aria-label={t("cfg.notify.reminders.hours")} onValueChange={(next) => onChange(hours.map((item, position) => (position === index ? (next ?? item) : item)))} data-testid={`reminder-hours-${index}`} />
-                </span>
-              </label>
-              {hours.length > 1 && (
-                <Button type="button" size="icon-sm" variant="ghost" onClick={() => onChange(hours.filter((_, position) => position !== index))} aria-label={t("cfg.notify.reminders.remove", { n: index + 1 })}>
-                  <ThemaIcon className="text-current" name="close" size="sm" decorative />
-                </Button>
-              )}
-            </li>
-          ))}
-        </ul>
-        {hours.length < MAX_REMINDERS && (
-          <Button type="button" size="sm" variant="outline" onClick={() => onChange([...hours, DEFAULT_NEW_REMINDER])} data-testid="reminder-add">
-            {t("cfg.notify.reminders.add")}
-          </Button>
-        )}
-      </div>
-    </SettingsCard>
-  );
-}
-
-function ChannelSwitch({ label, checked, onCheckedChange }: { label: string; checked: boolean; onCheckedChange: (checked: boolean) => void }) {
-  const id = React.useId();
-  return (
-    <span className="flex items-center gap-2">
-      <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} />
-      <label htmlFor={id} className="text-xs text-text-secondary">
-        {label}
-      </label>
-    </span>
   );
 }

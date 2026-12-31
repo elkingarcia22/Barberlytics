@@ -21,6 +21,16 @@ import { ActionTile } from "@/components/utility"
 | `href` | `string` |  | Si se pasa, es un enlace en vez de un botón. |
 | `type` | `"button" \| "submit" \| "reset"` | `"button"` | Tipo del botón cuando no lleva `href`. |
 
+## Cuándo usarlo
+
+- Una acción secundaria merece su propio sitio y una frase que la explique.
+
+Es otra pieza si:
+
+- Es una acción corriente → `button`
+- Se elige entre opciones → `selectable-row`
+- Lleva a otra página → `nav-row`
+
 ## Guías
 
 - Sí: Úsala para acciones secundarias que no deben competir con el botón principal.

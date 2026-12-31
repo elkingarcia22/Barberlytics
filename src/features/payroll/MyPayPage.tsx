@@ -11,7 +11,6 @@ import { QueryBoundary } from "@/lib/query";
 import { cn } from "@/lib/utils";
 import { DataListBlock, MetricRow, type MetricRowItem, ModuleShell, PageActions } from "@/components/blocks";
 import { ListItem } from "@/components/data-display/ListItem";
-import { PeriodNavigator } from "@/components/date";
 import { EmptyState, LoadingRegion, SkeletonMetricRow, SkeletonTable, SkeletonText } from "@/components/feedback";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -27,12 +26,13 @@ import { PayDisputeDialog, PayDisputeList, type DisputeTarget } from "./barber/P
 import { RentProfitCard } from "./barber/RentProfitCard";
 import { RentStatementView } from "./barber/RentStatementView";
 import { MyLevelCard } from "@/features/team/operations/MyLevelCard";
+import { PayPeriodBar } from "./PayPeriodBar";
 import { MyPayStatus } from "./MyPayStatus";
 import { PayNarrative } from "./PayNarrative";
 import { PayrollMemberDrawer } from "./PayrollMemberDrawer";
 import { myPayCells, myPayColumns } from "./myPayHome";
 import { usePayrollQuery } from "./queries";
-import { RULE_KEYS, type PayrollMember, type PayrollResponse } from "./types";
+import { RULE_KEYS, type PayrollMember, type PayrollOutlook, type PayrollResponse } from "./types";
 import { usePayrollFilters } from "./usePayrollFilters";
 
 const PAGE_SIZE = 15;
@@ -49,12 +49,11 @@ const VIEWS: readonly MyPayView[] = ["pago", "estado", "clientes", "reputacion"]
  * - «Mi negocio» (renta): lo que vendió, lo que le paga a la barbería (renta y
  *   deducciones) y su pago neto, que sale negativo cuando le debe a la barbería.
  *
- * El periodo usa el mismo navegador que Nómina. Es de consulta: las reglas las
+ * El periodo es el mismo selector de Nómina: abre en el ciclo de pago. Es de consulta: las reglas las
  * cambia el dueño en su ficha de Equipo, por eso el panel no enlaza allí.
  */
 export function MyPayPage() {
   const t = useAppT();
-  const { current } = useLocale();
   const access = useAccess();
   const branchId = useBranchId();
   const filters = usePayrollFilters();
@@ -62,7 +61,7 @@ export function MyPayPage() {
   const isRent = access.role === "barbero-renta";
   const formatMoney = useMoney();
   const title = t(isRent ? "nav.myBusiness" : "nav.myEarnings");
-  const query = usePayrollQuery({ branchId, from: filters.from, to: filters.to, memberId });
+  const query = usePayrollQuery({ branchId, from: filters.from, to: filters.to, memberId, range: filters.isRange ? "free" : undefined });
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const requested = params.get("vista") as MyPayView | null;
@@ -110,24 +109,7 @@ export function MyPayPage() {
 
       {view === "pago" && (
         <>
-      <div className="mb-section shrink-0" role="group" aria-label={t("payroll.periodAria")}>
-        <PeriodNavigator
-          granularity={filters.granularity}
-          onGranularityChange={filters.setGranularity}
-          date={filters.date}
-          onDateChange={filters.setDate}
-          locale={current.intl}
-          labels={{
-            day: t("metrics.period.day"),
-            week: t("metrics.period.week"),
-            month: t("metrics.period.month"),
-            today: t("metrics.period.today"),
-            previous: t("metrics.period.previous"),
-            next: t("metrics.period.next"),
-            aria: t("metrics.period.aria"),
-          }}
-        />
-      </div>
+      <PayPeriodBar filters={filters} />
 
       {memberId ? (
         <QueryBoundary
@@ -197,9 +179,10 @@ function MyPayHome({ data, memberId, filters, fetching }: MyPayHomeProps) {
   return (
     <div className={cn("flex min-h-0 flex-1 flex-col", fetching && "opacity-80 transition-opacity motion-reduce:transition-none")}>
       <div className="mb-section shrink-0 space-y-stack">
-        <MyPayStatus run={data.run ?? null} member={member} formatMoney={formatMoney} />
+        <MyPayStatus run={data.run ?? null} member={member} formatMoney={formatMoney} isReadOnly={filters.isRange} />
         {!compact && <PayNarrative member={member} formatMoney={formatMoney} />}
         <MetricRow label={t("payroll.mine.summaryAria")} items={isRent && compact ? netFirst(rentNumbers(t, member, formatMoney)) : (isRent ? rentNumbers : commissionNumbers)(t, member, formatMoney)} />
+        {data.outlook && <MetricRow label={t("payroll.outlook.aria")} items={outlookNumbers(t, data.outlook, formatMoney)} testId="my-pay-outlook" />}
         {/* En el teléfono, primero la cifra y después su explicación. */}
         {compact && <PayNarrative member={member} formatMoney={formatMoney} />}
         {isRent && (member.balance ?? member.net) < 0 && (
@@ -232,9 +215,12 @@ function MyPayHome({ data, memberId, filters, fetching }: MyPayHomeProps) {
         pageSize={PAGE_SIZE}
         actions={
           <>
-            <Button variant="ghost" onClick={() => setDispute({ period })} data-testid="my-pay-dispute">
-              <MessageCircleWarning /> {t("payroll.dispute.cta")}
-            </Button>
+            {/* Se reclama un periodo de pago, no unas fechas sueltas. */}
+            {!filters.isRange && (
+              <Button variant="ghost" onClick={() => setDispute({ period })} data-testid="my-pay-dispute">
+                <MessageCircleWarning /> {t("payroll.dispute.cta")}
+              </Button>
+            )}
             <Button variant="outline" onClick={() => filters.openMember(OWN)} data-testid="my-pay-detail">
               <ListChecks /> {t("payroll.mine.seeDetail")}
             </Button>
@@ -251,12 +237,13 @@ function MyPayHome({ data, memberId, filters, fetching }: MyPayHomeProps) {
       />
 
       <PayrollMemberDrawer
+        range={period}
         member={detailOpen ? member : null}
         onClose={() => filters.openMember(null)}
         formatMoney={formatMoney}
         showRulesLink={false}
-        period={period}
-        onDispute={(line) => setDispute({ period, line: { appointmentId: line.appointmentId, label: `${line.client} · ${line.service}` } })}
+        period={filters.isRange ? undefined : period}
+        onDispute={filters.isRange ? undefined : (line) => setDispute({ period, line: { appointmentId: line.appointmentId, label: `${line.client} · ${line.service}` } })}
       />
       <PayDisputeDialog target={dispute} onClose={() => setDispute(null)} />
     </div>
@@ -272,9 +259,18 @@ function commissionNumbers(t: T, member: PayrollMember, formatMoney: FormatMoney
     { label: t("payroll.mine.earned"), value: formatMoney(member.net), caption: t("payroll.services", { count: member.services }), hint: t("payroll.mine.earnedHint"), tone: "positive", icon: "award" },
     member.payout === "salary"
       ? { label: t("payroll.column.salary"), value: formatMoney(member.salary), caption: t("payroll.mine.salaryCaption", { amount: formatMoney(member.salaryBase ?? 0) }), tone: "brand", icon: "calendar" }
-      : { label: t("payroll.column.serviceCommission"), value: formatMoney(member.serviceCommission), caption: t("payroll.mine.onSales", { amount: formatMoney(member.serviceSales) }), tone: "brand", icon: "scissors" },
+      : { label: t("payroll.column.serviceCommission"), value: formatMoney(member.serviceCommission), caption: member.services > 0 ? t("payroll.mine.average", { average: formatMoney(Math.round((member.serviceCommission / member.services) * 100) / 100), amount: formatMoney(member.serviceSales) }) : t("payroll.mine.onSales", { amount: formatMoney(member.serviceSales) }), hint: t("payroll.mine.averageHint"), tone: "brand", icon: "scissors" },
     { label: t("payroll.column.productCommission"), value: formatMoney(member.productCommission), caption: t("payroll.mine.onSales", { amount: formatMoney(member.productSales) }), tone: "neutral", icon: "chart" },
     { label: t("payroll.column.tips"), value: formatMoney(member.tips), caption: t("payroll.mine.tipsCaption"), tone: "brand", icon: "users" },
+  ];
+}
+
+/** Lo que viene: las citas por atender y con cuánto cerraría el periodo si se cumplen como siempre. */
+function outlookNumbers(t: T, outlook: PayrollOutlook, formatMoney: FormatMoney): MetricRowItem[] {
+  const rate = Math.round(outlook.completionRate * 100);
+  return [
+    { label: t("payroll.outlook.booked"), value: formatMoney(outlook.commission), caption: t("payroll.outlook.bookedCaption", { count: outlook.appointments, amount: formatMoney(outlook.sales) }), hint: t("payroll.outlook.bookedHint"), tone: "neutral", icon: "calendar" },
+    { label: t("payroll.outlook.projected"), value: formatMoney(outlook.projected), caption: t("payroll.outlook.projectedCaption", { rate }), hint: t("payroll.outlook.projectedHint", { rate, count: outlook.sample }), tone: "neutral", icon: "chart" },
   ];
 }
 

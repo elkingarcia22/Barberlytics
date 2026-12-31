@@ -172,6 +172,14 @@ export const magicCardEntry = defineEntry({
     { name: "contentClassName", type: "string", description: "Clases del contenedor interno (`flex w-full`). Útil para apilar en columna." },
     { name: "...props", type: "React.HTMLAttributes<HTMLButtonElement>", description: "Se renderiza como <button type=\"button\">; acepta onClick, aria-*, etc." },
   ],
+  choose: {
+    when: ["Se elige entre pocas tarjetas y la elección merece destacarse."],
+    instead: [
+      { need: "Son opciones de un formulario normal", use: "radio-card-group" },
+      { need: "La tarjeta solo informa", use: "card" },
+      { need: "Son filas de una lista", use: "selectable-row" },
+    ],
+  },
   guidelines: {
     do: ["Usa `tone` cuando cada opción ya tiene su propio color en el producto.", "Deja el contenido corto: un icono, un título y una línea de ayuda.", "Mantén un solo elemento seleccionado por grupo (o usa un par sí/no)."],
     dont: ["No la uses como tarjeta informativa sin acción: para eso está Card.", "No combines `variant=\"ai\"` con `tone`; la variante lo ignora.", "No metas controles interactivos dentro: ya es un botón."],

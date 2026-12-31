@@ -13,7 +13,7 @@ export const ACCOUNT_LOOK: Readonly<Record<AccountStatus, { icon: IconName; tone
   void: { icon: "close", tone: "neutral", badge: { variant: "neutral", label: t(ACCOUNT_STATUS_KEYS.void) } },
 };
 
-export const accountName = (account: Account): string => account.client?.name ?? t("transactions.counterSale");
+export const accountName = (account: Account): string => account.client?.name ?? t(account.imported ? "transactions.imported.withoutClient" : "transactions.counterSale");
 
 export const methodText = (account: Account): string => (account.method ? t(METHOD_KEYS[account.method]) : t(ACCOUNT_STATUS_KEYS[account.status]));
 

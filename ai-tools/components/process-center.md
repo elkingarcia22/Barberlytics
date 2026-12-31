@@ -19,6 +19,15 @@ import { ProcessCenter, publishProcess, updateProcess, removeProcess } from "@/c
 | `removeProcess(id)` | `(id: string) => void` |  | Lo retira de la lista. |
 | `ShellProcess` | `{ id; title; meta; progress?; done?; failed?; icon?; actionLabel?; onAction? }` |  | Con `progress` (0–100) está en curso; sin él, en espera. `done` y `failed` lo dejan en la lista como terminado o fallido, con `meta` diciendo cómo acabó. |
 
+## Cuándo usarlo
+
+- Una importación o una exportación sigue trabajando aunque se cambie de pantalla.
+
+Es otra pieza si:
+
+- Termina en un segundo → `thema-toaster`
+- El avance se ve en la misma pantalla → `upload-progress`
+
 ## Guías
 
 - Sí: Publica aquí lo que tarda y no necesita a la persona mirando: importar, subir archivos, exportar.

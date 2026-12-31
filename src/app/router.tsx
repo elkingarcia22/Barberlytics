@@ -34,7 +34,12 @@ import {
   CampaignsPage,
   LoyaltySummaryPage,
   LoyaltyMomentsPage,
+  InvoicePage,
   PayslipPage,
+  PlanPaymentPage,
+  PlansPage,
+  PayrollReportPage,
+  PublicReceiptPage,
   IncomeCertificatePage,
   ExpensesPage,
   DocsApp,
@@ -78,12 +83,18 @@ const PLACEHOLDER_SECTIONS: readonly (Omit<SectionPlaceholderPageProps, "trail">
 
 export const router = createBrowserRouter([
   { path: "/login", element: <LoginPage />, errorElement: <RouteError /> },
+  // El enlace que llega al correo para cambiar el celular con el que se entra.
+  { path: "/change-number/:token", element: <LoginPage />, errorElement: <RouteError /> },
   {
     element: <RequireAuth />,
     errorElement: <RouteError />,
     children: [
       // El comprobante de pago va sin el marco de la app: se imprime o se guarda en PDF limpio.
       { path: "nomina/comprobante", element: lazy(<PayslipPage />) },
+      // Una factura del plan, para imprimir o guardar en PDF.
+      { path: "facturacion/factura/:id", element: lazy(<InvoicePage />) },
+      // La lista de la nómina en una hoja, para imprimir o guardar en PDF.
+      { path: "nomina/hoja", element: guarded("payroll", <PayrollReportPage />) },
       // El certificado de ingresos del barbero (o de alguien, para quien gestiona): sin el marco, para imprimir.
       { path: "mi-pago/certificado", element: lazy(<IncomeCertificatePage />) },
       {
@@ -170,6 +181,9 @@ export const router = createBrowserRouter([
       },
     ],
   },
+  // Los planes de Barberlytics y su pago: públicos, para quien aún no tiene cuenta; el dueño también cambia el suyo aquí.
+  { path: "/planes", element: lazy(<PlansPage />), errorElement: <RouteError /> },
+  { path: "/planes/pago/:id", element: lazy(<PlanPaymentPage />), errorElement: <RouteError /> },
   // La reserva en línea es pública: la abre el cliente desde el enlace, la
   // tablet del local o el widget. Quien administra llega desde Cuenta ›
   // «Agendamiento online» y la ve en sus pantallas (vista previa).
@@ -178,6 +192,8 @@ export const router = createBrowserRouter([
   { path: "/reservar/confirmar", element: lazy(<ConfirmAppointmentPage />), errorElement: <RouteError /> },
   // El enlace de anticipo que se pide desde la cita: público, con el token en `?token=`.
   { path: "/reservar/anticipo", element: lazy(<DepositPayPage />), errorElement: <RouteError /> },
+  // El recibo de lo que pagó el cliente: público, con el token en la ruta.
+  { path: "/recibo/:token", element: lazy(<PublicReceiptPage />), errorElement: <RouteError /> },
   // El kiosco de la sede: público, pero solo funciona emparejado con el código de Configuración.
   { path: "/kiosco", element: lazy(<KioskPage />), errorElement: <RouteError /> },
   // La pantalla de turnos del televisor de la sala: con el token de un kiosco de la sede.

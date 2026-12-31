@@ -4,7 +4,7 @@ import { ScrollView, View } from "react-native";
 
 import { matchesSearchText } from "@/lib/search/personSearch";
 import AccountScreen from "~/app/cuenta";
-import { ActionFab, ActionsSheetPanel, DataListActionRail, FAB_CLEARANCE, HeaderActions, RailButton, SelectionToolbar, type RailAction } from "~/vaho/actions";
+import { ActionFab, ActionsSheetPanel, DataListActionRail, FAB_CLEARANCE, RailButton, ScreenActionsRow, SelectionToolbar, type RailAction } from "~/vaho/actions";
 import { ProcessCenter, ProcessList, publishProcess, updateProcess, type ShellProcess } from "~/vaho/app-shell";
 import { MetricCard } from "~/vaho/charts";
 import { Avatar, Badge, IconTile, SectionHeader } from "~/vaho/data-display";
@@ -191,7 +191,7 @@ function PanelTabs() {
   const [tab, setTab] = React.useState("resumen");
   return (
     <View className="gap-stack">
-      <ThemaTabs tabs={CLIENT_TABS} activeTabId={tab} onTabChange={setTab} accessibilityLabel="Ficha del cliente" />
+      <ThemaTabs tabs={CLIENT_TABS} activeTabId={tab} onTabChange={setTab} aria-label="Ficha del cliente" />
       <Text tone="muted">{CLIENT_TABS.find((item) => item.id === tab)?.label} de Santiago Pérez</Text>
     </View>
   );
@@ -212,7 +212,7 @@ function ScreenTabs() {
 
 function CountTabs() {
   const [tab, setTab] = React.useState("satisfaccion");
-  return <ThemaTabs tabs={COUNT_TABS} activeTabId={tab} onTabChange={setTab} accessibilityLabel="Fidelización" />;
+  return <ThemaTabs tabs={COUNT_TABS} activeTabId={tab} onTabChange={setTab} aria-label="Fidelización" />;
 }
 
 /* Acciones */
@@ -270,6 +270,7 @@ function MarkedVisits() {
   const { marked, toggle, clear } = useMarks(["1", "2"]);
   return (
     <View className="flex-1 bg-background">
+      {marked.length === 0 ? <ScreenActionsRow actions={ACTIONS} title="Clientes" className="px-page pt-2" /> : null}
       <Visits marked={marked} onToggle={toggle} />
       <SelectionToolbar actions={ACTIONS} selectedCount={marked.length} onDone={clear} />
     </View>
@@ -281,6 +282,7 @@ function LockedRail() {
   const [editing, setEditing] = React.useState(false);
   return (
     <View className="flex-1 bg-background">
+      {marked.length === 0 ? <ScreenActionsRow actions={ACTIONS} title="Clientes" className="px-page pt-2" /> : null}
       <Visits marked={marked} onToggle={toggle} />
       <View className="p-page">
         <Switch label="Editando un cliente" checked={editing} onCheckedChange={setEditing} />
@@ -295,6 +297,7 @@ function RailModes() {
   return (
     <View className="flex-1 bg-background">
       <Stack.Screen options={{ headerShown: true }} />
+      {marked.length === 0 ? <ScreenActionsRow actions={ACTIONS} title="Clientes" className="px-page pt-2" /> : null}
       <Visits marked={marked} onToggle={toggle} />
       <DataListActionRail title="Clientes" actions={ACTIONS} selectedCount={marked.length} onClearSelection={clear} />
     </View>
@@ -306,8 +309,33 @@ function SelectionTitle() {
   return (
     <View className="flex-1 bg-background">
       <Stack.Screen options={{ headerShown: true }} />
+      {marked.length === 0 ? <ScreenActionsRow actions={ACTIONS} title="Clientes" className="px-page pt-2" /> : null}
       <Visits marked={marked} onToggle={toggle} />
       <DataListActionRail title="Clientes" actions={ACTIONS} selectedCount={marked.length} onClearSelection={clear} />
+    </View>
+  );
+}
+
+const ROW_ACTIONS: readonly RailAction[] = [
+  { id: "create", label: "Crear cliente", icon: "userAdd", scope: ["screen"], primary: true, onSelect: say("Abre el cliente nuevo") },
+  { id: "export", label: "Exportar", icon: "download", scope: ["screen"], onSelect: say("Prepara el archivo") },
+  { id: "import", label: "Cargar clientes", icon: "upload", scope: ["screen"], onSelect: say("Abre la carga") },
+  { id: "rules", label: "Reglas de fidelidad", icon: "settings", scope: ["screen"], group: "settings", onSelect: say("Abre las reglas") },
+];
+const ROW_FILTERS: RailAction = { id: "filters", label: "Filtros", icon: "filter", scope: ["screen"], group: "view", value: "2 puestos", onSelect: say("Abre los filtros") };
+
+/** Como en `DataList`: la lupa abre el campo debajo y «Cancelar» lo guarda. */
+function SearchingRow({ initial = "" }: { initial?: string }) {
+  const [text, setText] = React.useState(initial);
+  const [isOpen, setIsOpen] = React.useState(initial !== "");
+  const close = () => {
+    setText("");
+    setIsOpen(false);
+  };
+  return (
+    <View className="gap-3">
+      <ScreenActionsRow title="Clientes" actions={[...ROW_ACTIONS, ROW_FILTERS]} search={{ label: "Buscar por nombre", isOpen, onToggle: isOpen ? close : () => setIsOpen(true) }} />
+      {isOpen ? <SearchField value={text} onChangeText={setText} placeholder="Buscar por nombre" onCancel={close} /> : null}
     </View>
   );
 }
@@ -381,7 +409,7 @@ function Barbers() {
 function ReceiptSwitch() {
   const [isOn, setIsOn] = React.useState(true);
   return (
-    <PanelBox onPress={() => setIsOn(!isOn)} checked={isOn} accessibilityLabel="Enviar el recibo">
+    <PanelBox onPress={() => setIsOn(!isOn)} checked={isOn} aria-label="Enviar el recibo">
       <PanelBoxHead title="Enviar el recibo" description="Por mensaje, al terminar" action={<Switch checked={isOn} onCheckedChange={setIsOn} />} />
     </PanelBox>
   );
@@ -430,6 +458,7 @@ export const LAYOUT_SCENES = defineScenes({
     },
     casos: {
       index: { full: true, note: "Escribe «santiago» o «nómina». Los registros van por grupo y las pantallas, por cualquier tramo de su ruta.", render: () => <GlobalSearch objects={CLIENTS} navigate={SCREENS} onAsk={askClipper} recentsKey={null} /> },
+      "en-la-pagina": { skip: "En la app la búsqueda es siempre una pantalla: el teclado ocupa la mitad de abajo." },
       "sin-agente": { full: true, note: "Sin onAsk no aparece «Preguntar a Clipper»: solo registros y pantallas.", render: () => <GlobalSearch objects={CLIENTS} navigate={SCREENS} placeholder="Buscar clientes" recentsKey={null} /> },
       "en-el-shell": { skip: "En la app no hay shell: la búsqueda es una pantalla con su propia ruta." },
     },
@@ -554,7 +583,7 @@ export const LAYOUT_SCENES = defineScenes({
   },
   "action-rail-shell": {
     tipos: {
-      screen: { hug: true, note: "Sin nada marcado no hay barra: las acciones esperan en el «⋯» de la cabecera.", render: () => <HeaderActions actions={[EXPORT, NEW]} /> },
+      screen: { note: "Sin nada marcado no hay barra: las acciones van en la fila de arriba.", render: () => <ScreenActionsRow actions={[EXPORT, NEW]} /> },
       selection: { note: "Sale abajo al marcar la primera fila, en el lugar de las pestañas.", render: () => <SelectionToolbar actions={PAIR} selectedCount={2} /> },
       vertical: { skip: "En la app la barra va siempre abajo: no se gira ni se arrastra." },
       collapsed: { skip: "En la app no se recoge: sale al marcar y se va con «Listo»." },
@@ -566,7 +595,7 @@ export const LAYOUT_SCENES = defineScenes({
       divider: { skip: "En la app los botones van a partes iguales, sin divisoria." },
     },
     estados: {
-      open: { hug: true, label: "Sin selección", note: "Las acciones de la pantalla, en la hoja del «⋯».", render: () => <ActionsPanel actions={[EXPORT, NEW]} /> },
+      open: { hug: true, label: "Sin selección", note: "Las acciones de la pantalla, en la hoja de «⋮».", render: () => <ActionsPanel actions={[EXPORT, NEW]} /> },
       selection: { note: "Las de la selección ocupan el lugar de las pestañas.", render: () => <SelectionToolbar actions={PAIR} selectedCount={2} /> },
       "blocked-action": { note: "Sigue en la hoja, apagada y con su motivo debajo.", render: () => <ActionsPanel actions={[EXPORT, NO_FILTERS, NEW]} /> },
       collapsed: { skip: "En la app no se recoge: si estorba, se quita del todo." },
@@ -574,26 +603,44 @@ export const LAYOUT_SCENES = defineScenes({
   },
   "data-list-action-rail": {
     tipos: {
-      screen: { note: "La hoja del «⋯»: lo que se hace y, aparte, los ajustes. «Nuevo» es el botón redondo de abajo.", render: () => <ActionsPanel /> },
+      screen: { note: "La hoja de «⋮»: lo que se hace y, aparte, los ajustes. «Nuevo» queda fuera, a la vista.", render: () => <ActionsPanel /> },
       single: { note: "Las de la pantalla se van y entran las que valen para uno.", render: () => <DataListActionRail title="Clientes" actions={ACTIONS} selectedCount={1} onClearSelection={say("Se suelta lo marcado")} /> },
       bulk: { note: "Se caen las individuales. El recuento va en el título de la cabecera.", render: () => <DataListActionRail title="Clientes" actions={ACTIONS} selectedCount={3} onClearSelection={say("Se suelta lo marcado")} /> },
-      fab: { label: "La principal", note: "La acción con primary es el botón redondo de abajo, igual en iPhone y Android.", render: () => <View className="h-24"><ActionFab label="Nuevo cliente" icon="userAdd" onPress={say("Abre el cliente nuevo")} /></View> },
+      fab: { label: "La fila de la pantalla", note: "La acción con primary va con su nombre, a lo ancho; las demás, en «⋮». Es ScreenActionsRow.", render: () => <ScreenActionsRow actions={SCREEN_ACTIONS} title="Clientes" /> },
     },
     casos: {
       modes: { full: true, note: "Marca un cliente y luego otro: «Editar» y «Agendar» solo valen para uno.", render: () => <RailModes /> },
-      tiers: { full: true, label: "Los pesos de una pantalla", note: "La principal, abajo a la derecha. Lo demás espera en el «⋯» de la cabecera.", render: () => <RailModes /> },
+      tiers: { full: true, label: "Los pesos de una pantalla", note: "La principal, a lo ancho. Lo demás espera en «⋮», a su lado.", render: () => <RailModes /> },
       overflow: { note: "Caben tres en iPhone y cuatro en Android. Lo demás se pliega en «Más»; si sobra una sola, se queda.", render: () => <SelectionToolbar actions={MANY} selectedCount={2} /> },
     },
     estados: {
-      screen: { hug: true, render: () => <HeaderActions actions={SCREEN_ACTIONS} /> },
+      screen: { render: () => <ScreenActionsRow actions={SCREEN_ACTIONS} title="Clientes" /> },
       blocked: { note: "blockedReason la deja a la vista, apagada. Al tocarla, dice por qué.", render: () => <DataListActionRail title="Clientes" actions={BLOCKED} selectedCount={1} onClearSelection={say("Se suelta lo marcado")} /> },
       filter: { skip: "En la app el filtro puesto se ve como un chip encima de la lista." },
       collapsed: { skip: "Con locked la barra se quita del todo: no queda nada que ver." },
     },
   },
+  "compact-actions-row": {
+    tipos: {
+      list: { label: "Con filtros", note: "La acción con id «filters» sale entre buscar y «⋮».", render: () => <SearchingRow /> },
+      screen: { note: "«⋮» y la principal, a la derecha.", render: () => <ScreenActionsRow title="Clientes" actions={ROW_ACTIONS} /> },
+      search: { render: () => <SearchingRow initial="Mateo" /> },
+    },
+    casos: {
+      direct: { note: "Va directa: un menú de una opción sobra.", render: () => <ScreenActionsRow actions={ROW_ACTIONS.slice(0, 2)} /> },
+      alone: { note: "Un solo icono, en el mismo sitio.", render: () => <ScreenActionsRow actions={ROW_ACTIONS.slice(1, 2)} /> },
+    },
+    ejemplos: {
+      list: { full: true, note: "`ModuleScreen` la pone sola con `actions`; `DataList` suma los filtros con `filters`.", render: () => <ScreenActionsRow title="Clientes" actions={[...ROW_ACTIONS, ROW_FILTERS]} /> },
+    },
+    estados: {
+      ready: { render: () => <ScreenActionsRow title="Clientes" actions={ROW_ACTIONS} /> },
+      blocked: { note: "Al tocarla, un aviso dice por qué.", render: () => <ScreenActionsRow title="Clientes" actions={[{ ...ROW_ACTIONS[0], blockedReason: "Sin conexión no se puede crear" }, ...ROW_ACTIONS.slice(1)]} /> },
+    },
+  },
   "action-fab": {
     tipos: {
-      primary: { note: "La acción principal de la pantalla: un botón redondo, igual en iPhone y Android.", render: () => <View className="h-24"><ActionFab label="Nuevo cliente" icon="userAdd" onPress={say("Abre el cliente nuevo")} /></View> },
+      primary: { note: "La acción principal de la agenda: un botón redondo, igual en iPhone y Android.", render: () => <View className="h-24"><ActionFab label="Nuevo cliente" icon="userAdd" onPress={say("Abre el cliente nuevo")} /></View> },
       count: { skip: "Con filas marcadas lo sustituye la barra de abajo, que en la app es otra pieza: SelectionToolbar." },
       only: { label: "Con otro icono", note: "El icono dice qué crea y el lector de pantalla lee su nombre. Al tocarlo lo hace: no hay abanico.", render: () => <View className="h-24"><ActionFab label="Nueva cita" icon="calendarAdd" onPress={say("Abre la cita nueva")} /></View> },
     },
@@ -611,7 +658,7 @@ export const LAYOUT_SCENES = defineScenes({
       icon: { hug: true, label: "Icono y nombre", note: "El nombre va debajo: con el dedo no hay tooltip que lo diga.", render: () => <View className="w-60 flex-row"><RailButton icon="download" label="Exportar" onPress={say("Prepara el archivo")} /><RailButton icon="mail" label="Enviar recordatorio" onPress={say("Recordatorio enviado")} /></View> },
       danger: { hug: true, render: () => <View className="w-28 flex-row"><RailButton icon="close" label="Cancelar cita" tone="danger" onPress={say("Cita cancelada")} /></View> },
       pressed: { skip: "En la app la barra solo lleva acciones: los filtros van encima de la lista." },
-      primary: { note: "No va en la barra: es el botón redondo de abajo.", render: () => <View className="h-24"><ActionFab label="Nueva cita" icon="calendarAdd" onPress={say("Abre la cita nueva")} /></View> },
+      primary: { note: "No va en la barra: en la agenda es el botón redondo; en las demás pantallas, la primera de la fila de acciones.", render: () => <View className="h-24"><ActionFab label="Nueva cita" icon="calendarAdd" onPress={say("Abre la cita nueva")} /></View> },
       create: { note: "En la app es un ActionTile, dentro de una hoja.", render: () => <ActionTile leading={<IconTile icon="calendarAdd" />} title="Arma la cita" description="Cliente, servicio, barbero y hora." onPress={say("Abre la cita nueva")} /> },
     },
     casos: {
@@ -627,7 +674,7 @@ export const LAYOUT_SCENES = defineScenes({
       },
       primary: {
         label: "La principal",
-        note: "Un botón redondo abajo a la derecha, igual en los dos teléfonos. No comparte sitio con la barra.",
+        note: "En la agenda, un botón redondo abajo a la derecha. No comparte sitio con la barra.",
         render: () => (
           <View className="h-24">
             <ActionFab label="Nueva cita" icon="calendarAdd" onPress={say("Abre la cita nueva")} />
@@ -665,6 +712,7 @@ export const LAYOUT_SCENES = defineScenes({
             {(marked, setMarked) => (
               <View className="flex-1 bg-background">
                 <Stack.Screen options={{ headerShown: true }} />
+                {marked.length === 0 ? <ScreenActionsRow actions={ACTIONS} title="Clientes" className="px-page pt-2" /> : null}
                 <Visits marked={marked} onToggle={(id) => setMarked(toggleId(marked, id))} />
                 <DataListActionRail title="Clientes" actions={ACTIONS} selectedCount={marked.length} onClearSelection={() => setMarked([])} />
               </View>
@@ -679,6 +727,7 @@ export const LAYOUT_SCENES = defineScenes({
             {(marked, setMarked) => (
               <View className="flex-1 bg-background">
                 <Stack.Screen options={{ headerShown: true }} />
+                {marked.length === 0 ? <ScreenActionsRow actions={ACTIONS} title="Clientes" className="px-page pt-2" /> : null}
                 <Visits marked={marked} onToggle={(id) => setMarked(toggleId(marked, id))} />
                 <DataListActionRail title="Clientes" actions={ACTIONS} selectedCount={marked.length} onClearSelection={() => setMarked([])} />
               </View>
@@ -715,6 +764,7 @@ export const LAYOUT_SCENES = defineScenes({
             {(marked, setMarked) => (
               <View className="flex-1 bg-background">
                 <Stack.Screen options={{ headerShown: true }} />
+                {marked.length === 0 ? <ScreenActionsRow actions={ACTIONS} title="Clientes" className="px-page pt-2" /> : null}
                 <Visits marked={marked} onToggle={(id) => setMarked(toggleId(marked, id))} />
                 <DataListActionRail title="Clientes" actions={ACTIONS} selectedCount={marked.length} onClearSelection={() => setMarked([])} />
               </View>
@@ -729,6 +779,7 @@ export const LAYOUT_SCENES = defineScenes({
             {(marked, setMarked) => (
               <View className="flex-1 bg-background">
                 <Stack.Screen options={{ headerShown: true }} />
+                {marked.length === 0 ? <ScreenActionsRow actions={ACTIONS} title="Clientes" className="px-page pt-2" /> : null}
                 <Visits marked={marked} onToggle={(id) => setMarked(toggleId(marked, id))} />
                 <DataListActionRail title="Clientes" actions={ACTIONS} selectedCount={marked.length ? marked.length + OFF_SCREEN : 0} onClearSelection={() => setMarked([])} />
               </View>
@@ -759,8 +810,8 @@ export const LAYOUT_SCENES = defineScenes({
   },
   "account-menu": {
     tipos: {
-      full: { full: true, note: "Una hoja, no un menú: quién eres, tu sucursal y tu rol, cada cosa en su grupo.", render: () => <AccountScreen /> },
-      "no-role": { skip: "En la app los roles son un grupo de la misma hoja, no una píldora." },
+      full: { full: true, note: "Una hoja, no un menú: quién eres, tu sucursal y tu rol, cada uno en su fila y con su lista.", render: () => <AccountScreen /> },
+      "no-role": { skip: "En la app el rol es una fila de la misma hoja, no una píldora." },
       "no-user": { skip: "En la app siempre hay una persona: sin sesión solo se ve la entrada." },
       barber: { skip: "El rol elegido lleva su marca en la misma hoja: no cambia de forma." },
     },

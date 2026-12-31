@@ -194,6 +194,14 @@ export const railButtonEntry = defineEntry({
     { name: "AnimatedActionItem", type: "{ animKey: number; staggerIndex: number; skipColorFlash?: boolean }", description: "Entrada escalonada para una acción contextual. `skipColorFlash` evita el destello en chips y divisorias." },
     { name: "pressed", type: "boolean", description: "Para un filtro rápido, que se enciende y se apaga: encendido, el botón se ve pulsado." },
   ],
+  choose: {
+    when: ["Se añade una acción a una barra flotante que ya existe."],
+    instead: [
+      { need: "La acción va fuera de la barra", use: "button" },
+      { need: "Ya no cabe en la barra", use: "rail-overflow-menu" },
+      { need: "Antes pide confirmar", use: "confirm-action-popover" },
+    ],
+  },
   guidelines: {
     do: [
       "Una sola RailPrimaryAction por barra: es el botón al que apunta la pantalla.",

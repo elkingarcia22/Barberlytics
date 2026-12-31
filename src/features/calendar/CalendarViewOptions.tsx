@@ -1,10 +1,13 @@
 import type { GlyphIcon } from "@/icons/glyphs";
 import { Banknote } from "@/icons/glyphs/Banknote";
+import { CalendarX } from "@/icons/glyphs/CalendarX";
 import { CircleDot } from "@/icons/glyphs/CircleDot";
 import { Clock } from "@/icons/glyphs/Clock";
 import { Columns3 } from "@/icons/glyphs/Columns3";
+import { CreditCard } from "@/icons/glyphs/CreditCard";
 import { Crown } from "@/icons/glyphs/Crown";
 import { Droplet } from "@/icons/glyphs/Droplet";
+import { Flag } from "@/icons/glyphs/Flag";
 import { Globe } from "@/icons/glyphs/Globe";
 import { Palette } from "@/icons/glyphs/Palette";
 import { Repeat } from "@/icons/glyphs/Repeat";
@@ -21,14 +24,17 @@ import type { AppMessageKey } from "@/app/i18n/types";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { FilterCountDot } from "@/components/filters";
 import { DrawerShell } from "@/components/overlays";
 import { SegmentedControl } from "@/components/selection";
-import { scheduleColorClass, type ScheduleDensity, type ScheduleTone } from "@/components/scheduling";
+import { scheduleColorProps, type ScheduleDensity, type ScheduleTone } from "@/components/scheduling";
 import { DENSITY_OPTIONS } from "./calendarDensity";
 import type { CalendarCardPref, CalendarCardPrefs } from "./calendarCardPrefs";
 import { CALENDAR_COLOR_BY, STAGE_FILL, clientTypeTone, type CalendarColorBy } from "./calendarModel";
 import { PULSE_FOCUSES, type PulseFocus } from "./pulseModel";
 import type { ClientTypeFilterOption, ServiceFilterOption } from "./CalendarFilters";
+import type { CalendarView } from "./types";
 import { SettingsBlock, SettingsRow, SettingsSwitch } from "@/components/forms";
 
 /**
@@ -36,7 +42,7 @@ import { SettingsBlock, SettingsRow, SettingsSwitch } from "@/components/forms";
  * un panel de ajustes agrupados —filas con icono, nombre y control, en
  * bloques redondeados— con tres partes: de qué se tiñen las tarjetas (con su
  * leyenda), qué cuenta cada tarjeta y qué avisos lleva con icono, y la
- * densidad de la rejilla. Nada de esto apaga una cita.
+ * densidad de la rejilla, con las canceladas a la vista o no.
  */
 
 export interface CalendarViewOptionsProps {
@@ -49,15 +55,28 @@ export interface CalendarViewOptionsProps {
   card: CalendarCardPrefs;
   onCardChange: (key: CalendarCardPref, value: boolean) => void;
   onCardReset: () => void;
-  /** La densidad solo aplica a la rejilla del día; sin ella, la sección no sale. */
+  /** La densidad de la rejilla; sin ella, la sección no sale. */
   density?: ScheduleDensity;
   onDensityChange?: (density: ScheduleDensity) => void;
-  /** Si alguna columna tiene un ancho ajustado a mano. Sin él (fuera de la vista Día), la fila no sale. */
+  /** Si alguna columna tiene un ancho ajustado a mano. Sin él (en el teléfono), la fila no sale. */
   hasColumnWidths?: boolean;
   onColumnWidthsReset?: () => void;
-  /** En pantalla chica no lleva botón: la hoja se abre desde el «⋯» de la cabecera. */
+  /** En pantalla chica no lleva botón: la hoja se abre con su botón, junto a la fecha. */
   sheet?: { open: boolean; onOpenChange: (open: boolean) => void };
+  /** En pantalla chica la vista se elige aquí, al comienzo; en escritorio tiene su botón en la barra. */
+  view?: { value: CalendarView; onChange: (view: CalendarView) => void };
+  /** Dónde se notan los ajustes, cuando la vista abierta (Semana, Mes) no pinta tarjetas. Las opciones salen siempre. */
+  hint?: string;
+  /** Los filtros, cuando no caben en la barra: van primero y el botón dice cuántos hay puestos. */
+  filters?: { count: number; content: React.ReactNode };
 }
+
+const VIEWS: readonly { value: CalendarView; label: AppMessageKey }[] = [
+  { value: "day", label: "calendar.view.day" },
+  { value: "agenda", label: "calendar.view.agenda" },
+  { value: "week", label: "calendar.view.week" },
+  { value: "month", label: "calendar.view.month" },
+];
 
 const COLOR_BY_LABEL: Record<CalendarColorBy, AppMessageKey> = {
   neutral: "calendar.view.colorBy.neutral",
@@ -92,6 +111,7 @@ const CONTENT_ROWS: readonly PrefRow[] = [
   { key: "clientType", icon: Crown, label: "calendar.view.card.clientType" },
   { key: "service", icon: Scissors, label: "calendar.view.card.service" },
   { key: "price", icon: Banknote, label: "calendar.view.card.price" },
+  { key: "payment", icon: CreditCard, label: "calendar.view.card.payment" },
   { key: "time", icon: Clock, label: "calendar.view.card.time" },
   { key: "status", icon: CircleDot, label: "calendar.view.card.status" },
   { key: "nextStep", icon: StepForward, label: "calendar.view.card.nextStep" },
@@ -101,15 +121,20 @@ const CONTENT_ROWS: readonly PrefRow[] = [
 const SIGNAL_ROWS: readonly PrefRow[] = [
   { key: "notes", icon: StickyNote, label: "calendar.view.signal.notes" },
   { key: "requested", icon: Star, label: "calendar.view.signal.requested" },
+  { key: "conduct", icon: Flag, label: "calendar.view.signal.conduct" },
   { key: "firstVisit", icon: Sparkles, label: "calendar.view.signal.firstVisit" },
   { key: "origin", icon: Globe, label: "calendar.view.signal.origin" },
   { key: "repeat", icon: Repeat, label: "calendar.view.signal.repeat" },
 ];
 
-export function CalendarViewOptions({ colorBy, onColorByChange, services, clientTypes, card, onCardChange, onCardReset, density, onDensityChange, hasColumnWidths, onColumnWidthsReset, sheet }: CalendarViewOptionsProps) {
+/** En la rejilla del día: lo que se canceló o no llegó. */
+const CLOSED_ROW: PrefRow = { key: "closed", icon: CalendarX, label: "calendar.view.closed" };
+
+export function CalendarViewOptions({ colorBy, onColorByChange, services, clientTypes, card, onCardChange, onCardReset, density, onDensityChange, hasColumnWidths, onColumnWidthsReset, sheet, view, hint, filters }: CalendarViewOptionsProps) {
   const t = useAppT();
   const content = (
       <>
+        {hint && <p className="px-1 text-ui leading-snug text-text-muted">{hint}</p>}
         <SettingsBlock variant="card" title={t("calendar.view.group.color")}>
           {/* Segmentado y no un desplegable: la lista de un Select se abre fuera del panel, y elegir
               en ella cerraba el panel antes de aplicar el cambio. */}
@@ -165,6 +190,7 @@ export function CalendarViewOptions({ colorBy, onColorByChange, services, client
                 onChange={(value) => onDensityChange(value as ScheduleDensity)}
               />
             </SettingsRow>
+            <SwitchSettingsRow row={CLOSED_ROW} checked={card.closed} onChange={onCardChange} />
             {hasColumnWidths !== undefined && onColumnWidthsReset && (
               <SettingsRow icon={Columns3} label={t("calendar.view.columns.label")}>
                 <Button variant="ghost" size="sm" className="h-7 shrink-0 px-2 text-text-secondary" disabled={!hasColumnWidths} onClick={onColumnWidthsReset} data-testid="calendar-columns-reset">
@@ -183,24 +209,50 @@ export function CalendarViewOptions({ colorBy, onColorByChange, services, client
       </>
   );
   if (sheet) {
+    // Elegir la vista cierra la hoja: lo que se quiere ver es la agenda.
+    const pickView = (next: string) => {
+      view?.onChange(next as CalendarView);
+      sheet.onOpenChange(false);
+    };
     return (
       <DrawerShell open={sheet.open} onOpenChange={sheet.onOpenChange} side="bottom" title={t("calendar.view.title")}>
-        <div className="space-y-4" data-testid="calendar-view-panel">{content}</div>
+        <div className="space-y-4" data-testid="calendar-view-panel">
+          {view && (
+            <section className="space-y-1.5">
+              <h3 className="px-1 text-ui font-semibold text-text-secondary">{t("calendar.view.group.view")}</h3>
+              <SegmentedControl fullWidth ariaLabel={t("date.changeView")} options={VIEWS.map(({ value, label }) => ({ value, label: t(label) }))} value={view.value} onChange={pickView} />
+            </section>
+          )}
+          {content}
+        </div>
       </DrawerShell>
     );
   }
+  const label = t(filters ? "calendar.view.titleWithFilters" : "calendar.view.title");
+  const count = filters?.count ?? 0;
   return (
     <Popover>
-      <PopoverTrigger asChild>
-        <Button variant="outline" size="icon" aria-label={t("calendar.view.title")} title={t("calendar.view.title")} data-testid="calendar-view-options">
-          <SlidersHorizontal />
-        </Button>
-      </PopoverTrigger>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <PopoverTrigger asChild>
+            <Button variant="outline" size="icon" className="relative" aria-label={count > 0 ? `${label}, ${t("calendar.compact.filtersOn", { count })}` : label} data-testid="calendar-view-options">
+              <SlidersHorizontal />
+              <FilterCountDot count={count} />
+            </Button>
+          </PopoverTrigger>
+        </TooltipTrigger>
+        <TooltipContent>{label}</TooltipContent>
+      </Tooltip>
       <PopoverContent
         align="end"
         className="max-h-[min(80vh,44rem)] w-80 space-y-4 overflow-y-auto overscroll-contain bg-surface-subtle p-3"
         data-testid="calendar-view-panel"
       >
+        {filters && (
+          <SettingsBlock variant="card" title={t("calendar.filters.button")}>
+            <div className="p-3">{filters.content}</div>
+          </SettingsBlock>
+        )}
         {content}
       </PopoverContent>
     </Popover>
@@ -216,18 +268,18 @@ function SwitchSettingsRow({ row, checked, onChange }: { row: PrefRow; checked: 
 function ColorLegend({ colorBy, services, clientTypes }: { colorBy: CalendarColorBy; services: readonly ServiceFilterOption[]; clientTypes: readonly ClientTypeFilterOption[] }) {
   const t = useAppT();
   if (colorBy === "neutral") {
-    return <p className="px-3 py-2.5 text-xs leading-snug text-text-muted">{t("calendar.view.colorBy.neutralHint")}</p>;
+    return <p className="px-3 py-2.5 text-ui leading-snug text-text-muted">{t("calendar.view.colorBy.neutralHint")}</p>;
   }
   const items =
     colorBy === "service"
-      ? services.map((service) => ({ id: service.id, label: service.name, swatch: scheduleColorClass(service.color) }))
+      ? services.map((service) => ({ id: service.id, label: service.name, swatch: scheduleColorProps(service.color) }))
       : colorBy === "client"
-        ? clientTypes.map((type) => ({ id: type.id, label: type.label, swatch: toneClass(clientTypeTone(type.id)) }))
-        : PULSE_FOCUSES.map((stage) => ({ id: stage, label: t(STAGE_LABEL[stage]), swatch: toneClass(STAGE_FILL[stage]) }));
+        ? clientTypes.map((type) => ({ id: type.id, label: type.label, swatch: { className: toneClass(clientTypeTone(type.id)), style: undefined } }))
+        : PULSE_FOCUSES.map((stage) => ({ id: stage, label: t(STAGE_LABEL[stage]), swatch: { className: toneClass(STAGE_FILL[stage]), style: undefined } }));
   return (
     <ul className="flex max-h-32 flex-wrap gap-1.5 overflow-y-auto overscroll-contain px-3 py-2.5" data-testid={`calendar-view-legend-${colorBy}`}>
       {items.map((item) => (
-        <li key={item.id} className={cn("schedule-pastel rounded-md border border-transparent px-2 py-0.5 text-xs text-text-primary", item.swatch)}>
+        <li key={item.id} className={cn("schedule-pastel rounded-md border border-transparent px-2 py-0.5 text-xs text-text-primary", item.swatch.className)} style={item.swatch.style}>
           {item.label}
         </li>
       ))}

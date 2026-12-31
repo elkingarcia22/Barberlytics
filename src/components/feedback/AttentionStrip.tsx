@@ -90,8 +90,8 @@ export function AttentionStrip({
           <Icon className="h-4 w-4" strokeWidth={2} />
         </span>
         <div className="flex min-w-0 flex-col leading-tight">
-          <span className="truncate text-[12.5px] font-bold text-text-primary">{title}</span>
-          <span className="truncate text-[11px] font-medium text-text-muted">{detail}</span>
+          <span className="truncate text-ui font-bold text-text-primary">{title}</span>
+          <span className="truncate text-caption font-medium text-text-muted">{detail}</span>
         </div>
       </div>
 
@@ -131,7 +131,7 @@ export function AttentionAction({
           aria-pressed={active}
           className={cn(
             // Van en fila y bajan de línea: con dedo crecen de verdad, una zona invisible taparía la de abajo.
-            "group inline-flex h-8 pointer-coarse:h-11 items-center gap-2 rounded-lg border pl-2.5 pr-1.5 text-[12px] font-semibold transition-colors duration-200",
+            "group inline-flex h-8 pointer-coarse:h-11 items-center gap-2 rounded-lg border pl-2.5 pr-1.5 text-label font-semibold transition-colors duration-moderate",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
             active
               ? "border-primary bg-primary text-primary-foreground"
@@ -148,7 +148,7 @@ export function AttentionAction({
           <span>{label}</span>
           <span
             className={cn(
-              "flex h-5 min-w-[20px] items-center justify-center rounded-md px-1.5 text-[11px] font-bold tabular-nums",
+              "flex h-5 min-w-[20px] items-center justify-center rounded-md px-1.5 text-caption font-bold tabular-nums",
               active ? "bg-white/20 text-primary-foreground" : "bg-surface text-text-primary shadow-sm"
             )}
           >
@@ -156,8 +156,8 @@ export function AttentionAction({
           </span>
           <ChevronRight
             className={cn(
-              "h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5",
-              active ? "text-primary-foreground/80" : "text-text-muted"
+              "h-3.5 w-3.5 shrink-0 transition-transform duration-moderate group-hover:translate-x-0.5",
+              active ? "text-primary-foreground" : "text-text-muted"
             )}
             strokeWidth={2}
           />

@@ -146,6 +146,13 @@ export const kpiCardEntry = defineEntry({
     { name: "ariaLabel", type: "string", default: "title", description: "Etiqueta accesible del valor principal." },
     { name: "className", type: "string", description: "Clases para la Card." },
   ],
+  choose: {
+    when: ["Un indicador suelto lleva su valor, su cambio y, si ayuda, una línea pequeña."],
+    instead: [
+      { need: "Es una fila de indicadores del tablero", use: "metric-card" },
+      { need: "Son cifras sin tarjeta", use: "metric-row" },
+    ],
+  },
   guidelines: {
     do: [
       "Formatea el valor antes de pasarlo: «$5.470.000», «165», «63 %». La tarjeta no formatea.",

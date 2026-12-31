@@ -46,6 +46,16 @@ import { DonutChart } from "@/components/charts"
 | `className` | `string` |  | Clases extra para la Card. |
 | `onChartReady` | `(instance: EChartsInstance) => void` |  | Recibe la instancia de ECharts una vez inicializada y con datos. |
 
+## Cuándo usarlo
+
+- Se analiza un reparto de dos a ocho partes, con detalle al pasar por encima.
+
+Es otra pieza si:
+
+- Es un resumen de tablero → `composition-donut`
+- Son muchas categorías → `bar-list`
+- Cambia en el tiempo → `line-chart`
+
 ## Guías
 
 - Sí: Limita la composición a ocho categorías; agrupa el resto en «Otros».

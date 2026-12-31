@@ -10,6 +10,8 @@ import { isBarber, sessionOf } from "../session";
 import { HEALTH_CONSENT_VERSION } from "@/features/legal/consent";
 import { logPrivacyRequest } from "./privacy";
 import { sendGiftCard } from "../booking/giftCards";
+import { DEMO_CLIENT } from "./messageDemo";
+import { messagesOfClient, messageView } from "./messageLog";
 import { PROMO_CAP_DAYS, promoNear } from "./promoCap";
 import { mockLatency } from "../latency";
 
@@ -44,22 +46,19 @@ const findClient = (id: unknown): MockClient | undefined => (id === WALK_IN_CLIE
 
 /**
  * Lo de demostración de Alejandro García (`cli_029`, el mismo de las fórmulas de ejemplo) para que «Fidelidad»
- * se vea con información: un paquete, saldo, una tarjeta de regalo, una tarjeta guardada, mensajes y una reseña. Cada
+ * se vea con información: un paquete, saldo, una tarjeta de regalo, una tarjeta guardada y una reseña (los avisos, en `messageDemo`). Cada
  * cosa solo se usa si él no tiene nada propio de eso.
  */
-const DEMO_CLIENT = "cli_029";
 const DAY_MS = 86_400_000;
 function demoRelationshipOf(now: Date) {
   const ago = (days: number, hour = 10) => new Date(now.getTime() - days * DAY_MS).toISOString().slice(0, 11) + `${String(hour).padStart(2, "0")}:00:00.000Z`;
   const ahead = (days: number) => new Date(now.getTime() + days * DAY_MS).toISOString().slice(0, 10);
-  const message = (id: string, kind: string, days: number, status: "sent" | "failed" = "sent", by: string | null = null) => ({ id: `demo_msg_${id}`, appointmentId: "", kind, channel: "whatsapp", status, at: ago(days), simulated: false, error: status === "failed" ? "El número no tiene WhatsApp." : null, body: null, by });
   return {
     packages: [{ id: "demo_pkg_1", name: "Paquete 5 cortes", service: "Corte clásico", serviceId: db.services.items.find((item) => item.name === "Corte clásico")?.id, remaining: 2, total: 5, expiresAt: ahead(48) }],
     credit: 18,
     giftCards: [{ code: "DEMO-REGALO-01", recipientName: "Nico", initial: 40, balance: 15, createdAt: ago(60), sent: { status: "sent" as const, at: ago(60) } }],
     cards: [{ id: "demo_card_1", brand: "Visa", last4: "4242", expMonth: 8, expYear: now.getFullYear() + 2 }],
     reviews: [{ id: "demo_rev_1", rating: 5, comment: "Siempre sale como lo pido. Juliana es la mejor.", barber: "Juliana Prieto", createdAt: ago(24) }],
-    messages: [message("1", "reminder24h", 25), message("2", "confirmation", 27), message("3", "thanks", 24), message("4", "reviewRequest", 24), message("5", "reminder24h", 49, "failed"), message("6", "manual", 70, "sent", "Carolina Vargas"), message("7", "birthday", 120)],
   };
 }
 
@@ -75,7 +74,6 @@ export function relationshipOf(client: MockClient, now = new Date()) {
     giftCards: base.giftCards.length > 0 ? base.giftCards : demo.giftCards,
     cards: base.cards.length > 0 ? base.cards : demo.cards,
     reviews: base.reviews.length > 0 ? base.reviews : demo.reviews,
-    messages: base.messages.length > 0 ? base.messages : demo.messages,
   };
 }
 
@@ -142,22 +140,7 @@ function realRelationshipOf(client: MockClient, now: Date) {
         slots: entry.slots.filter((slot) => slot.date >= today),
         createdAt: entry.createdAt,
       })),
-    messages: (db.booking.outbox ?? [])
-      .filter((message) => message.clientId === client.id && message.status !== "scheduled" && message.status !== "cancelled")
-      .sort((a, b) => (b.sentAt ?? b.sendAt).localeCompare(a.sentAt ?? a.sendAt))
-      .slice(0, MESSAGES_SHOWN)
-      .map((message) => ({
-        id: message.id,
-        appointmentId: message.appointmentId,
-        kind: message.kind,
-        channel: message.channel,
-        status: message.status,
-        at: message.sentAt ?? message.sendAt,
-        simulated: message.simulated === true,
-        error: message.error ?? null,
-        body: message.body ?? null,
-        by: message.by ?? null,
-      })),
+    messages: messagesOfClient(client, now).slice(0, MESSAGES_SHOWN).map(messageView),
     consent: { marketing: profile.marketingConsent ?? null, health: profile.healthConsent ?? null, smsStop: profile.smsStop ?? null },
     // La franja legal de promociones en su sede (Ley 2300, TCPA): el mensaje manual de «volver» o cumpleaños la respeta.
     promoWindow: promoWindowOf(profile.branchId, now),

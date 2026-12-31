@@ -66,7 +66,7 @@ const renderListItem = (row: DemoRow, state: { selected: boolean; toggle: () => 
     description={`${row.barber} · última visita ${row.lastVisit}`}
     meta={
       <span className="flex items-center gap-inline">
-        <Progress value={(row.visits / MAX_VISITS) * 100} className="h-1.5 w-20 max-lg:hidden" />
+        <Progress value={(row.visits / MAX_VISITS) * 100} aria-hidden="true" className="h-1.5 w-20 max-lg:hidden" />
         <span className="w-10 text-right tabular-nums">{row.visits}</span>
       </span>
     }
@@ -358,8 +358,9 @@ export const dataListBlockEntry = defineEntry({
     { name: "gender", type: '"f" | "m"', default: '"m"', description: "Concordancia del recuento: «3 seleccionadas» frente a «3 seleccionados»." },
     { name: "pageSize", type: "number", default: "10", description: "Filas por página, y también el tamaño del salto al cargar bajando." },
     { name: "emptyState", type: "ReactNode", description: "Reemplaza el texto de lista vacía." },
-    { name: "noMatch", type: "{ title, description?, onClear?, clearLabel?, testId? }", description: "Hay datos, pero el buscador o los filtros no dejan ninguno: qué decir y «Quitar filtros». Gana a `emptyState`; pásalo solo si hay datos detrás." },
+    { name: "noMatch", type: "{ title, description?, onClear?, clearLabel?, testId?, action?: (query) => ReactNode }", description: "Hay datos, pero el buscador o los filtros no dejan ninguno: qué decir y «Quitar filtros». `action` suma otra salida con lo buscado, como crear a quien no apareció. Gana a `emptyState`; pásalo solo si hay datos detrás." },
     { name: "actions", type: "ReactNode", description: "Acciones propias de la lista (agrupar, exportar, información): después de los filtros y antes de «Columnas». `size=\"sm\"`." },
+    { name: "hostsScreenActions", type: "boolean", default: "false", description: "En pantalla chica, las acciones que publica la pantalla salen aquí, en iconos junto al título, con buscar y los filtros. Es para la lista principal de la pantalla: solo una." },
     { name: "filters", type: "ReactNode", description: "Los filtros: el botón «Filtros» con su panel y, si hace falta, uno a la vista (un rango de fechas con `size=\"sm\"`, una categoría con `h-8`). Van después del buscador y de las vistas." },
     { name: "filterCount", type: "number", description: "Cuántos filtros hay puestos, para la cifra de «Filtros» en pantalla chica. Solo si no usas `FilterPanel`, que ya los cuenta." },
     { name: "fit", type: "boolean", default: "false", description: "La tabla cabe en su marco y nunca pide scroll horizontal. Las columnas con ancho en `headClassName` lo guardan y la que no lo declara se queda con el resto. El texto que no cabe se corta con elipsis (el tooltip global lo enseña entero). Si el marco es más angosto que `fitMinWidth` y hay `renderListItem`, se lee como lista." },

@@ -41,6 +41,7 @@ export const APP_STAND_INS: Readonly<Record<string, readonly AppStandIn[]>> = {
   slider: [{ label: "La cifra", text: "El dedo tapa el valor y no acierta el número: se sube, se baja o se escribe.", piece: "number-field", scene: "tipos.percent" }],
   "range-slider": [{ label: "Los tramos", text: "Dos manijas juntas no se aciertan con el pulgar: se elige un tramo ya hecho.", piece: "segmented-control", scene: "casos.periods" }],
   "condition-builder": [{ label: "Los filtros", text: "Las condiciones se arman en la web; en el teléfono se filtra desde una hoja.", piece: "filter-panel", scene: "tipos.button" }],
+  "rich-text-editor": [{ label: "El texto, sin formato", text: "El formato se da en la web; en el teléfono se escribe texto corriente.", piece: "textarea", scene: "tipos.note" }],
   "thema-logo": [{ label: "El logo de hoy", text: "Es el isotipo antiguo: la app lleva el logo de Barberlytics.", piece: "barberlytics-logo", scene: "tipos.barberlytics-logo-wordmark" }],
   "scroll-area": [{ label: "El scroll del sistema", text: "No va: el teléfono ya trae su desplazamiento, con su rebote y su barra." }],
   "month-picker": [{ label: "El mes, con flechas", text: "Se pasa de un mes a otro con las flechas: una rejilla de doce meses no hace falta.", piece: "period-navigator", scene: "tipos.month" }],

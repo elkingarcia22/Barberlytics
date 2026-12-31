@@ -127,6 +127,14 @@ export const commentsPanelEntry = defineEntry({
     { name: "onNavigate", type: "(thread: CommentThread) => void", description: "Se ejecuta al seleccionar un hilo de otro contexto/dispositivo para navegar a él." },
     { name: "className", type: "string", description: "Clases adicionales para el contenedor del panel lateral." },
   ],
+  choose: {
+    when: ["Se leen, se contestan y se resuelven los comentarios de una pantalla."],
+    instead: [
+      { need: "Hay que poner el marcador en su sitio", use: "comment-layer" },
+      { need: "Solo falta el botón que lo abre", use: "comments-toggle" },
+      { need: "Es una conversación con la IA", use: "chat-panel" },
+    ],
+  },
   guidelines: {
     do: [
       "Combínalo con CommentsProvider, CommentLayer y CommentsToggle para una experiencia completa.",

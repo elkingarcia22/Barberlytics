@@ -1,5 +1,7 @@
 import { VahoLogo } from "./components/VahoLogo";
 import { VAHO_TAGLINE } from "./components/vahoLogoSvg";
+import { ComponentFilterToggle } from "./components/ComponentFilterToggle";
+import { useComponentFilter } from "./componentFilter";
 import { NavPreview } from "./components/NavPreview";
 import { useDocsTab } from "./useDocsTab";
 import * as React from "react";
@@ -14,10 +16,10 @@ import { LanguageSelector, resolveLocalized, useLocale, type LocaleId } from "@/
 import { ALL_ENTRIES, DOC_GROUPS } from "./registry";
 import { FOUNDATION_PAGES } from "./foundationPages";
 import { GUIDE_SECTIONS, findGuide } from "./guidePages";
-import { MOBILE_ONLY_GROUP, findMobileOnly } from "./mobileOnly";
+import { findMobileOnly } from "./mobileOnly";
 import { buildDocsNavigation, hashFromNavId, navIdFromRoute } from "./docsNavigation";
 import { pageHash, useHashRoute, type DocsRoute } from "./router";
-import { useDocsEngine } from "./search/useDocsSearch";
+import { DOCS_RECENTS_KEY, useDocsEngine } from "./search/useDocsSearch";
 import { SHOWCASE_GROUP_LABEL, isEmbedded, useShowcaseMode } from "./showcase";
 
 
@@ -49,13 +51,12 @@ function breadcrumb(route: DocsRoute, locale: LocaleId, showcase: boolean): Brea
       // En la vitrina el componente cuelga del único grupo que se ve, no de
       // su familia real (que ahí no existe).
       if (showcase) return [{ label: tr(SHOWCASE_GROUP_LABEL) }, { label: entry?.name ?? route.id }];
-      const appOnly = entry ? undefined : findMobileOnly(route.id);
-      if (appOnly) return [{ label: root.components }, { label: tr(MOBILE_ONLY_GROUP.label) }, { label: appOnly.name }];
-      const group = DOC_GROUPS.find((item) => item.id === entry?.group);
+      const piece = entry ?? findMobileOnly(route.id);
+      const group = DOC_GROUPS.find((item) => item.id === piece?.group);
       return [
         { label: root.components },
         group ? { label: tr(group.label) } : undefined,
-        { label: entry?.name ?? route.id },
+        { label: piece?.name ?? route.id },
       ].filter((item): item is BreadcrumbItem => Boolean(item));
     }
   }
@@ -113,6 +114,7 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
   const { t, locale } = useLocale();
   const isCompact = useIsCompact();
   const showcase = useShowcaseMode();
+  const filter = useComponentFilter();
   const engine = useDocsEngine(locale, showcase);
   // En 390px las tres migas de un componente se metían por debajo de las
   // acciones del header, así que ahí solo se muestra el último tramo.
@@ -129,7 +131,7 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
           full: <VahoLogo variant="wordmark" height={34} animated tagline={VAHO_TAGLINE} title="Vaho, sistema de diseño" />,
         },
       },
-      navigation: buildDocsNavigation(locale, { showcase }),
+      navigation: buildDocsNavigation(locale, { showcase, filter, componentsAction: <ComponentFilterToggle /> }),
       // La portada ya lleva su vapor detrás del buscador: el halo de página encima se veía doble.
       ...(route.kind === "home" ? { backdrop: null } : {}),
       activeNavId: navIdFromRoute(route),
@@ -140,10 +142,12 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
       // el índice de la doc.
       search: {
         engine,
-        recentsKey: "vaho.docs.recents",
+        recentsKey: DOCS_RECENTS_KEY,
         placeholder: t("docs.searchPlaceholder"),
         triggerLabel: t("docs.searchTrigger"),
         scope: "Vaho · Sistema de diseño",
+        // En la portada se busca en el campo grande, que también se queda con ⌘K.
+        hideTrigger: route.kind === "home",
       },
       headerActions: (
         <>
@@ -190,7 +194,7 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
       isDark: resolvedMode === "dark",
       onToggleDark: (isDark) => setMode(isDark ? "dark" : "light"),
     }),
-    [route, resolvedMode, setMode, t, locale, engine, showcase]
+    [route, resolvedMode, setMode, t, locale, engine, showcase, filter]
   );
 
   return (

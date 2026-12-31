@@ -44,7 +44,7 @@ export function RegisterScreen() {
 }
 
 function RegisterHome() {
-  const { status } = useSession();
+  const { status, branchError } = useSession();
   const { formatMoney, showTotals } = useRegisterAccess();
   const now = useNow();
   const [dateKey, setDateKey] = React.useState(() => dayKey(new Date()));
@@ -93,7 +93,7 @@ function RegisterHome() {
           nextLabel="Día siguiente"
           nextDisabled={isToday}
           today={isToday ? undefined : { label: "Hoy", onSelect: () => goTo(now) }}
-          picker={{ selected: date, onSelect: goTo, ariaLabel: "Elegir otro día", maxDate: now }}
+          picker={{ selected: date, onSelect: goTo, "aria-label": "Elegir otro día", maxDate: now }}
         />
         {unpaid.data && unpaid.data.items.length > 0 ? <Unpaid items={unpaid.data.items} total={unpaid.data.total} /> : null}
 
@@ -110,7 +110,8 @@ function RegisterHome() {
           <InfoCardSkeleton title="Lo que entró" rows={4} />
         )}
 
-        <Accounts accounts={items} filter={filter} onFilter={setFilter} dateKey={dateKey} loading={accounts.isPending && !isDemo} error={accounts.data ? null : accounts.error} onRetry={() => void accounts.refetch()} />
+        {/* Sin sucursal falla todo por lo mismo: se dice una vez, arriba. */}
+        {branchError ? null : <Accounts accounts={items} filter={filter} onFilter={setFilter} dateKey={dateKey} loading={accounts.isPending && !isDemo} error={accounts.data ? null : accounts.error} onRetry={() => void accounts.refetch()} />}
       </View>
     </ModuleScreen>
   );
@@ -229,11 +230,11 @@ function Accounts({ accounts, filter, onFilter, dateKey, loading, error, onRetry
         <FilterTiles
           label={t("transactions.statusAria")}
           value={active}
-          onChange={onFilter}
+          onValueChange={onFilter}
           items={[{ value: "all", label: t("transactions.status.all"), count: accounts.length }, ...accountStatusSchema.options.filter((value) => counts[value] > 0).map((value) => ({ value, label: FILTER_LABEL[value], count: counts[value] }))]}
         />
       </View>
-      <ListSection title={t("transactions.listTitle")}>
+      <ListSection records title={t("transactions.listTitle")}>
         {visible.map((account) => {
           const { icon, tone } = ACCOUNT_LOOK[account.status];
           return (

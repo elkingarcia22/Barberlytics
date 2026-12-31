@@ -28,7 +28,7 @@ export function FollowUpMessageCard({ rules, reason, onMessage }: { rules: Follo
         testId="follow-up-message-text"
       />
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
-        <p className="min-w-0 flex-1 text-xs text-text-muted">{t("book.fu.rulesModal.message.hint")}</p>
+        <p className="min-w-0 flex-1 text-ui text-text-muted">{t("book.fu.rulesModal.message.hint")}</p>
         {custom !== null && (
           <Button type="button" size="sm" variant="link" className="h-auto px-0 text-xs" onClick={() => onMessage(null)} data-testid="follow-up-message-reset">
             {t("book.fu.rulesModal.message.reset")}

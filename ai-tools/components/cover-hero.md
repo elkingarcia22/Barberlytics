@@ -17,6 +17,15 @@ import { CoverHero, CoverTitle } from "@/components/layout"
 | `columnClassName` | `string` |  | El ancho de la columna (lo pone el marco: `max-w-…`). |
 | `title / lead / aside` | `CoverTitle` |  | CoverTitle: el título en vidrio, su bajada y lo que va a la derecha. |
 
+## Cuándo usarlo
+
+- Un paso se abre con una foto de marca, como elegir sucursal en la reserva.
+
+Es otra pieza si:
+
+- Es una pantalla de trabajo con datos → `page-header`
+- Es la imagen de un recurso, no una portada → `media-preview`
+
 ## Guías
 
 - Sí: Úsala una vez por pantalla, arriba de todo.

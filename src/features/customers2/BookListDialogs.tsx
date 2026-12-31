@@ -4,12 +4,13 @@ import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";
 import { ConfirmDialog } from "@/components/overlays";
 import { useCustomerPermissions } from "@/features/customers/customerAccess";
+import { CustomerBlockDialog } from "@/features/customers/CustomerBlockDialog";
 import { CustomerBulkWhatsAppDialog } from "@/features/customers/CustomerBulkWhatsAppDialog";
 import { CustomerImportDrawer } from "@/features/customers/CustomerImportDrawer";
 import { CustomerNoteDrawer } from "@/features/customers/CustomerNoteDrawer";
 import { CustomerTagDialog } from "@/features/customers/CustomerTagDialog";
 import { PrivacyRequestsDrawer } from "@/features/customers/PrivacyRequestsDrawer";
-import { useDeleteCustomer, useSetCustomerBlocked } from "@/features/customers/queries";
+import { useDeleteCustomer } from "@/features/customers/queries";
 import type { Customer } from "@/features/customers/types";
 import { bookKeys } from "./queries";
 import type { BookRow } from "./types";
@@ -40,7 +41,6 @@ export function BookListDialogs({ dialog, onClose, onDone, branchId }: BookListD
   const t = useAppT();
   const queryClient = useQueryClient();
   const perms = useCustomerPermissions();
-  const setBlocked = useSetCustomerBlocked();
   const deleteCustomer = useDeleteCustomer();
   const close = () => {
     void queryClient.invalidateQueries({ queryKey: bookKeys.all });
@@ -48,7 +48,6 @@ export function BookListDialogs({ dialog, onClose, onDone, branchId }: BookListD
   };
   const onError = (error: unknown) => toast.error(describeError(error).title, { description: describeError(error).description });
   const row = dialog && "row" in dialog ? dialog.row : null;
-  const blocked = row?.restrictions.includes("blocked") ?? false;
 
   return (
     <>
@@ -58,28 +57,7 @@ export function BookListDialogs({ dialog, onClose, onDone, branchId }: BookListD
       {dialog?.kind === "tag" && <CustomerTagDialog ids={dialog.ids} onClose={close} onDone={onDone} />}
       <CustomerNoteDrawer open={dialog?.kind === "note"} onOpenChange={(open) => !open && close()} customerId={dialog?.kind === "note" ? dialog.row.id : null} customerName={dialog?.kind === "note" ? dialog.row.name : ""} />
 
-      <ConfirmDialog
-        open={dialog?.kind === "block"}
-        onOpenChange={(open) => !open && onClose()}
-        variant={blocked ? "default" : "destructive"}
-        title={t(blocked ? "customers.unblock.title" : "customers.block.title", { name: row?.name ?? "" })}
-        description={t(blocked ? "customers.unblock.hint" : "customers.block.hint")}
-        confirmLabel={t(blocked ? "customers.action.unblock" : "customers.action.block")}
-        loading={setBlocked.isPending}
-        onConfirm={() => {
-          if (!row) return;
-          setBlocked.mutate(
-            { id: row.id, blocked: !blocked },
-            {
-              onSuccess: () => {
-                toast.success(t(blocked ? "customers.unblock.done" : "customers.block.done"), { description: row.name });
-                close();
-              },
-              onError,
-            }
-          );
-        }}
-      />
+      {dialog?.kind === "block" && <CustomerBlockDialog customer={{ id: dialog.row.id, name: dialog.row.name, blocked: dialog.row.restrictions.includes("blocked") }} onClose={close} />}
       <ConfirmDialog
         open={dialog?.kind === "delete"}
         onOpenChange={(open) => !open && onClose()}

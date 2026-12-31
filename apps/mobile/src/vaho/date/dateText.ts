@@ -32,6 +32,8 @@ export const shortWeekday = (date: Date): string => text(date, { weekday: "short
 
 /** «2 – 9 dic», «28 nov – 4 dic». Con un solo lado, «Desde 2 dic». */
 export function shortRange(from: Date | undefined, to: Date | undefined, today = new Date()): string | undefined {
+  // Un solo día no es un rango: «24 dic», no «24 – 24 dic».
+  if (from && to && from.toDateString() === to.toDateString()) return shortDate(from, today);
   if (from && to && isEnglish) return `${shortDate(from, to)} – ${sameMonth(from, to) && sameYear(to, today) ? to.getDate() : shortDate(to, today)}`;
   if (from && to) return `${sameMonth(from, to) ? from.getDate() : shortDate(from, to)} – ${shortDate(to, today)}`;
   if (from) return `Desde ${shortDate(from, today)}`;
@@ -40,6 +42,7 @@ export function shortRange(from: Date | undefined, to: Date | undefined, today =
 
 /** «del 2 al 9 de diciembre», para el lector. */
 export function spokenRange(from: Date | undefined, to: Date | undefined): string | undefined {
+  if (from && to && from.toDateString() === to.toDateString()) return longDate(from);
   if (from && to && isEnglish) return [longMonth(from), from.getDate(), "to", sameMonth(from, to) ? "" : longMonth(to), to.getDate()].filter(Boolean).join(" ");
   if (from && to) return `del ${from.getDate()}${sameMonth(from, to) ? "" : ` de ${longMonth(from)}`} al ${to.getDate()} de ${longMonth(to)}`;
   if (from) return `desde el ${from.getDate()} de ${longMonth(from)}`;

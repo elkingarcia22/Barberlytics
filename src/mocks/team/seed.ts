@@ -44,6 +44,7 @@ export interface MockServiceOverride {
   loyaltyPrice: number | null;
   durationMin: number | null;
   splitCommission: number | null;
+  /** Dinero que se suma a la comisión cada vez que hace el servicio. */
   extraCommission: number | null;
 }
 
@@ -61,6 +62,14 @@ export interface MockCompensation {
   productPercent: number | null;
   salary: number | null;
   scale: { from: number; percent: number }[];
+  /** Cómo paga la escala; sin él, desde cero. */
+  scaleMode?: "zero" | "progressive";
+  /** Cómo comisiona por producto; sin él, por porcentaje (`productPercent`). */
+  productType?: "percent" | "fixed" | "scale";
+  /** Con valor fijo: lo que gana por cada unidad vendida. */
+  productAmount?: number | null;
+  productScale?: { from: number; percent: number }[];
+  productScaleMode?: "zero" | "progressive";
 }
 
 export interface MockPayments {
@@ -70,6 +79,9 @@ export interface MockPayments {
   noPreferenceDeduction: number;
   bankName: string;
   accountNumber: string;
+  documentType?: string;
+  documentNumber?: string;
+  routingNumber?: string;
 }
 
 export type MockPermissionColumn = "view" | "create" | "edit" | "delete" | "active";
@@ -161,6 +173,9 @@ export interface MockBranchOrder {
   calendar: string[];
   walkIn: MockLineupEntry[];
   noPreference: MockLineupEntry[];
+  /** Orden de los niveles y de los barberos dentro del suyo; sin ellos, el catálogo y el calendario. */
+  levels?: string[];
+  byLevel?: string[];
 }
 
 export interface MockScheduleOverride {
@@ -183,6 +198,8 @@ export const PERMISSION_ROWS: readonly { id: string; block: string; columns: rea
   { id: "appointments", block: "bookings", columns: ["view", "create", "edit", "delete", "active"] },
   { id: "block-calendar", block: "bookings", columns: ["view", "create", "edit", "delete", "active"] },
   { id: "clients", block: "bookings", columns: ["view", "create", "edit", "delete", "active"] },
+  { id: "client-notes", block: "bookings", columns: ["view", "create", "edit", "delete"] },
+  { id: "client-guests", block: "bookings", columns: ["view", "create", "edit", "delete"] },
   { id: "client-info", block: "bookings", columns: ["active"] },
   { id: "import-clients", block: "bookings", columns: ["active"] },
   { id: "export-clients", block: "bookings", columns: ["active"] },
@@ -205,6 +222,7 @@ export const PERMISSION_ROWS: readonly { id: string; block: string; columns: rea
   { id: "account-settings", block: "business", columns: ["view", "edit", "active"] },
   { id: "expenses", block: "business", columns: ["view", "create", "edit", "delete", "active"] },
   { id: "transactions", block: "business", columns: ["view", "edit"] },
+  { id: "import-sales", block: "business", columns: ["active"] },
 ];
 
 const full = (id: string): MockPermissions => {
@@ -225,6 +243,8 @@ export const ROLE_PERMISSION_DEFAULTS: Readonly<Record<MockTeamRole, MockPermiss
     full("appointments"),
     full("block-calendar"),
     some("clients", ["view", "create", "edit", "active"]),
+    full("client-notes"),
+    full("client-guests"),
     full("client-info"),
     full("import-clients"),
     some("products", ["view"]),
@@ -238,6 +258,8 @@ export const ROLE_PERMISSION_DEFAULTS: Readonly<Record<MockTeamRole, MockPermiss
     full("appointments"),
     some("block-calendar", ["view", "active"]),
     some("clients", ["view", "create", "active"]),
+    full("client-notes"),
+    full("client-guests"),
     some("team", ["view"]),
     full("prices"),
     some("account-settings", ["view"])
@@ -247,6 +269,8 @@ export const ROLE_PERMISSION_DEFAULTS: Readonly<Record<MockTeamRole, MockPermiss
     full("appointments"),
     full("block-calendar"),
     full("clients"),
+    full("client-notes"),
+    full("client-guests"),
     full("import-clients"),
     full("export-clients"),
     full("prices"),

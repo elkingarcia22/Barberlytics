@@ -5,7 +5,7 @@ import { View } from "react-native";
 
 import { matchesSearchText } from "@/lib/search/personSearch";
 import AccountScreen from "~/app/cuenta";
-import { ActionFab, DataListActionRail, RailButton, type RailAction } from "~/vaho/actions";
+import { ActionFab, DataListActionRail, RailButton, ScreenActionsRow, type RailAction } from "~/vaho/actions";
 import { ProcessCenter, ProcessCenterButton, publishProcess, removeProcess } from "~/vaho/app-shell";
 import { Avatar, Badge, IconTile } from "~/vaho/data-display";
 import { toast } from "~/vaho/feedback";
@@ -80,6 +80,7 @@ function Visits({ start }: { start: readonly string[] }) {
   return (
     <View className="flex-1 bg-background">
       <Stack.Screen options={HEADER} />
+      {marked.length === 0 ? <ScreenActionsRow actions={ACTIONS} title="Citas" className="px-page pt-2" /> : null}
       <View className="flex-1 p-page">
         <ListSection title="Hoy">
           {PEOPLE.map((person) => (
@@ -199,7 +200,7 @@ export const LAYOUT_PARTS = defineScenes({
           { mark: "La pestaña activa, con el relleno.", at: "css:[role=tab][aria-selected=true]" },
           { mark: "El contador: cuántos hay dentro. Va sin color.", at: "9" },
         ],
-        render: () => <Live start="hoy">{(value, setValue) => <ThemaTabs tabs={TABS} activeTabId={value} onTabChange={setValue} accessibilityLabel="Citas" />}</Live>,
+        render: () => <Live start="hoy">{(value, setValue) => <ThemaTabs tabs={TABS} activeTabId={value} onTabChange={setValue} aria-label="Citas" />}</Live>,
       },
     },
   },
@@ -222,20 +223,32 @@ export const LAYOUT_PARTS = defineScenes({
     anatomia: {
       pieza: {
         full: true,
-        lead: "Sin nada marcado: arriba, un solo botón con las acciones; abajo, la principal.",
+        lead: "Sin nada marcado, las acciones van juntas encima de la lista. Al marcar, la barra de abajo las sustituye.",
         parts: [
           { mark: "El título de la pantalla. Al marcar filas pasa a decir cuántas.", at: "Citas" },
-          { mark: "La principal: el botón redondo. Solo una por pantalla.", at: "css:[aria-label='Nueva cita']" },
-          { mark: "El «⋯»: abre la hoja con las demás, por grupos.", at: "Más acciones" },
+          { mark: "La principal, con su nombre y a lo ancho. Solo una por pantalla.", at: "css:[aria-label='Nueva cita']" },
+          { mark: "«⋮»: abre la hoja con las demás, por grupos.", at: "Más acciones" },
         ],
         render: () => <Visits start={[]} />,
+      },
+    },
+  },
+  "compact-actions-row": {
+    anatomia: {
+      pieza: {
+        lead: "Todo lo que se hace en la pantalla, junto y encima del contenido.",
+        parts: [
+          { mark: "La principal: la única con color, donde llega el pulgar.", at: "Nueva cita" },
+          { mark: "«⋮»: abre una hoja con las demás, por grupos.", at: "Más acciones" },
+        ],
+        render: () => <ScreenActionsRow title="Citas" actions={ACTIONS} />,
       },
     },
   },
   "action-fab": {
     anatomia: {
       pieza: {
-        lead: "La acción principal de la pantalla. Al tocarlo la hace: no despliega un abanico.",
+        lead: "La acción principal de la agenda. Al tocarlo la hace: no despliega un abanico.",
         parts: [
           { mark: "El botón: redondo, de 56, abajo a la derecha, cerca del pulgar.", at: "css:[role=button]" },
           { mark: "El icono dice qué hace. Su nombre lo lee el lector de pantalla.", at: "css:[role=button] svg" },
@@ -298,8 +311,8 @@ export const LAYOUT_PARTS = defineScenes({
         lead: "Una hoja, no un menú: quién eres, dónde estás y como quién. Al final, aparte y en rojo, «Cerrar sesión».",
         parts: [
           { mark: "Tu foto o tus iniciales, tu nombre y con qué rol y sucursal estás.", at: "Camilo Restrepo ^2" },
-          { mark: "Las sucursales, a la vista. La activa lleva la marca.", at: "Sucursal ^1" },
-          { mark: "Los roles: uno marcado. Cambiarlo vuelve a abrir la app con lo suyo.", at: "Ver la app como ^1" },
+          { mark: "La sucursal en la que estás. Al tocarla sale la lista para cambiarla.", at: "Sucursal ^1" },
+          { mark: "El rol con el que miras. Al tocarlo salen los demás; cambiarlo vuelve a abrir la app con lo suyo.", at: "Rol ^1" },
         ],
         render: () => <AccountScreen />,
       },

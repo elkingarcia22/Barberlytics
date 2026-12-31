@@ -133,7 +133,7 @@ function Holding({ label, value, detail }: { label: string; value: string; detai
           {label}
         </Text>
         {detail && (
-          <Text as="span" size="xs" tone="muted" className="ml-2">
+          <Text as="span" size="ui" tone="muted" className="ml-2">
             {detail}
           </Text>
         )}
@@ -173,7 +173,7 @@ function Works({ insight }: { insight: LoyaltyInsight }) {
                   {wayName(way)}
                 </Text>
                 <Progress value={(way.brought / way.tries) * 100} className="flex-1" aria-label={wayName(way)} />
-                <Text size="xs" tone="muted" className="w-12 shrink-0 text-right tabular-nums">
+                <Text size="ui" tone="muted" className="w-12 shrink-0 text-right tabular-nums">
                   {t("book.case.works.rate", { returned: way.brought, tries: way.tries })}
                 </Text>
               </li>

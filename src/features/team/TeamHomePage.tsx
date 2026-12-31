@@ -17,7 +17,7 @@ import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { MetricDial, MetricRing, SparklineChart } from "@/components/charts";
-import { AttentionCenter, LoadingRegion } from "@/components/feedback";
+import { AttentionCenter, EmptyState, LoadingRegion } from "@/components/feedback";
 import { DataListActionRail, ScreenHeaderActions, type RailActionSpec } from "@/components/action-rail";
 import { CreateMemberDrawer } from "./CreateMemberDrawer";
 import { ActivateTeamDrawer } from "./ActivateTeamDrawer";
@@ -27,7 +27,7 @@ import { toast } from "sonner";
 import { useCompactViewport } from "@/lib/viewport";
 import { describeError } from "@/lib/api";
 import { ShellRailSlot } from "@/components/app-shell";
-import { DataListBlock, DataListViews, FilterTiles, MetricRow, ModuleShell } from "@/components/blocks";
+import { DataListBlock, DataListViews, FilterTiles, MetricSummary, ModuleShell } from "@/components/blocks";
 import type { TableActionsPlacement } from "@/components/data-display/table-config";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { StatusBadge } from "@/components/data-display/StatusBadge";
@@ -38,8 +38,10 @@ import type { AppMessageKey } from "@/app/i18n/types";
 import { useAccess } from "@/features/access";
 import { useBranchCurrency } from "@/features/branches";
 import { useBranchId } from "./teamUtils";
-import { creatableRoles, seesBarberMoney, seesManagers } from "./teamAccess";
-import { useDeactivateMembers, useMembersQuery, useRemindMembers } from "./queries";
+import { creatableRoles, managesRole, seesBarberMoney, seesManagers } from "./teamAccess";
+import { useDeactivateMembers, useMembersQuery, useRemindMembers, useUpdateMember } from "./queries";
+import { sortTeam, teamListRows, type TeamListRow, type TeamSort } from "./teamList";
+import { teamListCells, teamListColumns } from "./teamListColumns";
 import { TeamPersonAvatar } from "./teamShared";
 import {
   ALL_ROLES,
@@ -52,7 +54,6 @@ import {
   formatRowDate,
   membersOfRole,
   teamCells,
-  teamColumns,
   teamMetrics,
   type TeamRoleFilter,
   type TeamSnapshot,
@@ -94,12 +95,19 @@ interface TeamHomeHandlers {
   bulkImport: () => void;
   remind: () => void;
   deactivate: () => void;
+  activate: () => void;
 }
 
 /** Qué casilla de la matriz abre cada acción; las que no salen aquí no se ofrecen. */
-type TeamActionId = "absences" | "sort-barbers" | "create-level" | "walk-in-order" | "enable-in-branch" | "bulk-import" | "create-member" | "edit" | "schedule" | "remind" | "deactivate";
+type TeamActionId = "absences" | "sort-barbers" | "create-level" | "walk-in-order" | "enable-in-branch" | "bulk-import" | "create-member" | "edit" | "schedule" | "remind" | "deactivate" | "activate";
 
-function railActions(t: (key: AppMessageKey) => string, on: TeamHomeHandlers, allowed: (id: TeamActionId) => boolean): readonly RailActionSpec[] {
+/** Con una sola persona marcada, cuál de las dos toca según cómo está, y por qué no se puede si no se puede. */
+interface StatusAction {
+  id: "activate" | "deactivate";
+  blockedReason: string | null;
+}
+
+function railActions(t: (key: AppMessageKey) => string, on: TeamHomeHandlers, allowed: (id: TeamActionId) => boolean, status: StatusAction): readonly RailActionSpec[] {
   const all: readonly (RailActionSpec & { id: TeamActionId })[] = [
     { id: "absences", label: t("team.action.absences"), icon: <Plane className="size-5" strokeWidth={2} />, scope: ["screen"], onSelect: on.absences },
     { id: "sort-barbers", label: t("team.action.sortBarbers"), icon: <ArrowUpNarrowWide className="size-5" strokeWidth={2} />, scope: ["screen"], onSelect: on.sortBarbers },
@@ -111,9 +119,11 @@ function railActions(t: (key: AppMessageKey) => string, on: TeamHomeHandlers, al
     { id: "edit", label: t("action.edit"), icon: <Pencil className="size-5" strokeWidth={2} />, scope: ["single"], onSelect: on.edit },
     { id: "schedule", label: t("team.action.schedule"), icon: <CalendarCheck className="size-5" strokeWidth={2} />, scope: ["single"], onSelect: on.schedule },
     { id: "remind", label: t("team.action.remind"), icon: <BellRing className="size-5" strokeWidth={2} />, scope: ["single", "bulk"], countInLabel: true, onSelect: on.remind },
-    { id: "deactivate", label: t("team.action.deactivate"), icon: <UserMinus className="size-5" strokeWidth={2} />, scope: ["single", "bulk"], tone: "danger", countInLabel: true, onSelect: on.deactivate },
+    { id: "deactivate", label: t("team.action.deactivate"), icon: <UserMinus className="size-5" strokeWidth={2} />, scope: ["single", "bulk"], tone: "danger", countInLabel: true, blockedReason: status.blockedReason, onSelect: on.deactivate },
+    { id: "activate", label: t("teamMember.action.activate"), icon: <UserPlus className="size-5" strokeWidth={2} />, scope: ["single"], blockedReason: status.blockedReason, onSelect: on.activate },
   ];
-  return all.filter((action) => allowed(action.id));
+  // Activar y desactivar son la misma acción vista desde los dos lados: sale la que cambia algo.
+  return all.filter((action) => allowed(action.id) && (action.id === "activate" || action.id === "deactivate" ? action.id === status.id : true));
 }
 
 /** Un tono y un icono por métrica, en el orden del pulso. */
@@ -185,6 +195,7 @@ export function TeamHomePage() {
         case "bulk-import":
         case "create-member":
           return creatableRoles(access).length > 0;
+        case "activate":
         case "deactivate":
           return access.can("team", "delete");
         default:
@@ -199,6 +210,8 @@ export function TeamHomePage() {
   const [confirmDeactivate, setConfirmDeactivate] = React.useState<readonly string[] | null>(null);
   const remind = useRemindMembers();
   const deactivate = useDeactivateMembers();
+  const updateMember = useUpdateMember();
+  const [confirmActivate, setConfirmActivate] = React.useState<string | null>(null);
   const sendReminders = React.useCallback(
     (ids: readonly string[]) =>
       remind.mutate(ids, {
@@ -212,6 +225,17 @@ export function TeamHomePage() {
       }),
     [remind, t]
   );
+  /* Las fotos vienen con el equipo de la API (todas las sucursales); mientras
+     llega, o si falla, cada fila enseña las iniciales. */
+  const membersQuery = useMembersQuery(branchId, true);
+  /* Con una persona marcada, su estado decide si se ofrece activar o desactivar. A uno mismo o a quien no se
+     gestiona no se le cambia (el servidor tampoco deja): la acción se ve apagada y dice por qué. */
+  const statusAction = React.useMemo<StatusAction>(() => {
+    const person = selected.size === 1 ? membersQuery.data?.items.find((item) => selected.has(item.id)) : undefined;
+    if (!person) return { id: "deactivate", blockedReason: null };
+    const blocked = person.id === access.member?.id ? t("team.status.blockedSelf") : managesRole(access, person.role) ? null : t("team.status.blockedRole");
+    return { id: person.status === "inactive" ? "activate" : "deactivate", blockedReason: blocked };
+  }, [access, membersQuery.data, selected, t]);
   /* Las acciones de la barra llevan a las pantallas del módulo: la ficha, el
      orden, los niveles, la fila y la activación por sucursal. */
   const actions = React.useMemo(() => {
@@ -228,25 +252,19 @@ export function TeamHomePage() {
       bulkImport: () => setDrawer("import"),
       remind: () => sendReminders([...selected]),
       deactivate: () => setConfirmDeactivate([...selected]),
-    }, allowAction);
-  }, [allowAction, navigate, selected, sendReminders, t]);
+      activate: () => single && setConfirmActivate(single),
+    }, allowAction, statusAction);
+  }, [allowAction, navigate, selected, sendReminders, statusAction, t]);
   const selectable = actions.some((action) => action.scope.includes("single") || action.scope.includes("bulk"));
-  const columns = React.useMemo(() => teamColumns(t, { money }), [t, money]);
-  /* Las fotos vienen con el equipo de la API (todas las sucursales); mientras
-     llega, o si falla, cada fila enseña las iniciales. */
-  const membersQuery = useMembersQuery(branchId, true);
   const deactivateTarget = confirmDeactivate?.length === 1 ? membersQuery.data?.items.find((item) => item.id === confirmDeactivate[0]) : undefined;
+  const activateTarget = membersQuery.data?.items.find((item) => item.id === confirmActivate);
+  const activateName = activateTarget ? `${activateTarget.firstName} ${activateTarget.lastName}` : "";
   const deactivateName = deactivateTarget ? `${deactivateTarget.firstName} ${deactivateTarget.lastName}` : null;
   const avatarOf = React.useMemo(() => {
     const byId = new Map((membersQuery.data?.items ?? []).map((item) => [item.id, item.avatarUrl] as const));
     return (id: string) => byId.get(id) ?? null;
   }, [membersQuery.data]);
-  // El celular de cada uno, para encontrarlo también por él (como a los clientes).
-  const phoneOf = React.useMemo(() => {
-    const byId = new Map((membersQuery.data?.items ?? []).map((item) => [item.id, item.phone] as const));
-    return (id: string) => byId.get(id) ?? "";
-  }, [membersQuery.data]);
-  const cells = React.useMemo(
+  const baseCells = React.useMemo(
     () => teamCells(t, { intlLocale: current.intl, formatCount, formatMoney, avatarOf, showContact }),
     [t, current.intl, formatCount, formatMoney, avatarOf, showContact]
   );
@@ -291,16 +309,41 @@ export function TeamHomePage() {
      ocuparía una segunda línea y partiría la fila en dos. */
   const roleHint = role === ALL_ROLES ? t("team.allRolesHint") : t(ROLE_BY_ID[role].hintKey);
 
-  /* Dos filtros y nada más: el rol de la fila de arriba y el aviso encendido.
+  /* Dos filtros y nada más: el rol de la fila de arriba y el nivel, en su columna.
      La búsqueda, las columnas, la paginación y la selección las opera
      `DataListBlock`. */
-  const filtered = pool;
+  const [level, setLevel] = React.useState<string | null>(null);
+  const [sort, setSort] = React.useState<TeamSort | null>(null);
+  const levels = React.useMemo(() => membersQuery.data?.levels ?? [], [membersQuery.data]);
+  const listRows = React.useMemo(() => teamListRows(pool, membersQuery.data?.items ?? []), [pool, membersQuery.data]);
+  const filtered = React.useMemo(
+    () => sortTeam(level === null ? listRows : listRows.filter((row) => row.level === level), sort, { levels, branchName }),
+    [listRows, level, sort, levels]
+  );
+  const pickLevel = (value: string | null) => {
+    setLevel(value);
+    // Lo marcado puede quedar fuera de la vista, y una acción caería sobre alguien que ya no se ve.
+    setSelected(new Set());
+  };
+  const columns = React.useMemo(() => teamListColumns(t, { money, contact: manages, rentOnly: role === "barbero-renta" }), [t, money, manages, role]);
+  const cells = teamListCells(t, { base: baseCells, rows: listRows, levels, level, onLevel: pickLevel, sort, onSort: setSort });
+  const levelLabel = (row: TeamListRow) => levels.find((item) => item.id === row.level)?.name;
 
+  /* Nadie en la lista: se ofrece crear, pero solo a quien puede dar de alta a alguien de ese rol. */
+  const canCreateHere = role === ALL_ROLES ? creatableRoles(access).length > 0 : creatableRoles(access).includes(role);
+  const createButton = canCreateHere ? (
+    <Button size="sm" onClick={() => setDrawer("create")} data-testid="team-empty-create">
+      <UserPlus />
+      {t("team.action.createMember")}
+    </Button>
+  ) : undefined;
+  const isFiltering = role !== ALL_ROLES || level !== null;
 
   /* Cambiar de rol con un aviso puesto puede dejar la lista en blanco —«caja
      sin cerrar» no le pasa a un barbero—, así que elegir rol suelta el aviso. */
   const pickRole = (value: string) => {
     setRole(value as TeamRoleFilter);
+    setLevel(null);
     setTab("equipo");
   };
 
@@ -332,8 +375,8 @@ export function TeamHomePage() {
       {/* El pulso y los avisos son para quien gestiona al equipo: un colega no
           tiene nada que resolver en la agenda de los demás. */}
       {manages && (
-        <React.Suspense fallback={<MetricRow loading className="mb-section" label={t("team.metricsAria")} items={metrics.map((metric, index) => ({ label: t(metric.labelKey), tone: METRIC_TONES[index], icon: METRIC_ICONS[index] }))} />}>
-          <MetricRow
+        <React.Suspense fallback={<MetricSummary phone="none" loading className="mb-section" label={t("team.metricsAria")} items={metrics.map((metric, index) => ({ label: t(metric.labelKey), tone: METRIC_TONES[index], icon: METRIC_ICONS[index] }))} />}>
+          <MetricSummary phone="none"
             className="mb-section"
             label={t("team.metricsAria")}
             loading={homeLoading}
@@ -419,6 +462,7 @@ export function TeamHomePage() {
       {tab === "equipo" || !manages ? (
         <DataListBlock
           tableId="equipo-personas"
+          hostsScreenActions
           views={teamViews}
           view={tab}
           onViewChange={setTab}
@@ -433,15 +477,24 @@ export function TeamHomePage() {
           cells={cells}
           getRowId={(row) => row.id}
           getRowLabel={(row) => row.name}
-          searchBy={(row) => `${row.name} ${showContact(row) ? `${row.email} · ${phoneOf(row.id)}` : ""} · ${t(ROLE_BY_ID[row.role].labelKey)} · ${branchName(row.branchId)}`}
+          searchBy={(row) => `${row.name} ${showContact(row) ? `${row.email} · ${row.phone}` : ""} · ${t(ROLE_BY_ID[row.role].labelKey)} · ${levelLabel(row) ?? ""} · ${branchName(row.branchId)}`}
           pageSize={PAGE_SIZE}
           selectable={selectable}
           selected={selected}
           onSelectedChange={setSelected}
           onActionsPlacementChange={setActionsPlacement}
           recordActions={actions}
-          emptyState={<p className="py-6 text-center text-sm text-text-muted">{t("team.empty")}</p>}
-          noMatch={role !== ALL_ROLES && everyone.length > 0 ? { title: t("team.emptyFiltered"), onClear: () => pickRole(ALL_ROLES) } : undefined}
+          emptyState={<EmptyState icon="users" title={t("team.empty")} description={t("team.emptyHint")} action={createButton} />}
+          noMatch={
+            everyone.length === 0
+              ? undefined
+              : {
+                  title: listRows.length === 0 ? t("team.emptyRole") : t("team.emptyFiltered"),
+                  onClear: isFiltering ? () => pickRole(ALL_ROLES) : undefined,
+                  // Un rol sin nadie se llena creando; una búsqueda sin resultados, no.
+                  action: listRows.length === 0 ? () => createButton : undefined,
+                }
+          }
           /* La misma lista y la misma selección: solo cambia el dibujo. Se
              queda con quién es, dónde atiende y cómo va su agenda, que es lo
              que se busca cuando las columnas sobran. */
@@ -455,13 +508,22 @@ export function TeamHomePage() {
               }
               title={row.name}
               // En el teléfono, quién es y dónde: la última vez que entró está en su ficha.
-              description={`${t(compact ? ROLE_BY_ID[row.role].shortKey : ROLE_BY_ID[row.role].labelKey)} · ${branchName(row.branchId)}${
+              description={`${[t(compact ? ROLE_BY_ID[row.role].shortKey : ROLE_BY_ID[row.role].labelKey), levelLabel(row)].filter(Boolean).join(" · ")} · ${branchName(row.branchId)}${
                 compact || row.lastActiveOffset === null ? "" : ` · ${formatRowDate(row.lastActiveOffset, current.intl)}`
               }`}
+              footer={
+                row.occupancy === null ? undefined : (
+                  <span className="flex flex-1 items-center gap-2">
+                    {t("team.performance.occupancy")}
+                    <Progress value={Math.min(100, row.occupancy)} aria-hidden="true" className="h-1.5 flex-1" />
+                    <span className="tabular-nums text-text-primary">{row.occupancy}%</span>
+                  </span>
+                )
+              }
               meta={
-                row.occupancy === null ? null : (
+                compact || row.occupancy === null ? null : (
                   <span className="flex items-center gap-inline">
-                    <Progress value={Math.min(100, row.occupancy)} className="h-1.5 w-20 max-lg:hidden" />
+                    <Progress value={Math.min(100, row.occupancy)} aria-hidden="true" className="h-1.5 w-20" />
                     <span className="w-10 text-right tabular-nums">{row.occupancy}%</span>
                   </span>
                 )
@@ -481,7 +543,7 @@ export function TeamHomePage() {
             snapshot.openShifts.length === 0 ? (
               <p className="py-6 text-center text-sm text-text-muted">{t("team.shifts.empty")}</p>
             ) : (
-              <ListItemGroup>
+              <ListItemGroup records>
                 {snapshot.openShifts.map((shift) => (
                   <ListItem
                     key={shift.id}
@@ -537,7 +599,7 @@ export function TeamHomePage() {
           apilan las de la pantalla con las de las filas. */}
       {railOwnsActions && (
         <ShellRailSlot>
-          <DataListActionRail selectedCount={selected.size} onClearSelection={clearSelection} actions={actions} gender="f" isBlocked={drawer !== null || confirmDeactivate !== null} />
+          <DataListActionRail selectedCount={selected.size} onClearSelection={clearSelection} actions={actions} gender="f" isBlocked={drawer !== null || confirmDeactivate !== null || confirmActivate !== null} />
         </ShellRailSlot>
       )}
 
@@ -568,6 +630,28 @@ export function TeamHomePage() {
             },
             onError: (error) => toast.error(describeError(error).title, { description: describeError(error).description }),
           })
+        }
+      />
+      <ConfirmDialog
+        open={confirmActivate !== null}
+        onOpenChange={(open) => !open && setConfirmActivate(null)}
+        title={t("team.activate.title", { name: activateName })}
+        description={t("team.activate.description")}
+        confirmLabel={t("teamMember.action.activate")}
+        loading={updateMember.isPending}
+        onConfirm={() =>
+          confirmActivate &&
+          updateMember.mutate(
+            { id: confirmActivate, patch: { status: "active" } },
+            {
+              onSuccess: () => {
+                toast.success(t("teamMember.activated"), { description: activateName });
+                setConfirmActivate(null);
+                setSelected(new Set());
+              },
+              onError: (error) => toast.error(describeError(error).title, { description: describeError(error).description }),
+            }
+          )
         }
       />
     </ModuleShell>

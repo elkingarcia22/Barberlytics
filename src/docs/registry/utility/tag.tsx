@@ -109,6 +109,14 @@ const remove = (label: string) => setTags((prev) => prev.filter((t) => t !== lab
     { name: "onRemove", type: "() => void", description: "Se llama al pulsar la X; el click no se propaga al contenedor." },
     { name: "...props", type: 'React.HTMLAttributes<HTMLDivElement>', description: "Atributos del contenedor." },
   ],
+  choose: {
+    when: ["Se acompaña algo con un dato ligero o se muestra un filtro que se puede quitar."],
+    instead: [
+      { need: "Es el estado de un registro", use: "status-badge" },
+      { need: "Es un conteo o una novedad", use: "badge" },
+      { need: "Se toca para filtrar", use: "chip" },
+    ],
+  },
   guidelines: {
     do: ["Usa neutral por defecto y un tono de color solo si comunica algo.", "Mantén los labels en una o dos palabras.", "Si es removible, ofrece una forma de restablecer los filtros."],
     dont: ["No lo uses para estados de una entidad (Activo, Pendiente): eso es un badge de estado.", "No hagas clickeable el Tag entero; solo la X tiene acción."],

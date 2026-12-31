@@ -282,12 +282,12 @@ function CatalogDetail() {
 
 function CategoryTiles() {
   const [category, setCategory] = React.useState("all");
-  return <FilterTiles label="Categorías" items={SIX_CATEGORIES} value={category} onChange={setCategory} />;
+  return <FilterTiles label="Categorías" items={SIX_CATEGORIES} value={category} onValueChange={setCategory} />;
 }
 
 function ChosenTile() {
   const [category, setCategory] = React.useState("barba");
-  return <FilterTiles label="Categorías" items={CATEGORIES} value={category} onChange={setCategory} />;
+  return <FilterTiles label="Categorías" items={CATEGORIES} value={category} onValueChange={setCategory} />;
 }
 
 function ListWithViews() {
@@ -304,7 +304,7 @@ function ListWithViews() {
         onRowPress={openClient}
         header={
           <View className="pt-3">
-            <FilterTiles label="Vistas" items={VIEWS} value={view} onChange={setView} />
+            <FilterTiles label="Vistas" items={VIEWS} value={view} onValueChange={setView} />
           </View>
         }
       />
@@ -599,7 +599,7 @@ function TaskLoading() {
 
 function PickBarber() {
   const [barber, setBarber] = React.useState("Mateo Ruiz");
-  return <PickerField field={{ eyebrow: "Barbero", value: barber, detail: BARBERS.find((option) => option.value === barber)?.detail, round: true }} list={{ title: "¿Con quién?", options: BARBERS, value: barber, onChange: (next) => setBarber(String(next)) }} />;
+  return <PickerField field={{ eyebrow: "Barbero", value: barber, detail: BARBERS.find((option) => option.value === barber)?.detail, round: true }} list={{ title: "¿Con quién?", options: BARBERS, value: barber, onValueChange: (next) => setBarber(String(next)) }} />;
 }
 
 function PickServices() {
@@ -608,7 +608,7 @@ function PickServices() {
   return (
     <PickerField
       field={{ eyebrow: "Servicios", value: names.join(" + "), placeholder: "Elige los servicios", detail: `${picked.length} elegidos`, icon: "scissors" }}
-      list={{ title: "Servicios", multiple: true, options: EXTRAS, value: picked, onChange: (next) => setPicked([...next]), summary: (ids) => ({ label: "Elegidos", value: String(ids.length) }) }}
+      list={{ title: "Servicios", multiple: true, options: EXTRAS, value: picked, onValueChange: (next) => setPicked([...next]), summary: (ids) => ({ label: "Elegidos", value: String(ids.length) }) }}
     />
   );
 }
@@ -619,7 +619,7 @@ function PickTime() {
     <>
       <Stack.Screen options={HEADER} />
       <PanelSubpage title="¿Cuándo?" footer={<Button fullWidth onPress={say("Hora elegida")}>Usar esta hora</Button>}>
-        <TimeSlotPicker value={time} onChange={setTime} startDate={FIRST_DAY} daysCount={14} startHour={9} endHour={19} />
+        <TimeSlotPicker value={time} onValueChange={setTime} startDate={FIRST_DAY} daysCount={14} startHour={9} endHour={19} />
       </PanelSubpage>
     </>
   );
@@ -885,7 +885,7 @@ export const BLOCKS_SCENES = defineScenes({
       },
       actions: {
         full: true,
-        note: "La principal es el botón redondo de abajo y el resto va en el «⋯».",
+        note: "La principal va a lo ancho y el resto, en «⋮».",
         render: () => (
           <>
             <Stack.Screen options={HEADER} />
@@ -1065,19 +1065,19 @@ export const BLOCKS_SCENES = defineScenes({
   },
   "filter-tiles": {
     tipos: {
-      plain: { note: "Solo el nombre y cuántos, en una fila que se desliza.", render: () => <Live start="all">{(value, setValue) => <FilterTiles label="Categorías" items={CATEGORIES} value={value} onChange={setValue} />}</Live> },
-      icons: { note: "Sin icono en el teléfono: el nombre y la cuenta bastan.", render: () => <Live start="all">{(value, setValue) => <FilterTiles label="Estado de las cuentas" items={BILL_STATUS} value={value} onChange={setValue} />}</Live> },
-      action: { skip: "En la app esa acción va en el «⋯» de la pantalla." },
+      plain: { note: "Solo el nombre y cuántos, en una fila que se desliza.", render: () => <Live start="all">{(value, setValue) => <FilterTiles label="Categorías" items={CATEGORIES} value={value} onValueChange={setValue} />}</Live> },
+      icons: { note: "Sin icono en el teléfono: el nombre y la cuenta bastan.", render: () => <Live start="all">{(value, setValue) => <FilterTiles label="Estado de las cuentas" items={BILL_STATUS} value={value} onValueChange={setValue} />}</Live> },
+      action: { skip: "En la app esa acción va en la fila de acciones de la pantalla." },
     },
     casos: {
       six: { note: "Siguen en una sola fila: las que sobran se ven al deslizar.", render: () => <CategoryTiles /> },
       chosen: { note: "La elegida se rellena. La primera quita el filtro.", render: () => <ChosenTile /> },
-      nocount: { render: () => <Live start="all">{(value, setValue) => <FilterTiles label="Categorías" items={UNCOUNTED} value={value} onChange={setValue} />}</Live> },
+      nocount: { render: () => <Live start="all">{(value, setValue) => <FilterTiles label="Categorías" items={UNCOUNTED} value={value} onValueChange={setValue} />}</Live> },
     },
     estados: {
       known: { skip: "En la app, mientras carga, salen siluetas aunque los nombres ya se sepan." },
-      unknown: { label: "Cargando", note: "Cuatro siluetas del tamaño de los filtros.", render: () => <FilterTiles loading label="Categorías" items={[]} value="all" onChange={say("Filtra la lista")} /> },
-      ready: { render: () => <Live start="all">{(value, setValue) => <FilterTiles label="Categorías" items={CATEGORIES} value={value} onChange={setValue} />}</Live> },
+      unknown: { label: "Cargando", note: "Cuatro siluetas del tamaño de los filtros.", render: () => <FilterTiles loading label="Categorías" items={[]} value="all" onValueChange={say("Filtra la lista")} /> },
+      ready: { render: () => <Live start="all">{(value, setValue) => <FilterTiles label="Categorías" items={CATEGORIES} value={value} onValueChange={setValue} />}</Live> },
     },
   },
   "data-list-block": {
@@ -1198,7 +1198,7 @@ export const BLOCKS_SCENES = defineScenes({
     casos: {
       single: { hug: true, render: () => <DetailSingleList /> },
       resolve: { hug: true, render: () => <DetailResolve /> },
-      more: { hug: true, note: "Los demás destinos van en el «⋯» de la cabecera, no como otro botón.", render: () => <DetailMorePlaces /> },
+      more: { hug: true, note: "Los demás destinos van en «⋮», no como otro botón.", render: () => <DetailMorePlaces /> },
       subpage: { hug: true, label: "Una persona", note: "Otra página de la misma hoja, con «Volver» y sin el botón del pie.", render: () => <DetailPerson /> },
       loading: { hug: true, label: "Cargando", note: "La hoja se abre enseguida con la silueta.", render: () => <DetailLoading /> },
       empty: { hug: true, label: "Nadie", note: "`empty` dice por qué, en vez de una lista en blanco.", render: () => <DetailEmpty /> },
@@ -1324,23 +1324,23 @@ export const BLOCKS_SCENES = defineScenes({
         render: () => (
           <>
             <Stack.Screen options={HEADER} />
-            <Live<string | null> start={null}>{(value, setValue) => <SelectionScreen key={value} request={{ title: "Cliente", mode: "single", options: KNOWN_CLIENTS, value, onChange: (next) => setValue(String(next)), search: false, footerAction: { label: "Crear cliente", icon: "userAdd", onPress: say("Abre el cliente nuevo") } }} />}</Live>
+            <Live<string | null> start={null}>{(value, setValue) => <SelectionScreen key={value} request={{ title: "Cliente", mode: "single", options: KNOWN_CLIENTS, value, onValueChange: (next) => setValue(String(next)), search: false, footerAction: { label: "Crear cliente", icon: "userAdd", onPress: say("Abre el cliente nuevo") } }} />}</Live>
           </>
         ),
       },
       custom: { full: true, note: "Un calendario o unas notas van en su propia página, con `PanelField` y `PanelSubpage`.", render: () => <PickTime /> },
     },
     estados: {
-      empty: { render: () => <Live start="">{(value, setValue) => <PickerField field={{ eyebrow: "Barbero", value, placeholder: "Elige un barbero", round: true }} list={{ title: "¿Con quién?", options: BARBERS, value: value || null, onChange: (next) => setValue(String(next)) }} />}</Live> },
-      chosen: { render: () => <Live start="Mateo Ruiz">{(value, setValue) => <PickerField field={{ eyebrow: "Barbero", value, detail: value === "Mateo Ruiz" ? "Senior" : "Master", round: true }} list={{ title: "¿Con quién?", options: BARBERS, value, onChange: (next) => setValue(String(next)) }} />}</Live> },
+      empty: { render: () => <Live start="">{(value, setValue) => <PickerField field={{ eyebrow: "Barbero", value, placeholder: "Elige un barbero", round: true }} list={{ title: "¿Con quién?", options: BARBERS, value: value || null, onValueChange: (next) => setValue(String(next)) }} />}</Live> },
+      chosen: { render: () => <Live start="Mateo Ruiz">{(value, setValue) => <PickerField field={{ eyebrow: "Barbero", value, detail: value === "Mateo Ruiz" ? "Senior" : "Master", round: true }} list={{ title: "¿Con quién?", options: BARBERS, value, onValueChange: (next) => setValue(String(next)) }} />}</Live> },
       open: {
         full: true,
         note: "La lista ocupa su pantalla y marca la que está puesta.",
-        render: () => <Live start="Mateo Ruiz">{(value, setValue) => <SelectionScreen key={value} request={{ title: "¿Con quién?", mode: "single", description: "¿Con quién?", options: BARBERS, value, onChange: (next) => setValue(String(next)) }} />}</Live>,
+        render: () => <Live start="Mateo Ruiz">{(value, setValue) => <SelectionScreen key={value} request={{ title: "¿Con quién?", mode: "single", description: "¿Con quién?", options: BARBERS, value, onValueChange: (next) => setValue(String(next)) }} />}</Live>,
       },
       locked: {
         note: "No abre y dice por qué debajo del dato.",
-        render: () => <PickerField field={{ eyebrow: "Barbero", value: "Mateo Ruiz", round: true, locked: true, lockedHint: "Solo puedes agendar en tu columna" }} list={{ title: "¿Con quién?", options: BARBERS, value: "Mateo Ruiz", onChange: NOOP }} />,
+        render: () => <PickerField field={{ eyebrow: "Barbero", value: "Mateo Ruiz", round: true, locked: true, lockedHint: "Solo puedes agendar en tu columna" }} list={{ title: "¿Con quién?", options: BARBERS, value: "Mateo Ruiz", onValueChange: NOOP }} />,
       },
     },
   },

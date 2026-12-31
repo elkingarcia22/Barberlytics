@@ -20,6 +20,16 @@ import { AttachmentList } from "@/components/upload"
 | `disabled` | `boolean` | `false` | Deshabilita todos los previews. |
 | `className` | `string` |  | Clases extra para el contenedor (se añaden al layout). |
 
+## Cuándo usarlo
+
+- Se muestran los archivos ya subidos, con opción de quitarlos.
+
+Es otra pieza si:
+
+- Es un solo archivo → `file-preview`
+- Son imágenes que se miran → `gallery`
+- Falta subirlos → `upload-zone`
+
 ## Guías
 
 - Sí: Úsalo junto a UploadZone o FileUpload para mostrar lo cargado con más detalle que la lista interna.

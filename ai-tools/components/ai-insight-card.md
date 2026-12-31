@@ -15,12 +15,23 @@ import { AIInsightCard } from "@/components/ai"
 | `title` | `string` |  | Titular del hallazgo. Obligatorio. |
 | `description` | `string` |  | Explicación breve bajo el título. |
 | `type` | `"insight" \| "risk" \| "recommendation" \| "opportunity"` | `"insight"` | Naturaleza del hallazgo; define icono, etiqueta y color. |
+| `category` | `string` |  | De qué trata, en una o dos palabras («Retención»). Va como badge en la esquina. |
 | `confidence` | `"low" \| "medium" \| "high" \| null` | `null` | Nivel de confianza mostrado como badge en la esquina. Sin valor no se muestra: pásalo solo cuando un modelo dé una confianza real, nunca sobre una regla. |
 | `evidence` | `string` |  | Dato que sustenta el hallazgo. |
 | `impact` | `string` |  | Consecuencia esperada. |
 | `actionLabel` | `string` |  | Texto del botón al pie. Sin él no hay pie. |
 | `onAction` | `() => void` |  | Callback de la acción del pie. |
 | `className` | `string` |  | Clases extra para la Card. |
+
+## Cuándo usarlo
+
+- La IA encontró algo y se explica con su evidencia y su impacto.
+
+Es otra pieza si:
+
+- Son varios hallazgos juntos → `ai-panel`
+- Propone un cambio que se puede aplicar → `chat-action-card`
+- La información no es de la IA → `info-card`
 
 ## Guías
 
@@ -60,4 +71,13 @@ Evidencia e impacto se muestran en dos columnas; `actionLabel` añade el pie con
   actionLabel="Preparar mensajes"
   onAction={() => {}}
 />
+```
+
+### Con categoría
+
+Cuando hay varias sugerencias seguidas, `category` dice de qué trata cada una sin leerla.
+
+```tsx
+<AIInsightCard type="risk" category="Retención" title="18 clientes frecuentes se pasaron de su fecha" />
+<AIInsightCard type="insight" category="Capacidad" title="Los sábados se llenan antes de las 11" />
 ```

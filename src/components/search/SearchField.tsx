@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useT } from "@/i18n";
 import { Input } from "@/components/ui/input";
 import { ThemaIcon } from "@/icons";
 import { cn } from "@/lib/utils";
@@ -30,9 +31,11 @@ const SIZE: Record<SearchFieldSize, { input: string; icon: string; pad: string }
  * DataListBlock.
  */
 export const SearchField = React.forwardRef<HTMLInputElement, SearchFieldProps>(function SearchField(
-  { value, onChange, placeholder, size = "md", clearLabel = "Borrar búsqueda", onClear, className, "aria-label": ariaLabel, onKeyDown, ...props },
+  { value, onChange, placeholder, size = "md", clearLabel: clearLabelProp, onClear, className, "aria-label": ariaLabel, onKeyDown, ...props },
   ref
 ) {
+  const t = useT();
+  const clearLabel = clearLabelProp ?? t("table.clearSearch");
   const sizing = SIZE[size];
   return (
     <div data-slot="search-field" className={cn("relative w-full", className)}>

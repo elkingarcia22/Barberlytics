@@ -1,11 +1,14 @@
+import { sectionOf } from "../settings/sections";
 import { db } from "../db";
 import { memberName } from "../team/seed";
-import { WALK_IN_CLIENT, clockOf, dateKey, parseClock, type MockAppointment, type MockClient } from "../calendar/seed";
-import { appointmentsOn, barbersIn, clashMessage, hoursOn } from "../calendar/handlers";
+import { WALK_IN_CLIENT, clockOf, dateKey, isClosedStatus, parseClock, type MockAppointment, type MockClient } from "../calendar/seed";
+import { appointmentsOn, barbersIn, clashMessage, hoursOn, occupancyFor } from "../calendar/handlers";
 import { profileOf } from "../customers/handlers";
-import { depositOf } from "@/features/booking/pricing";
+import { depositOf, withSurge } from "@/features/booking/pricing";
+import { DEFAULT_WINDOW_DAYS } from "@/lib/booking/window";
 import { productPriceIn, servicePriceIn } from "../catalogPrices";
-import { accountTaxPercent, branchCountry, branchHours, branchCurrency, branchNow, branchOnlineMethods, branchTaxPercent, branchTimeZone, itemTaxPercent, startInstant, taxInclusive } from "../settings/branchRules";
+import { hitsRestriction } from "@/features/services/bookingRestrictions";
+import { accountTaxPercent, branchCountry, branchOf, branchHours, branchCurrency, branchNow, branchOnlineMethods, branchTaxPercent, branchTimeZone, catalogTaxRate, itemTaxPercent, startInstant, taxInclusive } from "../settings/branchRules";
 import { ratingOf, reviewOfAppointment } from "./reviews";
 import { activePackages, packageOffers } from "./packages";
 import { hashOf } from "../customers/seed";
@@ -33,10 +36,12 @@ const BRANCH_PHOTOS: Readonly<Record<string, string>> = {
   ut: "https://images.unsplash.com/photo-1599351431202-1e0f0137899a?w=640&h=400&fit=crop&auto=format&q=70",
 };
 
-const booking = () => db.settings.sections.booking as {
+const booking = (branchId?: string) => sectionOf("booking", branchId) as {
   minNotice: number;
   minNoticeUnit: string;
   slotInterval: number;
+  windowDays?: number;
+  surge: { enabled: boolean; occupancy: number; increase: number; increaseType: "percent" | "amount" };
   paymentMethods: { card: boolean; payAtShop: boolean };
   /** Anticipo para pagar en la barbería: a clientes nuevos y/o tras N inasistencias (0 = nunca). */
   deposit: { enabled: boolean; percent: number; newClients: boolean; afterNoShows: number };
@@ -48,13 +53,13 @@ const booking = () => db.settings.sections.booking as {
   appearance?: BookingAppearance;
 };
 
-export const bookingRules = () => {
-  const rules = booking();
+export const bookingRules = (branchId?: string) => {
+  const rules = booking(branchId);
   const unit = rules.minNoticeUnit === "hours" ? 60 : rules.minNoticeUnit === "days" ? 1440 : 1;
-  return { ...rules, minNoticeMinutes: rules.minNotice * unit };
+  return { ...rules, windowDays: rules.windowDays ?? DEFAULT_WINDOW_DAYS, minNoticeMinutes: rules.minNotice * unit };
 };
 
-export const tipOptions = () => db.settings.sections.tips as { options: { id: string; type: "percent" | "amount"; value: number }[]; defaultId: string | null };
+export const tipOptions = (branchId?: string) => sectionOf("tips", branchId) as { options: { id: string; type: "percent" | "amount"; value: number }[]; defaultId: string | null };
 
 /** Los barberos que el cliente puede elegir en una sucursal, en el orden del calendario. */
 export const bookableBarbers = (branchId: string) => barbersIn(branchId).filter((barber) => barber.bookingVisible !== false);
@@ -101,11 +106,34 @@ export function branchHoursToday(branchId: string): { opensAt: string; closesAt:
   };
 }
 
+/** Las fotos que la barbería subió a esa sede (Configuración › Sucursales). */
+const photosOf = (branchId: string): string[] => (branchOf(branchId)?.photos as string[] | undefined) ?? [];
+
+/** Lo que la reserva aplica en una sede: sus reglas, sus propinas, su recargo y si el precio ya lleva el impuesto. */
+function shopRules(branchId?: string) {
+  const rules = bookingRules(branchId);
+  const tips = tipOptions(branchId);
+  return {
+    taxInclusive: taxInclusive(branchId),
+    minNoticeMinutes: rules.minNoticeMinutes,
+    slotMinutes: rules.slotInterval,
+    windowDays: rules.windowDays,
+    cancelHours: rules.cancelHours,
+    lateFeePercent: rules.lateFeePercent,
+    maxCancellations: rules.maxCancellations,
+    policy: rules.policy,
+    tipOptions: tips.options,
+    defaultTipId: tips.defaultId,
+    payment: rules.paymentMethods,
+    cardFee: cardFeeRule(branchId),
+    deposit: rules.deposit.enabled && rules.paymentMethods.payAtShop && rules.paymentMethods.card ? { percent: rules.deposit.percent } : null,
+  };
+}
+
 export function shop() {
   const rules = bookingRules();
   // La apariencia propia de la reserva (Configuración › Reserva online); sin ella, la general.
   const appearance = rules.appearance && !rules.appearance.useGeneral ? rules.appearance : null;
-  const tips = tipOptions();
   const company = db.settings.sections.company as { name: string; phone: string };
   const branches = (db.settings.lists.branches as unknown as { id: string; name: string; address: string; city: string; phone: string; status: string }[])
     .filter((branch) => branch.status === "active")
@@ -116,7 +144,7 @@ export function shop() {
       city: branch.city,
       phone: branch.phone,
       ...branchHoursToday(branch.id),
-      imageUrl: BRANCH_PHOTOS[branch.id] ?? null,
+      imageUrl: photosOf(branch.id)[0] ?? BRANCH_PHOTOS[branch.id] ?? null,
       barbers: bookableBarbers(branch.id).length,
       // Cada sucursal cobra en su moneda, con su impuesto y con los métodos de su pasarela.
       currency: branchCurrency(branch.id),
@@ -124,6 +152,8 @@ export function shop() {
       onlineMethods: branchOnlineMethods(branch.id),
       /** El país de la sede (para el texto del consentimiento). */
       country: consentCountryOf(branchCountry(branch.id)),
+      // Lo que la sede tiene distinto del negocio.
+      rules: shopRules(branch.id),
     }));
   return {
     // La marca de la barbería tal como la subió en Identidad; sin ella, Barberlytics.
@@ -134,30 +164,19 @@ export function shop() {
     coverUrl: COVER,
     phone: company.phone,
     currency: (db.settings.sections.pricing as { currency: string }).currency,
-    taxInclusive: taxInclusive(),
-    minNoticeMinutes: rules.minNoticeMinutes,
-    slotMinutes: rules.slotInterval,
-    cancelHours: rules.cancelHours,
-    lateFeePercent: rules.lateFeePercent,
-    maxCancellations: rules.maxCancellations,
-    policy: rules.policy,
+    ...shopRules(),
     // El cupón de bienvenida que la reserva aplica sola al cliente nuevo (Configuración › Cupones).
     welcomePromo: welcomeCoupon(),
-    tipOptions: tips.options,
-    defaultTipId: tips.defaultId,
-    payment: rules.paymentMethods,
-    cardFee: cardFeeRule(),
     // Con lo que costarían esas visitas sueltas (precio de lista del servicio), para mostrar el ahorro.
     packages: rules.paymentMethods.card ? packageOffers().map((offer) => ({ ...offer, regular: (db.services.items.find((item) => item.id === offer.serviceId)?.price ?? 0) * offer.sessions })) : [],
-    deposit: rules.deposit.enabled && rules.paymentMethods.payAtShop && rules.paymentMethods.card ? { percent: rules.deposit.percent } : null,
     branches,
     appearance,
   };
 }
 
 /** El recargo por tarjeta de Configuración, si está encendido (el mismo que cobra la agenda). */
-export function cardFeeRule(): { name: string; rate: number; type: "percent" | "amount" } | null {
-  const fee = db.settings.sections.cardFee as { enabled: boolean; name: string; rate: number; type: "percent" | "amount" };
+export function cardFeeRule(branchId?: string): { name: string; rate: number; type: "percent" | "amount" } | null {
+  const fee = sectionOf("cardFee", branchId) as { enabled: boolean; name: string; rate: number; type: "percent" | "amount" };
   return fee.enabled ? { name: fee.name, rate: fee.rate, type: fee.type } : null;
 }
 
@@ -189,7 +208,7 @@ export function catalog(branchId: string) {
   const products = db.products.items
     // Lo agotado en la sucursal no se ofrece en línea.
     .filter((item) => item.visibility === "public" && item.sellable && item.activeBranchIds.includes(branchId) && stockLevel(branchId, item.id).onHand > 0)
-    .map((item) => ({ id: item.id, name: item.name, description: item.description, category: db.products.categories.find((category) => category.id === item.categoryId)?.name ?? "", price: productPriceIn(item.id, branchId), taxPercent: itemTaxPercent(item.taxRate, branchId), imageUrl: item.imageUrl }));
+    .map((item) => ({ id: item.id, name: item.name, description: item.description, category: db.products.categories.find((category) => category.id === item.categoryId)?.name ?? "", price: productPriceIn(item.id, branchId), taxPercent: itemTaxPercent(catalogTaxRate(item.taxGroupId), branchId), imageUrl: item.imageUrl }));
   return {
     services: services.map((item) => ({
       id: item.id,
@@ -199,13 +218,14 @@ export function catalog(branchId: string) {
       durationMin: item.durationMin,
       price: servicePriceIn(item.id, branchId),
       // La tasa con la que se cobra en esta sucursal: la del servicio o, si no tiene, la de la sucursal.
-      taxPercent: itemTaxPercent(item.taxRate, branchId),
+      taxPercent: itemTaxPercent(catalogTaxRate(item.taxGroupId), branchId),
       imageUrl: item.imageUrl,
       isCombo: item.kind === "combo",
       popular: POPULAR.has(item.id),
     })),
     barbers,
     products,
+    surge: surgeOf(branchId),
   };
 }
 
@@ -226,13 +246,53 @@ export function barberFree(branchId: string, barberId: string, day: string, star
   if (!member) return false;
   // Dentro de su horario y del de la sede: nadie atiende con la barbería cerrada.
   const fits = fitsInHours(hoursOnDate(branchHours(branchId), day), startMinute, durationMin) && hoursOn(member, day).some((range) => parseClock(range.start) <= startMinute && startMinute + durationMin <= parseClock(range.end));
-  return fits && clashMessage(branchId, barberId, day, startMinute, durationMin, excludeId) === null;
+  return fits && clashMessage(branchId, barberId, day, startMinute, durationMin, excludeId, true) === null;
+}
+
+/**
+ * ¿Alguno de los servicios no se reserva en línea a esa hora? Cada uno se mide en su tramo, uno detrás de otro; un
+ * combo se rige por sus franjas, no por las de lo que incluye. La agenda interna no pasa por aquí.
+ */
+export function restrictedOnline(branchId: string, day: string, serviceIds: readonly string[], startMinute: number): boolean {
+  const weekday = new Date(`${day}T12:00:00`).getDay();
+  return serviceIds.some((id, index) => {
+    const restrictions = db.services.items.find((item) => item.id === id)?.branchRestrictions?.[branchId] ?? [];
+    return restrictions.length > 0 && hitsRestriction(restrictions, weekday, startMinute + durationOf(serviceIds.slice(0, index)), durationOf([id]));
+  });
+}
+
+/** El último día que se puede reservar en línea en esa sede, contando hoy. */
+export function lastBookableDay(branchId: string): string {
+  const last = new Date(`${branchNow(branchId).slice(0, 10)}T12:00:00`);
+  last.setDate(last.getDate() + bookingRules(branchId).windowDays - 1);
+  return dateKey(last);
+}
+
+/** ¿Ese día ya está tan lleno que sube el precio? Un día cerrado no se reserva, así que nunca sube. */
+const isSurgeDay = (branchId: string, day: string): boolean =>
+  !isClosed(branchId, day) &&
+  (occupancyFor(bookableBarbers(branchId).map((barber) => barber.id), branchId, day).occupancy ?? 0) * 100 >= bookingRules(branchId).surge.occupancy;
+
+/** El aumento que manda en esa sede con los días que ya lo tienen, o `null` si está apagado. */
+function surgeOf(branchId: string) {
+  const { surge, windowDays } = bookingRules(branchId);
+  if (!surge.enabled || !(surge.increase > 0)) return null;
+  const today = new Date(`${branchNow(branchId).slice(0, 10)}T12:00:00`);
+  const days = Array.from({ length: windowDays }, (_, offset) => dateKey(new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset)));
+  return { type: surge.increaseType, increase: surge.increase, days: days.filter((day) => isSurgeDay(branchId, day)) };
+}
+
+/** Lo que cobra un barbero por un servicio ese día en la reserva en línea, con el aumento por alta demanda. */
+export function onlinePrice(barberId: string, serviceId: string, branchId: string, day: string): number {
+  const price = barberPrice(barberId, serviceId, branchId) ?? 0;
+  const { surge } = bookingRules(branchId);
+  return surge.enabled && isSurgeDay(branchId, day) ? withSurge(price, { type: surge.increaseType, increase: surge.increase }) : price;
 }
 
 /** Las horas del día con quién puede atender en cada una. */
 export function availability(branchId: string, day: string, serviceIds: readonly string[], barberId: string | null, excludeId?: string) {
-  if (isClosed(branchId, day)) return [];
-  const rules = bookingRules();
+  if (isClosed(branchId, day) || day > lastBookableDay(branchId)) return [];
+  const rules = bookingRules(branchId);
   const durationMin = Math.max(rules.slotInterval, durationOf(serviceIds));
   appointmentsOn(branchId, day);
   const candidates = bookableBarbers(branchId).filter((barber) => (barberId ? barber.id === barberId : true) && serviceIds.every((id) => barberPrice(barber.id, id) !== null));
@@ -243,7 +303,7 @@ export function availability(branchId: string, day: string, serviceIds: readonly
   const { opensAt, closesAt } = branchHoursToday(branchId);
   const slots: { time: string; barberIds: string[] }[] = [];
   for (let minute = parseClock(opensAt); minute + durationMin <= parseClock(closesAt); minute += rules.slotInterval) {
-    if (minute < earliest) continue;
+    if (minute < earliest || restrictedOnline(branchId, day, serviceIds, minute)) continue;
     const free = candidates.filter((barber) => barberFree(branchId, barber.id, day, minute, durationMin, excludeId)).map((barber) => barber.id);
     if (free.length > 0) slots.push({ time: clockOf(minute), barberIds: free });
   }
@@ -270,7 +330,7 @@ const reservationOf = (appointmentId: string): { reservation: MockReservation; l
   return null;
 };
 
-const isLive = (item: MockAppointment) => item.status !== "cancelled" && item.status !== "no_show";
+const isLive = (item: MockAppointment) => !isClosedStatus(item.status);
 
 export function customerOf(client: MockClient) {
   const profile = profileOf(client);
@@ -377,7 +437,7 @@ export function bookedOf(item: MockAppointment) {
   const member = memberOf(item.barberId);
   const branch = (db.settings.lists.branches as unknown as { id: string; name: string }[]).find((entry) => entry.id === item.branchId);
   const price = link?.line.price ?? item.serviceIds.reduce((sum, id) => sum + (barberPrice(item.barberId, id, item.branchId) ?? 0), 0);
-  const status = item.status === "cancelled" ? "cancelled" : item.status === "no_show" ? "no_show" : item.status === "paid" ? "completed" : startInstant(item).getTime() + item.durationMin * 60_000 < Date.now() ? "completed" : "scheduled";
+  const status = item.status === "cancelled" ? "cancelled" : item.status === "no_show" || item.status === "missed" ? "no_show" : item.status === "paid" ? "completed" : startInstant(item).getTime() + item.durationMin * 60_000 < Date.now() ? "completed" : "scheduled";
   return {
     review: reviewOfAppointment(item.id) ? { rating: reviewOfAppointment(item.id)?.rating ?? 0 } : null,
     id: item.id,
@@ -516,7 +576,7 @@ const DAYS_IN_WEEK = 7;
  * Sucursales; un día que la sede abre pero sin nadie del equipo sale cerrado.
  */
 export function branchDetail(branchId: string) {
-  const branch = (db.settings.lists.branches as unknown as { id: string; name: string; address: string; city: string; state: string; zipcode: string; phone: string; description: string; status: string }[]).find(
+  const branch = (db.settings.lists.branches as unknown as { id: string; name: string; address: string; city: string; state: string; zipcode: string; phone: string; description: string; status: string; googleMaps?: string }[]).find(
     (item) => item.id === branchId && item.status === "active"
   );
   if (!branch) return null;
@@ -528,7 +588,7 @@ export function branchDetail(branchId: string) {
     const staffed = members.some((member) => member.schedule[String(day)]);
     return own && staffed ? { day, opensAt: own.open, closesAt: own.close } : { day, opensAt: null, closesAt: null };
   });
-  const business = db.settings.sections.business as { website: string; instagram: string; facebook: string };
+  const business = sectionOf("business", branchId) as { website: string; instagram: string; facebook: string };
   const own = BRANCH_PHOTOS[branchId];
   const fullAddress = `${branch.address}, ${branch.city}, ${branch.state} ${branch.zipcode}`;
   return {
@@ -542,10 +602,11 @@ export function branchDetail(branchId: string) {
     state: branch.state,
     zipcode: branch.zipcode,
     phone: branch.phone,
-    mapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fullAddress)}`,
+    mapsUrl: branch.googleMaps?.trim() || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fullAddress)}`,
     links: { website: business.website.trim(), instagram: business.instagram.trim(), facebook: business.facebook.trim() },
+    // Las que subió la barbería; sin ninguna, las de ejemplo.
     // Primero se iguala el tamaño y luego se quitan repetidas: la foto propia también está entre las de ejemplo.
-    gallery: [own, ...GALLERY_EXTRA].filter((src): src is string => Boolean(src)).map((src) => src.replace("w=640&h=400", "w=1200&h=800")).filter((src, index, all) => all.indexOf(src) === index).slice(0, 5),
+    gallery: photosOf(branchId).length > 0 ? photosOf(branchId) : [own, ...GALLERY_EXTRA].filter((src): src is string => Boolean(src)).map((src) => src.replace("w=640&h=400", "w=1200&h=800")).filter((src, index, all) => all.indexOf(src) === index).slice(0, 5),
     hours,
     barbers: members.length,
     closures: (db.settings.lists.closures as unknown as { startDate: string; endDate: string; branchIds: string[]; description: string }[])
@@ -555,9 +616,9 @@ export function branchDetail(branchId: string) {
 }
 
 /** La tasa media de una reserva en su sucursal: cada servicio (al precio de su barbero) y cada producto con la suya. */
-export function reservationTaxPercent(branchId: string, planned: readonly { barberId: string; serviceIds: readonly string[] }[], products: readonly { productId: string; price: number; qty: number }[]): number {
+export function reservationTaxPercent(branchId: string, planned: readonly { barberId: string; serviceIds: readonly string[]; day: string }[], products: readonly { productId: string; price: number; qty: number }[]): number {
   return accountTaxPercent(branchId, {
-    services: planned.flatMap((item) => item.serviceIds.map((serviceId) => ({ id: serviceId, amount: barberPrice(item.barberId, serviceId, branchId) ?? 0 }))),
+    services: planned.flatMap((item) => item.serviceIds.map((serviceId) => ({ id: serviceId, amount: onlinePrice(item.barberId, serviceId, branchId, item.day) }))),
     products: products.map((line) => ({ id: line.productId, amount: line.price * line.qty })),
   });
 }

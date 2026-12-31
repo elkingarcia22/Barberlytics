@@ -64,3 +64,27 @@ describe("ListItem con insignia", () => {
     expect(screen.getByText("Hace 3 días").parentElement).toContainElement(screen.getByText("En riesgo"));
   });
 });
+
+describe("ListItemGroup records", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  const list = (
+    <ListItemGroup records>
+      <ListItem title="Mateo Restrepo" description="Hace 3 días" badge={<span>En riesgo</span>} footer="Massachusetts" />
+    </ListItemGroup>
+  );
+
+  test("en el teléfono cada fila es una tarjeta, con el estado y el dato corto al pie", () => {
+    vi.spyOn(window, "matchMedia").mockImplementation((query: string) => ({ matches: query.includes("max-width"), media: query, addEventListener: () => {}, removeEventListener: () => {} }) as unknown as MediaQueryList);
+    render(list);
+    expect(rowClasses("Mateo Restrepo")).toContain("rounded-2xl");
+    expect(screen.getByText("Hace 3 días").parentElement).not.toContainElement(screen.getByText("En riesgo"));
+    expect(screen.getByText("Massachusetts")).toBeInTheDocument();
+  });
+
+  test("en escritorio no cambia nada y `footer` no sale", () => {
+    render(list);
+    expect(rowClasses("Mateo Restrepo")).toContain("rounded-xl");
+    expect(screen.queryByText("Massachusetts")).not.toBeInTheDocument();
+  });
+});

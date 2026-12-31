@@ -55,7 +55,7 @@ export function AIPanel({ title = "Lo que encontró Clipper", description, child
   return (
     <View className="gap-4 self-stretch rounded-2xl border border-ai-border bg-ai-bg p-4">
       <View className="flex-row flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <View className="grow gap-1">
+        <View className="shrink grow gap-1">
           <View className="flex-row items-center gap-2">
             <ClipperOrb size={20} />
             <Heading level={4} className="shrink">

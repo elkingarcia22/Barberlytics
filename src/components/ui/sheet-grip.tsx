@@ -80,7 +80,7 @@ export function SheetGrip({ onDismiss }: { onDismiss: () => void }) {
   }, [])
 
   return (
-    <div ref={gripRef} data-slot="sheet-grip" aria-hidden className="absolute inset-x-0 top-0 z-10 flex h-6 cursor-grab touch-none items-start justify-center pt-2 active:cursor-grabbing">
+    <div ref={gripRef} data-slot="sheet-grip" aria-hidden className="absolute inset-x-0 top-0 z-raised flex h-6 cursor-grab touch-none items-start justify-center pt-2 active:cursor-grabbing">
       <span className="h-1 w-9 rounded-full bg-border-strong" />
     </div>
   )

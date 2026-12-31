@@ -85,7 +85,7 @@ export function ChartCard({
       {/* Header — custom layout to keep tight spacing without CardHeader default gap */}
       <div className="px-4 pt-4 pb-3 flex flex-col gap-1 lg:px-6 lg:pt-6 lg:pb-4">
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-          <div className="flex flex-col gap-0.5 min-w-0">
+          <div className="flex flex-col gap-0.5 min-w-0 lg:flex-1 lg:basis-48">
             {meta && (
               <span className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
                 {meta}
@@ -95,7 +95,7 @@ export function ChartCard({
               {title}
             </h3>
             {description && (
-              <p className="text-sm text-muted-foreground">{description}</p>
+              <p className="text-sm text-muted-foreground lg:line-clamp-1">{description}</p>
             )}
           </div>
           {actions && (

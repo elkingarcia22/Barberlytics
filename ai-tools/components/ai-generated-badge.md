@@ -14,6 +14,15 @@ import { AiGeneratedBadge } from "@/components/ai-interaction"
 |---|---|---|---|
 | `className` | `string` |  | Clases extra para el contenedor inline. El icono mide 14px por defecto. |
 
+## Cuándo usarlo
+
+- Un texto o un dato lo escribió la IA y hay que decirlo.
+
+Es otra pieza si:
+
+- La IA todavía está trabajando → `ai-loader`
+- Es un estado del registro → `status-badge`
+
 ## Guías
 
 - Sí: Colócala junto al rótulo de la pieza, no junto al título.

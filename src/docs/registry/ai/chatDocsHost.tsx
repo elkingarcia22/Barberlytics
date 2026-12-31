@@ -1,6 +1,7 @@
 import * as React from "react";
 import { ChatProvider, type ChatContextValue } from "@/components/chat";
 import { ShellAgentPanelSlotProvider } from "@/components/app-shell/shellAgentPanelSlot";
+import { PanelScope } from "@/components/overlays/exclusivePanel";
 import { createChatStore, createDemoBackend, type ChatStore, type Conversation } from "@/lib/chat";
 
 /**
@@ -50,10 +51,12 @@ export function DocsPanelHost({ children, content }: { children: React.ReactNode
   const [host, setHost] = React.useState<HTMLDivElement | null>(null);
   return (
     <div style={PANEL_IN_FRAME} className="flex h-[560px] w-full gap-2 overflow-hidden rounded-2xl border border-border/60 bg-background p-2 [container-type:inline-size]">
+      <PanelScope>
       <ShellAgentPanelSlotProvider value={host}>
         <div className="flex min-w-0 flex-1 flex-col gap-3 overflow-hidden rounded-2xl border border-border/60 bg-surface p-4 shadow-card">{content}</div>
         {children}
       </ShellAgentPanelSlotProvider>
+      </PanelScope>
       <div ref={setHost} className="relative flex h-full shrink-0" />
     </div>
   );

@@ -21,6 +21,15 @@ import { PageHeader } from "@/components/utility"
 | `...props` | `Omit<React.HTMLAttributes<HTMLDivElement>, "title">` |  | Atributos del contenedor. |
 | `extras` | `React.ReactNode` |  | Lo que acompaña a las acciones en todas las pantallas (el agente de IA). Por defecto, lo que provea el layout; `null` lo quita. |
 
+## Cuándo usarlo
+
+- Una pantalla empieza y necesita su título, sus acciones y sus migas.
+
+Es otra pieza si:
+
+- Es una parte de la pantalla → `section-header`
+- Es la cabecera fija de la aplicación → `app-header`
+
 ## Guías
 
 - Sí: Un solo PageHeader por pantalla, con una sola acción primaria.

@@ -3,9 +3,8 @@ import * as React from "react";
 import { View } from "react-native";
 
 import { isEmbedded } from "~/embed/embed";
-import { Avatar, StatusBadge } from "~/vaho/data-display";
+import { Avatar, IconTile, StatusBadge } from "~/vaho/data-display";
 import { toast } from "~/vaho/feedback";
-import { IconTile } from "~/vaho/data-display";
 import { DataList, ListItem, ListSection, NavRow, SwipeRow, type DataListServer } from "~/vaho/lists";
 import { FilterChips, FilterSheet, FilterTiles, type ActiveFilter } from "~/vaho/filters";
 import { Field } from "~/vaho/forms";
@@ -220,7 +219,7 @@ function DataListDemo() {
               <Switch label="Solo con correo" description="Para mandarles la campaña" checked={withEmail} onCheckedChange={setWithEmail} />
             </FilterSheet>
           </View>
-          <FilterTiles label="Segmentos" items={SEGMENT_TILES} value={segment} onChange={setSegment} />
+          <FilterTiles label="Segmentos" items={SEGMENT_TILES} value={segment} onValueChange={setSegment} />
           <FilterChips filters={applied} onClear={clearSheet} />
         </View>
       }
@@ -260,7 +259,7 @@ function ContextMenuDemo() {
               leading={<Avatar name={a.client} size="md" />}
               title={a.client}
               description={`${a.time} · ${a.service}`}
-              actions={<Menu items={APPOINTMENT_MENU} title={a.client} accessibilityLabel={`Acciones de ${a.client}`} onSelect={choose(a.client)} />}
+              actions={<Menu items={APPOINTMENT_MENU} title={a.client} aria-label={`Acciones de ${a.client}`} onSelect={choose(a.client)} />}
               onPress={() => toast(`Abrir la cita de ${a.client}`)}
             />
           </ContextMenu>

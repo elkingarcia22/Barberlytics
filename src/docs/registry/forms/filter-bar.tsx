@@ -233,7 +233,7 @@ const activeFilters: ActiveFilter[] = [
   props: [
     { name: "searchValue", type: "string", description: "Valor controlado del campo de búsqueda." },
     { name: "onSearchChange", type: "(value: string) => void", description: "Al escribir. Sin él, el campo de búsqueda no se muestra." },
-    { name: "searchPlaceholder", type: "string", default: '"Buscar..."', description: "Placeholder del campo de búsqueda." },
+    { name: "searchPlaceholder", type: "string", default: '"Buscar…"', description: "Placeholder del campo de búsqueda." },
     { name: "filters", type: "React.ReactNode", description: "Selects y controles de filtro; se colocan en fila con `flex-wrap` junto a la búsqueda." },
     { name: "actions", type: "React.ReactNode", description: "Botones alineados al final de la tarjeta (exportar, crear…)." },
     { name: "activeFilters", type: "ActiveFilter[]", default: "[]", description: "Chips de filtros activos: `{ id, label, value?, onRemove? }`. Cada uno pinta «label: value» con su botón de quitar." },

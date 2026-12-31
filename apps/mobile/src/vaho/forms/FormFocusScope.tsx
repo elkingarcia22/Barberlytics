@@ -1,5 +1,7 @@
 import * as React from "react";
-import { AccessibilityInfo } from "react-native";
+
+import { useLatest } from "~/vaho/useLatest";
+import { announceNext, type HostView } from "./focusForReader";
 
 /**
  * El orden de foco de un formulario (ola C). Cada campo de texto se apunta al montarse; la tecla de
@@ -10,13 +12,14 @@ export interface FocusableField {
   focus: () => void;
   /** El error de ese momento: se lee al enviar, no al montar. */
   getError: () => string | undefined;
+  getView: () => HostView | null;
   label: string | undefined;
 }
 
 export type EnterKeyHint = "next" | "done" | "send" | "go" | "search" | "enter" | "previous";
 
 interface FormFocusContextValue {
-  register: (field: FocusableField) => { order: number; unregister: () => void };
+  register: (focus: () => void) => { order: number; unregister: () => void };
   focusNext: (order: number) => boolean;
   isLast: (order: number) => boolean;
   submitKeyHint: EnterKeyHint;
@@ -31,26 +34,27 @@ export interface FormFocusScopeProps {
   onSubmit?: () => void;
   /** El retorno del último campo: «done» por defecto; «send» o «go» si envía. */
   submitKeyHint?: EnterKeyHint;
+  /** Trae a la vista un campo que no es de texto. Los de texto suben solos con el teclado. */
+  onReveal?: (field: HostView) => void;
 }
 
-export function FormFocusScope({ children, onSubmit, submitKeyHint = "done" }: FormFocusScopeProps) {
-  const fields = React.useRef(new Map<number, FocusableField>());
+export function FormFocusScope({ children, onSubmit, submitKeyHint = "done", onReveal }: FormFocusScopeProps) {
+  const fields = React.useRef(new Map<number, () => void>());
   const counter = React.useRef(0);
-  const onSubmitRef = React.useRef(onSubmit);
-  onSubmitRef.current = onSubmit;
+  const onSubmitRef = useLatest(onSubmit);
 
   const value = React.useMemo<FormFocusContextValue>(() => {
     const ordered = () => [...fields.current.entries()].sort((a, b) => a[0] - b[0]);
     return {
-      register(field) {
+      register(focus) {
         const order = counter.current++;
-        fields.current.set(order, field);
+        fields.current.set(order, focus);
         return { order, unregister: () => fields.current.delete(order) };
       },
       focusNext(order) {
         const next = ordered().find(([o]) => o > order);
         if (!next) return false;
-        next[1].focus();
+        next[1]();
         return true;
       },
       isLast(order) {
@@ -59,34 +63,27 @@ export function FormFocusScope({ children, onSubmit, submitKeyHint = "done" }: F
       submitKeyHint,
       submit: () => onSubmitRef.current?.(),
     };
-  }, [submitKeyHint]);
+  }, [submitKeyHint, onSubmitRef]);
 
   return (
     <FormFocusContext.Provider value={value}>
-      <FieldRegistryProvider>{children}</FieldRegistryProvider>
+      <FieldRegistryProvider onReveal={onReveal}>{children}</FieldRegistryProvider>
     </FormFocusContext.Provider>
   );
 }
 
 /** Para `Input` y `Textarea`: se apunta en el orden y da la tecla de retorno y qué hace. */
-export function useFormFocus(field: FocusableField, enabled = true) {
+export function useFormFocus(focus: () => void, enabled = true) {
   const scope = React.useContext(FormFocusContext);
   const [order, setOrder] = React.useState<number | null>(null);
-  const latest = React.useRef(field);
-  latest.current = field;
+  const latestRef = useLatest(focus);
 
   React.useEffect(() => {
     if (!scope || !enabled) return;
-    const handle = scope.register({
-      focus: () => latest.current.focus(),
-      getError: () => latest.current.getError(),
-      get label() {
-        return latest.current.label;
-      },
-    });
+    const handle = scope.register(() => latestRef.current());
     setOrder(handle.order);
     return handle.unregister;
-  }, [scope, enabled]);
+  }, [scope, enabled, latestRef]);
 
   if (!scope || order === null) return { enterKeyHint: undefined, onSubmitEditing: undefined, blurOnSubmit: undefined };
   const last = scope.isLast(order);
@@ -114,7 +111,7 @@ export function useFocusFirstError(): () => boolean {
     const first = withError[0];
     first.focus();
     const count = withError.length === 1 ? "Falta corregir un campo" : `Faltan corregir ${withError.length} campos`;
-    AccessibilityInfo.announceForAccessibility(`${count}. ${first.label ?? ""}: ${first.getError()}`.trim());
+    announceNext(`${count}. ${first.label ?? ""}: ${first.getError()}`.trim());
     return true;
   }, [scope, registry]);
 }
@@ -122,11 +119,22 @@ export function useFocusFirstError(): () => boolean {
 /** Todos los campos del formulario, también los que no son de texto (un Select, un Switch). */
 interface FieldRegistry {
   add: (field: FocusableField) => () => void;
+  /** En el orden de la pantalla: uno que aparece después puede ir antes. */
   list: () => FocusableField[];
+  reveal: (field: HostView) => void;
 }
 const FieldRegistryContext = React.createContext<FieldRegistry | null>(null);
 
-function FieldRegistryProvider({ children }: { children: React.ReactNode }) {
+/** Con cuál empieza la pantalla. Sin saber dónde está alguno, se queda el orden en que se montaron. */
+function byPosition(a: FocusableField, b: FocusableField): number {
+  const [first, second] = [a.getView(), b.getView()];
+  if (!first?.compareDocumentPosition || !second?.compareDocumentPosition) return 0;
+  return first.compareDocumentPosition(second) & DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+}
+const DOCUMENT_POSITION_FOLLOWING = 4;
+
+function FieldRegistryProvider({ children, onReveal }: Pick<FormFocusScopeProps, "children" | "onReveal">) {
+  const onRevealRef = useLatest(onReveal);
   const items = React.useRef<FocusableField[]>([]);
   const value = React.useMemo<FieldRegistry>(
     () => ({
@@ -136,9 +144,10 @@ function FieldRegistryProvider({ children }: { children: React.ReactNode }) {
           items.current = items.current.filter((f) => f !== field);
         };
       },
-      list: () => items.current,
+      list: () => [...items.current].sort(byPosition),
+      reveal: (field) => onRevealRef.current?.(field),
     }),
-    [],
+    [onRevealRef],
   );
   return <FieldRegistryContext.Provider value={value}>{children}</FieldRegistryContext.Provider>;
 }

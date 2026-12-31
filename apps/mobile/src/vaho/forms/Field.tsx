@@ -1,10 +1,12 @@
 import * as React from "react";
-import { AccessibilityInfo, Pressable, View } from "react-native";
+import { AccessibilityInfo, Keyboard, Pressable, View } from "react-native";
 import Animated, { FadeIn, useReducedMotion } from "react-native-reanimated";
 
 import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
 import { Text } from "~/vaho/typography";
+import { useLatest } from "~/vaho/useLatest";
 import { cn } from "~/vaho/utils";
+import { focusForReader, type HostView } from "./focusForReader";
 import { useFieldRegistry } from "./FormFocusScope";
 
 /**
@@ -19,8 +21,12 @@ export interface FieldContextValue {
   invalid: boolean;
   required: boolean;
   disabled: boolean;
+  /** Se lee, no se cambia. Se ve entero: apagado diría que ese dato no cuenta. */
+  readOnly: boolean;
   /** El control dice cómo enfocarlo; tocar la etiqueta o «ir al primer error» lo usan. */
   setFocus: (focus: (() => void) | null) => void;
+  /** El control que no es de texto (un Select, un Checkbox) pone aquí su `ref`: ahí va el lector al primer error. */
+  targetRef: React.RefObject<HostView | null>;
 }
 
 const FieldContext = React.createContext<FieldContextValue | null>(null);
@@ -29,29 +35,50 @@ export function useField(): FieldContextValue | null {
   return React.useContext(FieldContext);
 }
 
+/** Lo que el lector dice de un control con su propia ayuda: con error, el error va primero. */
+export function spokenHint(field: FieldContextValue | null, own?: string): string | undefined {
+  if (!field?.invalid) return own ?? field?.hint;
+  return [field.hint, own].filter(Boolean).join(". ");
+}
+
+/** La pista de un control de solo lectura lo dice primero: sin eso, el lector lo ofrece y no pasa nada al tocarlo. */
+export function readOnlyHint(readOnly: boolean, hint?: string): string | undefined {
+  return readOnly ? ["Solo lectura", hint].filter(Boolean).join(". ") : hint;
+}
+
 export interface FieldProps {
   label?: string;
   description?: string;
   error?: string;
   required?: boolean;
   disabled?: boolean;
+  /** Lo hereda el control de dentro. */
+  readOnly?: boolean;
   /** «row»: la etiqueta a la izquierda y el control a la derecha (Switch, Checkbox). */
   layout?: "stacked" | "row";
   className?: string;
   children: React.ReactNode;
 }
 
-export function Field({ label, description, error, required = false, disabled = false, layout = "stacked", className, children }: FieldProps) {
+export function Field({ label, description, error, required = false, disabled = false, readOnly = false, layout = "stacked", className, children }: FieldProps) {
   const focusRef = React.useRef<(() => void) | null>(null);
-  const errorRef = React.useRef(error);
-  errorRef.current = error;
+  const boxRef = React.useRef<HostView>(null);
+  const targetRef = React.useRef<HostView>(null);
+  const errorRef = useLatest(error);
   const registry = useFieldRegistry();
   const reduceMotion = useReducedMotion();
 
   React.useEffect(() => {
     if (!registry) return;
-    return registry.add({ focus: () => focusRef.current?.(), getError: () => errorRef.current, label });
-  }, [registry, label]);
+    const focus = () => {
+      if (focusRef.current) return focusRef.current();
+      // Sin teclado que lo suba, el campo se trae a la vista y el lector va a él.
+      Keyboard.dismiss();
+      if (boxRef.current) registry.reveal(boxRef.current);
+      focusForReader(targetRef.current ?? boxRef.current);
+    };
+    return registry.add({ focus, getError: () => errorRef.current, getView: () => boxRef.current, label });
+  }, [registry, label, errorRef]);
 
   // Un error que aparece mientras se escribe se anuncia una vez; el del envío lo anuncia el scope.
   const previousError = React.useRef(error);
@@ -67,11 +94,13 @@ export function Field({ label, description, error, required = false, disabled = 
       invalid: Boolean(error),
       required,
       disabled,
+      readOnly,
       setFocus: (focus) => {
         focusRef.current = focus;
       },
+      targetRef,
     }),
-    [label, description, error, required, disabled],
+    [label, description, error, required, disabled, readOnly],
   );
 
   const labelNode = label ? (
@@ -104,7 +133,7 @@ export function Field({ label, description, error, required = false, disabled = 
   return (
     <FieldContext.Provider value={value}>
       {layout === "row" ? (
-        <View className={cn("gap-1.5", disabled && "opacity-60", className)}>
+        <View ref={boxRef} className={cn("gap-1.5", disabled && "opacity-60", className)}>
           <View className="min-h-11 flex-row items-center gap-3">
             <View className="flex-1">{labelNode}</View>
             {children}
@@ -112,7 +141,7 @@ export function Field({ label, description, error, required = false, disabled = 
           {below}
         </View>
       ) : (
-        <View className={cn("gap-1.5", disabled && "opacity-60", className)}>
+        <View ref={boxRef} className={cn("gap-1.5", disabled && "opacity-60", className)}>
           {labelNode}
           {children}
           {below}

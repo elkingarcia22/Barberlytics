@@ -1,8 +1,9 @@
 import { isSameDay } from "date-fns";
-import { atMinutes, minutesOfDay, parseClock, workingMinutes } from "@/components/scheduling";
+import { atMinutes, minutesOfDay, workingMinutes } from "@/components/scheduling/scheduleUtils";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { barberLoad, findClient, isActive, isWorkingOn, lateMinutes, nextFreeMinute, workingHoursOn } from "./calendarModel";
 import { pulseGroup } from "./pulseModel";
+import { dayKeyOf, waitlistRanges } from "./waitlistModel";
 import type { Appointment, Barber, CalendarCatalog, CalendarDay, WaitlistEntry } from "./types";
 
 /**
@@ -69,19 +70,21 @@ export interface WaitlistMatch {
 /**
  * El hueco que se le puede ofrecer hoy a alguien de la lista de espera: el
  * primero en que cabe su servicio, con el barbero que pidió (o con cualquiera
- * que trabaje), desde la hora que dijo que le servía.
+ * que trabaje), dentro de las franjas que dijo que le servían.
  */
 export function waitlistMatch(entry: WaitlistEntry, day: Pick<CalendarDay, "appointments" | "blocks">, catalog: CalendarCatalog, date: Date, now: Date | undefined): WaitlistMatch | null {
-  const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-  const wanted = entry.slots.filter((slot) => slot.date === key).map((slot) => parseClock(slot.time));
+  const key = dayKeyOf(date);
+  const wanted = waitlistRanges(entry, key);
   if (wanted.length === 0) return null;
   const minutes = catalog.services.find((service) => service.id === entry.serviceId)?.durationMin ?? 30;
-  const from = Math.max(Math.min(...wanted), now && isSameDay(now, date) ? minutesOfDay(now) : 0);
+  const notBefore = now && isSameDay(now, date) ? minutesOfDay(now) : 0;
   const candidates = catalog.barbers.filter((barber) => (entry.barberId ? barber.id === entry.barberId : isWorkingOn(barber, date)));
   let best: { barber: Barber; minute: number } | null = null;
   for (const barber of candidates) {
-    const minute = nextFreeMinute(barber, date, day.appointments as readonly Appointment[], day.blocks, from, minutes);
-    if (minute !== null && (!best || minute < best.minute)) best = { barber, minute };
+    for (const [from, to] of wanted) {
+      const minute = nextFreeMinute(barber, date, day.appointments as readonly Appointment[], day.blocks, Math.max(from, notBefore), minutes);
+      if (minute !== null && minute < to && (!best || minute < best.minute)) best = { barber, minute };
+    }
   }
   return best ? { barber: best.barber, start: atMinutes(date, best.minute) } : null;
 }

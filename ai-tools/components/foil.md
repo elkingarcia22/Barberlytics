@@ -15,6 +15,15 @@ import { Foil } from "@/components/atmosphere"
 | `as` | `"span" \| "em" \| "strong"` | `"span"` | Etiqueta en línea; `em` para la palabra enfática de un titular. |
 | `...props` | `React.HTMLAttributes<HTMLElement>` |  | Atributos del elemento. |
 
+## Cuándo usarlo
+
+- Una palabra de un titular de portada lleva el brillo de la marca.
+
+Es otra pieza si:
+
+- Es un título normal → `heading`
+- Lo que destaca es una tarjeta → `border-beam`
+
 ## Guías
 
 - Sí: Una palabra o dos por pantalla, en el titular de portada y en el de cierre.

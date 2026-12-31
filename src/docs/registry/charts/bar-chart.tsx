@@ -167,6 +167,14 @@ export const barChartEntry = defineEntry({
     ...PRESET_HEADER_PROPS,
     ...PRESET_STATE_PROPS,
   ],
+  choose: {
+    when: ["Se comparan cantidades entre días, barberos o servicios."],
+    instead: [
+      { need: "Es un ranking con nombres largos", use: "bar-list" },
+      { need: "Es una tendencia en el tiempo", use: "line-chart" },
+      { need: "Son partes de un total", use: "composition-donut" },
+    ],
+  },
   guidelines: {
     do: [
       "Usa barras para comparar categorías discretas; para evolución en el tiempo prefiere LineChart.",

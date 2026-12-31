@@ -6,7 +6,7 @@ import { Text } from "@/components/typography";
 import { SearchableSelect } from "@/components/forms";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { ClientAvatar, DetailRow, ServiceThumb } from "../calendarShared";
-import { appointmentRange, appointmentTotal, findBarber, findClient, servicesOf, type ModelContext } from "../calendarModel";
+import { attendeeName, appointmentRange, appointmentTotal, findBarber, findClient, servicesOf, type ModelContext } from "../calendarModel";
 import type { Appointment } from "../types";
 import { personSearchText } from "@/lib/search/personSearch";
 
@@ -65,7 +65,7 @@ export function AppointmentLinkSection({ linked, current, ctx, onSelect, onUnlin
         {linked.map((item) => {
           const services = servicesOf(ctx.catalog, item);
           // Si el grupo trae a otra persona (la familia), se dice quién es.
-          const other = item.clientId !== current.clientId ? findClient(ctx.catalog, item.clientId)?.name : null;
+          const other = item.clientId !== current.clientId || (item.guestName ?? null) !== (current.guestName ?? null) ? attendeeName(ctx.catalog, item) : null;
           return (
             <ListItem
               key={item.id}

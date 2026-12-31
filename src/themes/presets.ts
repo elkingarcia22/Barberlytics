@@ -86,7 +86,7 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
     id: "thema",
     name: "Azul",
     description: "Azul clásico sobre neutros fríos; el punto de partida.",
-    primary: { light: "#0C5BEF", dark: "#3865F5" },
+    primary: { light: "#0C57E4", dark: "#3865F5" },
     neutral: "tinted",
     neutralHue: 222,
     darkNeutralSaturation: 45,
@@ -96,12 +96,12 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
     id: "premium",
     name: "Premium",
     description: "Oro champán sobre carbón cálido; hairlines, brillo contenido y serif editorial.",
-    // Oro antiguo en claro (5.35:1 con texto blanco; el bronce anterior,
+    // Oro antiguo en claro (5.75:1 con texto blanco y 4.5:1 sobre sus propios tintes al 10 %; el bronce anterior,
     // #98621B, tiraba a óxido y se leía café; uno más amarillo que pase el
     // contraste se vuelve oliva) y champán en oscuro (9:1 sobre el carbón,
     // texto oscuro encima). Los neutros llevan el matiz del oro casi sin
     // saturar: pergamino de día, carbón cálido de noche.
-    primary: { light: "#8A6420", dark: "#D9B36A" },
+    primary: { light: "#855F1E", dark: "#D9B36A" },
     neutral: "tinted",
     neutralHue: 40,
     lightNeutralSaturation: 45,
@@ -109,7 +109,7 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
     depth: "deep",
     tier: "premium",
     brandGradient: {
-      light: ["#D9B46A", "#8A6420", "#5A3F12"],
+      light: ["#D9B46A", "#855F1E", "#5A3F12"],
       dark: ["#F3E1AE", "#D9B36A", "#A8823A"],
     },
     // "Forja": oro → cobre → turquesa → azul eléctrico. Metal caliente que se

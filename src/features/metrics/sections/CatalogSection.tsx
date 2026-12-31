@@ -1,4 +1,4 @@
-import { BarList } from "@/components/charts";
+import { BarList, DistributionBar } from "@/components/charts";
 import { EmptyState } from "@/components/feedback";
 import { useAppT } from "@/app/i18n";
 import { useMetricsFormatters } from "../metricsFormat";
@@ -44,6 +44,19 @@ export function CatalogSection({ data }: CatalogSectionProps) {
           emptyLabel={t("metrics.empty")}
         />
       )}
+      <DistributionBar
+        className="lg:col-span-2"
+        legend="row"
+        title={t("metrics.inPerson.title")}
+        description={t("metrics.inPerson.description")}
+        unit={t("metrics.inPerson.unit")}
+        segments={[
+          { id: "products", label: t("metrics.inPerson.products"), hint: format.money(data.inPerson.products.amount), value: data.inPerson.products.units },
+          { id: "giftCards", label: t("metrics.inPerson.giftCards"), hint: format.money(data.inPerson.giftCards.amount), value: data.inPerson.giftCards.units },
+        ]}
+        formatValue={format.count}
+        emptyLabel={t("metrics.inPerson.empty")}
+      />
     </div>
   );
 }

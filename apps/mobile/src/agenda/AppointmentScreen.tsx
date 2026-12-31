@@ -2,7 +2,7 @@ import { router, Stack } from "expo-router";
 import * as React from "react";
 import { View } from "react-native";
 
-import { appointmentRange, appointmentStart, findBarber, findClient } from "@/features/calendar/calendarModel";
+import { appointmentRange, appointmentStart, attendeeName, findBarber, findClient } from "@/features/calendar/calendarModel";
 import type { Appointment } from "@/features/calendar/types";
 import { describeError } from "@/lib/api/errors";
 import { t } from "~/i18n";
@@ -27,7 +27,7 @@ const byStart = (a: Appointment, b: Appointment) => a.start.localeCompare(b.star
 export function AppointmentScreen() {
   const { id, agenda, appointment } = useRouteAppointment();
   const { ctx, day, date, now, error, isPending, refetch } = agenda;
-  const { actions, busy } = useAppointmentFooter(appointment, ctx);
+  const { actions, busy } = useAppointmentFooter(appointment, ctx, day?.appointments ?? []);
 
   if (error || (!isPending && !appointment)) {
     const { title, description } = error ? describeError(error) : { title: "No encontramos esta cita", description: "Puede que la movieran a otro día. Búscala en la agenda." };
@@ -50,7 +50,7 @@ export function AppointmentScreen() {
 
   const client = ctx && appointment ? findClient(ctx.catalog, appointment.clientId) : undefined;
   const barber = ctx && appointment ? findBarber(ctx.catalog, appointment.barberId) : undefined;
-  const name = client?.name ?? t("calendar.clientType.walkin");
+  const name = (ctx && appointment ? attendeeName(ctx.catalog, appointment) : undefined) ?? t("calendar.clientType.walkin");
   const ids = [...(day?.appointments ?? [])].sort(byStart).map((item) => item.id);
 
   return (
@@ -59,7 +59,7 @@ export function AppointmentScreen() {
       openId={id}
       onOpenChange={(next) => router.setParams({ id: next, fecha: agenda.dateKey })}
       title={appointment ? name : "Abriendo la cita"}
-      titleLeading={<Avatar name={appointment ? name : ""} src={client?.avatarUrl} size="lg" />}
+      titleLeading={<Avatar name={appointment ? name : ""} src={appointment?.guestName ? undefined : client?.avatarUrl} size="lg" />}
       description={appointment ? [dayText(appointmentStart(appointment), now), appointmentRange(appointment, DATE_LOCALE), barber?.name].filter(Boolean).join(" · ") : dayText(date, now)}
       prevLabel="Cita anterior"
       nextLabel="Cita siguiente"

@@ -76,7 +76,7 @@ export function SegmentDonut({ segments, size = 208, thickness = 26, half = fals
               strokeDasharray={`${arc.dash} ${circumference - arc.dash}`}
               strokeDashoffset={-arc.offset}
               style={{ stroke: arc.color, opacity: focusId && focusId !== arc.id ? 0.3 : 1 }}
-              className={cn("transition-[opacity,stroke-width] duration-200 motion-reduce:transition-none", onSelect && "cursor-pointer")}
+              className={cn("transition-[opacity,stroke-width] duration-moderate motion-reduce:transition-none", onSelect && "cursor-pointer")}
               onMouseEnter={onFocusChange ? () => onFocusChange(arc.id) : undefined}
               onMouseLeave={onFocusChange ? () => onFocusChange(null) : undefined}
               onClick={onSelect ? () => onSelect(arc.id) : undefined}

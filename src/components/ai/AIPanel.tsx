@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { Loader2 } from "@/icons/glyphs/Loader2";
 import { ClipperIcon } from "@/components/ai-interaction";
 import { cn } from "@/lib/utils"
@@ -17,7 +18,7 @@ export type AIPanelProps = {
 }
 
 export function AIPanel({
-  title = "Insights de Clipper",
+  title: titleProp,
   description,
   children,
   actions,
@@ -27,6 +28,8 @@ export function AIPanel({
   emptyState,
   className,
 }: AIPanelProps) {
+  const t = useT();
+  const title = titleProp ?? t("ai.insights");
   return (
     <Card className={cn("border-primary/20 bg-primary/5 shadow-none", className)}>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
@@ -37,7 +40,7 @@ export function AIPanel({
               {title}
             </CardTitle>
           </div>
-          {description && <CardDescription>{description}</CardDescription>}
+          {description && <CardDescription className="lg:line-clamp-1">{description}</CardDescription>}
         </div>
         {actions && <div className="flex items-center gap-2">{actions}</div>}
       </CardHeader>
@@ -45,13 +48,13 @@ export function AIPanel({
         {loading ? (
           <div className="flex flex-col items-center justify-center py-12 space-y-4">
             <Loader2 className="h-8 w-8 text-primary animate-spin" />
-            <p className="text-sm font-medium text-muted-foreground">Generando insights estratégicos...</p>
+            <p className="text-sm font-medium text-muted-foreground">{t("ai.insightsLoading")}</p>
           </div>
         ) : empty ? (
           emptyState || (
             <EmptyState
-              title="Sin insights disponibles"
-              description="No se han detectado patrones o recomendaciones relevantes en este momento."
+              title={t("ai.insightsEmpty")}
+              description={t("ai.insightsEmptyHint")}
               className="bg-transparent border-none shadow-none"
             />
           )

@@ -32,6 +32,15 @@ import { ImageCropper, ImageCropDialog, cropImage } from "@/components/upload"
 | `renderPreview` | `(src: string \| null) => ReactNode` |  | Vista previa propia; por defecto, la imagen a 96, 48 y 32 px. |
 | `onSkip` | `() => void` |  | Ofrece usar el archivo sin recortar (p. ej. un SVG, que se rasterizaría). |
 
+## Cuándo usarlo
+
+- Una foto o un logo tiene que caber en una forma fija y la persona la encuadra.
+
+Es otra pieza si:
+
+- El archivo se sube tal cual → `file-upload`
+- Solo se mira → `media-preview`
+
 ## Guías
 
 - Sí: Pasa siempre por el recortador cuando la imagen va a un hueco de forma fija (logo, avatar, portada).

@@ -19,10 +19,10 @@ import { ChevronRightIcon } from "@/icons/glyphs/ChevronRightIcon";
  */
 
 const CONTENT_SURFACE =
-  "popup-cascade relative z-50 min-w-40 origin-[var(--radix-context-menu-content-transform-origin)] overflow-x-hidden overflow-y-auto rounded-xl bg-popover p-2 text-popover-foreground shadow-drawer ring-1 ring-foreground/10 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-open:duration-200 data-open:[animation-timing-function:cubic-bezier(0.16,1,0.3,1)] data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-closed:duration-200 data-closed:[animation-timing-function:cubic-bezier(0.4,0,1,1)]"
+  "popup-cascade relative z-popover min-w-40 origin-[var(--radix-context-menu-content-transform-origin)] overflow-x-hidden overflow-y-auto rounded-xl bg-popover p-2 text-popover-foreground shadow-drawer ring-1 ring-foreground/10 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-open:duration-moderate data-open:[animation-timing-function:cubic-bezier(0.16,1,0.3,1)] data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-closed:duration-moderate data-closed:[animation-timing-function:cubic-bezier(0.4,0,1,1)]"
 
 const ITEM_BASE =
-  "relative z-[1] flex cursor-default items-center gap-2 rounded-lg text-sm outline-none select-none transition-colors duration-150 focus:text-accent-foreground data-[inset]:pl-8 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
+  "relative z-[1] flex cursor-default items-center gap-2 rounded-lg text-sm outline-none select-none transition-colors duration-fast focus:text-accent-foreground data-[inset]:pl-8 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
 
 function ContextMenu({
   ...props
@@ -91,7 +91,7 @@ function ContextMenuSubTrigger({
       {...props}
     >
       {children}
-      <ChevronRightIcon className="ml-auto transition-transform duration-200 ease-out-expo group-data-[state=open]/sub-trigger:translate-x-0.5" />
+      <ChevronRightIcon className="ml-auto transition-transform duration-moderate ease-out-expo group-data-[state=open]/sub-trigger:translate-x-0.5" />
     </ContextMenuPrimitive.SubTrigger>
   )
 }
@@ -112,7 +112,7 @@ function ContextMenuSubContent({
         sideOffset={sideOffset}
         className={cn(
           CONTENT_SURFACE,
-          "max-h-[var(--radix-context-menu-content-available-height)] duration-100",
+          "max-h-[var(--radix-context-menu-content-available-height)] duration-instant",
           className
         )}
         {...props}
@@ -198,7 +198,7 @@ function ContextMenuCheckboxItem({
         data-slot="context-menu-checkbox-item-indicator"
       >
         <ContextMenuPrimitive.ItemIndicator>
-          <CheckIcon className="motion-safe:animate-in motion-safe:zoom-in-50 motion-safe:fade-in-0 motion-safe:duration-200" />
+          <CheckIcon className="motion-safe:animate-in motion-safe:zoom-in-50 motion-safe:fade-in-0 motion-safe:duration-moderate" />
         </ContextMenuPrimitive.ItemIndicator>
       </span>
       {children}
@@ -226,7 +226,7 @@ function ContextMenuRadioItem({
         data-slot="context-menu-radio-item-indicator"
       >
         <ContextMenuPrimitive.ItemIndicator>
-          <CheckIcon className="motion-safe:animate-in motion-safe:zoom-in-50 motion-safe:fade-in-0 motion-safe:duration-200" />
+          <CheckIcon className="motion-safe:animate-in motion-safe:zoom-in-50 motion-safe:fade-in-0 motion-safe:duration-moderate" />
         </ContextMenuPrimitive.ItemIndicator>
       </span>
       {children}

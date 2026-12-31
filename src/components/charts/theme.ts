@@ -107,7 +107,7 @@ export function getChartTheme(): ChartTheme {
   // These are intentionally theme-invariant. Brand, positive, warning, negative,
   // and neutral gray provide a semantically grounded 5-color palette.
   // If a chart requires more than 5 series, override option.color directly.
-  const brand    = get('--color-brand')          // #0c5bef  primary blue
+  const brand    = get('--color-brand')          // #0c57e4  primary blue
   const positive = get('--color-positive')       // #059669  green
   const warning  = get('--color-warning')        // #ffa920  amber
   const negative = get('--color-negative')       // #cf0e34  red

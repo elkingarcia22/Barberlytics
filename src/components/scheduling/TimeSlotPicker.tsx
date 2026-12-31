@@ -1,5 +1,6 @@
 import * as React from "react";
 import { addDays, format, isSameDay, isSameMonth, startOfDay } from "date-fns";
+import { formatLongDate } from "@/lib/formatLongDate";
 import type { Locale } from "date-fns";
 import { ChevronLeft } from "@/icons/glyphs/ChevronLeft";
 import { ChevronRight } from "@/icons/glyphs/ChevronRight";
@@ -146,7 +147,7 @@ export function TimeSlotPicker({
                 aria-checked={active}
                 tabIndex={active || (!visible.some((other) => isSameDay(other, day)) && item === firstOpenDay) ? 0 : -1}
                 disabled={dayDisabled}
-                aria-label={capitalize(format(item, "EEEE d 'de' MMMM", { locale: dateLocale }))}
+                aria-label={capitalize(formatLongDate(item, "EEEE d 'de' MMMM", { locale: dateLocale }))}
                 onClick={() => setDay(item)}
                 className={cn(
                   // Ya mide más de 44 de alto; con siete por fila la zona invisible pisaría al día de al lado.

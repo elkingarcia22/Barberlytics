@@ -1,6 +1,6 @@
 # Tree
 
-Árbol jerárquico con expansión y selección: barbería → sedes → personas, o cualquier estructura anidada que haya que recorrer o elegir. Implementa el patrón ARIA `tree` completo (foco itinerante, `aria-level`, indeterminado en la selección múltiple) para navegarse entero con el teclado.
+Árbol jerárquico con expansión y selección: barbería → sucursales → personas, o cualquier estructura anidada que haya que recorrer o elegir. Implementa el patrón ARIA `tree` completo (foco itinerante, `aria-level`, indeterminado en la selección múltiple) para navegarse entero con el teclado.
 
 Familia: Datos · Doc: `/docs#/components/tree` · Fuente: `src/components/data-display/Tree.tsx`
 
@@ -58,7 +58,7 @@ Relacionados: list-item, checkbox, badge
 
 ### Elegir a quién le llega un mensaje
 
-Marcar «Sede Centro» selecciona a sus tres barberos y deja a «El Corte» indeterminado. El nodo deshabilitado (Sergio) no cuenta ni se puede marcar.
+Marcar «Sucursal Centro» selecciona a sus tres barberos y deja a «El Corte» indeterminado. El nodo deshabilitado (Sergio) no cuenta ni se puede marcar.
 
 ```tsx
 const [selectedIds, setSelectedIds] = React.useState(["mateo", "daniela"]);
@@ -90,7 +90,7 @@ El icono va a 16px a la izquierda de la etiqueta. «Sergio» está `disabled`: n
 <Tree
   nodes={[
     { id: "corte", label: "El Corte", icon: <Building2 />, children: [
-      { id: "norte", label: "Sede Norte", icon: <Boxes />, children: [
+      { id: "norte", label: "Sucursal Norte", icon: <Boxes />, children: [
         { id: "felipe", label: "Felipe", icon: <Users />, count: 4 },
         { id: "sergio", label: "Sergio (de vacaciones)", icon: <Users />, count: 3, disabled: true },
       ]},

@@ -16,6 +16,14 @@ import { ThemaLogo } from "@/components/ui/ThemaLogo"
 | `color` | `string` | `"white"` | Relleno de los trazos. Acepta cualquier color CSS o `currentColor`. |
 | `className` | `string` |  | Clases del contenedor (flex centrado con hover:scale-110). |
 
+## Cuándo usarlo
+
+- Se mantiene una pantalla antigua que todavía usa el isotipo anterior.
+
+Es otra pieza si:
+
+- Es una pantalla nueva del producto → `barberlytics-logo`
+
 ## Guías
 
 - Sí: Úsalo sobre fondos oscuros o pásale un color con contraste suficiente.

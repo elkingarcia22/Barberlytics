@@ -34,7 +34,7 @@ Es otra pieza si:
 
 Trampas:
 
-- Bajo 1024 px, cada pestaña mide lo suyo y la tira se desliza; la elegida queda a la vista. Con `fitContent` conserva su ancho.
+- Si los nombres no caben, cada pestaña mide lo suyo y la tira se desliza; la elegida queda a la vista. Con `fitContent` conserva su ancho.
 
 ## Guías
 

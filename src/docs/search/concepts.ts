@@ -143,8 +143,8 @@ export const PIECE_NAMES: Readonly<Record<string, readonly string[]>> = {
   "keyboard-footer": ["barra del teclado"],
   tree: ["arbol"],
   rating: ["estrellas", "calificacion"],
-  "date-picker": ["fecha", "selector de fecha"],
-  "date-range-picker": ["rango de fechas", "calendario de rango"],
+  "date-picker": ["fecha", "campo de fecha", "selector de fecha"],
+  "date-range-picker": ["fecha para un rango", "desde hasta", "rango de fechas", "calendario de rango"],
   "time-picker": ["hora", "selector de hora"],
   "thema-toaster": ["toast", "snackbar", "notificacion"],
   "table-shell": ["tabla", "datatable", "data table"],
@@ -156,6 +156,24 @@ export const PIECE_NAMES: Readonly<Record<string, readonly string[]>> = {
   switch: ["interruptor", "toggle"],
   checkbox: ["casilla"],
   input: ["campo", "campo de texto"],
+  "file-upload": ["subir archivo", "subir archivos", "adjuntar", "adjuntar archivo"],
+  "image-cropper": ["recortar foto", "recortar imagen", "recortar una foto"],
+  "rich-text-editor": ["editor de texto", "texto enriquecido", "texto con formato", "negrita", "negritas", "rich text", "wysiwyg"],
+  "phone-input": ["numero de telefono", "telefono con pais", "campo de telefono"],
+  "action-fab": ["boton flotante"],
+  "guided-tour": ["tutorial", "recorrido", "onboarding"],
+  "row-context-menu": ["clic derecho", "menu de clic derecho"],
+  "event-calendar": ["agenda"],
+  "resource-day-grid": ["agenda por barbero"],
+  "account-menu": ["cerrar sesion", "menu de cuenta", "perfil del usuario"],
+  "company-menu": ["cambiar de sucursal", "cambiar de empresa"],
+  timeline: ["linea de tiempo"],
+  kanban: ["trello", "tablero de columnas"],
+  card: ["tarjeta", "tarjetas"],
+  "bar-chart": ["barras", "grafica de barras", "grafico de barras"],
+  "line-chart": ["grafica de linea", "grafica de lineas", "grafico de linea"],
+  "donut-chart": ["dona", "torta", "grafica de torta", "anillo"],
+  "search-field": ["barra de busqueda"],
   separator: ["separador", "linea divisoria", "divisor"],
 };
 
@@ -169,6 +187,7 @@ export const PAGE_NAMES: Readonly<Record<string, readonly string[]>> = {
   "foundation:spacing/contenedores": ["ancho de pagina", "ancho de la pagina", "ancho maximo", "contenedor"],
   "foundation:spacing/movil/bordes": ["notch", "safe area", "area segura", "isla dinamica", "muesca"],
   "foundation:typography": ["letra", "fuente", "tamano de letra"],
+  "foundation:motion/capas": ["z index", "z-index", "capas"],
   "foundation:motion": ["animacion", "animaciones"],
   "foundation:mobile/ancho": ["responsive", "breakpoint", "breakpoints"],
 };
@@ -233,7 +252,8 @@ const INTENTS: readonly Intent[] = [
 ];
 
 const rootsOf = (words: readonly string[]): string[] => words.flatMap(wordsOf).map(stem);
-const MOBILE_ROOTS = new Set(rootsOf(MOBILE_WORDS));
+/** Decir «en el celular» no cambia de qué se habla. */
+export const MOBILE_ROOTS: ReadonlySet<string> = new Set(rootsOf(MOBILE_WORDS));
 const INTENT_ROOTS = INTENTS.map((intent) => rootsOf(intent.words.split(" ").filter(Boolean)));
 const QUESTION = /^(que|como|cuando|cuanto|cuanta|cuantos|cuantas|cual|cuales|donde|por que|para que|puedo|se puede|debo|hay|existe|what|how|when|where|which|can|why)\b/;
 /** Con tantas palabras ya no es un nombre: es una frase que espera respuesta. */
@@ -249,7 +269,7 @@ export interface Understanding {
   facets: Partial<Record<Facet, number>>;
 }
 
-const COMPARE = [/diferencias? (?:hay )?entre (?:el |la |un |una )?(.+?) (?:y|o) (?:el |la |un |una )?(.+)$/, /^(.+?) (?:vs|versus|contra) (.+)$/, /^(?:uso |usar |es mejor |que es mejor )?(?:el |la |un |una )?(\S+) o (?:el |la |un |una )?(\S+)$/];
+const COMPARE = [/differences? between (?:the |a )?(.+?) (?:and|or) (?:the |a )?(.+)$/, /diferencias? (?:hay )?entre (?:el |la |un |una )?(.+?) (?:y|o) (?:el |la |un |una )?(.+)$/, /^(.+?) (?:vs|versus|contra) (.+)$/, /^(?:uso |usar |es mejor |que es mejor )?(?:el |la |un |una )?(\S+) o (?:el |la |un |una )?(\S+)$/];
 
 /** Lo que se está preguntando, además de sobre qué. */
 export function understand(query: string): Understanding {

@@ -21,6 +21,15 @@ import { Text } from "@/components/typography"
 | `tabular` | `boolean` | `false` | `tabular-nums`: dígitos de ancho fijo para cifras alineadas. |
 | `...props` | `React.HTMLAttributes<HTMLElement>` |  | Atributos nativos, incluido `className`. |
 
+## Cuándo usarlo
+
+- Es cualquier texto que no sea un título: cuerpo, ayudas y cifras.
+
+Es otra pieza si:
+
+- Titula lo que viene debajo → `heading`
+- Es el nombre de un campo → `label`
+
 ## Guías
 
 - Sí: Deja el tamaño por defecto (`sm`) para la interfaz; sube a `base` solo en lectura larga.
@@ -40,6 +49,7 @@ Cinco pasos. `sm` es el cuerpo de la interfaz y el valor por defecto; `base` sol
 
 ```tsx
 <Text size="xs">12px</Text>
+<Text size="ui">13px</Text>
 <Text>14px (sm, por defecto)</Text>
 <Text size="base">16px</Text>
 <Text size="lg">18px</Text>

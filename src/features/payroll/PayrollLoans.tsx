@@ -87,7 +87,7 @@ export function PayrollLoans({ member, period, canManage, formatMoney }: Payroll
                 <span className="block text-sm font-medium text-text-primary">
                   {formatMoney(loan.amount)} · {t("payroll.loan.installments", { count: loan.installments })} · {loan.note}
                 </span>
-                <span className="block text-xs text-text-muted">
+                <span className="block text-ui text-text-muted">
                   {loan.cancelledAt ? t("payroll.loan.cancelled", { date: formatDate(new Date(loan.cancelledAt), DATE) }) : t("payroll.loan.since", { date: formatDate(new Date(`${loan.startDate}T12:00:00`), DATE), each: formatMoney(Math.floor((loan.amount / loan.installments) * 100) / 100) })}
                 </span>
               </span>

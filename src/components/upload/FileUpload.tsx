@@ -137,7 +137,7 @@ export function FileUpload({
                 <div className="flex items-center gap-2 overflow-hidden">
                   <FileText className="h-4 w-4 shrink-0 text-muted-foreground" />
                   <span className="text-xs font-medium truncate">{file.name}</span>
-                  <span className="text-[10px] text-muted-foreground whitespace-nowrap">
+                  <span className="text-micro text-muted-foreground whitespace-nowrap">
                     ({formatFileSize(file.size)})
                   </span>
                 </div>
@@ -158,7 +158,7 @@ export function FileUpload({
       </div>
 
       {description && !displayError && (
-        <p className="text-xs text-muted-foreground">{description}</p>
+        <p className="text-ui text-muted-foreground">{description}</p>
       )}
       {displayError && (
         <p className="text-xs text-destructive font-medium">{displayError}</p>

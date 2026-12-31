@@ -56,7 +56,7 @@ export function SceneIcons() {
             onClick={() => setPicked(name)}
             aria-pressed={picked === name}
             className={cn(
-              "flex flex-col items-center gap-2 rounded-2xl border py-3 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "flex flex-col items-center gap-2 rounded-2xl border py-3 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               picked === name ? "border-primary/70 bg-surface text-primary shadow-glow-brand" : "border-border/60 bg-card/70 text-text-secondary hover:-translate-y-0.5 motion-reduce:hover:translate-y-0"
             )}
           >

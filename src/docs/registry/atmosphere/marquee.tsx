@@ -46,6 +46,14 @@ export const marqueeEntry = defineEntry({
     { name: "duration", type: "number", default: "48", description: "Segundos que tarda una vuelta completa." },
     { name: "...props", type: 'React.ComponentProps<"div">', description: "Atributos del contenedor; `className` para márgenes." },
   ],
+  choose: {
+    when: ["Una portada repite palabras de la marca como decoración."],
+    instead: [
+      { need: "El texto hay que leerlo", use: "text" },
+      { need: "Es un aviso", use: "attention-strip" },
+      { need: "Son tarjetas que se recorren", use: "thema-carousel" },
+    ],
+  },
   guidelines: {
     do: ["Ocho a quince palabras cortas; el ticker se lee de reojo.", "Ponlo a todo el ancho, entre dos bloques, con sus bordes superior e inferior."],
     dont: ["No metas enlaces ni botones: es aria-hidden y no recibe foco.", "No lo uses para avisos o noticias; un ticker con contenido real es un carrusel sin controles."],

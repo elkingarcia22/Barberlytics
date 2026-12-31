@@ -1,8 +1,7 @@
 import * as React from "react";
 import { buildFontTokens, buildRadiusTokens, buildSpacingTokens, buildThemeTokens, type DensityScale, type RadiusScale, type ResolvedMode, type ThemeMode, type ThemeTokens } from "./buildTokens";
-import { buildCursorTokens } from "./cursors";
 import { DEFAULT_THEME_ID, findPreset, THEME_PRESETS } from "./presets";
-import { DEFAULT_BODY_FONT, DEFAULT_HEADING_FONT, ensureFontLoaded, findFont, findFontPairing, FONT_OPTIONS, isFontId, matchFontPairing, resolveHeadingFont, type FontId, type HeadingFontId } from "./fonts";
+import { DEFAULT_BODY_FONT, DEFAULT_HEADING_FONT, ensureFontLoaded, findFont, findFontPairing, fontLink, FONT_OPTIONS, isFontId, matchFontPairing, resolveHeadingFont, type FontId, type FontOption, type HeadingFontId } from "./fonts";
 import { ThemeContext, THEME_STORAGE_KEY, type ThemeContextValue } from "./themeContext";
 import { buildCustomPreset, CUSTOM_THEME_ID, DEFAULT_CUSTOM_COLORS, isCustomColors, type CustomColors } from "./customTheme";
 
@@ -80,7 +79,7 @@ function useSystemPrefersDark(): boolean {
  * preset y todas las variables derivadas como estilos inline, que ganan a
  * cualquier regla de tokens.css / globals.css.
  */
-function applyToDocument(tokens: ThemeTokens, resolvedMode: ResolvedMode, presetId: string, tier: string, previous: string[]) {
+function applyToDocument(tokens: ThemeTokens, resolvedMode: ResolvedMode, presetId: string, tier: string, fonts: readonly FontOption[], previous: string[]) {
   const root = document.documentElement;
   root.classList.toggle("dark", resolvedMode === "dark");
   root.dataset.theme = presetId;
@@ -96,7 +95,7 @@ function applyToDocument(tokens: ThemeTokens, resolvedMode: ResolvedMode, preset
   // Se guarda lo aplicado para que `public/theme-init.js` lo ponga antes del primer pintado: sin
   // esto, hasta que React monta se ven los colores por defecto de tokens.css (un azul marino).
   try {
-    window.localStorage.setItem(APPLIED_THEME_KEY, JSON.stringify({ mode: resolvedMode, theme: presetId, tier, tokens }));
+    window.localStorage.setItem(APPLIED_THEME_KEY, JSON.stringify({ mode: resolvedMode, theme: presetId, tier, tokens, fonts: fonts.flatMap(fontLink) }));
   } catch {
     /* almacenamiento bloqueado: el primer pintado usa los colores por defecto */
   }
@@ -137,7 +136,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       ...buildRadiusTokens(stored.radius),
       ...buildSpacingTokens(stored.density),
       ...buildFontTokens({ body: font, heading: headingFont }),
-      ...buildCursorTokens(),
     }),
     [preset, resolvedMode, stored.radius, stored.density, font, headingFont]
   );
@@ -149,9 +147,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   const appliedRef = React.useRef<string[]>([]);
   React.useLayoutEffect(() => {
-    applyToDocument(tokens, resolvedMode, preset.id, preset.tier ?? "standard", appliedRef.current);
+    applyToDocument(tokens, resolvedMode, preset.id, preset.tier ?? "standard", [findFont(font), resolveHeadingFont(headingFont, font)], appliedRef.current);
     appliedRef.current = Object.keys(tokens);
-  }, [tokens, resolvedMode, preset.id, preset.tier]);
+  }, [tokens, resolvedMode, preset.id, preset.tier, font, headingFont]);
 
   React.useEffect(() => {
     writeStored(stored);

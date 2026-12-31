@@ -75,16 +75,29 @@ html [data-compact-sheet="page"] {
   min-height: min(var(--below-height, 0px), calc(var(--sheet-visible) - 3rem));
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  [data-compact-sheet="step"][data-nested][data-state="open"] {
-    animation: compact-step-in 260ms cubic-bezier(0.16, 1, 0.3, 1);
+/*
+ * Dos movimientos que no se confunden: una hoja es una tarea aparte y sube desde abajo; una pantalla de detalle o el paso
+ * siguiente de una hoja es seguir hacia adentro, y entra de lado. Al volver sale por la derecha, por donde vino.
+ */
+html [data-compact-sheet="page"][data-state="open"],
+html [data-compact-sheet="step"][data-nested][data-state="open"] {
+  animation: compact-push-in 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html [data-compact-sheet="page"][data-state="closed"],
+html [data-compact-sheet="step"][data-nested][data-state="closed"] {
+  animation: compact-push-out 220ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+@keyframes compact-push-in {
+  from {
+    transform: translate3d(100%, 0, 0);
   }
 }
 
-@keyframes compact-step-in {
-  from {
-    opacity: 0;
-    transform: translate3d(2.5rem, 0, 0);
+@keyframes compact-push-out {
+  to {
+    transform: translate3d(100%, 0, 0);
   }
 }
 
@@ -216,4 +229,12 @@ html [data-compact-sheet="page"] {
 [data-compact-sheet] :is([data-slot="sheet-footer"], [data-slot="dialog-footer"], [data-slot="panel-footer"]) :is([data-sheet-cancel], [role="status"]),
 [data-compact-sheet] :is([data-slot="sheet-footer"], [data-slot="dialog-footer"]):not(:has([data-slot="button"]:not([data-sheet-cancel]))) {
   display: none;
+}
+
+/* La pregunta que sale en el pie de la hoja tapa lo que tiene detrás. El vidrio le quitaría el fondo por estar dentro
+   de una ventana (`atmosphere.css`), y en claro «Descartar» no se leería. Las cuatro marcas son para ganarle a esa regla. */
+[data-compact-sheet] [data-slot="alert-dialog-content"][data-within-sheet][role="alertdialog"] {
+  background-color: var(--glass-solid);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }

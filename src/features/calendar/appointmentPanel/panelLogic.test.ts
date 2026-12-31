@@ -24,7 +24,7 @@ const client = { id: "c1", name: "Marcela Gómez", type: "frequent", visits: 12,
 function model(overrides: Partial<AppointmentModel> = {}): AppointmentModel {
   // phone vacío: sin contacto, salvo que la prueba lo ponga.
   const playbook: AppointmentPlaybook = { stage: "late", primary: ["call", "message", "checkIn"], secondary: ["noShow", "edit"], more: ["cancel"] };
-  return { appointment, client, known: client, requested: undefined, playbook, loyaltyProgress: 3, phone: "", conduct: [], stepTimes: { arrived: null, seated: null, paid: null }, ...overrides } as unknown as AppointmentModel;
+  return { appointment, client, known: client, requested: undefined, canEdit: true, canCreate: true, playbook, loyaltyProgress: 3, phone: "", conduct: [], stepTimes: { arrived: null, seated: null, paid: null }, ...overrides } as unknown as AppointmentModel;
 }
 
 describe("mainAction and restActions", () => {

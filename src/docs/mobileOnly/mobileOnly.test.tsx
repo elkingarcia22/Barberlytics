@@ -27,10 +27,14 @@ describe("fichas de lo que solo está en la app", () => {
     expect(piece.choose.when.length && piece.guidelines.do.length && piece.guidelines.dont.length && piece.props.length).toBeTruthy();
   });
 
-  it("cuelgan de «Solo en la app» en el menú, y no salen en la vitrina", () => {
-    const section = buildDocsNavigation("es").find((entry) => entry.kind === "item" && entry.id === "section:mobile-only");
-    expect(section?.kind === "item" && section.children?.length).toBe(MOBILE_ONLY_PIECES.length);
-    expect(buildDocsNavigation("es", { showcase: true }).some((entry) => entry.kind === "item" && entry.id === "section:mobile-only")).toBe(false);
+  it("van en la familia que les toca, sin apartado propio, y no salen en la vitrina", () => {
+    const tree = buildDocsNavigation("es");
+    for (const { id, group } of MOBILE_ONLY_PIECES) {
+      const section = tree.find((entry) => entry.kind === "item" && entry.id === `section:${group}`);
+      expect(section?.kind === "item" && section.children?.find((child) => child.id === `component:${id}`)).toMatchObject({ badge: "Solo app" });
+    }
+    expect(tree.some((entry) => entry.kind === "item" && entry.id === "section:mobile-only")).toBe(false);
+    expect(JSON.stringify(buildDocsNavigation("es", { showcase: true }))).not.toContain("component:swipe-row");
   });
 
   it("la ficha se pinta con sus partes", () => {

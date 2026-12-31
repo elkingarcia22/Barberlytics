@@ -52,33 +52,33 @@ export function ZoomableImage({ item, width, height, drag, reducedMotion, onZoom
   };
   const settle = (next: number) => {
     "worklet";
-    scale.value = withTiming(next, { duration: ms });
-    x.value = withTiming(clamp(x.value, ((next - 1) * width) / 2), { duration: ms });
-    y.value = withTiming(clamp(y.value, ((next - 1) * height) / 2), { duration: ms });
+    scale.set(withTiming(next, { duration: ms }));
+    x.set(withTiming(clamp(x.get(), ((next - 1) * width) / 2), { duration: ms }));
+    y.set(withTiming(clamp(y.get(), ((next - 1) * height) / 2), { duration: ms }));
     scheduleOnRN(reportZoom, next > 1);
   };
 
   const pinch = usePinchGesture({
     onActivate: () => {
-      startScale.value = scale.value;
+      startScale.set(scale.get());
     },
     onUpdate: (event) => {
       // Se puede pasar un poco de los topes; al soltar vuelve.
-      scale.value = Math.min(Math.max(startScale.value * event.scale, 0.8), MAX_SCALE * 1.2);
+      scale.set(Math.min(Math.max(startScale.get() * event.scale, 0.8), MAX_SCALE * 1.2));
     },
     onDeactivate: () => {
-      settle(Math.min(Math.max(scale.value, 1), MAX_SCALE));
+      settle(Math.min(Math.max(scale.get(), 1), MAX_SCALE));
     },
   });
   const move = usePanGesture({
     enabled: zoomed,
     onActivate: () => {
-      startX.value = x.value;
-      startY.value = y.value;
+      startX.set(x.get());
+      startY.set(y.get());
     },
     onUpdate: (event) => {
-      x.value = clamp(startX.value + event.translationX, ((scale.value - 1) * width) / 2);
-      y.value = clamp(startY.value + event.translationY, ((scale.value - 1) * height) / 2);
+      x.set(clamp(startX.get() + event.translationX, ((scale.get() - 1) * width) / 2));
+      y.set(clamp(startY.get() + event.translationY, ((scale.get() - 1) * height) / 2));
     },
   });
   const dismiss = usePanGesture({
@@ -86,17 +86,17 @@ export function ZoomableImage({ item, width, height, drag, reducedMotion, onZoom
     activeOffsetY: 16,
     failOffsetX: [-12, 12],
     onUpdate: (event) => {
-      drag.value = Math.max(0, event.translationY);
+      drag.set(Math.max(0, event.translationY));
     },
     onDeactivate: (event) => {
       if (event.translationY > CLOSE_DISTANCE || event.velocityY > CLOSE_VELOCITY) scheduleOnRN(onClose);
-      else drag.value = withTiming(0, { duration: ms });
+      else drag.set(withTiming(0, { duration: ms }));
     },
   });
   const doubleTap = useTapGesture({
     numberOfTaps: 2,
     onActivate: () => {
-      settle(scale.value > 1 ? 1 : DOUBLE_TAP_SCALE);
+      settle(scale.get() > 1 ? 1 : DOUBLE_TAP_SCALE);
     },
   });
   const singleTap = useTapGesture({
@@ -108,7 +108,7 @@ export function ZoomableImage({ item, width, height, drag, reducedMotion, onZoom
   const taps = useExclusiveGestures(doubleTap, singleTap);
   const gesture = useSimultaneousGestures(pans, dismiss, taps);
 
-  const style = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }, { translateY: y.value + drag.value }, { scale: scale.value }] }));
+  const style = useAnimatedStyle(() => ({ transform: [{ translateX: x.get() }, { translateY: y.get() + drag.get() }, { scale: scale.get() }] }));
   return (
     <GestureDetector gesture={gesture}>
       <View style={{ width, height }} className="items-center justify-center overflow-hidden">

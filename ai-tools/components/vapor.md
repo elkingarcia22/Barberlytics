@@ -19,6 +19,15 @@ import { Vapor } from "@/components/atmosphere"
 | `fps` | `number` | `30` | Cuadros por segundo. El humo se mueve despacio: el fondo de la app va a 24. |
 | `className` | `string` |  | Normalmente `-z-10`, dentro de un contenedor `relative isolate`. |
 
+## Cuándo usarlo
+
+- Una portada pide el ambiente de la toalla caliente, con humo de la marca.
+
+Es otra pieza si:
+
+- Basta con una luz quieta → `halo`
+- Basta con textura → `grain`
+
 ## Guías
 
 - Sí: Una sola vez por pantalla: en la cabecera o como fondo, no las dos.
@@ -26,7 +35,7 @@ import { Vapor } from "@/components/atmosphere"
 - Sí: La app usa `hair` en todas las pantallas (lo fija `AppLayout`): un rayo de luz que sigue al cursor y, al moverlo, suelta cabello corto como en el acceso. El vapor (`halo`, `ceiling`) y los fondos de módulo (`silk`, `aurora`, `showcase`, `brushed`, `threads`, `neon`, `edge`, `moire`, `grid`) quedan guardados aquí para volver a usarlos; si se usan, que sean premium y sutiles, nunca puntos ni piezas grandes.
 - Sí: Con vapor detrás, deja que las piezas usen sus fondos de siempre (`bg-card`, `bg-surface`, `bg-popover`, `bg-muted`): el vidrio se aplica solo. No pintes fondos sólidos a mano encima.
 - Sí: Deja el título en la zona limpia: `side` ya deja libre la izquierda.
-- Sí: Pon el humo sobre la página, en un contenedor sin borde ni fondo: se dispersa hacia las esquinas y se mezcla con lo que haya detrás.
+- Sí: Pon el humo sobre la página, en un contenedor sin borde ni fondo. Se dispersa hacia las esquinas y se mezcla con lo que haya detrás.
 - No: No le pongas marco ni lo recortes con `overflow-hidden`: el humo se leería como un recuadro.
 - No: No lo metas dentro de tarjetas ni detrás de tablas: compite con los datos.
 - No: No añadas `backdrop-filter` a una tarjeta: se vuelve la raíz del desenfoque y lo pegajoso de dentro se ve más oscuro.
@@ -47,7 +56,7 @@ Todos los fondos de página que se probaron, con su nombre: el vapor discreto y 
 
 ### Cabecera con bruma lateral
 
-El humo sube por la derecha, detrás de la pieza, y se deshace antes del borde: no se ve la caja y el título queda en la zona limpia.
+El humo sube por la derecha, detrás de la pieza, y se deshace antes del borde. No se ve la caja y el título queda en la zona limpia.
 
 ```tsx
 <section className="relative isolate">

@@ -6,14 +6,15 @@ import { useBranchCountry } from "@/features/branches";
 import { transferAppsFor, type TransferVia } from "@/features/payments/transferApps";
 import { cardFeeSchema, deviceSchema, tipsSchema } from "@/features/settings/settingsTypes";
 import { findBarber, findClient, newLinkId, servicesOf, type ModelContext } from "../calendarModel";
-import { FALLBACK_TIPS, appointmentBill, changeDue, discountAmount, sumBills, surchargeAmount, tipAmount, type TipChoice } from "../checkoutMath";
-import { useCheckoutAppointment, useCheckoutVisit, useUpdateAppointment } from "../queries";
-import { PAYMENT_METHOD_KEYS, type Appointment, type CheckoutInput, type CheckoutWallet, type PaymentMethod, type PaymentPart, type ProductLine } from "../types";
+import { FALLBACK_TIPS, appointmentBill, changeDue, discountAmount, sumBills, surchargeAmount, tipAmount, tipView, type TipChoice } from "../checkoutMath";
+import { useCheckoutAppointment, useCheckoutVisit, useSplitBill, useUpdateAppointment } from "../queries";
+import { PAYMENT_METHOD_KEYS, type Appointment, type CheckoutInput, type CheckoutWallet, type PaymentMethod, type PaymentPart, type ProductLine, type SplitBillInput } from "../types";
 import { useCustomerRelationship } from "@/features/customers/relationship";
 import { calendarApi } from "../api";
 import { allocateParts, paymentOf } from "./allocate";
 import { couponDiscount, type Coupon } from "@/features/marketing/coupons";
-import { cents, equalLines, giftOf, linesTotal, mixedLines, paymentOfLines, type PayLine, type PayMode } from "./payLines";
+import { cents, equalLines, giftOf, linesTotal, mixedLines, paymentOfLines, type PayLine, type PayLinkRef, type PayMode } from "./payLines";
+import { cardProblemOf, useDeviceStatus, type CardProblem } from "./payments";
 import { toastError } from "@/lib/query";
 
 /**
@@ -38,6 +39,8 @@ export interface GiftSaleDraft {
 const NO_APPOINTMENTS: readonly Appointment[] = [];
 const PART_COUNT = 2;
 
+type BillDraft = Required<Pick<SplitBillInput, "serviceIds" | "products" | "servicePrices" | "productPrices">>;
+
 export interface UseCheckoutOptions {
   appointment: Appointment;
   /** Las demás citas sin cobrar de su visita (enlazadas): salen marcadas. */
@@ -49,8 +52,14 @@ export interface UseCheckoutOptions {
   onClose: () => void;
 }
 
-export function useCheckout({ appointment, companions = NO_APPOINTMENTS, candidates = NO_APPOINTMENTS, ctx, onPaid, onClose }: UseCheckoutOptions) {
+export function useCheckout({ appointment: opened, companions: offered = NO_APPOINTMENTS, candidates = NO_APPOINTMENTS, ctx, onPaid, onClose }: UseCheckoutOptions) {
   const t = useAppT();
+  /** La cita que se cobra: al separar la cuenta o cambiar de barbero, como quedó en el servidor. */
+  const [appointment, setAppointment] = React.useState(opened);
+  /** Las cuentas que salieron de esta: se ofrecen enseguida, sin esperar a que la agenda se recargue. */
+  const [splitOff, setSplitOff] = React.useState<readonly Appointment[]>([]);
+  const companions = [...offered, ...splitOff.filter((item) => !offered.some((other) => other.id === item.id))];
+  const splitBill = useSplitBill();
   const checkout = useCheckoutAppointment();
   const checkoutVisit = useCheckoutVisit();
   // Transferencia: por dónde llega (las del país de la sede) y la referencia del comprobante.
@@ -58,10 +67,11 @@ export function useCheckout({ appointment, companions = NO_APPOINTMENTS, candida
   const [transferVia, setTransferVia] = React.useState<TransferVia>(transferApps[0]);
   const [transferReference, setTransferReference] = React.useState("");
   const update = useUpdateAppointment();
-  const tipSettings = useSettingsSection("tips", tipsSchema);
-  const cardFee = useSettingsSection("cardFee", cardFeeSchema);
+  const tipSettings = useSettingsSection("tips", tipsSchema, appointment.branchId);
+  const cardFee = useSettingsSection("cardFee", cardFeeSchema, appointment.branchId);
   const devicesQuery = useSettingsList("devices", deviceSchema);
-  const devices = devicesQuery.data?.items ?? [];
+  // Los de la sucursal de la cita y los que sirven en todas.
+  const registered = (devicesQuery.data?.items ?? []).filter((device) => device.branchId === null || device.branchId === appointment.branchId);
 
   // La cuenta.
   const [serviceIds, setServiceIds] = React.useState<string[]>(appointment.serviceIds);
@@ -69,7 +79,7 @@ export function useCheckout({ appointment, companions = NO_APPOINTMENTS, candida
   const [products, setProducts] = React.useState<ProductLine[]>(appointment.products);
   const [productPrices, setProductPrices] = React.useState<Record<string, number>>(appointment.productPrices ?? {});
   const [extraIds, setExtraIds] = React.useState<readonly string[]>([]);
-  const [companionIds, setCompanionIds] = React.useState<readonly string[]>(() => companions.map((item) => item.id));
+  const [companionIds, setCompanionIds] = React.useState<readonly string[]>(() => offered.map((item) => item.id));
   /** Las citas sumadas al cobro quedan enlazadas con esta (una sola visita). */
   const [linkExtras, setLinkExtras] = React.useState(true);
   const [discountType, setDiscountType] = React.useState<DiscountType>("percent");
@@ -82,19 +92,25 @@ export function useCheckout({ appointment, companions = NO_APPOINTMENTS, candida
 
   // El pago.
   const tipOptions: readonly TipChoice[] = tipSettings.data?.options.length ? tipSettings.data.options : FALLBACK_TIPS;
+  const tips = tipView(tipOptions, tipSettings.data);
   const [tipChoice, setTipChoice] = React.useState<string>("none");
   const [customTip, setCustomTip] = React.useState<number | null>(null);
   const [payChoice, setPayChoice] = React.useState<PayChoice>("cash");
   const [received, setReceived] = React.useState<number | null>(null);
-  const [deviceId, setDeviceId] = React.useState<string | null>(null);
+  /** El datáfono elegido a mano; sin elegir, el primero en línea. */
+  const [pickedDevice, setPickedDevice] = React.useState<string | null>(null);
+  /** La tarjeta va en camino: cuánto y por cuál datáfono. */
+  const [charging, setCharging] = React.useState<{ amount: number; devices: string } | null>(null);
+  /** El último intento con tarjeta no pasó. */
+  const [cardProblem, setCardProblem] = React.useState<CardProblem | null>(null);
   /** Mixto y en partes: cada línea con su forma de pago. */
-  const [lines, setLines] = React.useState<PayLine[]>([]);
+  const [draftLines, setLines] = React.useState<PayLine[]>([]);
   /** «Personalizado» en partes: los montos los pone quien cobra. */
   const [customParts, setCustomParts] = React.useState(false);
   /** Con la tarjeta de regalo: con qué se paga lo que no cubre. */
   const [giftRest, setGiftRest] = React.useState<"cash" | "card">("cash");
   const [gift, setGift] = React.useState<{ code: string; balance: number } | null>(null);
-  const [linkSent, setLinkSent] = React.useState(false);
+  const [sentLink, setSentLink] = React.useState<PayLinkRef | null>(null);
   const [checkingGift, setCheckingGift] = React.useState(false);
   /**
    * Lo que tiene a su favor (Clientes › Fidelidad): la cortesía de su membresía, una sesión de un paquete y su saldo.
@@ -105,19 +121,34 @@ export function useCheckout({ appointment, companions = NO_APPOINTMENTS, candida
   const [packageId, setPackageId] = React.useState<string | null>(null);
   const [creditWanted, setCreditWanted] = React.useState<number | null>(null);
 
+  /* Con tarjeta se pregunta qué datáfonos están en línea: los apagados se ven, pero no se eligen. */
+  const usesCard = payChoice === "card" || (payChoice === "gift" && giftRest === "card") || ((payChoice === "mixed" || payChoice === "parts") && draftLines.some((line) => line.method === "card"));
+  const deviceStatus = useDeviceStatus(usesCard && registered.length > 0);
+  const checkingDevices = deviceStatus.isFetching;
+  const devices = registered.map((device) => ({ ...device, online: !checkingDevices && (deviceStatus.data?.items.some((item) => item.id === device.id && item.online) ?? false) }));
+  const firstOnline = devices.find((device) => device.online)?.id;
+  const deviceId = pickedDevice ?? firstOnline ?? null;
+  const canCharge = (id: string | null | undefined): boolean => (!devicesQuery.isPending && registered.length === 0) || devices.some((device) => device.id === id && device.online);
+  const lines = draftLines.map((line) => (line.method === "card" && !line.deviceId && firstOnline ? { ...line, deviceId: firstOnline } : line));
+
   const client = findClient(ctx.catalog, appointment.clientId);
   const barber = findBarber(ctx.catalog, appointment.barberId);
   const services = servicesOf(ctx.catalog, { serviceIds, barberId: appointment.barberId });
   const extras = candidates.filter((item) => extraIds.includes(item.id));
   const together = [...companions.filter((item) => companionIds.includes(item.id)), ...extras];
-  const prices = { servicePrices, productPrices };
   const pricesChanged = servicePrices.some((price) => price !== null) || Object.keys(productPrices).length > 0;
 
+  const hadPrices = Boolean(appointment.servicePrices?.some((price) => price !== null)) || Object.keys(appointment.productPrices ?? {}).length > 0;
+
   // El descuento va sobre la cita abierta, a precio ya ajustado (antes de impuestos).
-  const listBill = appointmentBill(ctx.catalog, serviceIds, products, appointment.online, appointment.barberId, prices);
-  const discountBase = cents(listBill.subtotal - listBill.discount);
-  const discount = coupon ? couponDiscount(coupon, discountBase) : discountAmount(discountValue ? { type: discountType, value: discountValue } : null, discountBase);
-  const ownBill = appointmentBill(ctx.catalog, serviceIds, products, appointment.online, appointment.barberId, { ...prices, checkoutDiscount: discount });
+  const billWith = (draft: BillDraft) => {
+    const linePrices = { servicePrices: draft.servicePrices, productPrices: draft.productPrices };
+    const listBill = appointmentBill(ctx.catalog, draft.serviceIds, draft.products, appointment.online, appointment.barberId, linePrices);
+    const base = cents(listBill.subtotal - listBill.discount);
+    const off = coupon ? couponDiscount(coupon, base) : discountAmount(discountValue ? { type: discountType, value: discountValue } : null, base);
+    return { discount: off, bill: appointmentBill(ctx.catalog, draft.serviceIds, draft.products, appointment.online, appointment.barberId, { ...linePrices, checkoutDiscount: off }) };
+  };
+  const { discount, bill: ownBill } = billWith({ serviceIds, products, servicePrices, productPrices });
   const togetherBills = together.map((item) => appointmentBill(ctx.catalog, item.serviceIds, item.products, item.online, item.barberId, item));
   const bill = sumBills([ownBill, ...togetherBills]);
 
@@ -199,19 +230,73 @@ export function useCheckout({ appointment, companions = NO_APPOINTMENTS, candida
   const addExtra = (id: string) => setExtraIds((current) => (current.includes(id) ? current : [...current, id]));
   const removeExtra = (id: string) => setExtraIds((current) => current.filter((item) => item !== id));
 
+  /* ---------------------------------------------- separar la cuenta y el barbero */
+
+  /** Lo que se queda y lo que se va con lo marcado, y cuánto se cobraría en cada cuenta. */
+  const splitPreview = (move: SplitBillInput["move"]) => {
+    const movedQty = (productId: string): number => move.products.find((line) => line.productId === productId)?.qty ?? 0;
+    const indexes = serviceIds.map((_, index) => index).filter((index) => !move.services.includes(index));
+    const stay = { serviceIds: indexes.map((index) => serviceIds[index]), servicePrices: indexes.map((index) => servicePrices[index]), products: products.map((line) => ({ ...line, qty: line.qty - movedQty(line.productId) })).filter((line) => line.qty > 0), productPrices };
+    const movedPrices = { servicePrices: move.services.map((index) => servicePrices[index]), productPrices };
+    return { stay: billWith(stay).bill.due, moved: appointmentBill(ctx.catalog, move.services.map((index) => serviceIds[index]), move.products, null, appointment.barberId, movedPrices).due };
+  };
+  /** Pasa lo marcado a otra cuenta enlazada. Con otro barbero se siguen cobrando juntas; si solo se separa, la nueva queda aparte. */
+  const separate = async (move: SplitBillInput["move"], barberId?: string): Promise<boolean> => {
+    try {
+      const { appointment: kept, created } = await splitBill.mutateAsync({ id: appointment.id, input: { serviceIds, products, ...(pricesChanged || hadPrices ? { servicePrices, productPrices } : {}), move, ...(barberId ? { barberId } : {}) } });
+      setAppointment(kept);
+      setServiceIds(kept.serviceIds);
+      setServicePrices(kept.serviceIds.map((_, index) => kept.servicePrices?.[index] ?? null));
+      setProducts(kept.products);
+      setProductPrices(kept.productPrices ?? {});
+      setSplitOff((current) => [...current, created]);
+      if (barberId) setCompanionIds((current) => [...current, created.id]);
+      return true;
+    } catch (error) {
+      toastError(error);
+      return false;
+    }
+  };
+  const separateBill = async (move: SplitBillInput["move"]): Promise<boolean> => {
+    const done = await separate(move);
+    if (done) toast.success(t("calendar.checkout.split.done"), { description: t("calendar.checkout.split.doneHint") });
+    return done;
+  };
+  const barberChanged = (barberId: string) => toast.success(t("calendar.checkout.barber.done", { name: findBarber(ctx.catalog, barberId)?.name ?? "" }));
+  /** Quién hizo un servicio. Una cita es de un solo barbero: si hay más servicios, ese pasa a una cita enlazada del otro. */
+  const changeServiceBarber = async (index: number, barberId: string) => {
+    if (barberId === appointment.barberId) return;
+    if (serviceIds.length > 1) {
+      if (await separate({ services: [index], products: [] }, barberId)) barberChanged(barberId);
+      return;
+    }
+    if (await moveToBarber(appointment.id, barberId)) setAppointment((current) => ({ ...current, barberId }));
+  };
+  /** Pasa una cita entera a otro barbero. El servicio ya se hizo: no se revisa si el otro tenía la hora ocupada. */
+  const moveToBarber = async (id: string, barberId: string): Promise<boolean> => {
+    try {
+      await update.mutateAsync({ id, patch: { barberId, force: true } });
+      setSplitOff((current) => current.map((item) => (item.id === id ? { ...item, barberId } : item)));
+      barberChanged(barberId);
+      return true;
+    } catch (error) {
+      toastError(error);
+      return false;
+    }
+  };
+
   /* ---------------------------------------------------------------- el pago */
 
-  const firstDevice = devices[0]?.id;
   const choosePay = (next: PayChoice) => {
     setPayChoice(next);
-    setLinkSent(false);
-    if ((next === "card" || next === "gift") && !deviceId) setDeviceId(firstDevice ?? null);
+    setSentLink(null);
+    setCardProblem(null);
     // Mixto: efectivo y tarjeta para empezar (se cambian); la segunda se lleva lo que falta.
-    if (next === "mixed") setLines([{ method: "cash", amount: 0 }, { method: "card", amount: grand, deviceId: firstDevice }]);
+    if (next === "mixed") setLines([{ method: "cash", amount: 0 }, { method: "card", amount: grand }]);
     // En partes: dos iguales, efectivo y tarjeta, para empezar.
     if (next === "parts") {
       setCustomParts(false);
-      setLines(equalLines(grand, PART_COUNT, (index) => (index === 0 ? { method: "cash" } : { method: "card", deviceId: firstDevice })));
+      setLines(equalLines(grand, PART_COUNT, (index) => (index === 0 ? { method: "cash" } : { method: "card" })));
     }
   };
   /** En partes: 2, 3 o 4 iguales, o `null` para ponerlos a mano (personalizado). */
@@ -229,9 +314,7 @@ export function useCheckout({ appointment, companions = NO_APPOINTMENTS, candida
         if (i !== index) return line;
         const next = { ...line, ...patch };
         // Cambiar de forma o de monto un link ya enviado obliga a mandarlo otra vez.
-        if (line.method === "link" && (patch.method !== undefined || patch.amount !== undefined)) next.sent = false;
-        if (next.method === "card" && !next.deviceId) next.deviceId = firstDevice;
-        return next;
+        return line.method === "link" && (patch.method !== undefined || patch.amount !== undefined) ? { ...next, sent: false, link: undefined, paid: false } : next;
       })
     );
   const addLine = () => setLines((current) => [...current, { method: "cash", amount: Math.max(0, cents(grand - linesTotal(current))) }]);
@@ -253,9 +336,14 @@ export function useCheckout({ appointment, companions = NO_APPOINTMENTS, candida
    * Si se puede cobrar ya: el link se manda primero; con tarjeta de regalo, aplicada y con saldo; en
    * partes, tienen que cuadrar y cada link estar enviado.
    */
+  /** El enlace enviado vale mientras la cuenta siga siendo la misma: si cambia, hay que mandar otro. */
+  const linkTotal = amountsWith(0).total;
+  const link = sentLink && Math.abs(sentLink.amount - linkTotal) <= 0.01 ? sentLink : null;
+  const cardOk = !usesCard || (payChoice === "card" || payChoice === "gift" ? canCharge(deviceId) || total <= 0.004 : shownLines.every((line) => line.method !== "card" || line.amount <= 0.004 || canCharge(line.deviceId)));
   const giftOk = !(payChoice === "gift" || giftLines > 0) || (gift !== null && giftLines <= gift.balance + 0.004);
   const linesOk = !lined || (Math.abs(linesLeft) <= 0.01 && shownLines.every((line) => line.method !== "link" || line.sent));
-  const ready = services.length > 0 && !(payChoice === "link" && !linkSent) && giftOk && linesOk && !(giftSale && (!giftSale.amount || giftSale.recipientName.trim().length < 2));
+  const splitting = splitBill.isPending || update.isPending;
+  const ready = services.length > 0 && !splitting && !(payChoice === "link" && !link) && cardOk && giftOk && linesOk && !(giftSale && (!giftSale.amount || giftSale.recipientName.trim().length < 2));
 
   /** Cobra con la propina elegida en la ventana de «Cobrar» (en partes, la propina se suma a la última). */
   const pay = async (tipChoiceNow: string = tipChoice, customNow: number | null = customTip) => {
@@ -289,6 +377,11 @@ export function useCheckout({ appointment, companions = NO_APPOINTMENTS, candida
     // La transferencia (sola o en una parte) viaja con por dónde llegó y su referencia.
     const transfer = { via: transferVia, ...(transferReference.trim() ? { reference: transferReference.trim() } : {}) };
     const withTransfer = (input: Pick<CheckoutInput, "method" | "parts">) => (input.method === "transfer" || (input.parts ?? []).some((part) => part.method === "transfer") ? { transfer } : {});
+    // Lo que pasa por el datáfono, para decirlo mientras contesta.
+    const cardLines = lined ? withTip.filter((line) => line.method === "card" && line.amount > 0.004) : simple === "card" && total > 0.004 ? [{ amount: total, deviceId }] : [];
+    const names = [...new Set(cardLines.map((line) => registered.find((device) => device.id === line.deviceId)?.name).filter((name) => name !== undefined))];
+    setCardProblem(null);
+    if (names.length > 0) setCharging({ amount: cents(cardLines.reduce((sum, line) => sum + line.amount, 0) + (lined ? surcharge : 0)), devices: names.join(", ") });
     try {
       const own: CheckoutInput = {
         serviceIds,
@@ -297,7 +390,8 @@ export function useCheckout({ appointment, companions = NO_APPOINTMENTS, candida
         surcharge,
         ...methodOf(0),
         ...withTransfer(methodOf(0)),
-        ...(pricesChanged ? { servicePrices, productPrices } : {}),
+        // Con un precio ya acordado en la cita se mandan siempre: volver al de lista también es un cambio.
+        ...(pricesChanged || hadPrices ? { servicePrices, productPrices } : {}),
         ...(coupon ? { coupon: coupon.code } : discount > 0 && discountValue ? { discount: { type: discountType, value: discountValue, reason: discountReason.trim() || undefined } } : {}),
         ...(gift && giftApplied > 0 ? { giftCode: gift.code, giftAmount: giftApplied } : {}),
         ...(walletInput ? { wallet: walletInput } : {}),
@@ -323,18 +417,39 @@ export function useCheckout({ appointment, companions = NO_APPOINTMENTS, candida
       onClose();
       onPaid(paid);
     } catch (error) {
-      toastError(error);
+      const problem = cardProblemOf(error);
+      if (!problem) return toastError(error);
+      // No se cobró nada: se vuelve a la cuenta tal como estaba para reintentar o cambiar de forma.
+      setCardProblem(problem);
+      void deviceStatus.refetch();
+    } finally {
+      setCharging(null);
     }
   };
 
   const dirty =
     serviceIds.join() !== appointment.serviceIds.join() ||
     JSON.stringify(products) !== JSON.stringify(appointment.products) ||
-    pricesChanged !== (Boolean(appointment.servicePrices?.some((price) => price !== null)) || Object.keys(appointment.productPrices ?? {}).length > 0) ||
-    discountValue !== null || coupon !== null || giftSale !== null || extraIds.length > 0 || received !== null || lines.length > 0 || gift !== null || linkSent;
+    servicePrices.some((price, index) => price !== (appointment.servicePrices?.[index] ?? null)) ||
+    JSON.stringify(productPrices) !== JSON.stringify(appointment.productPrices ?? {}) ||
+    discountValue !== null || coupon !== null || giftSale !== null || extraIds.length > 0 || received !== null || lines.length > 0 || gift !== null || sentLink !== null;
 
   return {
     t,
+    /** La cita como está ahora (cambia al separar la cuenta o el barbero). */
+    appointment,
+    /** Se está separando la cuenta o cambiando el barbero. */
+    splitting,
+    canSplit: serviceIds.length > 1,
+    canChangeBarber: (ctx.access?.canForce ?? true) && ctx.catalog.barbers.length > 1,
+    splitPreview,
+    separateBill,
+    changeServiceBarber,
+    moveToBarber,
+    /** Lo que vale esta cuenta, antes de descuentos e impuestos. */
+    ownSubtotal: ownBill.subtotal,
+    /** Lo que vale una de las citas que van juntas, antes de impuestos. */
+    subtotalOf: (item: Appointment) => appointmentBill(ctx.catalog, item.serviceIds, item.products, item.online, item.barberId, item).subtotal,
     /** Hay algo escrito o elegido en la cuenta: cerrar lo perdería. */
     dirty,
     reservation: appointment.online?.reservation ?? "",
@@ -365,6 +480,7 @@ export function useCheckout({ appointment, companions = NO_APPOINTMENTS, candida
     giftSale,
     giftSaleAmount,
     tipOptions,
+    tips,
     tipChoice,
     customTip,
     tip,
@@ -375,6 +491,10 @@ export function useCheckout({ appointment, companions = NO_APPOINTMENTS, candida
     change,
     deviceId,
     devices,
+    checkingDevices,
+    recheckDevices: () => void deviceStatus.refetch(),
+    charging,
+    cardProblem,
     lines: shownLines,
     linesLeft,
     customParts,
@@ -393,7 +513,9 @@ export function useCheckout({ appointment, companions = NO_APPOINTMENTS, candida
     wallet,
     walletApplied,
     checkingGift,
-    linkSent,
+    appointmentId: appointment.id,
+    link,
+    linkTotal,
     bill,
     surcharge,
     total,
@@ -424,7 +546,10 @@ export function useCheckout({ appointment, companions = NO_APPOINTMENTS, candida
     setCustomTip,
     choosePay,
     setReceived,
-    setDeviceId,
+    setDeviceId: (id: string) => {
+      setPickedDevice(id);
+      setCardProblem(null);
+    },
     setPartCount,
     updateLine,
     addLine,
@@ -432,7 +557,7 @@ export function useCheckout({ appointment, companions = NO_APPOINTMENTS, candida
     setGiftRest,
     applyGift,
     removeGift: () => setGift(null),
-    markLinkSent: () => setLinkSent(true),
+    markLinkSent: setSentLink,
     pay,
   };
 }

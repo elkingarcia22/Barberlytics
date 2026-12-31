@@ -26,15 +26,31 @@ describe("recordatorios según Configuración", () => {
     expect(messagesOf(appointment.id).map((item) => item.kind)).toEqual(["confirmation", "reminder24h", "reminder2h"]);
   });
 
-  test("las horas que elige la barbería, hasta tres y sin repetir; la plantilla lleva la hora", () => {
+  test("las horas que elige la barbería, hasta cinco y sin repetir; la plantilla lleva la hora", () => {
     setPrefs({ reminderHours: [2, 48, 48, 6, 1] });
-    expect(reminderPlan().map((item) => item.hoursBefore)).toEqual([48, 6, 2]);
+    expect(reminderPlan().map((item) => item.hoursBefore)).toEqual([48, 6, 2, 1]);
     const appointment = future();
     scheduleMessages(appointment, "+573001112233");
     const reminder = messagesOf(appointment.id).find((item) => item.hoursBefore === 48)!;
     expect(reminder.kind).toBe("reminder");
     expect(startInstant(appointment).getTime() - new Date(reminder.sendAt).getTime()).toBe(48 * 3_600_000);
     expect(payloadOf(reminder)?.params.at(-1)).toBe("48");
+  });
+
+  test("cada recordatorio sale además por SMS o correo si se marcó, y nunca a quien respondió STOP", () => {
+    setPrefs({ reminderHours: [48, 6], reminderChannels: [{ sms: true, email: false }, { sms: false, email: true }] });
+    const appointment = future();
+    const setProfile = (smsStop: boolean) => {
+      db.customers = { ...db.customers, profiles: { ...db.customers.profiles, [appointment.clientId]: { ...db.customers.profiles[appointment.clientId], email: "cliente@correo.com", smsStop: smsStop ? { at: new Date().toISOString() } : null } } } as typeof db.customers;
+    };
+    setProfile(false);
+    scheduleMessages(appointment, "+573001112233");
+    const extras = () => messagesOf(appointment.id).filter((item) => item.channel !== "whatsapp").map((item) => [item.channel, item.hoursBefore]);
+    expect(extras()).toEqual([["sms", 48], ["email", 6]]);
+    db.booking.outbox = [];
+    setProfile(true);
+    scheduleMessages(appointment, "+573001112233");
+    expect(extras()).toEqual([["email", 6]]);
   });
 
   test("lo apagado para el cliente por WhatsApp no se programa", () => {

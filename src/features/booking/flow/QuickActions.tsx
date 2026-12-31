@@ -28,7 +28,7 @@ function PillBody({ icon, label, hint, count }: Pick<QuickAction, "icon" | "labe
         {label}
       </Text>
       {hint && (
-        <Text as="span" size="xs" tone="muted" tabular truncate>
+        <Text as="span" size="ui" tone="muted" tabular truncate>
           {hint}
         </Text>
       )}

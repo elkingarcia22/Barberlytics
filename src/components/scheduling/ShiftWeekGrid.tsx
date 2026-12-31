@@ -1,5 +1,6 @@
 import * as React from "react";
 import { format, isSameDay } from "date-fns";
+import { formatLongDate } from "@/lib/formatLongDate";
 import type { Locale } from "date-fns";
 import { ChevronDown } from "@/icons/glyphs/ChevronDown";
 import { cn, capitalize } from "@/lib/utils";
@@ -15,7 +16,8 @@ import { formatClock, initialsOf, parseClock, weekHours } from "./scheduleUtils"
  *
  * Las horas de trabajo del equipo: una fila por persona y una columna por
  * día, con el turno de cada casilla («9:00 – 18:00») o «No trabaja». Un
- * turno cambiado solo esa semana lleva su marca. Cada casilla es un botón
+ * turno cambiado solo esa semana lleva su marca. Bajo cada día va cuántos
+ * trabajan del total («8/14»). Cada casilla es un botón
  * que abre las acciones que le pase quien monta la rejilla (editar el día,
  * borrar el turno, volver al horario fijo).
  */
@@ -49,10 +51,18 @@ export function ShiftWeekGrid({ days, rows, today, shiftActions, rowActions, loc
               </th>
               {days.map((day) => {
                 const isToday = isSameDay(day, todayDate);
+                const working = rows.filter((row) => row.days.some((item) => item.range && isSameDay(item.date, day))).length;
+                const count = { count: formatNumber(working), total: formatNumber(rows.length) };
                 return (
                   <th key={day.toISOString()} scope="col" className={cn("px-2 py-2 text-center text-xs font-semibold", isToday ? "text-primary" : "text-text-secondary")}>
                     <span className="block">{capitalize(format(day, "EEE", { locale: dateLocale }))}</span>
                     <span className={cn("mt-0.5 inline-flex size-6 items-center justify-center rounded-full tabular-nums", isToday && "bg-primary text-primary-foreground")}>{format(day, "d")}</span>
+                    {rows.length > 0 && (
+                      <span className="mt-0.5 block font-medium tabular-nums text-text-muted" title={t("schedule.workingCount", count)}>
+                        <span aria-hidden="true">{`${count.count}/${count.total}`}</span>
+                        <span className="sr-only">{t("schedule.workingCount", count)}</span>
+                      </span>
+                    )}
                   </th>
                 );
               })}
@@ -126,7 +136,7 @@ function ShiftCell({ row, day, intl, dateLocale, actions }: { row: ShiftRow; day
   const label = day.range
     ? `${formatClock(new Date(2000, 0, 1, Math.floor(parseClock(day.range.start) / 60), parseClock(day.range.start) % 60), intl)} – ${formatClock(new Date(2000, 0, 1, Math.floor(parseClock(day.range.end) / 60), parseClock(day.range.end) % 60), intl)}`
     : t("schedule.notWorking");
-  const dayLabel = capitalize(format(day.date, "EEEE d 'de' MMMM", { locale: dateLocale }));
+  const dayLabel = capitalize(formatLongDate(day.date, "EEEE d 'de' MMMM", { locale: dateLocale }));
   const chip = (
     <span
       className={cn(

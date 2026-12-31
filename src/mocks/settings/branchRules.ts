@@ -1,11 +1,12 @@
 import { GATEWAY_SPECS, isGatewayProvider, type OnlineMethod } from "@/features/settings/gatewayProviders";
-import { blendedPercent, linePercent } from "@/features/branches/tax";
+import { NO_TAX_GROUP, blendedPercent, linePercent } from "@/features/branches/tax";
 import { db } from "../db";
 import { defaultWeekHours, parseWeekHours, type WeekHours } from "@/features/branches/branchHours";
 import { instantOf, isTimeZone, wallClock } from "@/lib/time/zoned";
 import { consentCountryOf, consentVersionOf } from "@/features/legal/consent";
 import { isPromoAllowed, nextPromoSlot, type SendPlace } from "@/features/legal/sendWindow";
 import type { MockListItem } from "./seed";
+import { sectionOf } from "./sections";
 
 /**
  * Lo que cada sucursal decide en Configuración y el resto del backend
@@ -69,20 +70,35 @@ export const promoWindowOf = (branchId: string, at: Date = new Date()): { allowe
 /** Con qué texto se aceptó un consentimiento en esa sucursal: la versión vigente de su país (la prueba). */
 export const consentProof = (branchId: string): { version: string; country: string } => ({ version: consentVersionOf(branchCountry(branchId)), country: consentCountryOf(branchCountry(branchId)) });
 
-/** El impuesto de la sucursal: la suma de las tasas de su grupo (estatal + condado, por ejemplo). */
-export function branchTaxPercent(branchId: string): number {
-  const group = db.settings.lists.taxGroups.find((item) => item.id === branchOf(branchId)?.taxGroupId);
-  return ((group?.taxes as { percent: number }[] | undefined) ?? []).reduce((sum, tax) => sum + tax.percent, 0);
+/** Lo que suman las tasas de un impuesto; `null` si no existe. */
+function groupPercent(taxGroupId: unknown): number | null {
+  const group = db.settings.lists.taxGroups.find((item) => item.id === taxGroupId);
+  if (!group) return null;
+  const total = ((group.taxes as { percent: number }[] | undefined) ?? []).reduce((sum, tax) => sum + tax.percent, 0);
+  return Math.round(total * 100) / 100;
 }
 
+/** El impuesto de la sucursal: la suma de las tasas de su grupo (estatal + condado, por ejemplo). */
+export function branchTaxPercent(branchId: string): number {
+  return groupPercent(branchOf(branchId)?.taxGroupId) ?? 0;
+}
+
+/** La tasa propia de un servicio o producto: la de su impuesto, 0 si no lleva, o `null` si usa el de la sucursal. */
+export function catalogTaxRate(taxGroupId: string | null | undefined): number | null {
+  return taxGroupId === NO_TAX_GROUP ? 0 : groupPercent(taxGroupId);
+}
+
+/** Si ese impuesto se le puede poner a un servicio o producto: ninguno, «sin impuesto» o uno de Configuración. */
+export const isCatalogTax = (taxGroupId: string | null): boolean => taxGroupId === null || taxGroupId === NO_TAX_GROUP || db.settings.lists.taxGroups.some((item) => item.id === taxGroupId);
+
 /** Si los precios ya traen el impuesto (Configuración › Precios). */
-export const taxInclusive = (): boolean => (db.settings.sections.pricing as { taxInclusive?: boolean }).taxInclusive === true;
+export const taxInclusive = (branchId?: string): boolean => (sectionOf("pricing", branchId) as { taxInclusive?: boolean }).taxInclusive === true;
 
 /** La tasa de un servicio o producto en esa sucursal: la suya, o la de la sucursal si no tiene. */
 export const itemTaxPercent = (itemTaxRate: number | null | undefined, branchId: string): number => linePercent(itemTaxRate, branchTaxPercent(branchId));
 
-const serviceRate = (id: string): number | null => db.services.items.find((item) => item.id === id)?.taxRate ?? null;
-const productRate = (id: string): number | null => db.products.items.find((item) => item.id === id)?.taxRate ?? null;
+const serviceRate = (id: string): number | null => catalogTaxRate(db.services.items.find((item) => item.id === id)?.taxGroupId);
+const productRate = (id: string): number | null => catalogTaxRate(db.products.items.find((item) => item.id === id)?.taxGroupId);
 
 export interface TaxableAccount {
   services: readonly { id: string; amount: number }[];

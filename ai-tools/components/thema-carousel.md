@@ -25,6 +25,15 @@ import { ThemaCarousel } from "@/components/media"
 | `ariaLabel` | `string` |  | Etiqueta accesible; por defecto usa `title`. |
 | `className` | `string` |  | Clases del contenedor raíz. |
 
+## Cuándo usarlo
+
+- Una sección recorre tarjetas en horizontal y necesita título, flechas y puntos.
+
+Es otra pieza si:
+
+- El carrusel va sin cabecera o con controles propios → `carousel`
+- Son muchas y se buscan → `gallery`
+
 ## Guías
 
 - Sí: Define siempre `itemClassName` con `basis-*` responsivo; sin él cada slide ocupa el 100%.

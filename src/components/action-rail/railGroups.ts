@@ -1,6 +1,6 @@
 import { railScreenTiers, type RailTierAction } from "./railTiers"
 
-/** En qué bloque de la hoja del «⋯» va una acción: lo que cambia la vista, lo que se hace o los ajustes. */
+/** En qué bloque de la hoja de «más acciones» va una acción: lo que cambia la vista, lo que se hace o los ajustes. */
 export type RailActionGroupId = "view" | "do" | "settings"
 
 /** Lo que hace falta saber de una acción para ponerla en su bloque. */
@@ -17,14 +17,15 @@ export interface RailActionGroup<T> {
 
 const ORDER: readonly RailActionGroupId[] = ["view", "do", "settings"]
 
+const groupOf = (action: RailGroupedAction): RailActionGroupId => action.group ?? (action.filter ? "view" : "do")
+
 /**
- * La hoja del «⋯» en el teléfono, en la web chica y en la app: todo lo de la pantalla menos la principal, que va
- * en el botón redondo. Primero lo que cambia la vista, luego lo que se hace, los ajustes y, al final, lo peligroso.
+ * La hoja de «más acciones» en el teléfono, en la web chica y en la app: todo lo de la pantalla menos la principal,
+ * que tiene su propio botón. Primero lo que cambia la vista, luego lo que se hace, los ajustes y, al final, lo peligroso.
  */
 export function railActionGroups<T extends RailGroupedAction>(actions: readonly T[]): readonly RailActionGroup<T>[] {
   const { inline, folded } = railScreenTiers(actions)
   const rest = [...inline, ...folded]
-  const groupOf = (action: T): RailActionGroupId => action.group ?? (action.filter ? "view" : "do")
   const calm = rest.filter((action) => action.tone !== "danger")
   const danger = rest.filter((action) => action.tone === "danger")
   const groups: RailActionGroup<T>[] = ORDER.map((id) => ({ id, actions: calm.filter((action) => groupOf(action) === id) }))

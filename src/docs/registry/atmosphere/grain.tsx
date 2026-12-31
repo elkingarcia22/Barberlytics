@@ -59,6 +59,13 @@ ${withHalo ? '  <Halo x="12%" y="-10%" size="60rem 40rem" strength={0.16} />\n' 
     { name: "scope", type: '"page" | "container"', default: '"container"', description: "`page` lo fija al viewport (una vez por página); `container`, al padre relative." },
     { name: "className", type: "string", description: "Opacidad o mezcla distintas (`opacity-30`)." },
   ],
+  choose: {
+    when: ["El fondo de una portada se ve plano y le falta material."],
+    instead: [
+      { need: "Falta luz en un punto", use: "halo" },
+      { need: "Hay que oscurecer los bordes", use: "vignette" },
+    ],
+  },
   guidelines: {
     do: ["Uno por página, junto a la atmósfera del tema (`.page-atmosphere`) y la viñeta.", "Deja el 40 % de opacidad: es un material, no un efecto."],
     dont: ["No lo pongas en cards ni en drawers: el grano es del fondo.", "No lo uses en pantallas de producto densas (tablas, formularios); es para páginas de marca."],

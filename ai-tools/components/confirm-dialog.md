@@ -37,6 +37,7 @@ Es otra pieza si:
 
 Trampas:
 
+- En el teléfono, si se abre desde una hoja, la pregunta sale en el pie de esa hoja y no como otra ventana encima. No hay que pedirlo.
 - En el teléfono, los dos botones van iguales y en una línea. Se apilan si un texto no cabe: deja el verbo y quita el resto.
 - En modo controlado no se cierra solo: pon `open` en false cuando la operación termine.
 

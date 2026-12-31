@@ -1,5 +1,5 @@
 import type { ConditionGroup } from "@/lib/conditions";
-import { PRODUCTS, SERVICES, type MockClient } from "../calendar/seed";
+import { PRODUCTS, SERVICES, type MockAppointment, type MockClient } from "../calendar/seed";
 import { HEALTH_CONSENT_VERSION, consentCountryOf, consentVersionOf } from "@/features/legal/consent";
 import { PRODUCT_PHOTOS } from "../media";
 import type { MockFollowUpState } from "./followUps";
@@ -32,6 +32,8 @@ export interface MockCustomerProfile {
   birthDate: string | null;
   onlineOnly: boolean;
   blocked: boolean;
+  /** Por qué se bloqueó, quién y cuándo. Al desbloquear se borra. */
+  blockReason?: { text: string; by: string; at: string } | null;
   createdAt: string;
   guests: MockGuest[];
   /**
@@ -130,17 +132,45 @@ export interface MockReferral {
   amount: number;
 }
 
+/** Una importación de clientes: en qué paso va, qué columna es cada dato y cómo quedó cada fila. */
+export interface MockCustomerImport {
+  id: string;
+  branchId: string;
+  fileName: string;
+  status: "analyzed" | "mapped" | "validated" | "running" | "finished";
+  createdAt: string;
+  by: string;
+  total: number;
+  columns: { key: string; name: string; samples: string[]; suggested: string | null }[];
+  mapping: Record<string, string | null>;
+  /** El indicativo elegido para los celulares que venían sin él («+57»). */
+  phonePrefix: string | null;
+  processed: number;
+  inserted: number;
+  existed: number;
+  duplicated: number;
+  invalid: number;
+  failed: number;
+  /** Las filas cuyo celular ya era de un cliente: para el archivo de lo que no entró. */
+  existedRows: number[];
+  undone?: boolean;
+}
+
 export interface MockCustomersState {
   profiles: Record<string, MockCustomerProfile>;
   privacyRequests?: MockPrivacyRequest[];
   /** Los cortes anotados de cada cliente. */
   cuts?: Record<string, MockCutRecord[]>;
   referrals?: MockReferral[];
+  /** Las importaciones de clientes, de la más nueva a la más vieja. */
+  imports?: MockCustomerImport[];
   /** Los grupos guardados (filtros con nombre) y las campañas mandadas a ellos. */
   groups?: MockCustomerGroup[];
   campaigns?: MockCampaign[];
   /** El seguimiento de «Clientes 2»: casos abiertos, lo que se le dijo a cada cliente, las tandas y las reglas. */
   followUps?: MockFollowUpState;
+  /** Lo que pasó con el cobro de una visita de antes (ver `pastAccounts`): sus devoluciones y el enlace de su recibo. */
+  pastAccounts?: Record<string, Pick<MockAppointment, "refunds" | "receiptToken">>;
 }
 
 export interface MockGroupFilters {
@@ -266,6 +296,7 @@ export function deriveProfile(client: MockClient, now = new Date()): MockCustome
     // Marcela (cli_001) es la clienta de la demo de reserva en línea: con ella se ve también «Pagar en la barbería».
     onlineOnly: h % 9 === 0 && client.id !== "cli_001",
     blocked: h % 23 === 7,
+    blockReason: h % 23 === 7 ? { text: "Faltó tres veces seguidas sin avisar.", by: "Recepción", at: new Date(now.getTime() - 20 * DAY_MS).toISOString() } : null,
     createdAt: new Date(now.getTime() - (60 + (hashOf(client.id, 2) % 700)) * DAY_MS).toISOString(),
     guests,
     // Unas cuantas etiquetas y orígenes para que el filtro y Métricas tengan con qué mostrarse.

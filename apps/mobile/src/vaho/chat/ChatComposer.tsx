@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Platform, ScrollView, TextInput, View } from "react-native";
+import { Platform, TextInput, View } from "react-native";
 import { KeyboardStickyView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -8,7 +8,7 @@ import type { TextInputRef } from "~/vaho/forms/Input";
 import { haptic } from "~/vaho/haptics/haptics";
 import { MovingBorderBeam } from "~/vaho/atmosphere";
 import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
-import { Button, VahoPressable } from "~/vaho/primitives";
+import { Button, ChipRow, VahoPressable } from "~/vaho/primitives";
 import { useVahoTheme } from "~/vaho/theme";
 import { Text, useFontScale } from "~/vaho/typography";
 import { cn } from "~/vaho/utils";
@@ -83,13 +83,13 @@ export function ChatComposer({ value, onChangeText, onSend, busy = false, onStop
     <KeyboardStickyView offset={{ closed: 0, opened: below ?? bottom - MIN_BOTTOM }}>
       <View style={{ paddingBottom: bottom }} className="gap-2 bg-background pt-2">
         {suggestions?.length && !editing ? (
-          <ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2 px-page" accessibilityLabel="Sugerencias para seguir">
+          <ChipRow height={36} aria-label="Sugerencias para seguir">
             {suggestions.map((suggestion) => (
               <Button key={suggestion} size="sm" variant="outline" className="rounded-full" disabled={offline || busy} onPress={() => onSend(suggestion)}>
                 {suggestion}
               </Button>
             ))}
-          </ScrollView>
+          </ChipRow>
         ) : null}
         <View className="w-full max-w-[720px] gap-2 self-center px-page">
           {offline ? (

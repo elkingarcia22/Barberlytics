@@ -160,7 +160,7 @@ test("HeatmapChart: el cero se lee y la casilla sin dato se salta", async () => 
 
 test("JourneyLoop: la etapa con personas se abre y dice su lugar", async () => {
   const onSelect = jest.fn();
-  await renderVaho(<JourneyLoop accessibilityLabel="Camino" path={[{ id: "n", label: "Nuevos", value: "64", onSelect }, { id: "f", label: "Frecuentes", value: "24" }]} loop={[{ id: "p", label: "Perdidos", value: "11" }]} transitions={["48 % vuelve"]} outLabel="Se van" backLabel="Vuelven" />);
+  await renderVaho(<JourneyLoop aria-label="Camino" path={[{ id: "n", label: "Nuevos", value: "64", onSelect }, { id: "f", label: "Frecuentes", value: "24" }]} loop={[{ id: "p", label: "Perdidos", value: "11" }]} transitions={["48 % vuelve"]} outLabel="Se van" backLabel="Vuelven" />);
   await fireEvent.press(screen.getByLabelText("Nuevos, 64, etapa 1 de 2"));
   expect(onSelect).toHaveBeenCalledTimes(1);
   expect(screen.getByText("48 % vuelve")).toBeTruthy();
@@ -221,7 +221,7 @@ test("lo que se abre lleva flecha; lo que solo se lee, no", async () => {
   const readOnly = await renderVaho(<BarList items={items} />);
   expect(icons()).toBe(0);
   await readOnly.unmount();
-  const opens = await renderVaho(<BarList items={items} onItemClick={jest.fn()} />);
+  const opens = await renderVaho(<BarList items={items} onItemPress={jest.fn()} />);
   expect(icons()).toBe(1);
   await opens.unmount();
   await renderVaho(<MetricCard label="Volvieron este mes" value="38" onOpen={jest.fn()} />);

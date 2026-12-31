@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useT } from "@/i18n";
 import { EllipsisVertical } from "@/icons/glyphs/EllipsisVertical";
 import { Button } from "@/components/ui/button";
 import { DrawerShell } from "@/components/overlays";
@@ -23,6 +24,7 @@ export interface RailActionsEditorProps extends RailLayoutEditing {
 }
 
 export function RailActionsEditor({ open, onOpenChange, actions, layout, setLayout }: RailActionsEditorProps) {
+  const t = useT();
   const screen = React.useMemo(() => railActionsFor(actions, 0), [actions]);
   const commands = screen.filter((action) => !action.filter);
   const filters = screen.filter((action) => action.filter);
@@ -60,7 +62,7 @@ export function RailActionsEditor({ open, onOpenChange, actions, layout, setLayo
         </Text>
         {checked && (
           <Text as="span" variant="caption">
-            {`A la vista · ${position + 1}.ª`}
+            {t("rail.visibleAt", { n: position + 1 })}
           </Text>
         )}
       </SelectableRow>
@@ -72,8 +74,8 @@ export function RailActionsEditor({ open, onOpenChange, actions, layout, setLayo
       open={open}
       onOpenChange={onOpenChange}
       size="md"
-      title="Editar acciones"
-      description={`Elige la acción principal y hasta ${RAIL_LAYOUT_SECONDARY_MAX} que se queden a la vista. Lo demás queda en «Más acciones».`}
+      title={t("rail.editActions")}
+      description={t("rail.editHint", { max: RAIL_LAYOUT_SECONDARY_MAX })}
       footer={
         <div className="flex w-full flex-wrap items-center gap-2">
           <Button
@@ -83,11 +85,11 @@ export function RailActionsEditor({ open, onOpenChange, actions, layout, setLayo
               onOpenChange(false);
             }}
           >
-            Restablecer
+            {t("common.reset")}
           </Button>
           <span className="flex-1" />
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancelar
+            {t("common.cancel")}
           </Button>
           <Button
             onClick={() => {
@@ -96,7 +98,7 @@ export function RailActionsEditor({ open, onOpenChange, actions, layout, setLayo
             }}
             data-testid="rail-actions-save"
           >
-            Guardar
+            {t("common.save")}
           </Button>
         </div>
       }
@@ -106,7 +108,7 @@ export function RailActionsEditor({ open, onOpenChange, actions, layout, setLayo
 
         <section aria-labelledby="rail-editor-primary" className="space-y-1.5">
           <Text as="h3" id="rail-editor-primary" size="sm" weight="semibold">
-            Acción principal
+            {t("rail.primary")}
           </Text>
           <div role="radiogroup" aria-labelledby="rail-editor-primary" className="flex flex-col gap-0.5">
             {commands.map((action) => (
@@ -129,7 +131,7 @@ export function RailActionsEditor({ open, onOpenChange, actions, layout, setLayo
         <section aria-labelledby="rail-editor-secondary" className="space-y-1.5">
           <div className="flex items-baseline justify-between gap-2">
             <Text as="h3" id="rail-editor-secondary" size="sm" weight="semibold">
-              A la vista
+              {t("rail.visible")}
             </Text>
             <Text as="span" variant="caption" className="tabular-nums" aria-live="polite">
               {`${draft.secondary.length} de ${RAIL_LAYOUT_SECONDARY_MAX}`}
@@ -141,9 +143,9 @@ export function RailActionsEditor({ open, onOpenChange, actions, layout, setLayo
           {filters.length > 0 && (
             <>
               <Text as="h4" variant="caption" className="pt-2">
-                Filtros rápidos: se encienden y se apagan desde la barra
+                {t("rail.quickFiltersHint")}
               </Text>
-              <div role="group" aria-label="Filtros rápidos" className="flex flex-col gap-0.5">
+              <div role="group" aria-label={t("rail.quickFilters")} className="flex flex-col gap-0.5">
                 {filters.map(secondaryRow)}
               </div>
             </>

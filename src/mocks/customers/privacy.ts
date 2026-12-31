@@ -114,7 +114,7 @@ export function eraseClient(client: MockClient, at = new Date()): void {
   db.calendar.clients = db.calendar.clients.map((item) => (item.id === client.id ? { ...item, name: ERASED_NAME, phone: "", notes: [] } : item));
   const profile = profileOf(client);
   saveProfile(client.id, { ...profile, email: "", country: "", state: "", city: "", address: "", zipcode: "", birthDate: null, guests: [], marketingConsent: undefined, healthConsent: undefined, deleted: true, erasedAt: iso });
-  db.calendar.appointments = db.calendar.appointments.map((item) => (item.clientId === client.id ? { ...item, notes: null, referencePhotos: undefined } : item));
+  db.calendar.appointments = db.calendar.appointments.map((item) => (item.clientId === client.id ? { ...item, notes: null, referencePhotos: undefined, guestId: null, guestName: null } : item));
   db.booking.outbox = (db.booking.outbox ?? []).map((item) => (item.clientId === client.id ? { ...item, to: "", body: undefined, params: undefined } : item));
   db.booking.inbound = (db.booking.inbound ?? []).map((item) => (item.clientId === client.id ? { ...item, from: "", text: "" } : item));
   db.booking.reviews = (db.booking.reviews ?? []).map((item) => (item.clientId === client.id ? { ...item, clientName: ERASED_NAME } : item));

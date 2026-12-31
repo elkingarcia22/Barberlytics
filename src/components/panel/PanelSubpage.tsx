@@ -12,7 +12,7 @@ export function PanelSubpage({ title, onBack, aside, children }: { title: string
     backRef.current?.focus({ preventScroll: true });
   }, []);
   return (
-    <div className="flex flex-col gap-5 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-right-4 motion-safe:duration-200" data-testid="panel-subpage">
+    <div className="flex flex-col gap-5 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-right-4 motion-safe:duration-moderate" data-testid="panel-subpage">
       <div className="flex items-center gap-2">
         <Button ref={backRef} type="button" variant="ghost" size="icon-sm" onClick={onBack} aria-label={t("common.back")} className="-ml-2 shrink-0">
           <ThemaIcon name="arrowLeft" />

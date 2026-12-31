@@ -34,12 +34,12 @@ export function useWhenLabel(): (date: Date, now: Date, intl: string) => string 
   );
 }
 
-/** Las franjas del día con sus horas; `trailing` pone algo junto a cada una (las caras). */
-export function groupTimes(times: readonly FreeTime[], label: (time: FreeTime) => string, selected: Date | null, trailing?: (time: FreeTime) => React.ReactNode, windowLabel?: (id: string) => string): TimeSlotGroup[] {
+/** Las franjas del día con sus horas; `trailing` pone algo junto a cada una (las caras) y `ariaLabel` lo dice con palabras. */
+export function groupTimes(times: readonly FreeTime[], label: (time: FreeTime) => string, selected: Date | null, trailing?: (time: FreeTime) => React.ReactNode, windowLabel?: (id: string) => string, ariaLabel?: (time: FreeTime) => string | undefined): TimeSlotGroup[] {
   const groups = new Map<string, TimeSlotGroup["options"][number][]>();
   for (const time of times) {
     const id = windowOf(time.minute);
-    groups.set(id, [...(groups.get(id) ?? []), { time: String(time.minute), label: label(time), selected: selected?.getTime() === time.start.getTime(), trailing: trailing?.(time) }]);
+    groups.set(id, [...(groups.get(id) ?? []), { time: String(time.minute), label: label(time), selected: selected?.getTime() === time.start.getTime(), trailing: trailing?.(time), ariaLabel: ariaLabel?.(time) }]);
   }
   return [...groups.entries()].map(([id, options]) => ({ id, label: windowLabel?.(id) ?? id, options }));
 }

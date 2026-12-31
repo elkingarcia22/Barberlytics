@@ -26,7 +26,7 @@ export function VisitGroup({ parts, onJoin, children }: VisitGroupProps) {
           <Text size="sm" weight="medium" truncate>
             {t("booking.visit.title", { count: parts })}
           </Text>
-          <Text size="xs" tone="muted">
+          <Text size="ui" tone="muted">
             {t("booking.visit.lead")}
           </Text>
         </div>

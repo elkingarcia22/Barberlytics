@@ -120,6 +120,8 @@ export const calendarHoursEs = {
   "hours.closures.save": "Guardar cierre",
   "hours.closures.saved": "Cierre guardado",
   "hours.closures.removed": "Cierre quitado",
+  "hours.closures.edit": "Editar el cierre del {date}",
+  "hours.closures.editTitle": "Editar cierre",
   "hours.closures.remove": "Quitar el cierre del {date}",
   "hours.closures.removeTitle": "¿Quitar el cierre del {date}?",
   "hours.closures.removeHint": "Ese día vuelve a abrir con el horario de siempre.",

@@ -49,6 +49,13 @@ export const feedbackLauncherEntry = defineEntry({
     { name: "label", type: "string", default: '"Comentarios"', description: "Texto visible y nombre accesible." },
     { name: "...props", type: 'React.ComponentProps<"button">', description: "Atributos del botón: `onClick`, `data-tour` para que el recorrido lo señale." },
   ],
+  choose: {
+    when: ["La opinión se pide desde cualquier pantalla con un botón flotante."],
+    instead: [
+      { need: "Es la acción principal de la pantalla", use: "action-fab" },
+      { need: "Hace falta el circuito completo", use: "feedback-campaign" },
+    ],
+  },
   guidelines: {
     do: ["Móntalo una sola vez, en el layout, para que acompañe a todas las páginas.", "Pásale `data-tour` si el recorrido debe señalarlo."],
     dont: ["No lo pongas dentro del contenido de una pantalla: es un elemento del marco.", "No cambies su color: es la llamada a la acción de la campaña."],

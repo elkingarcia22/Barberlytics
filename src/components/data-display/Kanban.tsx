@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useT } from "@/i18n";
 import { GripVertical } from "@/icons/glyphs/GripVertical";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
@@ -65,10 +66,12 @@ export function Kanban({
   onItemMove,
   renderItem,
   columnWidth = 288,
-  emptyColumnLabel = "Sin tarjetas",
+  emptyColumnLabel: emptyColumnLabelProp,
   className,
   ...props
 }: KanbanProps) {
+  const t = useT();
+  const emptyColumnLabel = emptyColumnLabelProp ?? t("table.noCards");
   const byColumn = React.useMemo(() => {
     const map = new Map<string, KanbanItem[]>(columns.map((column) => [column.id, []]));
     for (const item of items) map.get(item.columnId)?.push(item);
@@ -194,10 +197,10 @@ export function Kanban({
                       {typeof column.limit === "number" ? `${list.length}/${column.limit}` : list.length}
                     </Badge>
                   </div>
-                  {column.description && <p className="text-xs text-text-muted">{column.description}</p>}
+                  {column.description && <p className="text-ui text-text-muted lg:line-clamp-1">{column.description}</p>}
                   {isOverLimit && (
                     <p role="status" className="text-xs font-medium text-warning">
-                      Supera el límite de {column.limit} tarjetas.
+                      {t("table.overLimit", { n: column.limit ?? 0 })}
                     </p>
                   )}
                 </header>
@@ -211,7 +214,7 @@ export function Kanban({
                   {...getDropTargetProps(`${COLUMN_TARGET}${column.id}`)}
                 >
                   {list.length === 0 && (
-                    <li className="flex flex-1 items-center justify-center rounded-xl border border-dashed border-border px-3 py-6 text-center text-xs text-text-muted">
+                    <li className="flex flex-1 items-center justify-center rounded-xl border border-dashed border-border px-3 py-6 text-center text-ui text-text-muted">
                       {emptyColumnLabel}
                     </li>
                   )}
@@ -252,9 +255,9 @@ export function Kanban({
                                 <span className="min-w-0 flex-1 text-sm font-medium leading-tight text-text-primary">{item.title}</span>
                                 {item.avatar && <span className="shrink-0">{item.avatar}</span>}
                               </div>
-                              {item.description && <p className="text-xs leading-relaxed text-text-secondary">{item.description}</p>}
+                              {item.description && <p className="text-ui leading-relaxed text-text-secondary">{item.description}</p>}
                               {item.badges && <div className="flex flex-wrap items-center gap-1">{item.badges}</div>}
-                              {item.meta && <div className="text-xs text-text-muted">{item.meta}</div>}
+                              {item.meta && <div className="text-ui text-text-muted">{item.meta}</div>}
                             </div>
                           )}
                         </div>

@@ -87,8 +87,7 @@ describe("el puntero de ScheduleEventCard dice lo que va a pasar", () => {
     expect(cursorOf({ movable: true, dragMode: "move", dragReason: "Se pisa con Marcela" })).toEqual(["cursor-not-allowed"]);
   });
 
-  test("una propuesta lleva las tijeras si abre una cita y la mano si no", () => {
-    expect(cursorOf({ event: { ...BASE, ghost: true, intent: "book" } })).toEqual(["cursor-book"]);
-    expect(cursorOf({ event: { ...BASE, ghost: true } })).toEqual(["cursor-pointer"]);
+  test("una propuesta lleva la mano de siempre, aunque el resto se mueva", () => {
+    expect(cursorOf({ movable: true, event: { ...BASE, ghost: true } })).toEqual(["cursor-pointer"]);
   });
 });

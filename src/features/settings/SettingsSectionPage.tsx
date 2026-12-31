@@ -21,6 +21,7 @@ import { DevicesSettings } from "./sections/DevicesSettings";
 import { GatewaysSettings } from "./sections/GatewaysSettings";
 import { LoginSettings } from "./sections/LoginSettings";
 import { NotificationSettings } from "./sections/NotificationSettings";
+import { MessagesSettings } from "@/features/messaging/MessagesSettings";
 import { PersonalSettings } from "./sections/PersonalSettings";
 import { RolePermissionsSettings } from "./sections/RolePermissionsSettings";
 import { PayrollCycleSettings } from "./sections/PayrollCycleSettings";
@@ -43,6 +44,7 @@ const SETTINGS_BODIES: Record<string, React.ComponentType | undefined> = {
   cierres: ClosuresSettings,
   agendamiento: BookingSettings,
   "centro-notificaciones": NotificationSettings,
+  mensajes: MessagesSettings,
   empresa: CompanySettings,
   precios: PricingSettings,
   impuestos: TaxesSettings,
@@ -118,7 +120,7 @@ export function SettingsSectionPage() {
       description={item.description}
       back
     >
-      {/* «Permisos por rol» ya es de consulta y su único control elige qué rol se mira: apagarlo dejaba ver uno solo. */}
+      {/* «Permisos por rol» se apaga sola: su control elige qué rol se mira, y apagarlo dejaba ver uno solo. */}
       {!Body ? (
         <EmptyState icon="rocket" title={t("soon.title")} description={t("soon.hint")} />
       ) : level === "view" && item.id !== "permisos" ? (

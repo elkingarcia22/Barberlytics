@@ -38,5 +38,11 @@ export const calendarDayPanelEn: Record<keyof typeof calendarDayPanelEs, string>
   "calendar.dayPanel.client.visits": "{count} visit",
   "calendar.dayPanel.client.visits_plural": "{count} visits",
   "calendar.dayPanel.client.allergy": "Allergy",
+  "calendar.dayPanel.client.type": "Client type",
+  "calendar.dayPanel.client.allTypes": "All types",
+  "calendar.dayPanel.client.order": "Order",
+  "calendar.dayPanel.client.byArrival": "By arrival time",
+  "calendar.dayPanel.client.az": "Name, A to Z",
+  "calendar.dayPanel.client.za": "Name, Z to A",
   "calendar.dayPanel.absenceRange": "From {from} to {to}",
 };

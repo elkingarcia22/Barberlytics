@@ -10,7 +10,7 @@ export type BadgeVariant = "default" | "secondary" | "destructive" | "outline" |
 const VARIANT: Record<BadgeVariant, { box: string; text: string }> = {
   default: { box: "bg-primary", text: "text-primary-foreground" },
   secondary: { box: "bg-secondary", text: "text-secondary-foreground" },
-  destructive: { box: "bg-destructive/10", text: "text-destructive" },
+  destructive: { box: "bg-destructive/10", text: "text-destructive-text" },
   outline: { box: "border border-border", text: "text-text-primary" },
   neutral: { box: "border border-border/50 bg-muted/50", text: "text-text-muted" },
   positive: { box: "border border-status-positive/20 bg-status-positive/10", text: "text-success-text" },

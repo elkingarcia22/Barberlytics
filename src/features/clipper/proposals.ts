@@ -2,6 +2,7 @@ import type { AppMessageKey } from "@/app/i18n";
 import type { MessageParams } from "@/i18n";
 import type { ChatAction } from "@/lib/chat";
 import { calendarApi } from "@/features/calendar/api";
+import { isActive } from "@/features/calendar/calendarModel";
 import type { Appointment, CalendarCatalog, CalendarDay, NoteKind } from "@/features/calendar/types";
 
 /**
@@ -48,7 +49,7 @@ const nameIn = (list: readonly { id: string; name: string }[], id: string) => li
 /** Las citas vivas de un barbero que se cruzan con [inicio, fin) ese día, sin contar `exceptId`. */
 function clashes(day: CalendarDay, catalog: CalendarCatalog, barberId: string, from: number, to: number, exceptId?: string): string[] {
   return day.appointments
-    .filter((item) => item.id !== exceptId && item.barberId === barberId && item.status !== "cancelled" && item.status !== "no_show")
+    .filter((item) => item.id !== exceptId && item.barberId === barberId && isActive(item))
     .filter((item) => {
       const start = minutesOf(clockOf(item.start));
       return start < to && start + item.durationMin > from;

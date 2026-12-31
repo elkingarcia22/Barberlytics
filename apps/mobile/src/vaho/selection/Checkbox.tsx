@@ -1,7 +1,7 @@
 import * as React from "react";
 import { View } from "react-native";
 
-import { useField } from "~/vaho/forms/Field";
+import { readOnlyHint, spokenHint, useField } from "~/vaho/forms/Field";
 import { haptic } from "~/vaho/haptics/haptics";
 import { VahoPressable } from "~/vaho/primitives/VahoPressable";
 import { Text } from "~/vaho/typography";
@@ -19,11 +19,12 @@ export interface CheckboxProps {
   defaultChecked?: boolean;
   onCheckedChange?: (checked: CheckedState) => void;
   disabled?: boolean;
+  readOnly?: boolean;
   required?: boolean;
   "aria-invalid"?: boolean;
   label?: string;
   description?: string;
-  accessibilityLabel?: string;
+  "aria-label"?: string;
   className?: string;
 }
 
@@ -32,16 +33,18 @@ export function Checkbox({
   defaultChecked = false,
   onCheckedChange,
   disabled: disabledProp,
+  readOnly: readOnlyProp,
   "aria-invalid": invalidProp,
   label,
   description,
-  accessibilityLabel,
+  "aria-label": accessibilityLabel,
   className,
 }: CheckboxProps) {
   const field = useField();
   const [own, setOwn] = React.useState<CheckedState>(defaultChecked);
   const checked = checkedProp ?? own;
   const disabled = disabledProp ?? field?.disabled ?? false;
+  const readOnly = readOnlyProp ?? field?.readOnly ?? false;
   const invalid = invalidProp ?? field?.invalid ?? false;
 
   const toggle = () => {
@@ -53,13 +56,14 @@ export function Checkbox({
 
   return (
     <VahoPressable
-      onPress={toggle}
+      ref={field?.targetRef}
+      onPress={readOnly ? undefined : toggle}
       disabled={disabled}
       visualSize={label ? undefined : { height: 24 }}
       accessibilityRole="checkbox"
       accessibilityState={{ checked: checked === "indeterminate" ? "mixed" : checked, disabled }}
       accessibilityLabel={accessibilityLabel ?? label ?? field?.label}
-      accessibilityHint={description ?? field?.hint}
+      accessibilityHint={readOnlyHint(readOnly, spokenHint(field, description))}
       className={cn(label ? "min-h-11 flex-row items-start gap-3 py-2.5" : "self-start", disabled && "opacity-60", className)}
     >
       <SelectMark kind="checkbox" checked={checked} invalid={invalid} />

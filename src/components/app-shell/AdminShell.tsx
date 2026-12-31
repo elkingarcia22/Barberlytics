@@ -1,11 +1,13 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import { useKeyboardScroll } from "@/hooks/useKeyboardScroll";
 import { useT } from "@/i18n";
 import { FeedbackDialog } from "@/components/feedback-loop";
 import { BarberlyticsLogo } from "@/components/ui/BarberlyticsLogo";
 import { Vapor } from "@/components/atmosphere";
 import { AppSidebar } from "./AppSidebar";
 import { AppHeader } from "./AppHeader";
+import { ScreenActionsRow } from "@/components/action-rail/CompactActionsRow";
 import { CompactHeader } from "./CompactHeader";
 import { AgentView } from "./AgentView";
 import { ShellHeaderSlotProvider } from "./shellHeaderSlot";
@@ -82,6 +84,16 @@ export const AdminShell: React.FC<AdminShellProps> = ({
     [resolved]
   );
   const [feedbackOpen, setFeedbackOpen] = React.useState(false);
+  const mainRef = React.useRef<HTMLElement>(null);
+  /** El `<main>` solo admite foco durante el salto: con `tabIndex` fijo, cada clic en la pantalla se lo daría. */
+  const skipToContent = (event: React.MouseEvent) => {
+    event.preventDefault(); // Sin tocar el hash: la doc lo usa como ruta.
+    const main = mainRef.current;
+    if (!main) return;
+    main.tabIndex = -1;
+    main.focus({ preventScroll: true });
+    main.addEventListener("blur", () => main.removeAttribute("tabindex"), { once: true });
+  };
   // Dónde está la persona, tal como lo dice el menú: «Equipo › Horarios».
   const activeLabel = React.useMemo(
     () => navigationPaths(resolved.navigation).find((destination) => destination.id === resolved.activeNavId)?.path.join(" › "),
@@ -90,6 +102,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({
   const [headerSlot, setHeaderSlot] = React.useState<HTMLDivElement | null>(null);
   const [titleSlot, setTitleSlot] = React.useState<HTMLDivElement | null>(null);
   const isCompact = useCompactViewport();
+  const scroller = useKeyboardScroll();
   const [railSlot, setRailSlot] = React.useState<HTMLDivElement | null>(null);
   const [agentPanelSlot, setAgentPanelSlot] = React.useState<HTMLDivElement | null>(null);
   const [sidePanelSlot, setSidePanelSlot] = React.useState<HTMLDivElement | null>(null);
@@ -159,11 +172,11 @@ export const AdminShell: React.FC<AdminShellProps> = ({
             resolved.onAgentPrompt?.(question);
           }
         : undefined,
-      askHint: resolved.chrome.modeSwitch ? "Se responde en el panel del Agente IA" : undefined,
+      askHint: resolved.chrome.modeSwitch ? t("search.askHint") : undefined,
       scope: resolved.brand.productName,
       ...resolved.search,
     }),
-    [resolved, t]
+    [resolved, setMode, t]
   );
 
   const config = React.useMemo<ShellConfig>(() => ({ ...resolved, search }), [resolved, search]);
@@ -217,6 +230,13 @@ export const AdminShell: React.FC<AdminShellProps> = ({
         isAgent && "ai-mesh-agent"
       )}
     >
+      <a
+        href="#contenido"
+        onClick={skipToContent}
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-popover focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-text-primary focus:shadow-drawer"
+      >
+        {t("shell.skipToContent")}
+      </a>
       {/* El vapor va detrás de todo el marco (menú, cabecera y pantalla), no solo de la columna. */}
       {config.backdrop && <Vapor key={config.backdrop} shape={config.backdrop} fade="none" maxDpr={APP_BACKDROP_DPR} fps={APP_BACKDROP_FPS} className="-z-10" />}
       <AppSidebar
@@ -233,7 +253,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({
       {/* Mobile scrim behind the drawer */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/30 backdrop-blur-[2px] lg:hidden"
+          className="fixed inset-0 z-sidebar bg-black/30 backdrop-blur-[2px] lg:hidden"
           onClick={() => setMobileOpen(false)}
           aria-hidden="true"
         />
@@ -253,7 +273,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({
             panel (ver `SidePanelShell`) le quita ancho a la pantalla sin
             mover la cabecera. */}
         <div className="flex min-h-0 flex-1">
-        <main className="relative flex min-h-0 min-w-0 flex-1 flex-col">
+        <main ref={mainRef} className="relative flex min-h-0 min-w-0 flex-1 flex-col">
           <ShellSidePanelSlotProvider value={sidePanelSlot}>
           <ShellHeaderSlotProvider value={headerSlot}>
           <PageTitleSlotProvider value={isCompact ? titleSlot : null}>
@@ -275,7 +295,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({
                 // it those boxes anchor to `<main>`, escape the scroll clip
                 // and make the shell root scrollable — focusing a control
                 // then shifts the whole frame up by a few pixels.
-                <div data-shell-scroll className="relative min-h-0 flex-1 overflow-y-auto flex flex-col">
+                <div ref={scroller} data-shell-scroll className="relative min-h-0 flex-1 overflow-y-auto flex flex-col">
                   {/* The content column, on the same gutter + centered-cap
                       rhythm the docs shell uses: it never sits flush against
                       the header, the sidebar or the window, and past its
@@ -286,8 +306,10 @@ export const AdminShell: React.FC<AdminShellProps> = ({
                       semantic `p-page` scale only resolves once Tailwind
                       reloads the config, so a running dev server would
                       silently render it with no padding. */}
-                  <div className="flex flex-1 flex-col px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+                  <div className="flex flex-1 flex-col px-4 py-4 sm:px-6 lg:px-8 lg:py-8">
                     <div className={cn("mx-auto w-full flex-1 flex flex-col", CONTENT_WIDTH_CLASSES[config.contentWidth])}>
+                      {/* Solo si la pantalla no tiene lista, marco de módulo ni cabecera que pinten sus acciones. */}
+                      <ScreenActionsRow place="shell" className="mb-section" />
                       {children}
                     </div>
                   </div>
@@ -310,7 +332,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({
           <div
             ref={setRailSlot}
             data-shell-rail
-            className={cn("pointer-events-none absolute inset-x-0 bottom-0 z-50 flex justify-center", mobileOpen && "max-lg:invisible")}
+            className={cn("pointer-events-none absolute inset-x-0 bottom-0 z-header flex justify-center", mobileOpen && "max-lg:invisible")}
           />
         </main>
         <div ref={setSidePanelSlot} className="flex min-h-0 shrink-0 empty:hidden" />
@@ -353,7 +375,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({
           `shellAgentPanelSlot`) carries its own width, so mounting it takes
           space from this row and narrows the column next to it instead of
           floating over the page. */}
-      <div ref={setAgentPanelSlot} className="relative z-[51] flex h-full shrink-0 empty:hidden" />
+      <div ref={setAgentPanelSlot} className="relative z-header flex h-full shrink-0 empty:hidden" />
 
       {/* ---------- Feedback ----------
           El mismo diálogo que abre una campaña. Aquí no tiene a dónde enviar:

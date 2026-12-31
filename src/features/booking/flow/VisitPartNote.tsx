@@ -69,7 +69,7 @@ export function VisitPartNote({ items, withPerson = false, showDone = false }: V
           <Text size="lg" weight="semibold" className="line-clamp-2">
             {service}
           </Text>
-          <Text size="xs" tone="muted" truncate>
+          <Text size="ui" tone="muted" truncate>
             {pending.length > 0 ? t("booking.visit.next", { services: pending.join(", ") }) : t("booking.visit.lastPart")}
           </Text>
         </div>
@@ -82,7 +82,7 @@ export function VisitPartNote({ items, withPerson = false, showDone = false }: V
       {showDone && lastDone?.start && (
         // Lo ya apartado, discreto: una línea que abre la hoja con esas citas. Volver a la anterior es «Atrás».
         <div className="-mb-1.5 border-t border-border pt-1.5">
-          <Button type="button" variant="ghost" size="sm" onClick={() => setIsDoneOpen(true)} aria-haspopup="dialog" className="-mx-2 h-auto w-full justify-start gap-1.5 px-2 py-1 text-xs font-normal text-text-secondary hover:text-text-primary">
+          <Button type="button" variant="ghost" size="sm" onClick={() => setIsDoneOpen(true)} aria-haspopup="dialog" className="-mx-2 h-auto w-full justify-start gap-1.5 px-2 py-1 text-ui font-normal text-text-secondary hover:text-text-primary">
             <ThemaIcon name="check" size="xs" tone="positive" />
             <span className="min-w-0 flex-1 truncate text-left">{t("booking.visit.doneLine", { count: done.length, service: nameOf(lastDone.serviceIds), time: fmt.time(parseStart(lastDone.start)) })}</span>
             <span className="shrink-0 font-medium text-primary">{t("booking.agenda.heldSee")}</span>

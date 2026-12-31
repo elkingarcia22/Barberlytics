@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { RailDragHandle } from "./RailDragHandle";
 import { RailSettingsMenu } from "./RailSettingsMenu";
+import { useRailExpansion } from "./useRailExpansion";
 import { useDraggableRail } from "./useDraggableRail";
 import { useRailAutoHide } from "./railAutoHide";
 
@@ -63,43 +64,8 @@ export function DrawerActionRail({
   minimal = false,
 }: DrawerActionRailProps) {
   const [autoHide] = useRailAutoHide();
-  const [isExpanded, setIsExpanded] = React.useState(true);
-  const collapseTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const { barRef, position, isDragging, gripHandlers } = useDraggableRail();
-
-  const shouldStayOpen = !autoHide || keepOpen;
-
-  React.useEffect(() => {
-    if (collapseTimer.current) clearTimeout(collapseTimer.current);
-    setIsExpanded(isBlocked ? false : shouldStayOpen);
-  }, [shouldStayOpen, isBlocked]);
-
-  // La barra se queda abierta mientras dura el gesto: que el auto-ocultar la
-  // recoja a mitad de un arrastre dejaría el asa colgando sin nada debajo.
-  React.useEffect(() => {
-    if (!isDragging) return;
-    if (collapseTimer.current) clearTimeout(collapseTimer.current);
-    setIsExpanded(true);
-  }, [isDragging]);
-
-  React.useEffect(
-    () => () => {
-      if (collapseTimer.current) clearTimeout(collapseTimer.current);
-    },
-    []
-  );
-
-  const handleEnter = () => {
-    if (isBlocked) return;
-    if (collapseTimer.current) clearTimeout(collapseTimer.current);
-    setIsExpanded(true);
-  };
-
-  const handleLeave = () => {
-    if (shouldStayOpen || isBlocked || isDragging) return;
-    if (collapseTimer.current) clearTimeout(collapseTimer.current);
-    collapseTimer.current = setTimeout(() => setIsExpanded(false), 150);
-  };
+  const { isExpanded, expand, collapseSoon } = useRailExpansion({ stayOpen: !autoHide || keepOpen, isBlocked, isDragging });
 
   const isFloating = position != null;
   const floatingStyle = position
@@ -113,15 +79,15 @@ export function DrawerActionRail({
         className={cn(
           "flex flex-col items-center",
           isBlocked ? "pointer-events-none" : "pointer-events-auto",
-          isFloating && "fixed z-[60]"
+          isFloating && "fixed z-drawer"
         )}
         style={floatingStyle}
-        onMouseEnter={handleEnter}
-        onMouseLeave={handleLeave}
+        onMouseEnter={expand}
+        onMouseLeave={collapseSoon}
       >
         <div
           className={cn(
-            "relative flex items-center justify-center overflow-hidden rounded-3xl transition-all [transition-duration:600ms] ease-out-expo",
+            "relative flex items-center justify-center overflow-hidden rounded-3xl transition-[height,max-width,padding,border-radius,border-color,background-color,box-shadow] [transition-duration:600ms] ease-out-expo",
             isExpanded
               ? "h-14 max-w-[1140px] border border-primary/15 bg-surface-nav px-3 shadow-rail"
               : "h-1.5 w-[64px] max-w-[64px] rounded-full border-transparent bg-border-strong shadow-card"
@@ -129,7 +95,7 @@ export function DrawerActionRail({
         >
           <div
             className={cn(
-              "flex w-max items-center gap-2 transition-all [transition-duration:500ms] ease-out-expo",
+              "flex w-max items-center gap-2 transition [transition-duration:500ms] ease-out-expo",
               isExpanded ? "scale-100 opacity-100" : "pointer-events-none scale-95 opacity-0"
             )}
           >
@@ -142,7 +108,7 @@ export function DrawerActionRail({
             )}
 
             {!minimal && hint && (
-              <span className="max-w-[34ch] truncate px-1 text-[12px] font-medium text-nav-foreground/70">
+              <span className="max-w-[34ch] truncate px-1 text-label font-medium text-nav-foreground/70">
                 {hint}
               </span>
             )}
@@ -194,7 +160,7 @@ export function DrawerRailButton({
       disabled={disabled}
       aria-label={label}
       className={cn(
-        "flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl text-[12.5px] font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nav-foreground/30 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40",
+        "flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl text-ui font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nav-foreground/30 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40",
         iconOnly ? "w-9 justify-center" : "px-3",
         variant === "primary" && "bg-primary text-primary-foreground hover:bg-primary/90",
         variant === "warning" &&

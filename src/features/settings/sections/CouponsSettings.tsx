@@ -1,6 +1,5 @@
 import { Ticket } from "@/icons/glyphs/Ticket";
 import { useAppT } from "@/app/i18n";
-import { useShellConfig } from "@/components/app-shell";
 import { DatePicker } from "@/components/date";
 import { fromIsoDate, toIsoDate } from "@/components/date/periodRange";
 import { Field, MultiSelect, NumberField } from "@/components/forms";
@@ -8,7 +7,7 @@ import { StatusBadge } from "@/components/data-display/StatusBadge";
 import { ThemaTabs } from "@/components/navigation";
 import { Input } from "@/components/ui/input";
 import { IconTile } from "@/components/utility";
-import { DEFAULT_BRANCH_ID, useCurrencyInput } from "@/features/branches";
+import { useActiveBranchId, useCurrencyInput } from "@/features/branches";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { useServicesQuery } from "@/features/services/queries";
 import type { FieldErrors } from "../SettingsFormParts";
@@ -27,8 +26,7 @@ export function CouponsSettings() {
   const t = useAppT();
   const formatMoney = useMoney();
   const { symbol } = useCurrencyInput();
-  const { activeCompanyId } = useShellConfig();
-  const services = useServicesQuery(activeCompanyId ?? DEFAULT_BRANCH_ID);
+  const services = useServicesQuery(useActiveBranchId());
   const serviceOptions = (services.data?.items ?? []).map((item) => ({ value: item.id, label: item.name }));
 
   const validate = (draft: CouponInput): FieldErrors => {

@@ -17,6 +17,16 @@ import { TimeSlotGroups } from "@/components/scheduling"
 | `onPick` | `(time: string) => void` |  | Se llama con el `time` de la hora tocada. |
 | `size` | `"default" \| "lg"` | `"default"` | `lg` para el dedo (tablet, kiosco). |
 
+## Cuándo usarlo
+
+- El día ya está elegido y se muestran sus horas libres por mañana, tarde y noche.
+
+Es otra pieza si:
+
+- Falta elegir el día → `day-strip`
+- Se necesitan día y hora en una sola pieza → `time-slot-picker`
+- La hora es libre y no depende de huecos → `time-picker`
+
 ## Guías
 
 - Sí: Pásale solo las franjas que tienen horas: una franja vacía no se dibuja.
@@ -48,7 +58,7 @@ Sin `trailing`, la pastilla es solo la hora.
       id: "morning",
       label: "Mañana",
       options: [
-        { time: "09:00", label: "9:00 a. m.", trailing: <AvatarGroup>…</AvatarGroup> },
+        { time: "09:00", label: "9:00 a. m.", trailing: <AvatarGroup>…</AvatarGroup>, ariaLabel: "9:00 a. m. con Esteban o Samuel" },
         { time: "10:00", label: "10:00 a. m.", disabled: true },
       ],
     },

@@ -45,6 +45,13 @@ export const navRowEntry = defineEntry({
     { name: "onClick", type: "() => void", description: "Lo que abre." },
     { name: "testId", type: "string", description: "Identificador para pruebas (`data-testid`) de la fila." },
   ],
+  choose: {
+    when: ["Una fila lleva a otra página o a otra pestaña y resume lo que hay allí."],
+    instead: [
+      { need: "Tocarla elige una opción", use: "selectable-row" },
+      { need: "Es un elemento de una lista de datos", use: "list-item" },
+    ],
+  },
   guidelines: { do: ["Úsala cuando tocar lleva a otra vista, no cuando elige."], dont: ["No la uses para elegir: eso es SelectableRow."] },
   visual: navRowVisual,
   related: ["panel-subpage", "selectable-row"],

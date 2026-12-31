@@ -179,7 +179,7 @@ function MenuGroups({ data, formatMoney }: { data: MenuEngineering; formatMoney:
               </Text>
               <Text variant="caption">{t(QUADRANT_KEYS[quadrant].action)}</Text>
             </div>
-            <ListItemGroup>
+            <ListItemGroup records>
               {items.map((item) => (
                 <ListItem
                   key={item.serviceId}
@@ -223,7 +223,7 @@ function MenuRow({ item, average, formatMoney }: { item: MenuItem; average: numb
       </TableCell>
       <TableCell className="text-right tabular-nums">
         {item.units}
-        <span className="block text-xs text-text-muted">{formatNumber(item.popularity, { maximumFractionDigits: 1 })} %</span>
+        <span className="block text-ui text-text-muted">{formatNumber(item.popularity, { maximumFractionDigits: 1 })} %</span>
       </TableCell>
       <TableCell className="text-right tabular-nums">{formatMoney(item.avgPrice)}</TableCell>
       <TableCell className="text-right tabular-nums">{item.hasCost ? formatMoney(item.unitCost) : <span className="text-status-warning">{t("services.menu.noCost")}</span>}</TableCell>

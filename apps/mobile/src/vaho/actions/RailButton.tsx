@@ -20,10 +20,10 @@ export interface RailButtonProps {
   blockedReason?: string | null;
   pending?: boolean;
   /** Verbo y número: «Cancelar 3 citas». */
-  accessibilityLabel?: string;
+  "aria-label"?: string;
 }
 
-export function RailButton({ icon, label, onPress, tone = "default", blockedReason, pending = false, accessibilityLabel = label }: RailButtonProps) {
+export function RailButton({ icon, label, onPress, tone = "default", blockedReason, pending = false, "aria-label": accessibilityLabel = label }: RailButtonProps) {
   const danger = tone === "danger";
   return (
     <VahoPressable

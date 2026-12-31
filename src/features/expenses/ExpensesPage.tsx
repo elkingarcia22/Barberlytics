@@ -17,8 +17,7 @@ import { QueryBoundary } from "@/lib/query";
 import { useCompactViewport } from "@/lib/viewport";
 import { ScreenActions } from "@/components/app-shell";
 import { railFilterAction, type RailActionSpec } from "@/components/action-rail";
-import { DataListBlock, MetricRow, type MetricRowItem, ModuleShell } from "@/components/blocks";
-import { MetricRing } from "@/components/charts";
+import { DataListBlock, MetricSummary, ModuleShell } from "@/components/blocks";
 import { ListItem } from "@/components/data-display/ListItem";
 import { EmptyState, LoadingRegion, SkeletonTable } from "@/components/feedback";
 import { ConfirmDialog } from "@/components/overlays";
@@ -28,27 +27,22 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useAccess } from "@/features/access";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { useBranchId } from "@/features/team/teamUtils";
+import { ExpenseDrawer } from "./ExpenseDrawer";
+import { pulseItems, pulseSlots } from "./expensesPulse";
 import { ExpenseFormDrawer } from "./ExpenseFormDrawer";
 import { IncomeStatementView } from "./IncomeStatementView";
 import { PayablesView } from "./PayablesView";
 import { SuppliersView } from "./SuppliersView";
 import { shiftMonth } from "./income";
-import { useBranchToday } from "@/features/branches";
-import { ALL, expenseCells, expenseColumns, expensesCsvRows, parseCategory, parseKind } from "./expensesHome";
+import { ALL_BRANCHES_ID, AllBranchesNotice, useAllBranches, useBranches, useBranchToday } from "@/features/branches";
+import { ALL, expenseCells, expenseColumns, expensesCsvRows, frequenciesIn, parseCategory, parseFrequency, parseKind } from "./expensesHome";
 import { ExpenseGlyph, ExpenseKindBadge } from "./expensesShared";
 import { activeInMonth, monthlyEquivalent, summarizeExpenses } from "./expensesUtils";
 import { useEndExpense, useExpenseCategories, useExpensesQuery, useRemoveExpense } from "./queries";
-import { CATEGORY_KEYS, FREQUENCY_KEYS, expenseCategorySchema, isEnded, type Expense, type ExpenseKind } from "./types";
+import { CATEGORY_KEYS, FREQUENCY_KEYS, expenseCategorySchema, expenseFrequencySchema, isEnded, type Expense, type ExpenseKind } from "./types";
 import { MonthNavigator } from "./MonthNavigator";
 
 const PAGE_SIZE = 10;
-
-/** El resumen del mes, para que su skeleton lleve los mismos títulos. */
-const pulseSlots = (t: ReturnType<typeof useAppT>): MetricRowItem[] => [
-  { label: t("expenses.summary.monthTotal"), icon: "chart", tone: "brand" },
-  { label: t("expenses.summary.fixed"), icon: "calendar", tone: "warning" },
-  { label: t("expenses.summary.variable"), icon: "file", tone: "positive" },
-];
 
 /** Gastos mientras llegan: el selector de mes, el resumen y la lista con su cabecera. */
 function ExpensesSkeleton() {
@@ -60,7 +54,7 @@ function ExpensesSkeleton() {
         <Skeleton className="h-4 w-36" />
         <Skeleton className="size-8 rounded-lg" />
       </LoadingRegion>
-      <MetricRow loading className="mb-section" label={t("expenses.summaryAria")} items={pulseSlots(t)} />
+      <MetricSummary loading className="mb-section" label={t("expenses.summaryAria")} items={pulseSlots(t)} />
       <LoadingRegion label={t("expenses.summaryAria")}>
         <SkeletonTable rows={PAGE_SIZE} columns={5} />
       </LoadingRegion>
@@ -86,9 +80,11 @@ export function ExpensesPage() {
   const t = useAppT();
   const access = useAccess();
   const branchId = useBranchId();
+  // Con «Todas» en la cabecera, la lista junta los de todas (solo para consultar); las otras vistas van por sucursal.
+  const isAll = useAllBranches().isAll && access.role === "owner";
   /* «Lo suyo» sin ficha no existe: se piden los de un dueño que no hay y la lista sale vacía. */
   const ownerMemberId = access.scope === "own" ? (access.member?.id ?? "none") : null;
-  const query = useExpensesQuery(branchId, ownerMemberId);
+  const query = useExpensesQuery(isAll ? ALL_BRANCHES_ID : branchId, ownerMemberId);
   const [searchParams, setSearchParams] = useSearchParams();
   /* El estado de resultados cruza ventas y nómina: solo para quien ve las dos y mira la sucursal entera. */
   const canSeeIncome = ownerMemberId === null && access.can("payroll") && access.can("transactions");
@@ -125,6 +121,7 @@ export function ExpensesPage() {
       tab={view}
       onTabChange={(next) => setParam("vista", next === "income" ? "resultado" : next === "payables" ? "por-pagar" : next === "suppliers" ? "proveedores" : null)}
     >
+      {isAll && view !== "expenses" && <AllBranchesNotice branchId={branchId} />}
       {view === "income" ? (
         <IncomeStatementView branchId={branchId} month={month} onMonthChange={(next) => setParam("mes", next)} />
       ) : view === "suppliers" ? (
@@ -151,7 +148,7 @@ export function ExpensesPage() {
           query={query}
           loading={<ExpensesSkeleton />}
         >
-          {(data) => <ExpensesHome expenses={data.items} branchId={branchId} ownerMemberId={ownerMemberId} month={month} today={today} onMonthChange={(next) => setParam("mes", next === today.slice(0, 7) ? null : next)} />}
+          {(data) => <ExpensesHome expenses={data.items} isAll={isAll} branchId={branchId} ownerMemberId={ownerMemberId} month={month} today={today} onMonthChange={(next) => setParam("mes", next === today.slice(0, 7) ? null : next)} />}
         </QueryBoundary>
       )}
     </ModuleShell>
@@ -162,6 +159,8 @@ type Drawer = { kind: "create"; of: ExpenseKind } | { kind: "edit"; expense: Exp
 
 interface ExpensesHomeProps {
   expenses: readonly Expense[];
+  /** Los de todas las sucursales juntas: se consultan, no se cambian. */
+  isAll: boolean;
   branchId: string;
   ownerMemberId: string | null;
   /** «AAAA-MM»: el mes que se mira (en la URL, `?mes=`). */
@@ -171,12 +170,12 @@ interface ExpensesHomeProps {
   onMonthChange: (month: string) => void;
 }
 
-function ExpensesHome({ expenses: allExpenses, branchId, ownerMemberId, month, today, onMonthChange }: ExpensesHomeProps) {
+function ExpensesHome({ expenses: allExpenses, isAll, branchId, ownerMemberId, month, today, onMonthChange }: ExpensesHomeProps) {
   const t = useAppT();
   const access = useAccess();
-  const canCreate = access.can("expenses", "create");
-  const canEdit = access.can("expenses", "edit");
-  const canDelete = access.can("expenses", "delete");
+  const canCreate = !isAll && access.can("expenses", "create");
+  const canEdit = !isAll && access.can("expenses", "edit");
+  const canDelete = !isAll && access.can("expenses", "delete");
   const { formatNumber, formatDate } = useLocale();
   const formatMoney = useMoney();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -190,6 +189,7 @@ function ExpensesHome({ expenses: allExpenses, branchId, ownerMemberId, month, t
 
   const kind = parseKind(searchParams.get("tipo"));
   const category = parseCategory(searchParams.get("categoria"));
+  const frequency = parseFrequency(searchParams.get("frecuencia"));
   const pickCategory = (value: string) => {
     setSearchParams(
       (current) => {
@@ -208,12 +208,51 @@ function ExpensesHome({ expenses: allExpenses, branchId, ownerMemberId, month, t
         const params = new URLSearchParams(current);
         if (value === ALL) params.delete("tipo");
         else params.set("tipo", value);
+        // Un variable no tiene frecuencia: con el filtro puesto la lista saldría vacía.
+        if (value === "variable") params.delete("frecuencia");
         return params;
       },
       { replace: true }
     );
     setSelected(new Set());
   };
+
+  const pickFrequency = (value: string) => {
+    setSearchParams(
+      (current) => {
+        const params = new URLSearchParams(current);
+        if (value === ALL) params.delete("frecuencia");
+        else params.set("frecuencia", value);
+        return params;
+      },
+      { replace: true }
+    );
+    setSelected(new Set());
+  };
+  // El detalle vive en la URL (`?gasto=`): se puede compartir y sobrevive a recargar.
+  const detailId = searchParams.get("gasto");
+  const detail = detailId === null ? null : (allExpenses.find((expense) => expense.id === detailId) ?? null);
+  const setDetail = React.useCallback(
+    (id: string | null) =>
+      setSearchParams(
+        (current) => {
+          const params = new URLSearchParams(current);
+          if (id === null) params.delete("gasto");
+          else params.set("gasto", id);
+          return params;
+        },
+        { replace: true }
+      ),
+    [setSearchParams]
+  );
+  const openDetail = React.useCallback((id: string) => setDetail(id), [setDetail]);
+  // Un enlace a un gasto que ya no está se dice y se quita; mientras se borra, no es un enlace roto.
+  const isBrokenLink = detailId !== null && detail === null && !remove.isPending;
+  React.useEffect(() => {
+    if (!isBrokenLink) return;
+    toast.error(t("expenses.detail.notFound"), { id: "expense-not-found", description: t("expenses.detail.notFoundHint") });
+    setDetail(null);
+  }, [isBrokenLink, setDetail, t]);
 
   const compact = useCompactViewport();
   const [selected, setSelected] = React.useState<ReadonlySet<string>>(new Set());
@@ -228,16 +267,17 @@ function ExpensesHome({ expenses: allExpenses, branchId, ownerMemberId, month, t
   // «Ver sus gastos» desde Proveedores: los de ese proveedor (`?proveedor=`), con un chip para quitarlo.
   const supplier = searchParams.get("proveedor");
   const filtered = React.useMemo(
-    () => expenses.filter((expense) => (kind === ALL || expense.kind === kind) && (category === null || (expense.categoryId ?? "other") === category) && (supplier === null || (expense.supplier ?? "").toLowerCase() === supplier.toLowerCase())),
-    [expenses, kind, category, supplier]
+    () => expenses.filter((expense) => (kind === ALL || expense.kind === kind) && (category === null || (expense.categoryId ?? "other") === category) && (frequency === null || expense.frequency === frequency) && (supplier === null || (expense.supplier ?? "").toLowerCase() === supplier.toLowerCase())),
+    [expenses, kind, category, frequency, supplier]
   );
-  const hasFilter = kind !== ALL || category !== null || supplier !== null;
+  const frequencies = React.useMemo(() => frequenciesIn(expenses), [expenses]);
+  const hasFilter = kind !== ALL || category !== null || frequency !== null || supplier !== null;
   // De una sola vez: dos cambios seguidos de la URL se pisan y solo quedaría el último.
   const clearFilters = () => {
     setSearchParams(
       (current) => {
         const params = new URLSearchParams(current);
-        for (const key of ["tipo", "categoria", "proveedor"]) params.delete(key);
+        for (const key of ["tipo", "categoria", "frecuencia", "proveedor"]) params.delete(key);
         return params;
       },
       { replace: true }
@@ -247,9 +287,11 @@ function ExpensesHome({ expenses: allExpenses, branchId, ownerMemberId, month, t
   const countOf = (of: ExpenseKind) => expenses.filter((expense) => expense.kind === of).length;
   const formatPercent = (value: number) => `${formatNumber(value, { maximumFractionDigits: 1 })}%`;
 
-  const columns = React.useMemo(() => expenseColumns(t), [t]);
-  /* Sin permiso de editar, abrir un gasto no lleva al formulario. */
-  const cells = React.useMemo(() => expenseCells(t, { formatMoney, formatDate, onOpen: (expense) => canEdit && setDrawer({ kind: "edit", expense }), countsFrom: isCurrentMonth ? today : `${month}-01`, customCategories }), [t, formatMoney, formatDate, canEdit, isCurrentMonth, today, month, customCategories]);
+  const branches = useBranches();
+  const branchName = React.useCallback((expense: Expense) => branches.find((item) => item.id === expense.branchId)?.name ?? "", [branches]);
+  const columns = React.useMemo(() => expenseColumns(t, isAll), [t, isAll]);
+  /* El nombre abre el detalle, también para quien solo puede ver; editar está en su pie. */
+  const cells = React.useMemo(() => expenseCells(t, { formatMoney, formatDate, onOpen: (expense) => openDetail(expense.id), countsFrom: isCurrentMonth ? today : `${month}-01`, customCategories, branchName }), [branchName, t, formatMoney, formatDate, openDetail, isCurrentMonth, today, month, customCategories]);
 
   const single = selected.size === 1 ? expenses.find((expense) => expense.id === [...selected][0]) : undefined;
   /* Al registrar, el tipo arranca en lo que se está mirando: en la pestaña de variables, un variable. */
@@ -264,16 +306,17 @@ function ExpensesHome({ expenses: allExpenses, branchId, ownerMemberId, month, t
           onSuccess: () => {
             toast.success(t("expenses.end.done"), { description: expense.name });
             setSelected(new Set());
+            setDetail(null);
           },
           onError: (error) => toast.error(describeError(error).title, { description: describeError(error).description }),
         }
       ),
-    [end, t, today]
+    [end, t, today, setDetail]
   );
   const exportCsv = React.useCallback(() => {
-    const csv = expensesCsvRows(t, filtered, customCategories);
-    downloadCsv(`gastos-${branchId}-${month}.csv`, toCsv(csv.header, csv.rows));
-  }, [t, filtered, branchId, month, customCategories]);
+    const csv = expensesCsvRows(t, filtered, customCategories, isAll ? branchName : undefined);
+    downloadCsv(`gastos-${isAll ? "todas" : branchId}-${month}.csv`, toCsv(csv.header, csv.rows));
+  }, [t, filtered, branchId, month, customCategories, isAll, branchName]);
 
   /* Cada acción, solo si el rol tiene esa casilla de `expenses`. */
   const actions = React.useMemo<readonly RailActionSpec[]>(
@@ -296,6 +339,7 @@ function ExpensesHome({ expenses: allExpenses, branchId, ownerMemberId, month, t
           const params = new URLSearchParams(current);
           if (params.get("tipo") === of) params.delete("tipo");
           else params.set("tipo", of);
+          if (params.get("tipo") === "variable") params.delete("frecuencia");
           return params;
         },
         { replace: true }
@@ -333,21 +377,18 @@ function ExpensesHome({ expenses: allExpenses, branchId, ownerMemberId, month, t
 
   return (
     <>
-      <MonthNavigator className="mb-stack" month={month} onMonthChange={onMonthChange} max={today.slice(0, 7)} testId="expenses-month" />
-      <React.Suspense fallback={<MetricRow loading className="mb-section" label={t("expenses.summaryAria")} items={pulseSlots(t)} />}>
-        <MetricRow
+      <MonthNavigator className="mb-stack max-lg:mb-4" month={month} onMonthChange={onMonthChange} max={today.slice(0, 7)} testId="expenses-month" />
+      <React.Suspense fallback={<MetricSummary loading className="mb-section" label={t("expenses.summaryAria")} items={pulseSlots(t)} />}>
+        <MetricSummary
           className="mb-section"
           label={t("expenses.summaryAria")}
-          items={[
-            { label: t("expenses.summary.monthTotal"), value: formatMoney(summary.monthTotal), caption: t("expenses.summary.monthTotalCaption", { share: formatPercent(summary.fixedShare) }), hint: t("expenses.summary.monthTotalHint"), tone: "brand", icon: "chart", chart: <MetricRing value={summary.fixedShare} ariaLabel={`${t("expenses.summary.monthTotal")}: ${formatPercent(summary.fixedShare)}`} /> },
-            { label: t("expenses.summary.fixed"), value: formatMoney(summary.fixedMonthly), caption: t("expenses.summary.fixedCaption", { yearly: formatMoney(summary.fixedYearly), count: summary.fixedCount }), hint: t("expenses.summary.fixedHint"), tone: "warning", icon: "calendar" },
-            { label: t("expenses.summary.variable"), value: formatMoney(summary.variableThisMonth), caption: t("expenses.summary.variableCaption", { amount: formatMoney(summary.variableLastMonth) }), hint: t("expenses.summary.variableHint"), tone: "positive", icon: "file" },
-          ]}
+          items={pulseItems(t, kind, summary, { formatMoney, formatPercent, onOpen: compact ? undefined : openDetail })}
         />
       </React.Suspense>
 
       <DataListBlock
-        tableId="gastos-lista"
+        tableId={isAll ? "gastos-lista-todas" : "gastos-lista"}
+        hostsScreenActions
         title={t("expenses.listTitle")}
         views={[
           { id: ALL, label: t("expenses.kind.all"), count: expenses.length },
@@ -357,7 +398,7 @@ function ExpensesHome({ expenses: allExpenses, branchId, ownerMemberId, month, t
         view={kind}
         onViewChange={pickKind}
         viewsLabel={t("expenses.column.kind")}
-        filterCount={(category === null ? 0 : 1) + (supplier === null ? 0 : 1)}
+        filterCount={(category === null ? 0 : 1) + (frequency === null ? 0 : 1) + (supplier === null ? 0 : 1)}
         filters={
           <>
             {supplier && (
@@ -396,6 +437,23 @@ function ExpensesHome({ expenses: allExpenses, branchId, ownerMemberId, month, t
                 ))}
               </SelectContent>
             </Select>
+            {kind !== "variable" && (frequencies.length > 1 || frequency !== null) && (
+              <Select value={frequency ?? ALL} onValueChange={pickFrequency}>
+                <SelectTrigger className="h-8 w-[200px]" aria-label={t("expenses.column.frequency")} data-testid="expenses-frequency">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={ALL}>{t("expenses.frequency.all")}</SelectItem>
+                  {expenseFrequencySchema.options
+                    .filter((option) => option === frequency || frequencies.includes(option))
+                    .map((option) => (
+                      <SelectItem key={option} value={option}>
+                        {t(FREQUENCY_KEYS[option])}
+                      </SelectItem>
+                    ))}
+                </SelectContent>
+              </Select>
+            )}
           </>
         }
         noun={t("expenses.noun")}
@@ -430,13 +488,31 @@ function ExpensesHome({ expenses: allExpenses, branchId, ownerMemberId, month, t
               badge={compact ? undefined : <ExpenseKindBadge kind={row.kind} />}
               actions={state.menu}
               selected={state.selected}
-              onClick={compact && canEdit && !state.checkbox ? () => setDrawer({ kind: "edit", expense: row }) : undefined}
+              onClick={compact && !state.checkbox ? () => openDetail(row.id) : undefined}
             />
           );
         }}
       />
 
-      <ScreenActions moreLabel={t("action.more")} selectedCount={selected.size} onClearSelection={() => setSelected(new Set())} actions={railActions} gender="m" isBlocked={drawer !== null || removing !== null} />
+      <ScreenActions moreLabel={t("action.more")} selectedCount={selected.size} onClearSelection={() => setSelected(new Set())} actions={railActions} gender="m" isBlocked={drawer !== null || removing !== null || detail !== null} />
+
+      <ExpenseDrawer
+        expense={detail}
+        onClose={() => setDetail(null)}
+        formatMoney={formatMoney}
+        today={today}
+        customCategories={customCategories}
+        onEdit={
+          canEdit
+            ? (expense) => {
+                setDetail(null);
+                setDrawer({ kind: "edit", expense });
+              }
+            : undefined
+        }
+        onEnd={canEdit ? endFixed : undefined}
+        onDelete={canDelete ? setRemoving : undefined}
+      />
 
       {formDrawer}
 
@@ -454,6 +530,7 @@ function ExpensesHome({ expenses: allExpenses, branchId, ownerMemberId, month, t
             onSuccess: () => {
               toast.success(t("expenses.remove.done"), { description: removing.name });
               setRemoving(null);
+              setDetail(null);
               setSelected(new Set());
             },
             onError: (error) => toast.error(describeError(error).title, { description: describeError(error).description }),

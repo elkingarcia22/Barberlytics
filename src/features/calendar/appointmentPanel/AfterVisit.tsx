@@ -20,8 +20,9 @@ import { appointmentEnd, appointmentStart, type ModelContext } from "../calendar
 import type { AppointmentLinkProps } from "../appointmentTabs/AppointmentLinkSection";
 import { ACTION_ICON } from "../appointmentActions";
 import { useRestrictClient } from "../queries";
-import { ConfirmContent, VoidSaleContent } from "./StatusConfirm";
+import { VoidSaleContent } from "./StatusConfirm";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
+import { ClosedMoney } from "./ClosedMoney";
 import { ClientField } from "./ClientField";
 import { PinSeries } from "./PinSeries";
 import { ClientTags, MoreActionsMenu, type MenuExtra } from "./PanelParts";
@@ -60,6 +61,8 @@ export interface AfterVisitProps extends Pick<AppointmentLinkProps, "linked" | "
   onOpenReceipt: () => void;
   /** Reportar la actitud del cliente: una página dentro del panel. */
   onReportConduct: () => void;
+  /** Bloquear al cliente, con su motivo: una página dentro del panel. */
+  onBlock: () => void;
 }
 
 
@@ -68,7 +71,7 @@ export interface AfterVisitProps extends Pick<AppointmentLinkProps, "linked" | "
  * canceló, llamar y escribir y —para quien puede (dueño, administrador,
  * recepción, renta)— pedirle pago por adelantado o bloquearlo.
  */
-function useAfterTiles(model: AppointmentModel, ctx: ModelContext, onPin: () => void, onRefund: () => void, onSendReceipt: () => void, onReceipt: () => void): Tile[] {
+function useAfterTiles(model: AppointmentModel, ctx: ModelContext, onPin: () => void, onRefund: () => void, onSendReceipt: () => void, onReceipt: () => void, onBlock: () => void): Tile[] {
   const t = useAppT();
   const restrict = useRestrictClient();
   const access = useAccess();
@@ -77,7 +80,7 @@ function useAfterTiles(model: AppointmentModel, ctx: ModelContext, onPin: () => 
   const tiles: Tile[] = [];
   if (payment) {
     // Fijar la cita (como en la reserva en línea): las próximas con el mismo barbero y a la misma hora.
-    tiles.push({ id: "pin", icon: <Repeat className="size-5 text-primary" />, label: t("calendar.panel.pin.short"), title: t("calendar.panel.pin.title"), onClick: onPin });
+    if (model.canCreate) tiles.push({ id: "pin", icon: <Repeat className="size-5 text-primary" />, label: t("calendar.panel.pin.short"), title: t("calendar.panel.pin.title"), onClick: onPin });
     if (model.phone || model.email) {
       tiles.push({ id: "send", icon: <Send className="size-5 text-primary" />, label: t("calendar.panel.after.send"), title: t("calendar.panel.after.sendTitle"), onClick: onSendReceipt });
     }
@@ -95,7 +98,7 @@ function useAfterTiles(model: AppointmentModel, ctx: ModelContext, onPin: () => 
     const known = model.known;
     if (known && (ctx.access?.canRestrictClients ?? true)) {
       const name = model.firstName;
-      const save = (patch: { blocked: boolean } | { onlineOnly: boolean }, done: string) =>
+      const save = (patch: { blocked: false } | { onlineOnly: boolean }, done: string) =>
         restrict.mutate(
           { clientId: known.id, patch },
           {
@@ -109,7 +112,7 @@ function useAfterTiles(model: AppointmentModel, ctx: ModelContext, onPin: () => 
           ? { id: "prepay", icon: <CreditCard className="size-5 text-text-secondary" />, label: t("calendar.panel.restrict.prepayOff"), title: t("calendar.panel.restrict.prepayOffTitle", { name }), onClick: () => save({ onlineOnly: false }, t("calendar.panel.restrict.prepayOffDone", { name })) }
           : { id: "prepay", icon: <CreditCard className="size-5 text-warning" />, label: t("calendar.panel.restrict.prepay"), title: t("calendar.panel.restrict.prepayTitle", { name }), onClick: () => save({ onlineOnly: true }, t("calendar.panel.restrict.prepayDone", { name })) }
       );
-      // Bloquear pide confirmar: ya no reserva en línea ni se le agenda.
+      // Bloquear pide el motivo en su página: ya no reserva en línea ni se le agenda.
       tiles.push(
         known.blocked
           ? { id: "block", icon: <ShieldOff className="size-5 text-text-secondary" />, label: t("calendar.panel.restrict.unblock"), title: t("calendar.panel.restrict.unblockTitle", { name }), onClick: () => save({ blocked: false }, t("calendar.panel.restrict.unblockDone", { name })) }
@@ -118,7 +121,7 @@ function useAfterTiles(model: AppointmentModel, ctx: ModelContext, onPin: () => 
               icon: <Ban className="size-5 text-destructive" />,
               label: t("calendar.panel.restrict.block"),
               title: t("calendar.panel.restrict.blockTitle", { name }),
-              confirm: (close) => <ConfirmContent title={t("customers.block.title", { name: model.clientName })} hint={t("customers.block.hint")} confirmLabel={t("calendar.panel.restrict.block")} onConfirm={() => save({ blocked: true }, t("customers.block.done"))} onClose={close} testId="panel-block" />,
+              onClick: onBlock,
             }
       );
     }
@@ -128,11 +131,11 @@ function useAfterTiles(model: AppointmentModel, ctx: ModelContext, onPin: () => 
 
 
 /** La tarjeta grande con quién vino, lo que se hizo y sus atajos dentro; lo demás, debajo. */
-export function AfterVisit({ model, ctx, onOpenClient, onOpenRefund, onOpenRebook, onOpenSendReceipt, onOpenReceipt, onReportConduct, linked = [], onSelectAppointment, onUnlink, onShowLinked }: AfterVisitProps) {
+export function AfterVisit({ model, ctx, onOpenClient, onOpenRefund, onOpenRebook, onOpenSendReceipt, onOpenReceipt, onReportConduct, onBlock, linked = [], onSelectAppointment, onUnlink, onShowLinked }: AfterVisitProps) {
   const t = useAppT();
   // Fijar la cita se abre debajo de la tarjeta; reagendar y enviar el recibo son páginas del panel.
   const [pinning, setPinning] = React.useState(false);
-  const tiles = useAfterTiles(model, ctx, () => setPinning((current) => !current), onOpenRefund, onOpenSendReceipt, onOpenReceipt);
+  const tiles = useAfterTiles(model, ctx, () => setPinning((current) => !current), onOpenRefund, onOpenSendReceipt, onOpenReceipt, onBlock);
   const [voiding, setVoiding] = React.useState(false);
   // Borrar una venta hecha por error: del dueño y del administrador.
   const canVoid = ctx.access?.canVoidSales ?? true;
@@ -157,31 +160,34 @@ export function AfterVisit({ model, ctx, onOpenClient, onOpenRefund, onOpenReboo
         <div className="flex items-center gap-3">
           <IconTile size="lg" src={services[0]?.imageUrl} icon={<ThemaIcon name="scissors" />} />
           <div className="flex min-w-0 flex-col">
-            <Text weight="semibold" truncate>
+            <Text weight="semibold" className="break-words">
               {[services.map((service) => service.name).join(" + "), ...products].filter(Boolean).join(" · ") || "—"}
             </Text>
-            <Text size="sm" tone="secondary" tabular truncate>
+            <Text size="sm" tone="secondary" tabular>
               {`${formatClock(appointmentStart(appointment), ctx.intl)} – ${formatClock(appointmentEnd(appointment), ctx.intl)} · ${barber?.name ?? "—"}`}
             </Text>
           </div>
         </div>
-        <LinkedField model={model} ctx={ctx} linked={linked} onSelectAppointment={onSelectAppointment} onUnlink={onUnlink} onShowLinked={onShowLinked} />
+        {!paid && <ClosedMoney appointment={appointment} ctx={ctx} />}
+        <LinkedField model={model} ctx={ctx} linked={linked} onSelectAppointment={onSelectAppointment} onUnlink={model.canEdit ? onUnlink : undefined} onShowLinked={onShowLinked} />
         <TileRow tiles={tiles} label={t("calendar.panel.after.title")} />
         {/* La acción principal de la cita cerrada: agendarle la próxima. Lo cobrado está en «Ver recibo». */}
         <PanelFooter className="flex-row items-center gap-2">
-          <Button size="lg" className="flex-1" onClick={onOpenRebook} data-testid="panel-rebook">
-            <ThemaIcon name="calendarAdd" />
-            {t("calendar.panel.after.rebook")}
-          </Button>
+          {model.canCreate && (
+            <Button size="lg" className="flex-1" onClick={onOpenRebook} data-testid="panel-rebook">
+              <ThemaIcon name="calendarAdd" />
+              {t("calendar.panel.after.rebook")}
+            </Button>
+          )}
           {/* Cancelada o no asistió por error: se reactiva (vuelve a pendiente). Cobrada por error: se borra la venta. */}
-          {!paid && <MoreActionsMenu model={model} actions={[]} extra={[...conductExtra, { id: "undo", label: t("calendar.panel.reactivate"), icon: Undo2, onSelect: () => model.setStatus("scheduled") }]} />}
+          {!paid && <MoreActionsMenu model={model} actions={[]} extra={[...conductExtra, ...(model.canEdit ? [{ id: "undo", label: t("calendar.panel.reactivate"), icon: Undo2, onSelect: () => model.setStatus("scheduled") }] : [])]} />}
           {/* Cobrada pero sin permiso para borrar la venta: el «⋮» queda solo con la actitud. */}
           {paid && !canVoid && <MoreActionsMenu model={model} actions={[]} extra={conductExtra} />}
           {paid && canVoid && (
             <Popover open={voiding} onOpenChange={setVoiding}>
               <PopoverAnchor asChild>
                 <span>
-                  <MoreActionsMenu model={model} actions={[]} extra={[...conductExtra, { id: "void", label: t("calendar.void.action"), icon: Trash2, onSelect: () => requestAnimationFrame(() => setVoiding(true)) }]} />
+                  <MoreActionsMenu model={model} actions={[]} extra={[...conductExtra, { id: "void", label: t("calendar.void.action"), icon: Trash2, tone: "danger", onSelect: () => requestAnimationFrame(() => setVoiding(true)) }]} />
                 </span>
               </PopoverAnchor>
               <PopoverContent align="end" className="w-80" onFocusOutside={(event) => event.preventDefault()}>

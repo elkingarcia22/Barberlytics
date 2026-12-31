@@ -64,6 +64,7 @@ function CollectionsPanel({ open, onOpenChange, branchId, ctx, initialDate, onOp
   // Quien vino sin ficha sale como «Cliente de paso», no con el nombre de relleno del catálogo.
   const nameOf = (item: Appointment) => {
     const client = findClient(ctx.catalog, item.clientId);
+    if (item.guestName) return item.guestName;
     return client && client.type !== "walkin" ? client.name : t("calendar.walkInSale.walkInClient");
   };
   const amountOf = (item: Appointment) => item.payment?.total ?? servicesPrice(servicesOf(ctx.catalog, item));
@@ -114,7 +115,7 @@ function CollectionsPanel({ open, onOpenChange, branchId, ctx, initialDate, onOp
                   {items.length === 0 ? (
                     <EmptyState icon="task" title={t(tab === "toCollect" ? "calendar.collections.emptyToCollect" : "calendar.collections.emptyPaid")} />
                   ) : (
-                    <ListItemGroup>
+                    <ListItemGroup records>
                       {items.map((appointment) => {
                         const client = findClient(ctx.catalog, appointment.clientId);
                         const barber = findBarber(ctx.catalog, appointment.barberId);
@@ -123,9 +124,9 @@ function CollectionsPanel({ open, onOpenChange, branchId, ctx, initialDate, onOp
                         return (
                           <ListItem
                             key={appointment.id}
-                            leading={<ClientAvatar client={client?.type === "walkin" ? undefined : client} name={name} />}
+                            leading={<ClientAvatar client={client?.type === "walkin" || appointment.guestName ? undefined : client} name={name} />}
                             title={name}
-                            description={`${compact ? `${ctx.formatMoney(amountOf(appointment))} · ${formatClock(appointmentStart(appointment), ctx.intl)}` : appointmentRange(appointment, ctx.intl)} · ${services.map((service) => service.name).join(" + ")}${barber ? ` · ${barber.name}` : ""}`}
+                            description={`${compact ? `${ctx.formatMoney(amountOf(appointment))} · ${formatClock(appointmentStart(appointment), ctx.intl)}` : appointmentRange(appointment, ctx.intl)} · ${services.map((service) => service.name).join(" + ")}${barber ? ` · ${barber.name}` : ""}${appointment.guestName ? ` · ${t("calendar.guest.of", { name: client?.name ?? "" })}` : ""}`}
                             badge={<AppointmentStatusBadge status={appointment.status} />}
                             meta={compact ? undefined : <span className="font-semibold">{ctx.formatMoney(amountOf(appointment))}</span>}
                             actions={

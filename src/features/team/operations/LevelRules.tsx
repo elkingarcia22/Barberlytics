@@ -174,7 +174,7 @@ function PromoteDialog({ progress, onClose }: { progress: LevelProgress | null; 
         <Checkbox checked={reprice} onCheckedChange={(checked) => setReprice(checked === true)} className="mt-0.5" />
         <span>
           <span className="font-medium text-text-primary">{t("teamLevels.readiness.reprice", { factor: formatNumber(next?.priceFactor ?? 1, { maximumFractionDigits: 2 }) })}</span>
-          <Text size="xs" tone="muted">
+          <Text size="ui" tone="muted">
             {t("teamLevels.readiness.repriceHint")}
           </Text>
         </span>

@@ -1,4 +1,5 @@
 import * as React from "react"
+import { useKeyboardScroll } from "@/hooks/useKeyboardScroll"
 import { cn } from "@/lib/utils"
 
 interface PageShellProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -22,11 +23,22 @@ const PageShell = React.forwardRef<HTMLDivElement, PageShellProps>(
       full: "max-w-full",
     }[maxWidth]
 
+    const scroller = useKeyboardScroll()
+    const setRef = React.useCallback(
+      (element: HTMLElement | null) => {
+        const stop = scroller(element)
+        if (typeof ref === "function") ref(element as HTMLDivElement | null)
+        else if (ref) ref.current = element as HTMLDivElement | null
+        return stop
+      },
+      [ref, scroller]
+    )
+
     return (
       <main
-        ref={ref}
+        ref={setRef}
         className={cn(
-          "flex-1 overflow-y-auto bg-background p-page transition-all scroll-smooth",
+          "flex-1 overflow-y-auto bg-background p-page transition scroll-smooth",
           className
         )}
         {...props}

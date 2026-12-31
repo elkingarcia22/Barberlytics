@@ -143,7 +143,7 @@ export function BranchProfileBody({ branchId }: { branchId: string }) {
                   <Text size="sm" weight="medium">
                     {detail.address}
                   </Text>
-                  <Text size="xs" tone="muted">
+                  <Text size="ui" tone="muted">
                     {detail.city}, {detail.state} {detail.zipcode}
                   </Text>
                 </div>
@@ -191,7 +191,7 @@ export function BranchProfileBody({ branchId }: { branchId: string }) {
                     <Text size="sm" weight={isToday ? "semibold" : "normal"} className="capitalize">
                       {fmt.weekday(day)}
                       {isToday && (
-                        <Text as="span" size="xs" tone="primary" weight="medium">
+                        <Text as="span" size="ui" tone="primary" weight="medium">
                           {" · "}
                           {t("booking.branchProfile.today")}
                         </Text>
@@ -229,7 +229,7 @@ export function BranchProfileBody({ branchId }: { branchId: string }) {
                       <Text size="sm" weight="medium" truncate>
                         {service.name}
                       </Text>
-                      <Text size="xs" tone="muted">
+                      <Text size="ui" tone="muted">
                         {t("booking.services.minutes", { count: service.durationMin })}
                       </Text>
                     </div>
@@ -259,11 +259,11 @@ export function BranchProfileBody({ branchId }: { branchId: string }) {
                       {barber.avatarUrl && <AvatarImage src={barber.avatarUrl} alt="" />}
                       <AvatarFallback>{initialsOf(barber.name)}</AvatarFallback>
                     </Avatar>
-                    <Text size="xs" weight="medium" truncate className="w-full">
+                    <Text size="ui" weight="medium" truncate className="w-full">
                       {barber.name.split(" ")[0]}
                     </Text>
                     {barber.level && (
-                      <Text size="xs" tone="muted" truncate className="w-full">
+                      <Text size="ui" tone="muted" truncate className="w-full">
                         {barber.level}
                       </Text>
                     )}

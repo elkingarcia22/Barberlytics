@@ -19,6 +19,16 @@ import { IconTile } from "@/components/utility/IconTile"
 | `shape` | `"rounded" \| "circle"` | `"rounded"` | Esquinas según el tamaño o círculo completo. |
 | `...props` | `React.HTMLAttributes<"span">` |  | Atributos del span. Lleva `aria-hidden`: el significado va en el texto contiguo. |
 
+## Cuándo usarlo
+
+- Un atajo, una fila o una cabecera de tarjeta necesita un icono con color.
+
+Es otra pieza si:
+
+- Representa a una persona → `avatar`
+- Es una ilustración grande → `glass-icon`
+- El icono va solo, sin fondo → `thema-icon`
+
 ## Guías
 
 - Sí: Asocia un tono a un dominio y mantenlo: cobros en `positive`, servicios en `primary`, IA en `ai`.

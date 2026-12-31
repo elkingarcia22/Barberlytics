@@ -44,7 +44,7 @@ Feedback de persistencia de datos no intrusivo.
 | **AI Panel V2** | Diferido | 8.7C | Depende de la estabilización de los átomos 8.7B. |
 | **Video Player** | Diferido | 8.7D | Requiere estrategia de media nativa. |
 | **Audio Player** | Diferido | 8.7D | Requiere estrategia de media nativa. |
-| **Rich Text Editor** | **Bloqueado** | 8.7E | Decision Gate de bundle size y seguridad. |
+| **Rich Text Editor** | Hecho | — | `RichTextEditor` en Formularios (28 dic 2026): Tiptap, HTML con lista permitida. |
 
 ## Próximos Pasos
 1. **QA Fase 8.7B**: Validación técnica exhaustiva de la suite ligera.

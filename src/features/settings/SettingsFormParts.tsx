@@ -13,6 +13,7 @@ import { Switch } from "@/components/ui/switch";
 import { Text } from "@/components/typography";
 import { SectionHeader } from "@/components/utility";
 import { LoadingRegion, SkeletonForm } from "@/components/feedback";
+import { SettingsScope } from "./SettingsScope";
 import { useSaveSettingsSection, useSettingsSection } from "./settingsQueries";
 import type { SettingsSectionId } from "./settingsTypes";
 
@@ -52,7 +53,7 @@ export function SwitchRow({ label, hint, checked, onCheckedChange, testId, disab
             {label}
           </Text>
           {hint && (
-            <Text as="span" variant="muted" className="text-xs">
+            <Text as="span" variant="muted" className="text-xs lg:line-clamp-1">
               {hint}
             </Text>
           )}
@@ -72,6 +73,8 @@ export interface SettingsDocumentContext<T> {
   saved: T;
   set: <K extends keyof T>(key: K, value: T[K]) => void;
   errors: FieldErrors;
+  /** La sucursal cuyos ajustes se editan; `null`, los de todo el negocio (los que son de todos solo salen ahí). */
+  branchId: string | null;
 }
 
 export interface SettingsDocumentProps<T> {
@@ -81,6 +84,8 @@ export interface SettingsDocumentProps<T> {
   validate?: (draft: T) => FieldErrors;
   /** Lo que se manda al guardar, si no es el borrador tal cual. */
   toBody?: (draft: T) => unknown;
+  /** Cada sucursal puede tenerlo distinto: sale el selector «Aplica a» si hay más de una. */
+  perBranch?: boolean;
   children: (context: SettingsDocumentContext<T>) => React.ReactNode;
 }
 
@@ -113,20 +118,23 @@ export function SettingsDocumentSkeleton() {
  * aparece cuando hay algo que guardar.
  */
 export function SettingsDocument<T extends object>(props: SettingsDocumentProps<T>) {
-  const query = useSettingsSection(props.section, props.schema);
+  const [chosen, setBranchId] = React.useState<string | null>(null);
+  // Una vista del ajuste que es de todo el negocio (los enlaces de la reserva) vuelve a lo general.
+  const branchId = props.perBranch ? chosen : null;
+  const query = useSettingsSection(props.section, props.schema, branchId);
   return (
     <QueryBoundary
       query={query}
       loading={<SettingsDocumentSkeleton />}
     >
-      {(data) => <DocumentForm {...props} saved={data} />}
+      {(data) => <DocumentForm key={branchId ?? "business"} {...props} saved={data} branchId={branchId} onBranchChange={setBranchId} />}
     </QueryBoundary>
   );
 }
 
-function DocumentForm<T extends object>({ section, schema, validate, toBody, children, saved }: SettingsDocumentProps<T> & { saved: T }) {
+function DocumentForm<T extends object>({ section, schema, validate, toBody, children, saved, perBranch, branchId, onBranchChange }: SettingsDocumentProps<T> & { saved: T; branchId: string | null; onBranchChange: (branchId: string | null) => void }) {
   const t = useAppT();
-  const save = useSaveSettingsSection(section, schema);
+  const save = useSaveSettingsSection(section, schema, branchId);
   const [draft, setDraft] = React.useState<T>(saved);
   const [errors, setErrors] = React.useState<FieldErrors>({});
   const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
@@ -164,7 +172,20 @@ function DocumentForm<T extends object>({ section, schema, validate, toBody, chi
 
   return (
     <form onSubmit={submit} noValidate className="space-y-stack pb-20" data-testid={`settings-${section}`}>
-      {children({ draft, saved, set, errors })}
+      {perBranch && (
+        <SettingsScope
+          section={section}
+          schema={schema}
+          branchId={branchId}
+          onChange={onBranchChange}
+          disabled={dirty}
+          onReset={(general) => {
+            setDraft(general);
+            setErrors({});
+          }}
+        />
+      )}
+      {children({ draft, saved, set, errors, branchId })}
       {dirty && (
         <div className="sticky bottom-4 z-sticky flex items-center justify-between gap-3 rounded-xl border border-border bg-surface/95 p-3 shadow-card backdrop-blur">
           <Text variant="muted" className="max-lg:sr-only">{t("cfg.unsaved")}</Text>

@@ -46,6 +46,16 @@ import { LineChart } from "@/components/charts"
 | `className` | `string` |  | Clases extra para la Card. |
 | `onChartReady` | `(instance: EChartsInstance) => void` |  | Recibe la instancia de ECharts una vez inicializada y con datos. |
 
+## Cuándo usarlo
+
+- Se muestra cómo cambia algo en el tiempo o se comparan varias series.
+
+Es otra pieza si:
+
+- Importa el volumen acumulado → `area-chart`
+- Son categorías sin orden → `bar-chart`
+- Va pequeña junto a un número → `sparkline-chart`
+
 ## Guías
 
 - Sí: Usa líneas para mostrar cómo cambia un valor a lo largo del tiempo.

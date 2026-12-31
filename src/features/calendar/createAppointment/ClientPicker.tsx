@@ -1,6 +1,7 @@
-import type * as React from "react";
 import { useAppT } from "@/app/i18n";
 import { PickerList } from "@/components/blocks";
+import { Button } from "@/components/ui/button";
+import { ThemaIcon } from "@/icons";
 import { useClientOption } from "../pickerOptions";
 import type { Client } from "../types";
 import { matchClients } from "./createModel";
@@ -16,11 +17,11 @@ export interface ClientPickerProps {
   onClose: () => void;
   /** Una opción fija antes de la lista (el cliente de paso, en la venta sin cita). */
   pinned?: Client;
-  /** El pie de la lista (p. ej. «Crear cliente»). */
-  footer?: React.ReactNode;
+  /** Crear a quien no aparece, con lo que se estaba buscando. */
+  onCreateClient?: (query: string) => void;
 }
 
-export function ClientPicker({ clients, selectedId, onPick, onClose, pinned, footer }: ClientPickerProps) {
+export function ClientPicker({ clients, selectedId, onPick, onClose, pinned, onCreateClient }: ClientPickerProps) {
   const t = useAppT();
   const optionOf = useClientOption();
   const find = (query: string) => [...(pinned && !query ? [pinned] : []), ...matchClients(clients, query)].map(optionOf);
@@ -33,7 +34,15 @@ export function ClientPicker({ clients, selectedId, onPick, onClose, pinned, foo
       value={selectedId}
       onPick={onPick}
       search={{ placeholder: t("calendar.panel.client.searchPlaceholder"), empty: (query) => t("calendar.panel.client.noMatch", { query }), filter: find, testId: "create-client-search" }}
-      footer={footer}
+      footer={
+        onCreateClient &&
+        ((query) => (
+          <Button variant="outline" className="flex-1" onClick={() => onCreateClient(query)} data-testid="client-picker-create">
+            <ThemaIcon name="userAdd" />
+            {t("calendar.create.createClient")}
+          </Button>
+        ))
+      }
     />
   );
 }

@@ -4,6 +4,7 @@ import { monthGoalSchema, type MonthGoal } from "@/features/metrics/goalModel";
 import { useSession } from "~/session/SessionProvider";
 
 import { api } from "./api";
+import { useBranchQuery } from "./branchQuery";
 
 /** La meta de ingresos del mes («2026-12») y cómo va (`docs/API_CONTRACT.md`, «Reportes › Meta del mes»). Es de quien gestiona. */
 function useGoalScope(month: string) {
@@ -14,7 +15,7 @@ function useGoalScope(month: string) {
 
 export function useMonthGoal(month: string) {
   const { key, branchId, enabled } = useGoalScope(month);
-  return useQuery({ queryKey: key, enabled, queryFn: ({ signal }) => api.get<MonthGoal>("/reports/goal", { query: { branchId, month }, schema: monthGoalSchema, signal }) });
+  return useBranchQuery(useQuery({ queryKey: key, enabled, queryFn: ({ signal }) => api.get<MonthGoal>("/reports/goal", { query: { branchId, month }, schema: monthGoalSchema, signal }) }));
 }
 
 /** Poner, cambiar o quitar (`null`) la meta. */

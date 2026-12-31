@@ -1,5 +1,8 @@
-import type { CustomerRelationship } from "@/features/customers/relationship";
+import type { AppMessageKey } from "@/app/i18n/types";
+import type { RelationshipHoldings } from "@/features/customers/relationshipHoldings";
 import type { FollowUpReason } from "@/features/customers/engine";
+import { REASON_KEYS } from "./bookModel";
+import { FOLLOW_UP_ACTION_KEYS } from "./followUpModel";
 import type { Touch, TouchLogRow } from "./touches";
 
 /**
@@ -64,16 +67,14 @@ export function loyaltyInsightOf(rows: readonly TouchLogRow[]): LoyaltyInsight {
   return { verdict, total: mine.length, decided, brought, best, ways };
 }
 
-/** Lo que tiene con la barbería hoy: solo lo que todavía sirve (paquetes con sesiones, cupones y tarjetas vigentes). */
-export interface LoyaltyHoldings {
-  membership: CustomerRelationship["membership"];
-  credit: number;
-  packages: CustomerRelationship["packages"];
-  coupons: CustomerRelationship["coupons"];
-  giftCards: CustomerRelationship["giftCards"];
-}
+/** Cómo se llama en pantalla cada camino: la acción, la campaña o el motivo. */
+export const loyaltyWayKey = (way: LoyaltyWay): AppMessageKey =>
+  way.action ? FOLLOW_UP_ACTION_KEYS[way.action] : way.campaign ? "book.mcase.wayCampaign" : way.reason ? REASON_KEYS[way.reason] : "book.touches.kind.moment";
 
-export function holdingsOf(relationship: CustomerRelationship, now: Date): LoyaltyHoldings {
+/** Lo que tiene con la barbería hoy: solo lo que todavía sirve (paquetes con sesiones, cupones y tarjetas vigentes). */
+export type LoyaltyHoldings = RelationshipHoldings;
+
+export function holdingsOf(relationship: RelationshipHoldings, now: Date): LoyaltyHoldings {
   const alive = (iso: string) => Date.parse(iso) >= now.getTime();
   return {
     membership: relationship.membership,

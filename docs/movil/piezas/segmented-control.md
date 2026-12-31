@@ -62,7 +62,7 @@ Ninguna.
 
 ## Fallos de la app vistos
 
-- En iOS y Android `accessibilityLabel` no llega al control nativo: el grupo no tiene nombre si no hay
+- En iOS y Android `aria-label` no llega al control nativo: el grupo no tiene nombre si no hay
   texto que lo nombre.
 
 ## Dudas abiertas

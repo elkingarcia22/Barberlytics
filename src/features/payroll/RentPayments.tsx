@@ -58,7 +58,7 @@ export function RentPayments({ member, period, canManage, formatMoney }: RentPay
             <li key={item.id} className="flex items-center gap-3 rounded-lg border border-border/60 px-3 py-2">
               <span className="min-w-0 flex-1 text-sm text-text-primary">
                 {formatDate(new Date(`${item.date}T12:00:00`), DATE)} · {t(PAY_METHOD_KEYS[item.method as PayMethod] ?? "payroll.payMethod.cash")}
-                <span className="block text-xs text-text-muted">{item.by}</span>
+                <span className="block text-ui text-text-muted">{item.by}</span>
               </span>
               <span className="text-sm font-semibold tabular-nums text-text-primary">{formatMoney(item.amount)}</span>
               {canManage && (

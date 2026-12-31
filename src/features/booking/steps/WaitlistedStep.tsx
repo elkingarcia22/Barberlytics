@@ -93,7 +93,7 @@ function WaitlistEntryCard({ entry }: { entry: WaitlistEntry }) {
             <Text size="sm" weight="semibold" truncate>
               {branch.name}
             </Text>
-            <Text size="xs" tone="muted" truncate>
+            <Text size="ui" tone="muted" truncate>
               {branch.address}, {branch.city}
             </Text>
           </div>

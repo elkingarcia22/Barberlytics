@@ -18,6 +18,15 @@ import { SaveIndicator } from "@/components/ai-interaction"
 | `compact` | `boolean` | `false` | Oculta el texto y deja solo el icono. |
 | `className` | `string` |  | Clases extra para el contenedor. |
 
+## Cuándo usarlo
+
+- Los cambios se guardan solos y la persona necesita saberlo.
+
+Es otra pieza si:
+
+- Pulsó «Guardar» y hay que confirmarlo → `thema-toaster`
+- Hay un error que debe resolver → `alert`
+
 ## Guías
 
 - Sí: Colócalo cerca de lo que se guarda: en la cabecera del formulario o del editor.

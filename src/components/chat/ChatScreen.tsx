@@ -85,7 +85,7 @@ export function ChatScreen({ history = true, onMore, className }: ChatScreenProp
     );
 
   return (
-    <div className={cn("flex h-full min-h-0", className)} data-testid="chat-screen">
+    <div className={cn("flex h-full min-h-0", isCompact && "flex-col", className)} data-testid="chat-screen">
       {history && (isCompact ? <ChatHistoryMenu /> : <ChatHistoryPanel />)}
       {main}
     </div>

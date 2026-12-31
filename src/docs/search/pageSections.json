@@ -235,23 +235,29 @@
    {
     "id": "revisar",
     "title": "Claro, oscuro y angosto",
-    "lead": "Cambia el ancho y marca lo que ya revisaste.",
+    "lead": "Marca una casilla y la muestra cambia para que la revises.",
     "text": [
+     "Modo de la muestra",
+     "Ancho de la muestra",
+     "Lista para entregar.",
+     "Con piezas y clases del tema casi siempre sale solo. Revísalo igual: con el navegador integrado, resize_window a 375.",
      "Andrés Gómez",
+     "Andrés Felipe Gómez Villavicencio de la Espriella",
      "SMS · 24 h antes",
+     "SMS y correo · 24 h antes y otra vez 2 h antes de la cita",
      "Carlos Rojas",
+     "Carlos Alberto Rojas Santamaría",
      "Correo · 2 h antes",
+     "Correo · 2 h antes, y la noche anterior si la cita es temprano",
      "Julián Mora",
      "SMS · 2 h antes",
      "375 px",
-     "Lista para entregar.",
-     "Con piezas y clases del tema casi siempre sale solo. Revísalo igual: con el navegador integrado, resize_window a 375.",
      "Modo claro",
      "Modo oscuro",
      "Celular, 375 px",
      "Sin desbordes ni textos cortados"
     ],
-    "verbatim": "03 — Mírala · Claro, oscuro y angosto · Cambia el ancho y marca lo que ya revisaste."
+    "verbatim": "03 — Mírala · Claro, oscuro y angosto · Marca una casilla y la muestra cambia para que la revises."
    },
    {
     "id": "haz",
@@ -284,7 +290,7 @@
    {
     "id": "lee",
     "title": "Seis capas antes de tocar nada",
-    "lead": "Al fondo, lo que vale siempre; delante, tu pedido. Nada se adivina: todo está en el repo.",
+    "lead": "Abajo, lo que vale siempre; arriba, tu pedido. Nada se adivina: todo está en el repo.",
     "text": [
      "Las reglas",
      "Qué librería, qué iconos, qué colores, qué no se toca y cómo se entrega. La leen las cuatro IA.",
@@ -301,11 +307,10 @@
      "Tu pedido",
      "«lo que se ve»",
      "Cada vez",
-     "La tarea en español. Delante de todo lo anterior: por eso no hace falta repetir las reglas.",
-     "translateY(-18px) rotateX(-10deg) rotateY(-24deg)",
-     "translate(-10px, -12px) scale(0.92) rotateX(-22deg) rotateY(36deg)"
+     "La tarea en español. Encima de todo lo anterior: por eso no hace falta repetir las reglas.",
+     "rotateX(60deg) rotateZ(-30deg)"
     ],
-    "verbatim": "01 — Lo que lee · Seis capas antes de tocar nada · Al fondo, lo que vale siempre; delante, tu pedido. Nada se adivina: todo está en el repo. · AGENTS.md · ai-tools/CATALOG.md · Props, guías y ejemplos de las piezas que va a usar; nada más."
+    "verbatim": "01 — Lo que lee · Seis capas antes de tocar nada · Abajo, lo que vale siempre; arriba, tu pedido. Nada se adivina: todo está en el repo. · AGENTS.md · ai-tools/CATALOG.md · Props, guías y ejemplos de las piezas que va a usar; nada más."
    },
    {
     "id": "pedir",
@@ -503,25 +508,28 @@
     "title": "La cabecera",
     "lead": "",
     "text": [
-     "«Atrás» si toca, el título entero y un «⋯». Todo lo demás está a un toque.",
+     "«Atrás» si toca y el título entero. En las pestañas, también la lupa, la campana y la foto. Las acciones van debajo.",
      "La acción principal",
      "Un botón con texto, arriba a la derecha.",
-     "Un botón redondo abajo a la derecha, donde llega el pulgar. Uno por pantalla.",
+     "En su icono, con color, al final de la fila de acciones. Una por pantalla.",
      "Las demás acciones",
      "Botones al lado del principal o en la barra flotante.",
-     "El «⋯» abre una hoja por grupos: ver, hacer, ajustes. Lo peligroso, al final.",
+     "«⋮», al lado de la principal, abre una hoja por grupos: ver, hacer, ajustes. Si es una sola, va directa.",
      "Varios filtros",
      "Una fila de selectores.",
      "Un botón «Filtros» con su cifra, que abre una hoja con todos. Nunca apilados uno debajo de otro.",
      "El campo siempre a la vista.",
      "Una lupa, o un campo que aparece con la lista.",
+     "Buscar en toda la app",
+     "La lupa del menú, o ⌘K.",
+     "Una lupa junto a la foto, en la primera pantalla de cada pestaña. Donde la lista ya tiene su buscador, no va.",
      "Elegir a quién ver",
      "Un selector con varias personas.",
      "Una tira que se desliza. Si son muchas, una línea que abre la hoja.",
      "Las migas.",
      "«Atrás», arriba a la izquierda, o deslizar desde el borde."
     ],
-    "verbatim": "tipos.primary · tipos.actions · casos.actions · tipos.button · estados.typed · ejemplos.selectable"
+    "verbatim": "tipos.screen · tipos.actions · casos.actions · tipos.button · estados.typed · ejemplos.selectable"
    },
    {
     "id": "agenda",
@@ -533,10 +541,11 @@
      "El día, que abre el calendario",
      "La tira de barberos",
      "Agendar, en el botón redondo",
-     "Va en el «⋯»",
+     "Va en «⋮»",
      "Se usa alguna vez al día.",
      "Día, lista del día, semana o mes",
      "Filtros y ausencias",
+     "El asistente del día",
      "Buscar una cita",
      "Bloquear un rato",
      "Ajustes de la agenda",
@@ -553,13 +562,16 @@
     "title": "El margen y las listas",
     "lead": "",
     "text": [
-     "Un solo margen y una sola forma de lista en toda la app.",
+     "Un solo margen, los registros en tarjetas y las opciones en un bloque.",
      "Un margen de 16",
      "24 o más, según el ancho de la página.",
      "16 a cada lado, siempre. Título, texto, tarjetas, campos y listas empiezan en la misma línea.",
-     "Una sola forma de lista",
-     "Tabla o filas dentro de una tarjeta.",
-     "Un bloque con margen de 16, borde, esquinas `2xl` y una línea entre filas. Igual para tres filas que para trescientas.",
+     "Registros en tarjetas",
+     "Una tabla.",
+     "Cada cliente, cuenta o cita es una tarjeta: arriba quién es, a la derecha la cifra y al pie el estado.",
+     "Opciones en un bloque",
+     "Filas dentro de una tarjeta.",
+     "Menús, ajustes y selectores van juntos, con borde y una línea entre filas.",
      "Dentro de la fila",
      "La altura la da la tabla.",
      "16 a los lados y 12 entre partes. La línea empieza donde empieza el texto.",
@@ -588,7 +600,7 @@
    {
     "id": "clipper",
     "title": "Clipper, en el centro del menú",
-    "lead": "Siempre a la vista, donde llega el pulgar y sin tapar nada. Elige un rol y mira sus pestañas.",
+    "lead": "Siempre a la vista, donde llega el pulgar y sin tapar nada. Elige un rol y mira sus pestañas. En la app instalada aún no sale: falta conectarlo.",
     "text": [
      "Aquí van la cuenta y la ayuda: lo demás ya tiene pestaña.",
      "Es donde aterriza al abrir la app.",
@@ -604,15 +616,15 @@
      "El sitio de la acción depende de lo que la persona está haciendo.",
      "Mirando una pantalla",
      "El botón de la cabecera.",
-     "El botón redondo. La última fila de la lista siempre se puede leer: el contenido le deja su alto.",
+     "La última de la fila, a la derecha, encima de la lista. En la agenda, que llena la pantalla, un botón redondo abajo.",
      "Llenando algo",
      "Al final de la ventana, a la derecha.",
      "En el pie de la hoja, a lo ancho y con lo que va a pasar escrito. Sube con el teclado.",
      "Con filas elegidas",
      "La barra flotante cambia sus acciones.",
-     "Una barra abajo con la cifra y hasta tres acciones. El botón redondo se esconde."
+     "Una barra abajo con la cifra y hasta tres acciones. La fila de la pantalla se va."
     ],
-    "verbatim": "tipos.primary · tipos.actions · tipos.selection"
+    "verbatim": "tipos.screen · tipos.actions · tipos.selection"
    },
    {
     "id": "reglas-menu",
@@ -621,10 +633,10 @@
     "text": [
      "Abre Clipper sabiendo de qué pantalla viene la persona. Al volver, déjala donde estaba.",
      "Marca con un punto que Clipper respondió y no se ha leído.",
-     "Esconde el botón redondo con el teclado abierto, con una hoja y al elegir filas.",
+     "Pon las acciones en una fila, dentro de la pantalla: buscar, filtros, «⋮» y la principal a la derecha.",
      "No pongas a Clipper en la cabecera ni en un botón flotante.",
      "No pases de cinco pestañas: lo demás va en «Más».",
-     "No uses el botón redondo para abrir un menú. Hace una sola cosa."
+     "No uses el botón redondo fuera de la agenda, ni para abrir un menú."
     ],
     "verbatim": ""
    },
@@ -636,7 +648,7 @@
      "Seis necesidades y qué se abre en cada una.",
      "Confirmar algo que no se deshace",
      "Un diálogo en el centro.",
-     "La alerta del sistema: una pregunta y dos botones.",
+     "Desde una pantalla, la alerta del sistema. Desde una hoja, la pregunta sale en su pie.",
      "Elegir una acción",
      "Un menú pegado a su botón.",
      "Una hoja de acciones.",
@@ -656,6 +668,23 @@
     "verbatim": "casos.destructive · tipos.people · tipos.drawer · tipos.record"
    },
    {
+    "id": "como-entra",
+    "title": "Cómo entra",
+    "lead": "",
+    "text": [
+     "Seguir adentro: de lado",
+     "La página del panel cambia en su sitio.",
+     "Una ficha, una página de una hoja o su paso siguiente entran desde la derecha. «Atrás» las devuelve por donde vinieron.",
+     "Una tarea aparte: desde abajo",
+     "Un cajón o un modal.",
+     "Crear, cobrar o editar sube desde abajo y se cierra hacia abajo, con «Cancelar» o deslizando.",
+     "Preguntar desde una hoja",
+     "Una alerta en el centro.",
+     "La misma hoja pregunta en su pie y lo demás se atenúa. Nunca una ventana encima de otra."
+    ],
+    "verbatim": "La dirección dice qué pasó: lo que sube es una tarea aparte; lo que entra de lado es seguir más adentro. · movimiento.pantallas · tipos.drawer"
+   },
+   {
     "id": "reglas-hojas",
     "title": "Haz y evita",
     "lead": "",
@@ -665,11 +694,13 @@
      "Reemplaza el primer paso por el segundo, con «Atrás».",
      "Pon el aviso en el cuerpo de la hoja, no entre los botones del pie.",
      "Enseña todas las opciones de un formulario, en varias líneas si hace falta.",
-     "Deja cerrar deslizando. Con cambios sin guardar, pregunta antes.",
+     "Deja cerrar deslizando. Con cambios sin guardar, la misma hoja pregunta antes.",
      "Sube un paso con cada «atrás» del teléfono: del cobro a la cita, y de la cita a la agenda.",
      "Conserva las filas marcadas si la persona cancela.",
      "Pon «Cancelar» a la izquierda en la app y a la derecha en la web, donde la izquierda es de «Volver».",
-     "No abras una hoja sobre otra. Solo la hoja de acciones y la alerta salen encima: duran un toque.",
+     "No abras una hoja sobre otra. Solo la hoja de acciones sale encima: dura un toque.",
+     "No pongas una alerta encima de una hoja: pregunta en su pie.",
+     "No subas desde abajo lo que es bajar un nivel, ni metas de lado una tarea nueva.",
      "No pidas arrastrar con precisión: una cantidad se pone con − y +, o con tramos ya hechos.",
      "No escondas opciones de un formulario en una tira que se desliza.",
      "No dejes que «atrás» cierre una ventana mientras guarda."
@@ -712,6 +743,27 @@
     "verbatim": ""
    },
    {
+    "id": "contrato",
+    "title": "Cómo se escribe una pieza",
+    "lead": "Lo mismo se llama igual en todas: quien aprende una, sabe usar las demás.",
+    "text": [
+     "La pieza se usa como las demás.",
+     "Avisa con el mismo nombre",
+     "Toda pieza con un valor avisa con `onValueChange`. Las que se encienden y se apagan, con `onCheckedChange`.",
+     "Vacío es `null`",
+     "En lo que se elige. Solo llega si la pieza se puede vaciar. Un campo de texto vacío sigue siendo «».",
+     "Un solo nombre para el lector",
+     "`aria-label`, igual que en la web. Un botón de solo icono no compila sin él.",
+     "En una gráfica, tocar una parte la abre",
+     "Siempre con `onItemPress`: una fila, un tramo o una porción.",
+     "Solo lectura no es apagado",
+     "El dato se ve entero y el lector dice «Solo lectura». Se pone en el `Field` y el control lo hereda.",
+     "Los mismos estados en toda gráfica",
+     "Cargando, error con «Intentar de nuevo», vacío y cifras guardadas. La pantalla no los dibuja."
+    ],
+    "verbatim": "loading · error · staleLabel"
+   },
+   {
     "id": "listo",
     "title": "Se da por bueno cuando",
     "lead": "Repásalo en la pantalla que vas a entregar.",
@@ -720,7 +772,7 @@
      "Cabe en los tres anchos",
      "Nada se sale, se corta ni se tapa. Con la letra al 130 % tampoco.",
      "Cinco controles, como mucho, antes del contenido",
-     "Sin contar los chips de una tira. Lo que sobre va al «⋯».",
+     "Sin contar los chips de una tira. Lo que sobre va en «⋮».",
      "Un solo botón principal",
      "Todo se toca con 44",
      "Y nada importante depende de un gesto escondido.",
@@ -729,7 +781,7 @@
      "Se vio en claro y en oscuro",
      "Los dos, con datos de verdad y con la lista vacía."
     ],
-    "verbatim": "El redondo en una pantalla; el del pie en una hoja. Nunca los dos."
+    "verbatim": "El de la fila en una pantalla; el del pie en una hoja. Nunca los dos."
    }
   ]
  },
@@ -981,8 +1033,7 @@
      "¿Borrar «Corte clásico»?",
      "3 marcadas",
      "¿Quitar 3 citas?",
-     "Recordatorio enviado por SMS",
-     "Agente IA"
+     "Recordatorio enviado por SMS"
     ],
     "verbatim": "Trabajar al lado de la página: la empuja y la deja usable. No es modal; solo uno abierto a la vez."
    },
@@ -1116,6 +1167,15 @@
      "Se ve el error",
      "Ver el error",
      "Ver cómo se hace",
+     "Un solo panel abierto en toda la app",
+     "Crear cita",
+     "Dos paneles: la página queda en una franja y nadie sabe cuál manda.",
+     "Abrir un panel cierra el anterior. Un cajón tapa al de debajo y, al cerrarse, lo devuelve como estaba.",
+     "Una descripción, una línea",
+     "Reglas del seguimiento",
+     "Qué se le manda a cada cliente que se aleja, cuándo, si sale solo y quién lo firma.",
+     "Dos o tres líneas bajo el título: empuja lo que se vino a hacer.",
+     "Se corta con «…» y el texto entero sale en el tooltip. En el teléfono se lee completa. Una confirmación nunca se corta.",
      "Un modal no se abre encima de otro",
      "Editar servicio",
      "Elegir barbero",
@@ -2831,7 +2891,7 @@
      "Una tinta, clara",
      "Para fondos oscuros."
     ],
-    "verbatim": "#0c5bef · #3d7bff · #7a5cff · #b14cff · #ffffff · #d9dbe0"
+    "verbatim": "#3d7bff · #7a5cff · #b14cff · #ffffff · #d9dbe0"
    },
    {
     "id": "exploracion",
@@ -3513,7 +3573,7 @@
      "El primario manda en un solo sitio.",
      "Todo es primario: nada destaca."
     ],
-    "verbatim": "bg-[#0C5BEF]"
+    "verbatim": ""
    },
    {
     "id": "contraste",
@@ -3607,8 +3667,8 @@
      "Caja de línea",
      "Etiquetas de tooltip, contadores",
      "Eyebrows en mayúsculas, meta",
-     "Badges, pistas, tablas densas",
-     "Cuerpo de UI: inputs, pestañas, celdas",
+     "Badges, ejes, celdas del calendario",
+     "Descripciones de listas y paneles, pestañas",
      "Botones, cuerpo de tarjeta",
      "Párrafos largos",
      "Títulos de tarjeta",
@@ -3660,14 +3720,14 @@
      "La superficie, el estado y la línea: lo que no es texto.",
      "18 / 26 px, semibold. El nombre que se busca con los ojos.",
      "14 / 20 px, el tamaño por defecto de la interfaz.",
-     "12 px: el mínimo legible para algo que se lee.",
+     "13 px: la descripción que se lee debajo del nombre.",
      "20 px con cifras de ancho fijo: no baila al cambiar.",
      "Próxima cita · 10:30",
      "Andrés Gómez",
      "Corte clásico y barba con Mateo Ruiz",
      "Recordatorio enviado por SMS ayer"
     ],
-    "verbatim": "Solo en el marco y la doc; 11 px en mayúsculas con aire. · <Heading level={5}> · <Text> · <Text size=\"xs\" tone=\"muted\"> · <Text size=\"xl\" tabular>"
+    "verbatim": "Solo en el marco y la doc; 11 px en mayúsculas con aire. · <Heading level={5}> · <Text> · <Text size=\"ui\" tone=\"muted\"> · <Text size=\"xl\" tabular>"
    },
    {
     "id": "tabulares",
@@ -3734,12 +3794,13 @@
     "text": [
      "Pon `tabular` en precios, horas y totales que se comparan en columna.",
      "Deja el color al `tone`: `muted` para metadatos, `secondary` para el detalle.",
-     "No escribas `text-[19px]` en una pantalla: `npm run check` lo marca.",
+     "No escribas `text-[19px]`: `npm run check` lo marca, también dentro de un componente.",
+     "Por debajo de `text-sm` hay cuatro tamaños de marco: `text-micro` (10), `text-caption` (11), `text-label` (12) y `text-ui` (13).",
      "No uses 10 u 11 px fuera del marco: son de la barra lateral, el pie y los menús.",
      "No pases de 24 px en un título de producto: lo grande es de portada.",
      "No mezcles una tercera familia en la misma tarjeta."
     ],
-    "verbatim": "Usa `<Heading>` y `<Text>`: la escala cambia en un solo sitio. · 12 px (`size=\"xs\"`) es el mínimo para algo que se lee en una pantalla."
+    "verbatim": "Usa `<Heading>` y `<Text>`: la escala cambia en un solo sitio. · Lo que se lee debajo de un nombre va a 13 px (`size=\"ui\"`): descripciones, notas y datos de una lista. · Deja 12 px (`size=\"xs\"`) para insignias, ejes de gráficas y celdas del calendario."
    },
    {
     "id": "pruebalo",
@@ -3781,7 +3842,7 @@
     "title": "El marco tiene su propia escala",
     "lead": "La barra lateral, el pie y los menús flotantes usan 10, 11 y 13 px. Es cromo, no contenido.",
     "text": [],
-    "verbatim": "// En una pantalla (src/features, src/app): siempre la escala <Text size=\"xs\">Actualizado hace 2 h</Text> // 12 px, el mínimo legible // En el cromo del marco (src/components/app-shell, src/themes): escala propia <span className=\"text-[11px] uppercase tracking-[0.12em] text-text-muted\">Color</span> // npm run check lo hace cumplir: marca text-[Npx] en src/features y src/app, // y lo permite en el marco, que es donde vive esa escala."
+    "verbatim": "// En una pantalla (src/features, src/app): siempre la escala <Text size=\"xs\">Actualizado hace 2 h</Text> // 12 px, el mínimo legible // En el cromo del marco (src/components): los tamaños con nombre <span className=\"text-caption uppercase tracking-[0.12em] text-text-muted\">Color</span> // text-micro 10 · text-caption 11 · text-label 12 · text-ui 13 // npm run check marca text-[Npx] en las pantallas y en los componentes."
    },
    {
     "id": "base",
@@ -3998,7 +4059,7 @@
      "Entre elementos de una fila: icono y texto, chips, botones de una barra.",
      "Entre elementos apilados: campos de un formulario, filas de una lista.",
      "Margen lateral del contenido de página. Es el que usa el marco.",
-     "Aire entre secciones de una pantalla. Sin él la pantalla se lee apelmazada.",
+     "Aire entre secciones de una pantalla. Sin él la pantalla se lee apelmazada. En pantalla chica son 20 px: la lista empieza en la primera pantalla.",
      "translateY(110px) scale(0.78) rotateX(54deg) rotateZ(-14deg)",
      "Agenda de hoy",
      "Martes · 3 barberos",
@@ -4155,7 +4216,7 @@
      "Entre elementos de una fila: icono y texto, chips, botones de una barra.",
      "Entre elementos apilados: campos de un formulario, filas de una lista.",
      "Margen lateral del contenido de página. Es el que usa el marco.",
-     "Aire entre secciones de una pantalla. Sin él la pantalla se lee apelmazada."
+     "Aire entre secciones de una pantalla. Sin él la pantalla se lee apelmazada. En pantalla chica son 20 px: la lista empieza en la primera pantalla."
     ],
     "verbatim": "contentWidth: \"full\" · Padding interior de una tarjeta. Es el que usa <Card>."
    }
@@ -4565,7 +4626,7 @@
     "title": "Los tokens",
     "lead": "Tiempo, curvas y capas, en un solo sitio.",
     "text": [],
-    "verbatim": ":root { --duration-instant: 100ms; /* hover y foco */ --duration-fast: 150ms; /* toggles, chips, tooltips */ --duration-normal: 300ms; /* diálogos, velos, cascadas */ --duration-slow: 500ms; /* drawers */ --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1); --ease-standard: cubic-bezier(0.4, 0, 0.2, 1); --ease-in: cubic-bezier(0.4, 0, 1, 1); --z-raised: 10; --z-sticky: 20; --z-rail: 30; --z-sidebar: 40; --z-header: 50; --z-drawer: 60; --z-overlay: 70; --z-dialog: 80; --z-popover: 90; --z-toast: 100; }"
+    "verbatim": ":root { --duration-instant: 100ms; /* hover y foco */ --duration-fast: 150ms; /* toggles, chips, tooltips */ --duration-moderate: 200ms; /* globos, menús, tarjetas que se eligen */ --duration-normal: 300ms; /* diálogos, velos, cascadas */ --duration-slow: 500ms; /* drawers */ --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1); --ease-standard: cubic-bezier(0.4, 0, 0.2, 1); --ease-in: cubic-bezier(0.4, 0, 1, 1); --z-raised: 10; --z-sticky: 20; --z-rail: 30; --z-sidebar: 40; --z-header: 50; --z-drawer: 60; --z-overlay: 70; --z-dialog: 80; --z-popover: 90; --z-toast: 100; }"
    },
    {
     "id": "clases",
@@ -4625,7 +4686,7 @@
   "sections": [
    {
     "id": "en-uso",
-    "title": "Los del sistema que usamos",
+    "title": "Los que usamos",
     "lead": "Pasa el ratón por cada tarjeta para verlo. El dibujo es una guía: cada equipo pinta el suyo.",
     "text": [
      "Es el de reposo.",
@@ -4651,7 +4712,9 @@
      "Paneles uno encima del otro",
      "El clic derecho abre un menú.",
      "Hay una explicación.",
+     "Iconos de información de las cifras y de los mensajes de la cita: explican, no abren nada",
      "Algo trabaja y puedes seguir.",
+     "Métricas y Clientes › Métricas, mientras llegan las cifras de otro periodo o filtro",
      "Nada responde hasta que termine.",
      "El puntero desaparece.",
      "Se seleccionan celdas, como en una hoja de cálculo.",
@@ -4674,18 +4737,7 @@
      "Nada se estira desde un solo lado: los bordes llevan la flecha doble.",
      "Ninguna pieza se estira por la esquina."
     ],
-    "verbatim": "Campos y opciones apagados; soltar una cita donde se pisa con otra · Las filas y las citas tienen ese menú, pero el clic normal manda: conservan la mano. · La ayuda se abre con un botón o un icono, y va con la mano. · Lo cuenta el centro de procesos de la cabecera. · Usa el skeleton o el estado de carga del botón. · En una pantalla de trabajo la persona se pierde. Solo sale en una demostración de esta doc. · Las tablas se marcan por filas, con casilla. · No hay texto vertical. · Usa la mano abierta: dice lo mismo y ya la conocen. · Nada se duplica arrastrando: se hace desde el menú de acciones. · La plataforma no tiene atajos de archivos. · Usa Prohibido: en varios equipos se ven igual. · La agenda se recorre con las barras, la rueda o el trackpad. · Para columnas va Ancho de columna. Solo sale en las comparaciones de esta doc. · La foto en grande se cierra con su botón."
-   },
-   {
-    "id": "barberia",
-    "title": "El de la barbería",
-    "lead": "El único que dibuja Vaho, con la misma tinta y contorno que los demás.",
-    "text": [
-     "Un clic abre una cita nueva en ese espacio.",
-     "Huecos libres y sugeridos del calendario. Si no se pueden pintar, sale la mano.",
-     "Copiar clase"
-    ],
-    "verbatim": ""
+    "verbatim": "Campos y opciones apagados; soltar una cita donde se pisa con otra · Las filas y las citas tienen ese menú, pero el clic normal manda: conservan la mano. · Usa el skeleton o el estado de carga del botón. · En una pantalla de trabajo la persona se pierde. Solo sale en una demostración de esta doc. · Las tablas se marcan por filas, con casilla. · No hay texto vertical. · Usa la mano abierta: dice lo mismo y ya la conocen. · Nada se duplica arrastrando: se hace desde el menú de acciones. · La plataforma no tiene atajos de archivos. · Usa Prohibido: en varios equipos se ven igual. · La agenda se recorre con las barras, la rueda o el trackpad. · Para columnas va Ancho de columna. Solo sale en las comparaciones de esta doc. · La foto en grande se cierra con su botón. · #ffffff"
    },
    {
     "id": "sin-uso",
@@ -4721,7 +4773,9 @@
      "Paneles uno encima del otro",
      "El clic derecho abre un menú.",
      "Hay una explicación.",
+     "Iconos de información de las cifras y de los mensajes de la cita: explican, no abren nada",
      "Algo trabaja y puedes seguir.",
+     "Métricas y Clientes › Métricas, mientras llegan las cifras de otro periodo o filtro",
      "Nada responde hasta que termine.",
      "El puntero desaparece.",
      "Se seleccionan celdas, como en una hoja de cálculo.",
@@ -4744,7 +4798,7 @@
      "Nada se estira desde un solo lado: los bordes llevan la flecha doble.",
      "Ninguna pieza se estira por la esquina."
     ],
-    "verbatim": "Campos y opciones apagados; soltar una cita donde se pisa con otra · Las filas y las citas tienen ese menú, pero el clic normal manda: conservan la mano. · La ayuda se abre con un botón o un icono, y va con la mano. · Lo cuenta el centro de procesos de la cabecera. · Usa el skeleton o el estado de carga del botón. · En una pantalla de trabajo la persona se pierde. Solo sale en una demostración de esta doc. · Las tablas se marcan por filas, con casilla. · No hay texto vertical. · Usa la mano abierta: dice lo mismo y ya la conocen. · Nada se duplica arrastrando: se hace desde el menú de acciones. · La plataforma no tiene atajos de archivos. · Usa Prohibido: en varios equipos se ven igual. · La agenda se recorre con las barras, la rueda o el trackpad. · Para columnas va Ancho de columna. Solo sale en las comparaciones de esta doc. · La foto en grande se cierra con su botón."
+    "verbatim": "Campos y opciones apagados; soltar una cita donde se pisa con otra · Las filas y las citas tienen ese menú, pero el clic normal manda: conservan la mano. · Usa el skeleton o el estado de carga del botón. · En una pantalla de trabajo la persona se pierde. Solo sale en una demostración de esta doc. · Las tablas se marcan por filas, con casilla. · No hay texto vertical. · Usa la mano abierta: dice lo mismo y ya la conocen. · Nada se duplica arrastrando: se hace desde el menú de acciones. · La plataforma no tiene atajos de archivos. · Usa Prohibido: en varios equipos se ven igual. · La agenda se recorre con las barras, la rueda o el trackpad. · Para columnas va Ancho de columna. Solo sale en las comparaciones de esta doc. · La foto en grande se cierra con su botón. · #ffffff"
    },
    {
     "id": "agenda",
@@ -4752,6 +4806,7 @@
     "lead": "La agenda del producto en pequeño: cada zona avisa lo que va a pasar.",
     "text": [
      "Pasa por un hueco, por una cita y por su borde de abajo.",
+     "Se abre una cita nueva en ese espacio.",
      "Se acepta el reacomodo.",
      "Carlos Rojas",
      "Mateo Díaz",
@@ -4760,7 +4815,7 @@
      "Felipe Castro",
      "Se corre 30 min"
     ],
-    "verbatim": "Tijeras: se abre una cita nueva en ese espacio. · Cobrada: solo se abre"
+    "verbatim": "Cobrada: solo se abre"
    },
    {
     "id": "tabla",
@@ -4774,12 +4829,15 @@
      "Reserva en línea",
      "Ancho de columna",
      "Tablas y calendario",
+     "Tarjetas de cifras",
+     "En segundo plano",
+     "Métricas y Clientes › Métricas",
      "Todos los formularios",
      "Tableros y tablas",
      "Menús y listas",
      "Todos los botones"
     ],
-    "verbatim": "Agendar en un espacio libre · Abrir una cita cobrada · Cambiar una cita de hora o de barbero · Alargar o acortar una cita · Soltar donde no cabe · Aceptar un reacomodo · Elegir barbero · Ver una foto en grande · Ajustar el ancho de una columna · Dejar un comentario en un punto · Escribir en un campo o un buscador · Ordenar tarjetas, columnas o una lista · Elegir en un menú desplegable · Guardar, cobrar, eliminar"
+    "verbatim": "Agendar en un espacio libre · Abrir una cita cobrada · Cambiar una cita de hora o de barbero · Alargar o acortar una cita · Soltar donde no cabe · Aceptar un reacomodo · Elegir barbero · Ver una foto en grande · Ajustar el ancho de una columna · Dejar un comentario en un punto · Saber qué mide una cifra · Seguir mirando mientras llegan las cifras · Escribir en un campo o un buscador · Ordenar tarjetas, columnas o una lista · Elegir en un menú desplegable · Guardar, cobrar, eliminar · #ffffff"
    },
    {
     "id": "haz-y-evita",
@@ -4791,72 +4849,50 @@
      "Se ve el error",
      "Ver el error",
      "Ver cómo se hace",
-     "Las tijeras, solo para agendar",
-     "Guardar cambios",
-     "Guardar no es cortar. Con tijeras en todos los botones dejan de avisar algo.",
-     "10:30 · Agendar",
-     "Un hueco de la agenda: las tijeras dicen que ahí se toma.",
      "La mano abierta no miente",
      "Carlos Rojas",
      "Una cita cobrada no se mueve: la mano abierta promete algo que no pasa.",
      "Solo se puede abrir, y eso es lo que dice la mano con dedo.",
      "El puntero acompaña, no explica solo",
-     "Sin nada a la vista, quien usa el dedo o el teclado no se entera."
+     "Sin nada a la vista, quien usa el dedo o el teclado no se entera.",
+     "10:30 · Agendar"
     ],
-    "verbatim": "La zona cambia de color y tiene nombre; el puntero lo refuerza."
+    "verbatim": "La zona cambia de color y tiene nombre; el puntero lo refuerza. · #ffffff"
    },
    {
     "id": "mas-reglas",
     "title": "Más reglas",
     "lead": "Lo que conviene y lo que no, en una línea cada una.",
     "text": [
+     "Usa siempre el puntero del sistema: la gente ya lo lee.",
      "Pon `cursor-grab` únicamente en lo que de verdad se arrastra, y `cursor-grabbing` mientras dura.",
      "Con `cursor-not-allowed`, di al lado por qué no se puede.",
+     "Pon `cursor-help` en el icono que solo explica. Si al pulsarlo abre algo, va la mano.",
+     "Pon `cursor-progress` sobre cifras que se están actualizando y siguen a la vista, con `aria-busy`.",
      "Si un botón cubre una tarjeta, ponle `cursor-inherit` para que no tape el puntero de la tarjeta.",
      "No cambies la mano de los botones: guardar, cobrar y borrar van con la de siempre.",
      "No escondas el puntero con `cursor-none` en una pantalla de trabajo.",
-     "No uses el puntero para decir «cargando»: para eso están el skeleton y el estado del botón."
+     "No uses el puntero como única señal de carga: para eso están el skeleton y el estado del botón.",
+     "No dibujes punteros propios con `url(...)`, tampoco los del oficio."
     ],
-    "verbatim": "Parte del puntero del sistema; usa las tijeras solo donde un clic agenda una cita. · No pegues un `url(...)` en una pantalla: un puntero nuevo entra en `src/themes/cursors.ts`."
+    "verbatim": ""
    },
    {
     "id": "para-todos",
     "title": "Nunca la única señal",
     "lead": "En un celular no hay puntero, y con teclado tampoco.",
     "text": [
-     "Cada zona con puntero propio también tiene nombre para el lector de pantalla y foco visible.",
-     "El dibujo lleva tinta oscura y contorno claro: se lee en claro y en oscuro.",
-     "El punto que hace clic cae en la punta o en el centro del dibujo, donde la persona mira."
+     "Cada zona que cambia el puntero también tiene nombre para el lector de pantalla y foco visible.",
+     "Quien agranda el puntero o le cambia el color en su equipo lo conserva: es el del sistema."
     ],
     "verbatim": ""
-   },
-   {
-    "id": "contraste",
-    "title": "Más contraste",
-    "lead": "Quien lo pide en su equipo se queda con los punteros de su sistema.",
-    "text": [],
-    "verbatim": "@media (prefers-contrast: more), (forced-colors: active) { :root { --cursor-book: pointer !important; /* … */ } }"
    },
    {
     "id": "clases",
     "title": "En clases",
     "lead": "Una clase por acción.",
     "text": [],
-    "verbatim": "{/* Los del sistema operativo: las clases de Tailwind */} <li className=\"cursor-grab active:cursor-grabbing\">…</li> {/* El de la barbería: se nombra por lo que pasa, no por el dibujo */} <button className=\"cursor-book\">…</button> {/* tijeras: agendar */}"
-   },
-   {
-    "id": "agenda-codigo",
-    "title": "En la agenda",
-    "lead": "La rejilla y la tarjeta eligen el puntero; solo el hueco sugerido dice el suyo.",
-    "text": [],
-    "verbatim": "src/components/scheduling/scheduleTypes.ts · {/* La agenda ya los pone sola. Un hueco que abre cita lo dice con intent: */} const hueco: ScheduleEvent = { ...espacio, ghost: true, intent: \"book\" };"
-   },
-   {
-    "id": "nuevo",
-    "title": "Uno nuevo",
-    "lead": "Solo si la acción es del oficio y ninguno de los de siempre la dice.",
-    "text": [],
-    "verbatim": "// src/themes/cursors.ts book: { hotspot: [5, 4], // el punto que hace clic, en un dibujo de 32 × 32 fallback: \"pointer\", // el del sistema, por si no se puede pintar strokes: [ /* ink: tinta · paper: claro; sin el color del tema */ ], }"
+    "verbatim": "<li className=\"cursor-grab active:cursor-grabbing\">…</li> <button className=\"cursor-pointer\">…</button>"
    }
   ]
  },
@@ -5204,7 +5240,7 @@
     "text": [
      "Tipo de pantalla",
      "Hora, batería y cámara. Es del teléfono: ahí no se pone nada que se lea o se toque.",
-     "«Atrás» si toca, el título entero y el «⋯», que abre una hoja con lo demás. En las pestañas, también el avatar.",
+     "«Atrás» si toca y el título entero. En las pestañas, también la cuenta. Las acciones van debajo, en una fila.",
      "De cuatro a cinco, siempre en el mismo sitio y con su nombre. Es lo que mejor alcanza el pulgar.",
      "La barra para volver al inicio. Se deja libre: un botón pegado al borde cierra la app sin querer.",
      "Se oscurece y no se toca. Recuerda de dónde vienes y a dónde vuelves.",
@@ -5533,7 +5569,7 @@
      "Duraciones, curvas y cómo se respeta reducir movimiento.",
      "Cómo se usa la app en el teléfono: partes, usabilidad y accesibilidad.",
      "Lo que hace el dedo, cuándo vibra y cómo se mueve la pieza al soltarla.",
-     "Qué puntero va con cada acción, y las tijeras de la agenda.",
+     "Qué puntero va con cada acción.",
      "Si es tu primera vez, arranca por aquí.",
      "Cómo se combinan las piezas para resolver lo que se repite.",
      "Cómo usar el sistema",
@@ -5679,7 +5715,7 @@
      "En la agenda",
      "al abrirse el menú",
      "El «⋯» de la fila abre las mismas acciones.",
-     "Clic derecho, o el «⋯» de la fila.",
+     "Clic derecho o, en el celular, mantener el dedo. También el «⋯» de la fila.",
      "Arrastra la fila hacia un lado.",
      "Asoman hasta dos acciones por lado. Si la deslizas del todo, se ejecuta la primera.",
      "Desliza la fila a la izquierda.",
@@ -5698,6 +5734,7 @@
      "Acompaña al dedo",
      "al pasar de periodo",
      "Las flechas de la cabecera.",
+     "Las flechas de la cabecera. En el celular también se desliza.",
      "Toca el asa de una fila y arrástrala arriba o abajo.",
      "La fila se levanta y las demás le abren paso.",
      "Arrastra una fila arriba o abajo.",
@@ -5728,11 +5765,11 @@
      "Tocar un punto, o el resumen que lee el lector de pantalla.",
      "Pasar el puntero por encima.",
      "Mantén oprimida la cita y muévela sin soltar.",
-     "La cita cambia de hora. Si solo la mantienes, abre sus acciones.",
+     "La cita cambia de hora o, con varias columnas, de persona o de día. Si solo la mantienes, abre sus acciones.",
      "Mantén la cita y muévela.",
      "Se toma a los",
-     "«Reagendar», en las acciones de la cita.",
-     "Arrastrar la tarjeta, o «Reagendar» en el panel.",
+     "«Mover» y «Cambiar duración», en las acciones de la cita.",
+     "Arrastrar la tarjeta. En el celular, igual que en la app.",
      "Deja el dedo en «más» o en «menos».",
      "El número avanza solo hasta que sueltas.",
      "Deja el dedo en «más».",
@@ -5972,7 +6009,7 @@
      "En la agenda",
      "al abrirse el menú",
      "El «⋯» de la fila abre las mismas acciones.",
-     "Clic derecho, o el «⋯» de la fila.",
+     "Clic derecho o, en el celular, mantener el dedo. También el «⋯» de la fila.",
      "Arrastra la fila hacia un lado.",
      "Asoman hasta dos acciones por lado. Si la deslizas del todo, se ejecuta la primera.",
      "Desliza la fila a la izquierda.",
@@ -5991,6 +6028,7 @@
      "Acompaña al dedo",
      "al pasar de periodo",
      "Las flechas de la cabecera.",
+     "Las flechas de la cabecera. En el celular también se desliza.",
      "Toca el asa de una fila y arrástrala arriba o abajo.",
      "La fila se levanta y las demás le abren paso.",
      "Arrastra una fila arriba o abajo.",
@@ -6021,11 +6059,11 @@
      "Tocar un punto, o el resumen que lee el lector de pantalla.",
      "Pasar el puntero por encima.",
      "Mantén oprimida la cita y muévela sin soltar.",
-     "La cita cambia de hora. Si solo la mantienes, abre sus acciones.",
+     "La cita cambia de hora o, con varias columnas, de persona o de día. Si solo la mantienes, abre sus acciones.",
      "Mantén la cita y muévela.",
      "Se toma a los",
-     "«Reagendar», en las acciones de la cita.",
-     "Arrastrar la tarjeta, o «Reagendar» en el panel.",
+     "«Mover» y «Cambiar duración», en las acciones de la cita.",
+     "Arrastrar la tarjeta. En el celular, igual que en la app.",
      "Deja el dedo en «más» o en «menos».",
      "El número avanza solo hasta que sueltas.",
      "Deja el dedo en «más».",
@@ -6340,7 +6378,7 @@
      "La pieza de la web y la de la app funcionan las dos, cada una por su cuenta y sin notas debajo. El detalle escrito llega plegado en tres grupos.",
      "21 dic 2026",
      "Web y móvil en la misma ficha",
-     "Debajo del encabezado se elige Web o Móvil. Con Móvil, cada sección conserva su diseño y el botón toma las medidas de la app (28 · 36 · 44 · 52), con sus estados y su forma de apilarse. «Copiar import» y «Copiar para IA» dan la versión de cada una.",
+     "Debajo del encabezado se elige Web o Móvil. Con Móvil, cada sección conserva su diseño y el botón toma las medidas de la app: 28 · 36 · 44 · 52. También cambian sus estados y su forma de apilarse. «Copiar import» y «Copiar para IA» dan la versión de cada una.",
      "21 oct 2026",
      "Planos en todos los temas",
      "7 oct 2026",

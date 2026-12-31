@@ -105,7 +105,7 @@ export const segmentedControlEntry = defineEntry({
     {
       id: "views",
       title: "Cambio de vista (solid)",
-      description: "El segmento activo se eleva sobre el fondo muted.",
+      description: "El segmento elegido lleva el tinte de marca con su borde, sobre la pista.",
       code: `<SegmentedControl
   ariaLabel="Modo de vista"
   options={[

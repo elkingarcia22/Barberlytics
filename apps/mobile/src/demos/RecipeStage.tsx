@@ -32,7 +32,7 @@ export function RecipeStage({ children, full = false }: { children: (failing: bo
         <Text size="sm" tone="secondary" importantForAccessibility="no" accessibilityElementsHidden>
           Que falle
         </Text>
-        <Switch accessibilityLabel="Que falle" checked={failing} onCheckedChange={setFailing} />
+        <Switch aria-label="Que falle" checked={failing} onCheckedChange={setFailing} />
       </View>
       {children(failing)}
     </View>

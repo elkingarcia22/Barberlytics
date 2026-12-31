@@ -18,6 +18,15 @@ import { NavRow, NavRowLink } from "@/components/panel"
 | `onClick` | `() => void` |  | Lo que abre. |
 | `testId` | `string` |  | Identificador para pruebas (`data-testid`) de la fila. |
 
+## Cuándo usarlo
+
+- Una fila lleva a otra página o a otra pestaña y resume lo que hay allí.
+
+Es otra pieza si:
+
+- Tocarla elige una opción → `selectable-row`
+- Es un elemento de una lista de datos → `list-item`
+
 ## Guías
 
 - Sí: Úsala cuando tocar lleva a otra vista, no cuando elige.

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useT } from "@/i18n";
 import { ArrowDown } from "@/icons/glyphs/ArrowDown";
 import { ArrowUp } from "@/icons/glyphs/ArrowUp";
 import { ArrowUpDown } from "@/icons/glyphs/ArrowUpDown";
@@ -60,7 +61,7 @@ export function HeaderSelectAllCheckbox({
   onSelectAll,
   onDeselectAll,
   align = "center",
-  label = "Seleccionar todos",
+  label: labelProp,
 }: {
   state: boolean | "indeterminate";
   disabled?: boolean;
@@ -70,6 +71,8 @@ export function HeaderSelectAllCheckbox({
   align?: "center" | "start";
   label?: string;
 }) {
+  const t = useT();
+  const label = labelProp ?? t("table.selectAllRows");
   return (
     <div
       className={cn(
@@ -136,6 +139,7 @@ export function SelectionHeaderMenu({
    */
   align?: "center" | "start";
 }) {
+  const t = useT();
   if (!paged) {
     return (
       <HeaderSelectAllCheckbox
@@ -144,7 +148,7 @@ export function SelectionHeaderMenu({
         onSelectAll={onSelectAll}
         onDeselectAll={onDeselectAll}
         align={align}
-        label={`Seleccionar todos (${formatCount(matchCount)})`}
+        label={t("table.selectAllCount", { n: formatCount(matchCount) })}
       />
     );
   }
@@ -154,7 +158,7 @@ export function SelectionHeaderMenu({
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          aria-label="Opciones de selección"
+          aria-label={t("table.selectionOptions")}
           className={cn(
             "tap-target group relative flex h-8 w-full items-center",
             align === "start" ? "justify-start" : "justify-center"
@@ -173,22 +177,22 @@ export function SelectionHeaderMenu({
       <DropdownMenuContent align="start" className="min-w-72">
         {showSelectPage && (
           <DropdownMenuItem onClick={onSelectPage}>
-            Seleccionar esta página ({formatCount(pageCount)})
+            {t("table.selectPageCount", { n: formatCount(pageCount) })}
           </DropdownMenuItem>
         )}
         {showSelectAll && (
           <DropdownMenuItem onClick={onSelectAll}>
-            Seleccionar todos ({formatCount(matchCount)})
+            {t("table.selectAllCount", { n: formatCount(matchCount) })}
           </DropdownMenuItem>
         )}
         {(showSelectPage || showSelectAll) && (showDeselectPage || showDeselectAll) && (
           <DropdownMenuSeparator />
         )}
         {showDeselectPage && (
-          <DropdownMenuItem onClick={onDeselectPage}>Deseleccionar esta página</DropdownMenuItem>
+          <DropdownMenuItem onClick={onDeselectPage}>{t("table.deselectPage")}</DropdownMenuItem>
         )}
         {showDeselectAll && (
-          <DropdownMenuItem onClick={onDeselectAll}>Deseleccionar todos</DropdownMenuItem>
+          <DropdownMenuItem onClick={onDeselectAll}>{t("table.deselectAll")}</DropdownMenuItem>
         )}
       </DropdownMenuContent>
     </DropdownMenu>
@@ -199,7 +203,7 @@ export function SelectionHeaderMenu({
 export type HeaderLabelStyle = "caps" | "inherit";
 
 const SORT_BUTTON = {
-  caps: "tap-target inline-flex min-w-0 items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground transition-colors hover:text-text-primary",
+  caps: "tap-target inline-flex min-w-0 items-center gap-1.5 text-caption font-semibold uppercase tracking-wide text-muted-foreground transition-colors hover:text-text-primary",
   inherit: "tap-target inline-flex min-w-0 items-center gap-1.5 transition-colors hover:text-text-primary",
 } as const;
 
@@ -254,6 +258,7 @@ export function FilterSortHeader({
   sortDirection?: "asc" | "desc";
   labelStyle?: HeaderLabelStyle;
 }) {
+  const t = useT();
   const isChecked = (opt: string) =>
     defaultAllSelected ? selected.size === 0 || selected.has(opt) : selected.has(opt);
   const activeCount = defaultAllSelected
@@ -261,7 +266,7 @@ export function FilterSortHeader({
       ? options.length - selected.size
       : 0
     : selected.size;
-  const clearLabel = defaultAllSelected ? "Mostrar todas" : "Limpiar filtros";
+  const clearLabel = t(defaultAllSelected ? "table.showAllOptions" : "table.clearFilters");
 
   return (
     <div className={`flex min-w-0 items-center gap-1 ${align === "right" ? "justify-end" : ""}`}>
@@ -279,7 +284,7 @@ export function FilterSortHeader({
         <DropdownMenuTrigger asChild>
           <button
             type="button"
-            aria-label={`Filtrar por ${filterLabel ?? label}`}
+            aria-label={t("table.filterBy", { name: filterLabel ?? label })}
             className={cn(
               "tap-target flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-colors",
               activeCount > 0 ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted"

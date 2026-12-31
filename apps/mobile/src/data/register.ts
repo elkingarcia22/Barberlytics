@@ -18,6 +18,7 @@ import { transactionsResponseSchema, unpaidAccountsSchema, type RefundInput, typ
 import { useSession } from "~/session/SessionProvider";
 
 import { api } from "./api";
+import { useBranchQuery } from "./branchQuery";
 import { useRefreshCalendar } from "./calendar";
 
 /**
@@ -39,21 +40,21 @@ function useRefreshRegister() {
 /** El cajón de un día: lo que entró, lo que se anotó y sus cierres. */
 export function useRegisterDay(date: string) {
   const { key, branchId, enabled } = useRegisterScope();
-  return useQuery({
+  return useBranchQuery(useQuery({
     queryKey: [...key, "day", date],
     enabled,
     queryFn: ({ signal }) => api.get<RegisterDay>("/register", { query: { branchId, date }, schema: registerDaySchema, signal }),
-  });
+  }));
 }
 
 /** Las cuentas de unos días: cada cita y cada venta de mostrador. */
 export function useAccountsBetween(from: string, to: string) {
   const { key, branchId, enabled } = useRegisterScope();
-  return useQuery({
+  return useBranchQuery(useQuery({
     queryKey: [...key, "accounts", from, to],
     enabled,
     queryFn: ({ signal }) => api.get<TransactionsResponse>("/transactions", { query: { branchId, from, to }, schema: transactionsResponseSchema, signal }),
-  });
+  }));
 }
 
 export const useAccounts = (date: string) => useAccountsBetween(date, date);
@@ -61,30 +62,30 @@ export const useAccounts = (date: string) => useAccountsBetween(date, date);
 /** Lo que quedó sin cobrar en días anteriores. */
 export function useUnpaidAccounts() {
   const { key, branchId, enabled } = useRegisterScope();
-  return useQuery({
+  return useBranchQuery(useQuery({
     queryKey: [...key, "unpaid"],
     enabled,
     queryFn: ({ signal }) => api.get<UnpaidAccounts>("/transactions/unpaid", { query: { branchId }, schema: unpaidAccountsSchema, signal }),
-  });
+  }));
 }
 
 /** Lo raro del día, para mirarlo antes de cerrar. */
 export function useRegisterReview(date: string) {
   const { key, branchId, enabled } = useRegisterScope();
-  return useQuery({
+  return useBranchQuery(useQuery({
     queryKey: [...key, "review", date],
     enabled,
     queryFn: ({ signal }) => api.get<z.infer<typeof reviewSchema>>("/register/review", { query: { branchId, date }, schema: reviewSchema, signal }),
-  });
+  }));
 }
 
 export function useExpenseCategories() {
   const { key, enabled } = useRegisterScope();
-  return useQuery({
+  return useBranchQuery(useQuery({
     queryKey: [...key, "expenseCategories"],
     enabled,
     queryFn: ({ signal }) => api.get<z.infer<typeof categoriesResponseSchema>>("/expenses/categories", { schema: categoriesResponseSchema, signal }),
-  });
+  }));
 }
 
 /** Del equipo, lo justo para elegir a una persona. El contrato entero está en `features/team` de la web. */
@@ -92,12 +93,12 @@ const membersSchema = z.object({ items: z.array(z.object({ id: z.string(), first
 
 export function useTeamNames(wanted: boolean) {
   const { key, branchId, enabled } = useRegisterScope();
-  return useQuery({
+  return useBranchQuery(useQuery({
     queryKey: [...key, "team"],
     enabled: enabled && wanted,
     queryFn: ({ signal }) => api.get<z.infer<typeof membersSchema>>("/team/members", { query: { branchId }, schema: membersSchema, signal }),
     select: ({ items }) => items.map((member) => ({ id: member.id, name: `${member.firstName} ${member.lastName}`.trim(), isActive: member.status === "active" })),
-  });
+  }));
 }
 
 export function useAddMovement() {

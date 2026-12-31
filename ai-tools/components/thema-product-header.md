@@ -17,6 +17,15 @@ import { ThemaProductHeader } from "@/components/navigation"
 | `children` | `React.ReactNode` |  | Acciones alineadas a la derecha (botones, badges, avatar). |
 | `className` | `string` |  | Clases para el <header>; trae `h-16 rounded-xl shadow-card`. |
 
+## Cuándo usarlo
+
+- Un producto se muestra con la marca del cliente, fuera del panel.
+
+Es otra pieza si:
+
+- Es la cabecera del panel de administración → `app-header`
+- Es el título de la pantalla → `page-header`
+
 ## Guías
 
 - Sí: Una sola cabecera por producto, encima de la sub-navegación.

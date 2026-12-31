@@ -165,6 +165,13 @@ updateProcess("importar-clientes", { progress: undefined, done: true, meta: "480
       description: "Con `progress` (0–100) está en curso; sin él, en espera. `done` y `failed` lo dejan en la lista como terminado o fallido, con `meta` diciendo cómo acabó.",
     },
   ],
+  choose: {
+    when: ["Una importación o una exportación sigue trabajando aunque se cambie de pantalla."],
+    instead: [
+      { need: "Termina en un segundo", use: "thema-toaster" },
+      { need: "El avance se ve en la misma pantalla", use: "upload-progress" },
+    ],
+  },
   guidelines: {
     do: [
       "Publica aquí lo que tarda y no necesita a la persona mirando: importar, subir archivos, exportar.",

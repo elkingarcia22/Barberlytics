@@ -99,7 +99,8 @@ const RUNNERS: Record<ReadName, Runner> = {
   async cuentas_del_periodo(args, context, signal) {
     const from = dayArg(args.desde, context.today);
     const to = dayArg(args.hasta, from);
-    const { items } = await transactionsApi.list({ branchId: context.branchId, from, to }, signal);
+    // Las importadas de otro sistema no suman, como en la pantalla.
+    const { items } = await transactionsApi.list({ branchId: context.branchId, from, to, origin: "app" }, signal);
     const mine = isBarber(context.role) ? items.filter((item) => item.barberId === context.memberId) : items;
     const live = mine.filter((item) => item.status !== "void");
     const byBarber = new Map<string, { cuentas: number; cobrado: number }>();

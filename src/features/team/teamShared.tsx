@@ -125,6 +125,17 @@ export function RoleBadge({ role }: { role: TeamRole }) {
   return <Badge variant="neutral">{t(TEAM_ROLE_KEYS[role])}</Badge>;
 }
 
+/** El celular o el correo de alguien: al tocarlo se llama o se escribe. */
+export function ContactLink({ kind, value }: { kind: "phone" | "email"; value: string }) {
+  if (!value) return <>--</>;
+  const href = kind === "phone" ? `tel:${value.replace(/[^\d+]/g, "")}` : `mailto:${value}`;
+  return (
+    <a href={href} className="break-all text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 pointer-coarse:flex pointer-coarse:min-h-11 pointer-coarse:items-center">
+      {value}
+    </a>
+  );
+}
+
 /** Una fila «etiqueta · valor» con icono opcional, para las fichas. */
 export function InfoRow({ icon, label, children }: { icon?: React.ReactNode; label: string; children: React.ReactNode }) {
   return (

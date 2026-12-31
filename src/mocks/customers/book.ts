@@ -152,6 +152,24 @@ export const bookHandlers = [
     return HttpResponse.json({ items, shop: shopNumbers(own === null ? all.map(({ row }) => row) : items, ledgers, now), barbers: barbersList() });
   }),
 
+  // Sus próximas citas, para verlas al buscarlo. Va antes que `/:id`.
+  http.get(`${BASE}/customers-v2/upcoming`, async ({ request }) => {
+    await delay(LATENCY_MS);
+    if (!requireAuth(request)) return unauthorized();
+    const now = new Date();
+    const { own, agenda } = scopeOf(request);
+    const items = bookClients()
+      .filter((client) => own === null || isOwnClient(client, own, agenda ?? undefined))
+      .flatMap((client) => {
+        const appointments = ledgerOf(client, now)
+          .filter((visit) => visit.status === "booked" && new Date(visit.start) > now && (own === null || visit.barberId === own))
+          .sort((a, b) => a.start.localeCompare(b.start))
+          .map((visit) => ({ start: visit.start, barberId: visit.barberId }));
+        return appointments.length > 0 ? [{ clientId: client.id, appointments }] : [];
+      });
+    return HttpResponse.json({ items });
+  }),
+
   http.get(`${BASE}/customers-v2/:id`, async ({ request, params }) => {
     await delay(LATENCY_MS);
     if (!requireAuth(request)) return unauthorized();

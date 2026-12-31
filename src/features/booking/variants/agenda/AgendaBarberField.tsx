@@ -96,7 +96,7 @@ export function AgendaBarberField({ labelledBy, barbers, usualId, eyebrow, onNee
                 <Text as="span" weight="medium" className="truncate">
                   {t("booking.barber.any")}
                 </Text>
-                <Text as="span" size="xs" tone="muted">
+                <Text as="span" size="ui" tone="muted">
                   {t("booking.barber.anyLead")}
                 </Text>
               </PickerRow>
@@ -126,7 +126,7 @@ export function AgendaBarberField({ labelledBy, barbers, usualId, eyebrow, onNee
                       </Text>
                       {barber.id === usualId && <Badge variant="secondary">{t("booking.barber.lastTime")}</Badge>}
                     </span>
-                    <Text as="span" size="xs" tone="muted" tabular className="truncate">
+                    <Text as="span" size="ui" tone="muted" tabular className="truncate">
                       {[barber.level, barber.reviews > 0 ? `★ ${barber.rating.toFixed(1)}` : null].filter(Boolean).join(" · ")}
                     {price && (
                       <>

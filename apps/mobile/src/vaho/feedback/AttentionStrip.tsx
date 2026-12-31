@@ -43,7 +43,7 @@ export function AttentionStrip({ label, icon, tone = "warning", title, detail, c
         </View>
       </View>
       {children ? (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="items-center gap-2 px-card pt-3 pb-1">
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="items-center gap-2 px-card pb-1.5 pt-3">
           {children}
         </ScrollView>
       ) : null}

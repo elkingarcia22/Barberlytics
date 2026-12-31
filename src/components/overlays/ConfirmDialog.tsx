@@ -1,4 +1,5 @@
 import * as React from "react"
+import { useT } from "@/i18n";
 import { cn } from "@/lib/utils"
 import {
   AlertDialog,
@@ -11,6 +12,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
+import { confirmHost } from "@/components/ui/compact-sheet"
 import { Input } from "@/components/ui/input"
 import { Loader2 } from "@/icons/glyphs/Loader2";
 
@@ -61,8 +63,8 @@ export function ConfirmDialog({
   trigger,
   title,
   description,
-  confirmLabel = "Confirmar",
-  cancelLabel = "Cancelar",
+  confirmLabel: confirmLabelProp,
+  cancelLabel: cancelLabelProp,
   variant = "default",
   confirmationText,
   onConfirm,
@@ -74,6 +76,9 @@ export function ConfirmDialog({
   secondaryVariant = "outline",
   onSecondary,
 }: ConfirmDialogProps) {
+  const t = useT();
+  const confirmLabel = confirmLabelProp ?? t("common.confirm");
+  const cancelLabel = cancelLabelProp ?? t("common.cancel");
   // Map variant to button variant
   const actionVariant = variant === "destructive" ? "destructive" : "default"
 
@@ -85,9 +90,15 @@ export function ConfirmDialog({
   // The typed text is a one-time gate for this open — leaving it behind for
   // the next confirmation (of a different record, most of the time) would
   // either pre-arm an unrelated delete or block one that no longer applies.
-  React.useEffect(() => {
-    if (!open) setTypedConfirmation("")
-  }, [open])
+  const [wasOpen, setWasOpen] = React.useState(open)
+  // En el teléfono, si se pregunta desde una hoja, la pregunta sale en el pie de esa hoja y no como otra ventana
+  // encima. Se decide al abrirse: después manda la hoja que la hizo.
+  const [host, setHost] = React.useState(() => (open ? confirmHost() : null))
+  if (wasOpen !== open) {
+    setWasOpen(open)
+    if (open) setHost(confirmHost())
+    else setTypedConfirmation("")
+  }
 
   const typedConfirmationMismatch = Boolean(confirmationText) && typedConfirmation !== confirmationText
   
@@ -103,10 +114,17 @@ export function ConfirmDialog({
    */
   
   return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
+    <AlertDialog
+      open={open}
+      onOpenChange={(next) => {
+        if (next) setHost(confirmHost())
+        onOpenChange?.(next)
+      }}
+    >
       {trigger && <AlertDialogTrigger asChild>{trigger}</AlertDialogTrigger>}
       <AlertDialogContent
         className={className}
+        within={host}
         aria-describedby={undefined}
         // Radix focuses the dialog surface itself on open, which wins over
         // the input's own `autoFocus` — so redirect that focus explicitly
@@ -136,7 +154,7 @@ export function ConfirmDialog({
         {confirmationText && (
           <div className="flex flex-col gap-1.5">
             <label htmlFor="confirm-dialog-typed-confirmation" className="text-sm text-muted-foreground">
-              Escribe <span className="font-semibold text-foreground">{confirmationText}</span> para confirmar
+              {t("dialog.typeToConfirmBefore")} <span className="font-semibold text-foreground">{confirmationText}</span> {t("dialog.typeToConfirmAfter")}
             </label>
             <Input
               ref={confirmationInputRef}

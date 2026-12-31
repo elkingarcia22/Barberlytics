@@ -23,6 +23,8 @@ import { formulaLine, useCustomerCuts, useCutActions, type CutFormula, type CutR
 import { InfoCard } from "@/components/layout";
 
 const DATE: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "long", year: "numeric" };
+/** En la fila, el mes corto: entera no cabe en un teléfono angosto. */
+const ROW_DATE: Intl.DateTimeFormatOptions = { ...DATE, month: "short" };
 
 /**
  * Las fórmulas del cliente: cómo se le hizo cada servicio —corte, barba, color, cejas, tratamiento— y las fotos del
@@ -115,9 +117,10 @@ function FormulaRow({ cut, selected, onOpen }: { cut: CutRecord; selected: boole
       onClick={onOpen}
       leading={<IconTile size="md" icon={React.createElement(SERVICE_ICONS[cut.formula.service])} src={cut.photos[0]} />}
       title={
-        <span className="flex min-w-0 items-center gap-2">
+        // En el teléfono la fecha baja de línea: al lado, dejaba sin sitio el nombre del servicio.
+        <span className="flex min-w-0 items-center gap-x-2 max-lg:flex-wrap">
           <span className="truncate">{t(SERVICE_KEYS[cut.formula.service])}</span>
-          <span className="shrink-0 text-xs font-normal text-text-muted first-letter:uppercase">{formatDate(new Date(`${cut.date}T12:00:00`), DATE)}</span>
+          <span className="shrink-0 text-xs font-normal text-text-muted first-letter:uppercase">{formatDate(new Date(`${cut.date}T12:00:00`), ROW_DATE)}</span>
         </span>
       }
       description={formulaLine(cut.formula) || cut.formula.notes || t("customers.cuts.photosOnly")}
@@ -204,7 +207,7 @@ function FormulaDetailDrawer({ customerId, cut, onClose, onRepeat, onEdit }: { c
             </dl>
           )}
           {cut.formula.notes.trim() && <p className="text-sm text-text-secondary">{cut.formula.notes}</p>}
-          <p className="text-xs text-text-muted">{t("customers.cuts.by", { name: cut.by })}</p>
+          <p className="text-ui text-text-muted">{t("customers.cuts.by", { name: cut.by })}</p>
         </div>
       )}
       <ConfirmDialog

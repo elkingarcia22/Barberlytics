@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { AppMessageKey } from "@/app/i18n/types";
+import { bookingRestrictionSchema } from "./bookingRestrictions";
 
 export const serviceKindSchema = z.enum(["service", "combo"]);
 export type ServiceKind = z.infer<typeof serviceKindSchema>;
@@ -24,7 +25,12 @@ export const catalogServiceSchema = z.object({
   branchPrice: z.number().nullable().optional(),
   cost: z.number().nullable(),
   durationMin: z.number(),
+  /** Su impuesto de Configuración, `NO_TAX_GROUP` si no lleva, o `null` si usa el de la sucursal. */
+  taxGroupId: z.string().nullable().optional(),
+  /** Lo que suma ese impuesto; lo calcula el servidor. */
   taxRate: z.number().nullable(),
+  /** Las sucursales donde está activo. */
+  activeBranchIds: z.array(z.string()).optional(),
   visibility: visibilitySchema,
   /** Si se ofrece en la sucursal activa. */
   active: z.boolean(),
@@ -34,6 +40,10 @@ export const catalogServiceSchema = z.object({
   includes: z.array(z.string()),
   /** La foto del servicio; sin ella se pinta el icono. */
   imageUrl: z.string().nullable().optional(),
+  /** Su color en la agenda, uno de `SERVICE_COLORS`; `null` = el automático. */
+  color: z.string().nullable().optional(),
+  /** Cuándo no se reserva en línea en la sucursal activa. */
+  bookingRestrictions: z.array(bookingRestrictionSchema).optional(),
   createdAt: z.string(),
   /** Cuántos barberos de la sucursal lo ofrecen, y de cuántos. */
   offeredBy: z.number(),
@@ -107,7 +117,9 @@ export const serviceInputSchema = z
     branchPrice: z.number().min(0, "services.form.error.price").nullable(),
     cost: z.number().min(0, "services.form.error.cost").nullable(),
     durationMin: z.number({ error: "services.form.error.duration" }).min(MIN_DURATION_MIN, "services.form.error.duration").max(MAX_DURATION_MIN, "services.form.error.duration"),
-    taxRate: z.number().min(0, "services.form.error.tax").max(100, "services.form.error.tax").nullable(),
+    taxGroupId: z.string().nullable(),
+    /** Las sucursales donde queda activo. */
+    activeBranchIds: z.array(z.string()),
     visibility: visibilitySchema,
     multiservice: z.boolean(),
     prep: z.object({ enabled: z.boolean(), minutes: z.number(), position: prepPositionSchema }),
@@ -115,6 +127,8 @@ export const serviceInputSchema = z
     includes: z.array(z.string()),
     /** Enlace o imagen subida (data URL); `null` = sin foto. */
     imageUrl: z.string().nullable(),
+    color: z.string().nullable(),
+    bookingRestrictions: z.array(bookingRestrictionSchema),
   })
   .superRefine((value, ctx) => {
     if (value.kind === "combo" && value.includes.length < MIN_COMBO_SERVICES) ctx.addIssue({ code: "custom", path: ["includes"], message: "services.form.error.includes" });
@@ -122,12 +136,12 @@ export const serviceInputSchema = z
   });
 export type ServiceInput = z.infer<typeof serviceInputSchema>;
 
-export function emptyServiceInput(kind: ServiceKind, categoryId: string): ServiceInput {
-  return { kind, name: "", description: "", categoryId, price: Number.NaN, branchPrice: null, cost: null, durationMin: kind === "combo" ? 60 : 30, taxRate: null, visibility: "public", multiservice: false, prep: { enabled: false, minutes: 5, position: "start" }, giftCards: true, includes: [], imageUrl: null };
+export function emptyServiceInput(kind: ServiceKind, categoryId: string, branchId: string): ServiceInput {
+  return { kind, name: "", description: "", categoryId, price: Number.NaN, branchPrice: null, cost: null, durationMin: kind === "combo" ? 60 : 30, taxGroupId: null, visibility: "public", multiservice: false, prep: { enabled: false, minutes: 5, position: "start" }, giftCards: true, includes: [], imageUrl: null, color: null, bookingRestrictions: [], activeBranchIds: [branchId] };
 }
 
 export function inputFromService(service: CatalogService): ServiceInput {
-  return { kind: service.kind, name: service.name, description: service.description, categoryId: service.categoryId, price: service.price, branchPrice: service.branchPrice ?? null, cost: service.cost, durationMin: service.durationMin, taxRate: service.taxRate, visibility: service.visibility, multiservice: service.multiservice, prep: { ...service.prep, minutes: service.prep.enabled ? service.prep.minutes : 5 }, giftCards: service.giftCards, includes: service.includes, imageUrl: service.imageUrl ?? null };
+  return { kind: service.kind, name: service.name, description: service.description, categoryId: service.categoryId, price: service.price, branchPrice: service.branchPrice ?? null, cost: service.cost, durationMin: service.durationMin, taxGroupId: service.taxGroupId ?? null, visibility: service.visibility, multiservice: service.multiservice, prep: { ...service.prep, minutes: service.prep.enabled ? service.prep.minutes : 5 }, giftCards: service.giftCards, includes: service.includes, imageUrl: service.imageUrl ?? null, color: service.color ?? null, bookingRestrictions: service.bookingRestrictions ?? [], activeBranchIds: service.activeBranchIds ?? [] };
 }
 
 export const categoryInputSchema = z.object({ name: z.string().trim().min(2, "services.category.error.name"), description: z.string().trim(), visibility: visibilitySchema });

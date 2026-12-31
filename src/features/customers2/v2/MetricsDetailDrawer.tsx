@@ -13,7 +13,7 @@ import { PanelField } from "@/components/panel";
 import { Text } from "@/components/typography";
 import { Badge } from "@/components/ui/badge";
 import { SearchField } from "@/components/search";
-import { MESSAGE_KIND_KEYS } from "@/features/calendar/messages";
+import { MESSAGE_CHANNEL_KEYS, MESSAGE_KIND_KEYS, messageStatusKey } from "@/features/calendar/messages";
 import { matchesSearchText } from "@/lib/search/personSearch";
 import { OUTCOME_KEYS } from "../followUpModel";
 import type { BookVisit } from "../types";
@@ -194,7 +194,7 @@ function MessagesDetail({ numbers }: { numbers: LoyaltyNumbers }) {
   const items = React.useMemo<WrittenItem[]>(
     () =>
       [
-        ...numbers.data.messages.map((message) => ({ id: message.id, at: message.at, group: "notice" as const, title: t(MESSAGE_KIND_KEYS[message.kind]), detail: [message.channel === "sms" ? "SMS" : "WhatsApp", message.status === "failed" ? t("calendar.messages.status.failed") : t("calendar.messages.status.sent")].join(" · "), failed: message.status === "failed" })),
+        ...numbers.data.messages.map((message) => ({ id: message.id, at: message.at, group: "notice" as const, title: t(MESSAGE_KIND_KEYS[message.kind]), detail: [t(MESSAGE_CHANNEL_KEYS[message.channel]), t(messageStatusKey(message))].join(" · "), failed: message.status === "failed" })),
         ...numbers.followUp.map((contact) => ({ id: contact.id, at: contact.at, group: "followUp" as const, title: t("book.act.followUpContact", { outcome: t(OUTCOME_KEYS[contact.outcome]) }), detail: [contact.channel === "call" ? t("book.fu.channel.call") : "WhatsApp", contact.by].join(" · "), failed: false })),
       ].sort((a, b) => b.at.localeCompare(a.at)),
     [numbers, t]

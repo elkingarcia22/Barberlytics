@@ -211,6 +211,13 @@ export const metricCardEntry = defineEntry({
     { name: "className", type: "string", description: "Clases para la Card." },
     { name: "loading", type: "boolean", default: "false", description: "Mientras llega la cifra: conserva el título y el icono y pone skeleton en el número y el pie." },
   ],
+  choose: {
+    when: ["Se arma la fila de indicadores de un tablero."],
+    instead: [
+      { need: "Es un indicador suelto y sencillo", use: "kpi-card" },
+      { need: "Son varias cifras en una sola tarjeta", use: "metric-summary" },
+    ],
+  },
   guidelines: {
     do: [
       "Formatea el valor antes de pasarlo: «82 %», «5,1 h», «1.284». La tarjeta solo formatea si le llega un número pelado.",

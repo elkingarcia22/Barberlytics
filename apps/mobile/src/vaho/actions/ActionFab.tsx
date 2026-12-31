@@ -10,9 +10,9 @@ import { VahoPressable } from "~/vaho/primitives";
 import { useVahoTheme } from "~/vaho/theme";
 
 /**
- * ActionFab: la acción principal de la pantalla, un botón redondo abajo a la derecha, igual en iOS, Android
+ * ActionFab: la acción principal de la agenda, un botón redondo abajo a la derecha, igual en iOS, Android
  * y web chica (`docs/movil/REGLAS.md`, regla 4). Hace la acción; no despliega nada. Con el teclado se esconde.
- * Lo ponen `ModuleScreen` y `DataList`: una pantalla solo marca su acción con `primary`.
+ * Lo pone `ModuleScreen` con `roundPrimary`. En las demás pantallas la principal abre la fila de acciones (`ScreenActionsRow`).
  */
 export interface ActionFabProps {
   /** No se ve: lo dice el lector de pantalla. */

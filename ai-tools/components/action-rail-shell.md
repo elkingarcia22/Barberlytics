@@ -20,6 +20,15 @@ import { ActionRailShell, RailDivider, RailGroupShimmer, useContextChangeKey } f
 | `RailGroupShimmer` | `{ animKey: number }` |  | Brillo que recorre la barra cuando cambia el grupo contextual. Necesita un ancestro `relative`. |
 | `useContextChangeKey` | `(context: string) => number` |  | Devuelve una clave que sube cada vez que `context` cambia; alimenta `animKey`. |
 
+## Cuándo usarlo
+
+- Se arma una barra flotante propia para una pantalla que no es una lista.
+
+Es otra pieza si:
+
+- Es una pantalla con lista → `data-list-action-rail`
+- Es un panel por pasos → `drawer-action-rail`
+
 ## Guías
 
 - Sí: Monta un solo shell por pantalla y cambia solo su contenido; para el lector es la misma barra en todas partes.

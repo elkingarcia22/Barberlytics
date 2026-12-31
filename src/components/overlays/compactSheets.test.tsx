@@ -195,13 +195,30 @@ describe("navigation below 1024 px", () => {
     expect(screen.getAllByRole("listitem")).toHaveLength(3)
   })
 
-  it("lets tabs scroll instead of squeezing their names, only on small screens", () => {
+  it("lets tabs scroll instead of squeezing their names, on any screen", () => {
     mockViewport(true)
     const { unmount } = render(<ThemaTabs tabs={tabs} activeTabId="a" onTabChange={() => {}} />)
     expect(screen.getByRole("tablist")).toHaveClass("min-w-max")
     unmount()
     mockViewport(false)
     render(<ThemaTabs tabs={tabs} activeTabId="a" onTabChange={() => {}} />)
-    expect(screen.getByRole("tablist")).toHaveClass("grid")
+    // En un cajón o una tarjeta angosta la ventana es ancha, pero los nombres tampoco se montan.
+    expect(screen.getByRole("tablist")).toHaveClass("min-w-max")
+  })
+
+  it("fades the edge where more tabs are hidden, and only that one", () => {
+    mockViewport(true)
+    vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(500)
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(300)
+    render(<ThemaTabs tabs={tabs} activeTabId="a" onTabChange={() => {}} />)
+    const strip = screen.getByRole("tablist").parentElement!
+    strip.scrollLeft = 0
+    fireEvent.scroll(strip)
+    expect(strip).toHaveAttribute("data-hidden-end")
+    expect(strip).not.toHaveAttribute("data-hidden-start")
+    strip.scrollLeft = 200
+    fireEvent.scroll(strip)
+    expect(strip).toHaveAttribute("data-hidden-start")
+    expect(strip).not.toHaveAttribute("data-hidden-end")
   })
 })

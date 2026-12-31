@@ -6,6 +6,7 @@
  * que ve el cliente es el mismo que se le cobra.
  */
 
+import { fillCodes } from "@/lib/richText";
 import { taxOn } from "@/features/branches/tax";
 
 export type TipKind = "percent" | "amount";
@@ -241,8 +242,18 @@ export function cancellationTerms(input: CancellationInput): CancellationTerms {
 
 /** La política de la barbería con sus valores puestos, tal como la redactó en Configuración. */
 export function renderPolicy(template: string, values: { cancelHours: number; lateFeePercent: number; maxCancellations: number }): string {
-  return template
-    .replaceAll("<<time_for_cancel>>", `${values.cancelHours} h`)
-    .replaceAll("<<fee_cancellation>>", String(values.lateFeePercent))
-    .replaceAll("<<max_cancellations>>", String(values.maxCancellations));
+  return fillCodes(template, {
+    time_for_cancel: `${values.cancelHours} h`,
+    fee_cancellation: String(values.lateFeePercent),
+    max_cancellations: String(values.maxCancellations),
+  });
 }
+
+/** El aumento por alta demanda de la barbería: un porcentaje o un valor fijo por servicio. */
+export interface Surge {
+  type: "percent" | "amount";
+  increase: number;
+}
+
+/** El precio de un servicio con el aumento, en centavos exactos; sin aumento, el mismo. */
+export const withSurge = (price: number, surge: Surge | null): number => (surge && price > 0 ? Math.round((surge.type === "percent" ? price * (1 + surge.increase / 100) : price + surge.increase) * 100) / 100 : price);

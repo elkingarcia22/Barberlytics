@@ -86,6 +86,7 @@ Reglas:
 - [NumberField](/vaho/components/number-field.md): Campo numérico con botones de − y +.
 - [PhoneInput](/vaho/components/phone-input.md): Teléfono con selector de país y prefijo.
 - [Rating](/vaho/components/rating.md): Puntuación con estrellas para calificar una visita y mostrar promedios.
+- [RichTextEditor](/vaho/components/rich-text-editor.md): Campo de texto con formato: títulos, negrita, listas y enlaces.
 - [SearchableSelect](/vaho/components/searchable-select.md): Un select de una sola opción con búsqueda integrada en el popover, filtrada por cmdk.
 - [Settings](/vaho/components/settings.md): Las filas de una configuración: el nombre y su explicación a la izquierda, el control a la derecha.
 - [SingleSelect](/vaho/components/single-select.md): El select de una opción con el mismo trigger y lista que MultiSelect: fondo muted, filas redondeadas y check a la derecha.
@@ -94,7 +95,7 @@ Reglas:
 
 - [CardSelection](/vaho/components/card-selection.md): Una grilla de tarjetas donde solo una puede estar elegida, con icono, eyebrow, badge y descripción por opción.
 - [CheckboxCardGroup](/vaho/components/checkbox-card-group.md): La grilla de tarjetas para selección múltiple: cada una alterna su presencia en un arreglo y muestra un checkbox cuadrado en la esquina.
-- [InlineList](/vaho/components/inline-list.md): La lista que se abre en su sitio, bajo su campo (PanelField) o su fila.
+- [InlineList](/vaho/components/inline-list.md): La lista que se abre en su sitio, dentro de su campo (PanelField) o bajo su fila.
 - [OptionTile](/vaho/components/option-tile.md): Un tile horizontal y compacto con icono, label, descripción y un radio a la derecha, pensado para listas densas.
 - [PanelField](/vaho/components/panel-field.md): El campo del panel: se lee como un select con foto, con el nombre del campo, lo elegido y un detalle.
 - [RadioCardGroup](/vaho/components/radio-card-group.md): Las mismas tarjetas de CardSelection, pero montadas sobre Radix RadioGroup: navegación con flechas, roving tabindex y un input oculto con n…
@@ -167,7 +168,7 @@ Reglas:
 - [TableShell](/vaho/components/table-shell.md): La tarjeta que envuelve una tabla: título, descripción y acciones en la cabecera, y el estado vacío resuelto por defecto.
 - [TicketCard](/vaho/components/ticket-card.md): Una entrada: a la izquierda el talón —un número, una etiqueta— y, tras una línea de puntos con sus dos muescas, el cuerpo con lo que import…
 - [Timeline](/vaho/components/timeline.md): Línea de tiempo de eventos: un punto o icono de 24px sobre una línea vertical continua, con título, hora y una descripción o cuerpo opciona…
-- [Tree](/vaho/components/tree.md): Árbol jerárquico con expansión y selección: barbería → sedes → personas, o cualquier estructura anidada que haya que recorrer o elegir.
+- [Tree](/vaho/components/tree.md): Árbol jerárquico con expansión y selección: barbería → sucursales → personas, o cualquier estructura anidada que haya que recorrer o elegir.
 
 ## Componentes: Fechas y rangos
 
@@ -228,7 +229,7 @@ Reglas:
 
 ## Componentes: IA
 
-- [AiAgentDrawer](/vaho/components/ai-agent-drawer.md): El panel lateral del Agente IA.
+- [AiAgentDrawer](/vaho/components/ai-agent-drawer.md): El panel lateral de Clipper.
 - [AiAnalyzingState](/vaho/components/ai-analyzing-state.md): La forma única en que la IA dice «dame un momento» en toda la plataforma.
 - [AIButton](/vaho/components/ai-button.md): El botón que dispara una acción de IA.
 - [AiGeneratedBadge](/vaho/components/ai-generated-badge.md): Marca de procedencia: este contenido lo escribió la IA.
@@ -240,7 +241,7 @@ Reglas:
 - [ChatComposer](/vaho/components/chat-composer.md): La caja de escribir del chat: el borde que recorre y la malla al enfocar, Enter envía y Shift+Enter baja de línea, el «+» con conectores y…
 - [ChatPanel](/vaho/components/chat-panel.md): El chat como panel lateral: se porta al ancla de AdminShell (la pantalla se estrecha, no se tapa) y flota a OVERLAY_INSET del borde.
 - [ChatQuestionCard](/vaho/components/chat-question-card.md): Una pregunta del agente con opciones numeradas: se contesta tocando, con la tecla del número o escribiendo en «Otro».
-- [ChatScreen](/vaho/components/chat-screen.md): El chat a pantalla completa: lo que AdminShell enseña en modo «Agente IA» cuando la app lo pasa en `config.agentView`.
+- [ChatScreen](/vaho/components/chat-screen.md): El chat a pantalla completa: lo que AdminShell enseña en modo «Clipper» cuando la app lo pasa en `config.agentView`.
 - [ChatThread](/vaho/components/chat-thread.md): El hilo: las preguntas a la derecha (copiar, editar y reenviar desde ahí) y las respuestas con el destello del agente.
 - [ChatVoiceMode](/vaho/components/chat-voice-mode.md): El modo voz, a pantalla completa: en `immersive` siempre en oscuro con la malla de IA; en `page` (el de Clipper, lo usan la app y la reserv…
 - [Chip](/vaho/components/chip.md): Pastilla compacta para filtros, etiquetas y sugerencias.
@@ -249,8 +250,9 @@ Reglas:
 
 ## Componentes: Action rail
 
-- [ActionFab](/vaho/components/action-fab.md): La acción principal en pantalla chica: un botón redondo abajo a la derecha, donde llega el pulgar.
+- [ActionFab](/vaho/components/action-fab.md): La acción principal de una pantalla chica que lo llena todo, como la agenda: un botón redondo abajo a la derecha.
 - [ActionRailShell](/vaho/components/action-rail-shell.md): La barra de acciones flotante que comparten todas las pantallas.
+- [CompactActionsRow](/vaho/components/compact-actions-row.md): Las acciones de una pantalla por debajo de 1024 px, juntas, en iconos y a la derecha del título.
 - [ConfirmActionPopover](/vaho/components/confirm-action-popover.md): El sí/no de una acción de la barra, anclado al botón que lo pide en vez de un diálogo centrado con velo.
 - [DataListActionRail](/vaho/components/data-list-action-rail.md): La barra flotante de una pantalla con lista, ya cableada: concentra todo lo que se puede hacer y cambia de contenido según lo marcado.
 - [DrawerActionRail](/vaho/components/drawer-action-rail.md): La barra flotante de un drawer de pasos.
@@ -264,7 +266,7 @@ Reglas:
 
 - [AccountMenu](/vaho/components/account-menu.md): Quién eres, dónde estás y como quién estás mirando, en una sola puerta al final de la cabecera.
 - [AdminShell](/vaho/components/admin-shell.md): El cascarón del panel de administración: AppSidebar plegable (se recoge solo a los dos segundos), AppHeader, pie legal y un diálogo de come…
-- [AgentView](/vaho/components/agent-view.md): La pantalla inicial del Agente IA que AdminShell muestra en modo «agent».
+- [AgentView](/vaho/components/agent-view.md): La pantalla inicial de Clipper que AdminShell muestra en modo «agent».
 - [AppHeader](/vaho/components/app-header.md): La franja de 56px del AdminShell.
 - [AppSidebar](/vaho/components/app-sidebar.md): El sidebar del AdminShell, en dos capas: un rail de iconos de 64px que está siempre y no se mueve, y un panel de 240px que se desliza por e…
 - [CompanyMenu](/vaho/components/company-menu.md): El espacio de trabajo activo y su cambio.
@@ -339,7 +341,7 @@ Reglas:
 - [MetricRow](/vaho/components/metric-row.md): La fila de cifras de una pantalla.
 - [MetricSummary](/vaho/components/metric-summary.md): Las cifras que acompañan a una lista.
 - [ModuleShell](/vaho/components/module-shell.md): El marco de las pantallas de un módulo.
-- [PickerField](/vaho/components/picker-field.md): Elegir dentro de un panel sin abrir otra ventana: un campo con foto que dice qué hay elegido y, al tocarlo, su lista justo debajo.
+- [PickerField](/vaho/components/picker-field.md): Elegir dentro de un panel sin abrir otra ventana: un campo con foto que dice qué hay elegido y, al tocarlo, su lista en la misma tarjeta.
 - [SettingsDrawer](/vaho/components/settings-drawer.md): Configurar una pantalla sin salir de ella.
 - [TaskPanel](/vaho/components/task-panel.md): Hacer una cosa al lado de la página.
 

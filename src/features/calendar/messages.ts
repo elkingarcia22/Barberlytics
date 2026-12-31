@@ -34,15 +34,37 @@ export const MESSAGE_KIND_KEYS: Readonly<Record<MessageKind, AppMessageKey>> = {
   giftCard: "calendar.messages.kind.giftCard",
 };
 
+export const messageChannelSchema = z.enum(["whatsapp", "sms", "email"]);
+export type MessageChannel = z.infer<typeof messageChannelSchema>;
+export const MESSAGE_CHANNEL_KEYS: Readonly<Record<MessageChannel, AppMessageKey>> = { whatsapp: "calendar.messages.channel.whatsapp", sms: "calendar.messages.channel.sms", email: "calendar.messages.channel.email" };
+
+/** Lo que confirmó la operadora después de aceptarlo; `null`: aún no se sabe si llegó. */
+export const messageDeliverySchema = z.enum(["delivered", "undelivered"]).nullable().default(null);
+
+interface MessageOutcome {
+  status: "scheduled" | "sent" | "cancelled" | "failed";
+  simulated: boolean;
+  delivery: z.infer<typeof messageDeliverySchema>;
+}
+
+/** En qué quedó un aviso, igual en la ficha y en la cita. Que saliera no es que llegara: eso solo lo dice la operadora. */
+export function messageStatusKey({ status, simulated, delivery }: MessageOutcome): AppMessageKey {
+  if (delivery === "undelivered") return "calendar.messages.status.undelivered";
+  if (status !== "sent") return `calendar.messages.status.${status}`;
+  if (simulated) return "calendar.messages.status.simulated";
+  return delivery === "delivered" ? "calendar.messages.status.delivered" : "calendar.messages.status.sent";
+}
+
 export const appointmentMessageSchema = z.object({
   id: z.string(),
   kind: messageKindSchema,
-  channel: z.enum(["whatsapp", "sms", "email"]),
+  channel: messageChannelSchema,
   sendAt: z.string(),
   sentAt: z.string().nullable(),
   status: z.enum(["scheduled", "sent", "cancelled", "failed"]),
   /** Sin WhatsApp conectado se da por enviado sin salir. */
   simulated: z.boolean(),
+  delivery: messageDeliverySchema,
   error: z.string().nullable(),
 });
 export type AppointmentMessage = z.infer<typeof appointmentMessageSchema>;
@@ -102,7 +124,10 @@ export function useSendToClient(appointmentId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: SendToClientInput) => messagesApi.send(appointmentId, input),
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["messages", appointmentId] }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["messages", appointmentId] });
+      void queryClient.invalidateQueries({ queryKey: ["customers"] });
+    },
   });
 }
 

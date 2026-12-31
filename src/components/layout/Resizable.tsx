@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useT } from "@/i18n";
 import { cn } from "@/lib/utils";
 
 /**
@@ -196,7 +197,7 @@ export const ResizableHandle = React.forwardRef<HTMLDivElement, ResizableHandleP
           isRow ? "w-2 cursor-col-resize" : "h-2 cursor-row-resize",
           "rounded-sm focus-visible:ring-2 focus-visible:ring-ring/50",
           // Con dedo, una franja invisible de 44 px agarra el tirador sin cambiar cómo se ve.
-          "pointer-coarse:z-10 pointer-coarse:before:absolute pointer-coarse:before:content-['']",
+          "pointer-coarse:z-raised pointer-coarse:before:absolute pointer-coarse:before:content-['']",
           isRow ? "pointer-coarse:before:inset-y-0 pointer-coarse:before:-inset-x-[18px]" : "pointer-coarse:before:inset-x-0 pointer-coarse:before:-inset-y-[18px]",
           className
         )}
@@ -269,6 +270,7 @@ export function ResizableGroup({
   children,
   ...props
 }: ResizableGroupProps) {
+  const t = useT();
   const containerRef = React.useRef<HTMLDivElement>(null);
   const dragRef = React.useRef<DragState | null>(null);
   const [draggingIndex, setDraggingIndex] = React.useState<number | null>(null);
@@ -399,7 +401,7 @@ export function ResizableGroup({
         "aria-valuenow": Math.round(current[index]),
         "aria-valuemin": Math.round(Math.max(before.min, pair - after.max)),
         "aria-valuemax": Math.round(Math.min(before.max, pair - after.min)),
-        "aria-label": handle.props["aria-label"] ?? "Redimensionar paneles",
+        "aria-label": handle.props["aria-label"] ?? t("layout.resizePanels"),
         "data-resizable-handle": "",
         "data-direction": direction,
         "data-dragging": draggingIndex === index ? "" : undefined,

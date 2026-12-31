@@ -77,6 +77,13 @@ export const barberGlyphEntry = defineEntry({
     { name: "rotate", type: "number", default: "0", description: "Grados de inclinación en reposo." },
     { name: "className", type: "string", description: "Posición absoluta, ancho, color (`text-text-primary`) y opacidad (`opacity-[0.05]`)." },
   ],
+  choose: {
+    when: ["El fondo de una sección pide textura del oficio, casi invisible."],
+    instead: [
+      { need: "El objeto tiene que verse bien", use: "barber-piece" },
+      { need: "El fondo pide movimiento", use: "hair-canvas" },
+    ],
+  },
   guidelines: {
     do: ["Opacidad entre 4 % y 10 %: si se lee como dibujo, sobra.", "Uno por sección y solo en pantallas anchas (`hidden lg:block`)."],
     dont: ["No los uses como iconos ni como ilustración: para el objeto a plena tinta y con su gesto está `BarberPiece`.", "No los animes con otra cosa que `floating`: un glifo que se mueve mucho deja de ser fondo."],

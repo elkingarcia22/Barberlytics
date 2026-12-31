@@ -90,20 +90,20 @@ export function PickerScene({ search = false }: { search?: boolean }) {
 export const pickerFieldVisual: DocVisual = {
   variants: {
     layout: "wide",
-    lead: "Una o varias. La lista se abre debajo del campo y el panel no cambia de sitio.",
+    lead: "Una o varias. La tarjeta se abre con su lista y el panel no cambia de sitio.",
     items: [
-      { id: "one", label: "Una", note: "Tocar una la elige. Quien lo usa decide si se cierra.", code: '<PickerField field={{ eyebrow: "Barbero", value: "Mateo Ruiz" }} open={open} onOpenChange={setOpen} list={{ title: "¿Con quién?", options: barberos, value, onPick }} />', render: () => <Miniature width={380} height={281} scale={0.6}>{OPEN}</Miniature> },
+      { id: "one", label: "Una", note: "Tocar una la elige. Quien lo usa decide si se cierra.", code: '<PickerField field={{ eyebrow: "Barbero", value: "Mateo Ruiz" }} open={open} onOpenChange={setOpen} list={{ title: "¿Con quién?", options: barberos, value, onPick }} />', render: () => <Miniature width={380} height={212} scale={0.6}>{OPEN}</Miniature> },
       { id: "many", label: "Varias", note: "Con lo que va sumando y un botón para terminar.", code: "list={{ multiple: true, options, value: elegidos, onPick: marcar, summary, done }}", render: () => <Miniature width={380} height={342} scale={0.55}>{MANY}</Miniature> },
     ],
   },
   anatomy: {
     lead: "El campo dice qué hay elegido; la lista, entre qué se elige.",
     render: () => (
-      <Pinned pins={[{ left: "0%", top: "11%" }, { left: "100%", top: "11%" }, { left: "0%", top: "34%" }, { left: "100%", top: "34%" }, { left: "0%", top: "62%" }]}>
-        <Miniature width={380} height={281} scale={0.95}>{OPEN}</Miniature>
+      <Pinned pins={[{ left: "0%", top: "18%" }, { left: "100%", top: "18%" }, { left: "0%", top: "55%" }]}>
+        <Miniature width={380} height={212} scale={0.95}>{OPEN}</Miniature>
       </Pinned>
     ),
-    marks: ["Qué es y qué hay elegido, con su foto.", "La flecha: se abre y se cierra en el mismo sitio.", "La pregunta, como se la harías a alguien.", "Cerrar la lista sin cambiar nada.", "Cada opción con su foto y lo que ayuda a decidir."],
+    marks: ["Qué es y qué hay elegido, con su foto.", "La flecha: se abre y se cierra en el mismo sitio.", "Cada opción con su foto y lo que ayuda a decidir."],
   },
   cases: {
     items: [
@@ -115,7 +115,7 @@ export const pickerFieldVisual: DocVisual = {
     items: [
       { id: "empty", label: "Sin elegir", note: "El hueco dice qué hay que hacer.", code: 'field={{ value: "", placeholder: "Elige un barbero" }}', render: () => <Miniature width={380} height={64} scale={0.8}><Stack><PickerField field={EMPTY_FIELD} open={false} onOpenChange={noop} list={BARBER_LIST} /></Stack></Miniature> },
       { id: "chosen", label: "Elegido", render: () => <Miniature width={380} height={74} scale={0.8}>{CLOSED}</Miniature> },
-      { id: "open", label: "Abierto", render: () => <Miniature width={380} height={281} scale={0.65}>{OPEN}</Miniature> },
+      { id: "open", label: "Abierto", render: () => <Miniature width={380} height={212} scale={0.65}>{OPEN}</Miniature> },
       { id: "locked", label: "Con candado", note: "No abre y dice por qué al pasar el cursor.", code: 'field={{ …, locked: true, lockedHint: "Solo puedes agendar en tu columna" }}', render: () => <Miniature width={380} height={74} scale={0.8}><Stack><PickerField field={{ ...BARBER_FIELD, locked: true, lockedHint: "Solo puedes agendar en tu columna" }} open={false} onOpenChange={noop} list={BARBER_LIST} /></Stack></Miniature> },
     ],
   },
@@ -142,5 +142,5 @@ export const pickerFieldVisual: DocVisual = {
     { id: "detail", title: "Un detalle por opción", detail: "Precio, nivel o celular: lo que decide.", code: 'detail: "45 min · $ 45.000"' },
     { id: "next", title: "Al elegir, sigue", detail: "Abre el siguiente dato que falta.", code: "onPick={(id) => { elegir(id); abrir(siguiente); }}" },
   ],
-  history: [{ date: "18 dic 2026", title: "Nacen PickerField y PickerList", body: "Crear cita, las dos ventas, ausencias y el panel de la cita elegían cada una con su propia lista." }],
+  history: [{ date: "29 dic 2026", title: "Una sola tarjeta", body: "La lista se abre dentro del campo, sin otro título ni otro scroll." }, { date: "29 dic 2026", title: "El pie sabe qué se busca", body: "`footer` puede ser una función: recibe lo escrito, para crear a quien no apareció con eso ya puesto." }, { date: "18 dic 2026", title: "Nacen PickerField y PickerList", body: "Crear cita, las dos ventas, ausencias y el panel de la cita elegían cada una con su propia lista." }],
 };

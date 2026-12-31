@@ -19,6 +19,15 @@ import { AiAnalyzingState } from "@/components/ai-interaction"
 | `variant` | `"panel" \| "inline"` | `"panel"` | `panel` es el bloque grande (300px mínimo); `inline` reduce la chispa y el título a una línea. |
 | `className` | `string` |  | Clases extra para el contenedor. |
 
+## Cuándo usarlo
+
+- La IA analiza algo y la espera ocupa toda la zona.
+
+Es otra pieza si:
+
+- La espera cabe en una línea o en una tarjeta → `ai-loader`
+- Lo que carga no es de la IA → `skeleton`
+
 ## Guías
 
 - Sí: Cambia `title` conforme avanza el proceso: es lo que convierte la espera en una secuencia.

@@ -19,7 +19,7 @@ export const BUTTON_PARTS = defineScenes({
         parts: [
           { mark: "La principal, arriba y a lo ancho", at: "css:[data-testid=guardar]" },
           { mark: "La secundaria, debajo y en contorno", at: "css:[data-testid=cancelar]" },
-          { mark: "«⋮» con lo demás, en la cabecera de la pantalla", at: "Más acciones" },
+          { mark: "«⋮» con lo demás", at: "Más acciones" },
         ],
         render: () => (
           <Card>
@@ -28,7 +28,7 @@ export const BUTTON_PARTS = defineScenes({
                 <Text weight="semibold">Editar servicio</Text>
                 <Text variant="caption">Corte clásico · 45 min</Text>
               </View>
-              <Menu accessibilityLabel="Más acciones" title="Corte clásico" items={[{ id: "duplicate", label: "Duplicar" }, { id: "archive", label: "Archivar" }]} onSelect={(id) => toast(id === "archive" ? "Servicio archivado" : "Servicio duplicado")} />
+              <Menu aria-label="Más acciones" title="Corte clásico" items={[{ id: "duplicate", label: "Duplicar" }, { id: "archive", label: "Archivar" }]} onSelect={(id) => toast(id === "archive" ? "Servicio archivado" : "Servicio duplicado")} />
             </View>
             <Button testID="guardar" onPress={say("Cambios guardados")}>Guardar</Button>
             <Button testID="cancelar" variant="outline" onPress={say("Vuelve sin guardar")}>Cancelar</Button>

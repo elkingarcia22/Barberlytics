@@ -1,4 +1,4 @@
-import type { AppMessageKey } from "@/app/i18n";
+import type { AppMessageKey } from "@/app/i18n/types";
 import { QUEUE_REASONS } from "./bookModel";
 import { DESK } from "./followUpQueueModel";
 import type { CallOutcome, CaseStatus, FollowUpReasonId, ResultCase } from "./followUpTypes";

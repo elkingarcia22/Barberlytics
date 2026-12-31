@@ -189,6 +189,13 @@ const selected = items.find((item) => item.id === selectedId);
     { name: "emptyState", type: "ReactNode", description: "Reemplaza el EmptyState por defecto cuando no hay `item`." },
     { name: "className", type: "string", description: "Clases del contenedor raíz." },
   ],
+  choose: {
+    when: ["Se mira un solo recurso en grande, con sus datos y sus acciones."],
+    instead: [
+      { need: "Son varios recursos", use: "gallery" },
+      { need: "Solo importan el nombre y el tamaño del archivo", use: "file-preview" },
+    ],
+  },
   guidelines: {
     do: [
       "Úsalo como panel de detalle junto a una lista o grilla seleccionable.",

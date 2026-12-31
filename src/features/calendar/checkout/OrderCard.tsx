@@ -1,6 +1,6 @@
 import { Heading, Text } from "@/components/typography";
 import { Separator } from "@/components/ui/separator";
-import { servicesOf, type ModelContext } from "../calendarModel";
+import { findBarber, servicesOf, type ModelContext } from "../calendarModel";
 import type { Appointment } from "../types";
 import type { CheckoutController } from "./useCheckout";
 import { PanelBox } from "@/components/panel";
@@ -17,11 +17,9 @@ export function OrderCard({ checkout, ctx, appointment }: { checkout: CheckoutCo
     })),
     ...checkout.together.map((item) => ({
       id: `a-${item.id}`,
-      label: servicesOf(ctx.catalog, item)
-        .map((service) => service.name)
-        .join(" + "),
-      detail: t("calendar.checkout.togetherLine"),
-      amount: servicesOf(ctx.catalog, item).reduce((sum, service) => sum + service.price, 0),
+      label: [...servicesOf(ctx.catalog, item).map((service) => service.name), ...item.products.flatMap((line) => ctx.catalog.products.find((product) => product.id === line.productId)?.name ?? [])].join(" + "),
+      detail: [findBarber(ctx.catalog, item.barberId)?.name, t("calendar.checkout.togetherLine")].filter(Boolean).join(" · "),
+      amount: checkout.subtotalOf(item),
     })),
     ...checkout.products.flatMap((line) => {
       const product = ctx.catalog.products.find((item) => item.id === line.productId);
@@ -48,7 +46,7 @@ export function OrderCard({ checkout, ctx, appointment }: { checkout: CheckoutCo
                 {line.label}
               </Text>
               {line.detail && (
-                <Text size="xs" tone="muted" truncate>
+                <Text size="ui" tone="muted" truncate>
                   {line.detail}
                 </Text>
               )}

@@ -11,9 +11,13 @@ import { InlineList, PanelQuestion } from "../appointmentPanel/bookingStyle";
 import { useWhenLabel } from "./createModel";
 import { ClientPicker } from "./ClientPicker";
 import { ExtrasCard } from "./createSummary";
+import { SeriesPreview } from "./SeriesPreview";
 import { useCreateClosing } from "./useCreateClosing";
 import { SuggestedSlots, TimeChooser, TimeProblems } from "./createTime";
-import { barberPrice, type CreateDraft } from "./useCreateDraft";
+import { barberPrice } from "./barberPrice";
+import { GroupPeople } from "./GroupPeople";
+import { GuestField } from "../GuestField";
+import type { CreateDraft } from "./useCreateDraft";
 import type { CreateBodyProps } from "./createBody";
 
 /**
@@ -25,11 +29,11 @@ import type { CreateBodyProps } from "./createBody";
  * solo botón que dice lo que va a pasar.
  */
 
-type Field = "client" | "services" | "barber" | "start" | "extras";
+type Field = "client" | "guest" | "services" | "barber" | "start" | "extras";
 
-const NEXT: Record<CreateDraft["missing"][number], Field> = { client: "client", services: "services", barber: "barber", start: "start" };
+const NEXT: Record<CreateDraft["missing"][number], Field> = { client: "client", services: "services", barber: "barber", start: "start", repeatUntil: "extras" };
 
-export function CreateCardsBody({ draft, branchId, onCreateClient }: CreateBodyProps) {
+export function CreateCardsBody({ draft, branchId, onCreateClient, onCreateGuest, canCharge }: CreateBodyProps) {
   const t = useAppT();
   const when = useWhenLabel();
   // Arranca abierto lo primero que falta: tocar un hueco deja barbero y hora, y lo que sigue es el cliente.
@@ -43,7 +47,7 @@ export function CreateCardsBody({ draft, branchId, onCreateClient }: CreateBodyP
   const { client, barber, services } = draft;
   const { catalog, formatMoney } = draft.ctx;
   const usualId = client?.preferredBarberId;
-  const closing = useCreateClosing(draft);
+  const closing = useCreateClosing(draft, canCharge);
   const firstName = barber?.name.split(" ")[0] ?? "";
   const extras = [draft.walkIn && t("calendar.create.walkInSwitch"), draft.repeat !== "none" && t(REPEAT_KEYS[draft.repeat]), draft.notes.trim() && t("calendar.createV.withNote")].filter(Boolean).join(" · ");
 
@@ -57,8 +61,33 @@ export function CreateCardsBody({ draft, branchId, onCreateClient }: CreateBodyP
       }}
       {...closing}
     >
+      <GroupPeople
+        draft={draft}
+        onEdit={(index) => {
+          const [first] = draft.editOther(index);
+          setOpen(first ? NEXT[first] : null);
+        }}
+      />
 
-      <PanelQuestion title={t("calendar.panel.cards.who")}>
+      <PanelQuestion
+        title={t("calendar.panel.cards.who")}
+        aside={
+          draft.others.length > 0 && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                draft.removeCurrent();
+                setOpen(null);
+              }}
+              data-testid="create-remove-person"
+            >
+              {t("calendar.createV.group.remove")}
+            </Button>
+          )
+        }
+      >
         <PickerField
           field={{
             eyebrow: t("calendar.panel.fields.client"),
@@ -80,14 +109,11 @@ export function CreateCardsBody({ draft, branchId, onCreateClient }: CreateBodyP
               advance("client");
             }}
             onClose={() => setOpen(null)}
-            footer={
-              <Button variant="outline" className="flex-1" onClick={onCreateClient}>
-                <ThemaIcon name="userAdd" />
-                {t("calendar.create.createClient")}
-              </Button>
-            }
+            onCreateClient={onCreateClient}
           />
         </PickerField>
+        {/* Solo si tiene invitados o se le pueden agregar; quien viene de paso no tiene. */}
+        {client?.guests && (client.guests.length > 0 || onCreateGuest) && <GuestField client={client} guestId={draft.guestId} onPick={draft.setGuestId} onAdd={onCreateGuest} {...fieldOf("guest")} />}
       </PanelQuestion>
 
       <PanelQuestion title={t("calendar.panel.cards.what")}>
@@ -110,7 +136,6 @@ export function CreateCardsBody({ draft, branchId, onCreateClient }: CreateBodyP
               options: serviceOptions(catalog.services, (service) => formatMoney(barberPrice(barber, [service]))),
               value: draft.serviceIds,
               onPick: draft.toggleService,
-              summary: services.length > 0 ? { label: t("calendar.panel.fields.servicesCount", { count: services.length, minutes: draft.durationMin }), value: formatMoney(draft.price) } : undefined,
               done: { label: t("calendar.createV.done"), onClick: () => advance("services"), disabled: services.length === 0, testId: "create-services-done" },
             }}
           />
@@ -137,8 +162,9 @@ export function CreateCardsBody({ draft, branchId, onCreateClient }: CreateBodyP
               ),
               value: draft.barberId,
               onPick: (id) => {
-                draft.setBarberId(id);
-                advance("barber");
+                // Si no hace alguno de los servicios, se vuelve a ellos.
+                if (draft.setBarberId(id)) setOpen("services");
+                else advance("barber");
               },
             }}
           />
@@ -179,7 +205,16 @@ export function CreateCardsBody({ draft, branchId, onCreateClient }: CreateBodyP
             <ExtrasCard draft={draft} className="border-0 px-1" />
           </InlineList>
         </PickerField>
+        <SeriesPreview draft={draft} />
       </PanelQuestion>
+
+      {/* Con esta persona completa, se puede sumar otra: se guardan juntas. */}
+      {draft.missing.length === 0 && !draft.series?.noHours && (
+        <Button type="button" variant="ghost" onClick={() => setOpen(draft.addPerson() ? "client" : "start")} disabled={draft.pending} data-testid="create-add-person">
+          <ThemaIcon name="userAdd" />
+          {t("calendar.createV.group.add")}
+        </Button>
+      )}
     </TaskCard>
   );
 }

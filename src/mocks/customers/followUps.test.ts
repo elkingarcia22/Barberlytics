@@ -179,6 +179,21 @@ describe("Clientes 2: seguimiento", () => {
     expect((await results(OWNER)).find((item) => item.clientId === task.clientId)).toMatchObject({ status: "waiting", channel: "call", response: "noAnswer" });
   });
 
+  test("la historia de la demo trae casos cerrados de los dos canales, y las llamadas llegan a una sesión de antes", async () => {
+    // Arrange
+    const closedCalls = async () => (await results(OWNER)).filter((item) => item.channel === "call" && item.status !== "waiting");
+    const fresh = await closedCalls();
+    // Assert: hay llamadas que trajeron al cliente y otras que no, y siguen siendo menos que los mensajes.
+    expect(new Set(fresh.map((item) => item.status))).toEqual(new Set(["returned", "notReturned"]));
+    expect(fresh.length).toBeLessThan((await results(OWNER)).filter((item) => item.channel === "message" && item.status !== "waiting").length);
+    // Act: una sesión guardada antes de que existieran.
+    const { followUps } = db.customers;
+    const before = followUps!.contacts.map((contact) => (contact.id.startsWith("fuc_demo_") && contact.channel === "call" ? { ...contact, channel: "whatsapp" as const, outcome: "sent" as const } : contact));
+    db.customers = { ...db.customers, followUps: { ...followUps!, contacts: before, demoCalls: undefined } };
+    // Assert
+    expect(await closedCalls()).toHaveLength(fresh.length);
+  });
+
   test("cada fila dice qué pide: escribir a los de mensaje y llamar a los demás", async () => {
     // Act
     const { items } = await queue(OWNER);

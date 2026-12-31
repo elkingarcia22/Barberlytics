@@ -23,7 +23,7 @@ export function PackagesToggle() {
         <Text as="span" size="sm" weight="medium">
           {t("booking.packages.use")}
         </Text>
-        <Text as="span" size="xs" tone="secondary" tabular>
+        <Text as="span" size="ui" tone="secondary" tabular>
           {state.usePackages ? t("booking.packages.useOn", { amount: fmt.money(covered) }) : names}
         </Text>
       </span>

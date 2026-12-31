@@ -53,7 +53,7 @@ Relacionados: tabs, radio-group, option-tile, card-selection
 
 ### Cambio de vista (solid)
 
-El segmento activo se eleva sobre el fondo muted.
+El segmento elegido lleva el tinte de marca con su borde, sobre la pista.
 
 ```tsx
 <SegmentedControl

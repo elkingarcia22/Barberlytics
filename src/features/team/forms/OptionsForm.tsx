@@ -34,7 +34,7 @@ function SwitchRow({ label, hint, checked, onCheckedChange, testId }: { label: s
       <Switch checked={checked} onCheckedChange={onCheckedChange} data-testid={testId} />
       <span className="flex flex-col">
         <Text weight="medium">{label}</Text>
-        <Text variant="muted">{hint}</Text>
+        <Text variant="muted" className="lg:line-clamp-1">{hint}</Text>
       </span>
     </label>
   );

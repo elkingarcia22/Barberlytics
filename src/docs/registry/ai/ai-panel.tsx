@@ -132,6 +132,14 @@ export const aiPanelEntry = defineEntry({
     { name: "emptyState", type: "React.ReactNode", description: "Estado vacío a medida; por defecto usa EmptyState." },
     { name: "className", type: "string", description: "Clases extra para la Card." },
   ],
+  choose: {
+    when: ["Se agrupan los hallazgos de la IA en un mismo bloque."],
+    instead: [
+      { need: "Es un solo hallazgo", use: "ai-insight-card" },
+      { need: "Se conversa con la IA", use: "chat-panel" },
+      { need: "El contenido no es de la IA", use: "card" },
+    ],
+  },
   guidelines: {
     do: ["Agrupa aquí todo lo que generó la IA en la vista, en vez de dispersar tarjetas.", "Ofrece una acción de regenerar cuando se pueda cambiar la entrada.", "Deja el aviso de verificación en el `footer`."],
     dont: ["No lo uses como contenedor genérico: la identidad de IA marca procedencia del contenido.", "No mezcles `loading` y `empty` a la vez; `loading` gana y el estado vacío no se ve."],

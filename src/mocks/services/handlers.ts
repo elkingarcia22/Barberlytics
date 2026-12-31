@@ -1,10 +1,15 @@
 import { delay, http, HttpResponse, type DefaultBodyType } from "msw";
+import { z } from "zod";
 import { accountById, db } from "../db";
 import { barbersOf, memberName, type MockServiceOverride, type MockTeamMember } from "../team/seed";
 import { imageOrNull } from "../media";
 import { UNCATEGORIZED_ID, seedResources, type MockCatalogService, type MockServiceCategory, type MockServiceResource } from "./seed";
 import { servicePriceIn, withBranchPrice } from "../catalogPrices";
+import { catalogTaxRate, isCatalogTax } from "../settings/branchRules";
+import { changedBranches } from "../catalogBranches";
 import { mockLatency } from "../latency";
+import { bookingRestrictionSchema, sortRestrictions } from "@/features/services/bookingRestrictions";
+import { findServiceColor } from "@/features/services/serviceColors";
 
 /**
  * Los endpoints del catálogo de servicios del backend simulado. Reproducen
@@ -58,8 +63,8 @@ const offers = (member: MockTeamMember, serviceId: string): boolean => overrideO
 
 function view(service: MockCatalogService, branchId: string) {
   const barbers = barbersOf(db.team.members, db.team.orders, branchId);
-  const { activeBranchIds, branchPrices, ...rest } = service;
-  return { ...rest, branchPrice: branchPrices?.[branchId] ?? null, active: activeBranchIds.includes(branchId), offeredBy: barbers.filter((member) => offers(member, service.id)).length, teamSize: barbers.length };
+  const { branchPrices, branchRestrictions, ...rest } = service;
+  return { ...rest, taxRate: catalogTaxRate(service.taxGroupId), color: service.color ?? null, bookingRestrictions: branchRestrictions?.[branchId] ?? [], branchPrice: branchPrices?.[branchId] ?? null, active: service.activeBranchIds.includes(branchId), offeredBy: barbers.filter((member) => offers(member, service.id)).length, teamSize: barbers.length };
 }
 
 function detail(service: MockCatalogService, branchId: string) {
@@ -90,6 +95,14 @@ function saveService(updated: MockCatalogService) {
   db.persist();
 }
 
+const restrictionsSchema = z.array(bookingRestrictionSchema);
+
+/** Las franjas de la sucursal desde la que se edita; las demás sucursales quedan como estaban. */
+function withBranchRestrictions(current: MockCatalogService["branchRestrictions"], branchId: string, value: unknown): MockCatalogService["branchRestrictions"] {
+  const parsed = restrictionsSchema.safeParse(value);
+  return parsed.success ? { ...current, [branchId]: sortRestrictions(parsed.data) } : current;
+}
+
 /** Valida lo que captura el formulario de servicio o combo. */
 function validateService(input: Record<string, unknown>, currentId: string | null) {
   const fields: Record<string, string[]> = {};
@@ -98,7 +111,7 @@ function validateService(input: Record<string, unknown>, currentId: string | nul
   const price = numberOrNull(input.price);
   const cost = numberOrNull(input.cost);
   const durationMin = numberOrNull(input.durationMin);
-  const taxRate = numberOrNull(input.taxRate);
+  const taxGroupId = text(input.taxGroupId) || null;
   const categoryId = text(input.categoryId);
   const includes = Array.isArray(input.includes) ? input.includes.filter((id): id is string => typeof id === "string") : [];
   const prep = asRecord(input.prep as DefaultBodyType);
@@ -111,7 +124,7 @@ function validateService(input: Record<string, unknown>, currentId: string | nul
   if (branchPrice !== null && branchPrice < 0) fields.branchPrice = ["El precio no puede ser negativo."];
   if (cost !== null && cost < 0) fields.cost = ["El costo no puede ser negativo."];
   if (durationMin === null || durationMin < 5 || durationMin > MAX_DURATION_MIN) fields.durationMin = [`La duración va de 5 a ${MAX_DURATION_MIN} minutos.`];
-  if (taxRate !== null && (taxRate < 0 || taxRate > 100)) fields.taxRate = ["El impuesto va de 0 a 100 %."];
+  if (!isCatalogTax(taxGroupId)) fields.taxGroupId = ["Ese impuesto ya no existe. Elige otro."];
   if (!findCategory(categoryId)) fields.categoryId = ["Elige una categoría."];
   if (typeof input.imageUrl === "string" && input.imageUrl.trim() !== "" && imageOrNull(input.imageUrl) === null) fields.imageUrl = ["La foto no es válida o pesa más de 1 MB."];
   if (kind === "combo") {
@@ -119,6 +132,9 @@ function validateService(input: Record<string, unknown>, currentId: string | nul
     if (valid.length < 2) fields.includes = ["Un combo agrupa al menos dos servicios."];
   }
   if (prep.enabled === true && (prepMinutes < 1 || prepMinutes > 60)) fields.prep = ["El tiempo de preparación va de 1 a 60 minutos."];
+
+  if (typeof input.color === "string" && !findServiceColor(input.color)) fields.color = ["Elige uno de los colores de la lista."];
+  if (input.bookingRestrictions !== undefined && !restrictionsSchema.safeParse(input.bookingRestrictions).success) fields.bookingRestrictions = ["Cada franja lleva un día y dos horas en punto, la de fin después de la de inicio."];
 
   return {
     fields,
@@ -130,13 +146,14 @@ function validateService(input: Record<string, unknown>, currentId: string | nul
       price: price ?? 0,
       cost,
       durationMin: durationMin ?? 0,
-      taxRate,
+      taxGroupId,
       visibility: input.visibility === "private" ? ("private" as const) : ("public" as const),
       multiservice: input.multiservice === true,
       prep: { enabled: prep.enabled === true, minutes: prep.enabled === true ? prepMinutes : 0, position: prep.position === "end" ? ("end" as const) : ("start" as const) },
       giftCards: input.giftCards !== false,
       includes: kind === "combo" ? includes : [],
       imageUrl: imageOrNull(input.imageUrl),
+      color: findServiceColor(text(input.color))?.hex ?? null,
     } satisfies Omit<MockCatalogService, "id" | "activeBranchIds" | "createdAt">,
   };
 }
@@ -201,7 +218,9 @@ export const servicesHandlers = [
     const { fields, values } = validateService(input, null);
     if (Object.keys(fields).length > 0) return error(422, "validation", "Revisa los campos marcados.", { fields });
     const branchId = text(input.branchId) || "ma";
-    const service: MockCatalogService = { ...values, branchPrices: withBranchPrice(undefined, branchId, input.branchPrice), id: `svc_${Date.now().toString(36)}`, activeBranchIds: [branchId], createdAt: new Date().toISOString() };
+    const branches = changedBranches(request, [branchId], input.activeBranchIds);
+    if (!branches.ok) return error(403, "forbidden", branches.message);
+    const service: MockCatalogService = { ...values, branchPrices: withBranchPrice(undefined, branchId, input.branchPrice), branchRestrictions: withBranchRestrictions(undefined, branchId, input.bookingRestrictions), id: `svc_${Date.now().toString(36)}`, activeBranchIds: branches.ids, createdAt: new Date().toISOString() };
     db.services = { ...db.services, items: [...db.services.items, service] };
     db.persist();
     return HttpResponse.json(detail(service, branchId), { status: 201 });
@@ -215,8 +234,10 @@ export const servicesHandlers = [
     const input = asRecord(await request.json().catch(() => ({})));
     const { fields, values } = validateService({ ...input, kind: service.kind }, service.id);
     if (Object.keys(fields).length > 0) return error(422, "validation", "Revisa los campos marcados.", { fields });
+    const branches = changedBranches(request, service.activeBranchIds, input.activeBranchIds);
+    if (!branches.ok) return error(403, "forbidden", branches.message);
     // El precio propio de la sucursal desde la que se edita; las demás quedan como estaban.
-    const updated: MockCatalogService = { ...service, ...values, branchPrices: withBranchPrice(service.branchPrices, branchOf(request), input.branchPrice) };
+    const updated: MockCatalogService = { ...service, ...values, activeBranchIds: branches.ids, branchPrices: withBranchPrice(service.branchPrices, branchOf(request), input.branchPrice), branchRestrictions: withBranchRestrictions(service.branchRestrictions, branchOf(request), input.bookingRestrictions) };
     saveService(updated);
     return HttpResponse.json(detail(updated, branchOf(request)));
   }),

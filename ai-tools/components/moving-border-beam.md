@@ -20,6 +20,15 @@ import { MovingBorderBeam } from "@/components/ui/moving-border-beam"
 | `beamSize` | `number` | `160` | Diámetro del blob; solo aplica al modo `glow`. |
 | `className` | `string` |  | Clases extra para la capa absoluta. |
 
+## Cuándo usarlo
+
+- Un panel o una acción de la IA tiene que distinguirse del resto.
+
+Es otra pieza si:
+
+- Se destaca algo que no es de la IA → `border-beam`
+- Basta con decir que lo escribió la IA → `ai-generated-badge`
+
 ## Guías
 
 - Sí: Coloca el haz dentro de un contenedor `relative` con el mismo radio.

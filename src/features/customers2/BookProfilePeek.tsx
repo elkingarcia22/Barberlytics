@@ -143,7 +143,7 @@ function PeekBody({ detail }: { detail: BookDetail }) {
           <AlertDescription>{t("customers.profile.blockedHint")}</AlertDescription>
         </Alert>
       )}
-      {perms.showContact && item.medicalNotes > 0 && (
+      {perms.showContact && perms.canSeeNotes && item.medicalNotes > 0 && (
         <Alert variant="warning">
           <HeartPulse />
           <AlertDescription>{t("book.peek.health")}</AlertDescription>

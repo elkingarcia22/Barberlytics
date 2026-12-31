@@ -86,13 +86,15 @@ export interface MockOutboxMessage {
   /** El id que da WhatsApp al mensaje enviado. */
   providerId?: string | null;
   error?: string;
+  /** Lo que confirmó la operadora después de aceptarlo; sin él, aún no se sabe si llegó. */
+  delivery?: "delivered" | "undelivered";
   /** El texto de un mensaje manual y para qué era (gracias, volver, cumpleaños, libre). */
   body?: string;
   purpose?: "thanks" | "rebook" | "birthday" | "free";
   /** Quién lo escribió (mensajes manuales). */
   by?: string;
   /** «Se liberó una hora»: cuál, para reservarla en un toque. */
-  offer?: { start: string; barberId: string; branchId: string };
+  offer?: { start: string; barberId: string; branchId: string; /** Hasta cuándo puede tomarla antes de avisar a los siguientes. */ expiresAt?: string };
   /** La campaña a la que pertenece (Clientes › Campañas). */
   campaignId?: string;
 }

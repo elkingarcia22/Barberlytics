@@ -51,9 +51,9 @@ export function PeriodNavigator({ granularity, onGranularityChange, date, onDate
   return (
     <View className="gap-2">
       <SegmentedControl
-        accessibilityLabel={labels.aria}
+        aria-label={labels.aria}
         value={granularity}
-        onChange={(value) => onGranularityChange(value as PeriodGranularity)}
+        onValueChange={(value) => onGranularityChange(value as PeriodGranularity)}
         options={GRANULARITIES.map((value) => ({ value, label: labels[value] }))}
       />
       <PeriodStepper

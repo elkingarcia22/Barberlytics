@@ -91,7 +91,7 @@ function VisitSheet({ kind, title, empty, visit, now, nameOf, avatarOf }: { kind
         {barber && visit && (
           <div className="flex shrink-0 flex-col items-center gap-1">
             <CustomerAvatar name={barber} avatarUrl={avatarOf(visit.barberId)} />
-            <span className="max-w-20 truncate text-xs text-text-muted">{barber.split(" ")[0]}</span>
+            <span className="max-w-20 truncate text-ui text-text-muted">{barber.split(" ")[0]}</span>
           </div>
         )}
       </div>

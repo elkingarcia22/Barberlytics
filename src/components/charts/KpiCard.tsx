@@ -107,7 +107,7 @@ export function KpiCard({
 
         {/* Optional Description */}
         {description && (
-          <p className="text-xs text-muted-foreground mb-4">{description}</p>
+          <p className="text-xs text-muted-foreground mb-4 lg:line-clamp-1">{description}</p>
         )}
 
         {/* Optional Sparkline */}

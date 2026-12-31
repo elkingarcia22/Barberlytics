@@ -156,6 +156,13 @@ export const actionRailShellEntry = defineEntry({
     { name: "RailGroupShimmer", type: "{ animKey: number }", description: "Brillo que recorre la barra cuando cambia el grupo contextual. Necesita un ancestro `relative`." },
     { name: "useContextChangeKey", type: "(context: string) => number", description: "Devuelve una clave que sube cada vez que `context` cambia; alimenta `animKey`." },
   ],
+  choose: {
+    when: ["Se arma una barra flotante propia para una pantalla que no es una lista."],
+    instead: [
+      { need: "Es una pantalla con lista", use: "data-list-action-rail" },
+      { need: "Es un panel por pasos", use: "drawer-action-rail" },
+    ],
+  },
   guidelines: {
     do: [
       "Monta un solo shell por pantalla y cambia solo su contenido; para el lector es la misma barra en todas partes.",

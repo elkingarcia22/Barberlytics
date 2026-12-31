@@ -153,6 +153,14 @@ export const buttonEntry = defineEntry({
     { name: "disabled", type: "boolean", default: "false", description: "Desactiva el botón y baja la opacidad al 50%." },
     { name: "...props", type: 'React.ComponentProps<"button">', description: "Cualquier atributo nativo de <button>." },
   ],
+  choose: {
+    when: ["La persona hace algo: guardar, crear, cancelar."],
+    instead: [
+      { need: "La acción la hace la IA", use: "ai-button" },
+      { need: "Se prende o se apaga una opción", use: "toggle" },
+      { need: "La acción pide su propio espacio, con una explicación", use: "action-tile" },
+    ],
+  },
   guidelines: {
     do: ["Una sola acción primaria por vista o por drawer.", "Usa `destructive` solo para acciones irreversibles.", "Añade `aria-label` a los botones de solo icono."],
     dont: ["No uses `link` para acciones que cambian datos.", "No mezcles tamaños dentro del mismo grupo de acciones."],

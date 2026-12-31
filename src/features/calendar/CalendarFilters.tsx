@@ -5,7 +5,7 @@ import { resourceSelected, toggleResource } from "./resourceModel";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/typography";
 import { MultiSelect, type MultiSelectOption } from "@/components/forms";
-import { ScheduleColorDot } from "@/components/scheduling";
+import { ScheduleColorDot, type ScheduleColor } from "@/components/scheduling";
 import { PULSE_FOCUSES, type DayPulse, type PulseFocus } from "./pulseModel";
 import type { ClientType } from "./types";
 import { TIME_OFF_KINDS, type TimeOffKind } from "./useCalendarState";
@@ -28,8 +28,8 @@ import { DrawerShell } from "@/components/overlays";
 export interface ServiceFilterOption {
   id: string;
   name: string;
-  /** El color de sus tarjetas en la paleta de la agenda. */
-  color: number;
+  /** El color de sus tarjetas en la agenda. */
+  color: ScheduleColor;
   count: number;
 }
 
@@ -87,13 +87,17 @@ export interface CalendarFiltersProps {
   unconfirmed?: boolean;
   onUnconfirmedChange?: (next: boolean) => void;
   unconfirmedCount?: number;
-  /** En pantalla chica no lleva botón: la hoja se abre desde el «⋯» de la cabecera. */
+  /** En pantalla chica no lleva botón: la hoja se abre desde «Filtros», junto a la fecha. */
   sheet?: { open: boolean; onOpenChange: (open: boolean) => void };
+  /** Solo el icono: cuando la barra no tiene sitio para el texto. */
+  iconOnly?: boolean;
+  /** Sin botón ni panel: los campos ahí mismo, dentro de otro panel (los ajustes de la vista). */
+  inline?: boolean;
   /** Hoy: ir a mañana con ese filtro puesto («Sin confirmar mañana»), para escribirles a tiempo. */
   onTomorrowUnconfirmed?: () => void;
 }
 
-/** Los campos se pintan dentro de la hoja que ya está abierta; cuántos hay puestos lo sabe la página. */
+/** Los campos se pintan dentro de lo que ya está abierto; cuántos hay puestos lo sabe la página. */
 const SHEET_HOST: FilterHost = { mode: "inline", report: () => undefined };
 
 const TIME_OFF_LABEL: Record<TimeOffKind, AppMessageKey> = { absences: "calendar.filters.showAbsences", blocks: "calendar.filters.showBlocks" };
@@ -109,7 +113,7 @@ const STATUS_LABEL: Record<PulseFocus, AppMessageKey> = {
 
 
 
-export function CalendarFilters({ pulse, focuses, services, serviceIds, resources = [], clientTypeOptions = [], clientTypes = [], onChange, freeOnly = false, onFreeOnlyChange, showLinked = false, onShowLinkedChange, timeOff, onTimeOffChange, unconfirmed = false, onUnconfirmedChange, unconfirmedCount, onTomorrowUnconfirmed, sheet }: CalendarFiltersProps) {
+export function CalendarFilters({ pulse, focuses, services, serviceIds, resources = [], clientTypeOptions = [], clientTypes = [], onChange, freeOnly = false, onFreeOnlyChange, showLinked = false, onShowLinkedChange, timeOff, onTimeOffChange, unconfirmed = false, onUnconfirmedChange, unconfirmedCount, onTomorrowUnconfirmed, sheet, iconOnly, inline = false }: CalendarFiltersProps) {
   const t = useAppT();
   const timeOffSelected = timeOff?.selected.length ?? 0;
   const active = focuses.length + serviceIds.length + clientTypes.length + (freeOnly ? 1 : 0) + (showLinked ? 1 : 0) + (unconfirmed ? 1 : 0) + timeOffSelected;
@@ -129,6 +133,7 @@ export function CalendarFilters({ pulse, focuses, services, serviceIds, resource
       count={active}
       onClear={clearAll}
       label={t("calendar.filters.button")}
+      iconOnly={iconOnly}
       ariaLabel={t("calendar.filters.title")}
       clearLabel={t("calendar.filters.clear")}
       testId="calendar-filters"
@@ -227,6 +232,7 @@ export function CalendarFilters({ pulse, focuses, services, serviceIds, resource
       )}
     </FilterPanel>
   );
+  if (inline) return <FilterHostContext.Provider value={SHEET_HOST}>{panel}</FilterHostContext.Provider>;
   if (!sheet) return panel;
   return (
     <DrawerShell

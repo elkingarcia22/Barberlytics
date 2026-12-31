@@ -72,6 +72,49 @@ const SIDE = "inset-y-2 right-2 w-1/2";
 
 const RULES: readonly DosCase[] = [
   {
+    title: "Un solo panel abierto en toda la app",
+    bad: {
+      node: (
+        <Screen>
+          <Win title="Personalización" className="inset-y-2 right-[36%] w-[32%]"><Lines /></Win>
+          <Win title="Crear cita" className="inset-y-2 right-2 w-[32%]"><Lines /></Win>
+        </Screen>
+      ),
+      note: "Dos paneles: la página queda en una franja y nadie sabe cuál manda.",
+    },
+    good: {
+      node: (
+        <Screen>
+          <Win title="Personalización" className="inset-y-2 right-2 w-2/5"><Lines count={3} /></Win>
+        </Screen>
+      ),
+      note: "Abrir un panel cierra el anterior. Un cajón tapa al de debajo y, al cerrarse, lo devuelve como estaba.",
+    },
+  },
+  {
+    title: "Una descripción, una línea",
+    bad: {
+      node: (
+        <Screen veil>
+          <Win title="Reglas del seguimiento" className={SIDE}>
+            <p className="mt-1 text-[10px] leading-snug text-text-secondary">Qué se le manda a cada cliente que se aleja, cuándo, si sale solo y quién lo firma.</p>
+          </Win>
+        </Screen>
+      ),
+      note: "Dos o tres líneas bajo el título: empuja lo que se vino a hacer.",
+    },
+    good: {
+      node: (
+        <Screen veil>
+          <Win title="Reglas del seguimiento" className={SIDE}>
+            <p className="mt-1 truncate text-[10px] text-text-secondary">Qué se le manda a cada cliente que se aleja, cuándo, si sale solo y quién lo firma.</p>
+          </Win>
+        </Screen>
+      ),
+      note: "Se corta con «…» y el texto entero sale en el tooltip. En el teléfono se lee completa. Una confirmación nunca se corta.",
+    },
+  },
+  {
     title: "Un modal no se abre encima de otro",
     bad: {
       node: (

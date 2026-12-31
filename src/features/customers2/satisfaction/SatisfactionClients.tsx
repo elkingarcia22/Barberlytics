@@ -70,7 +70,7 @@ export function SatisfactionClients({ rows, views, view, onViewChange, sort, onS
           <CustomerAvatar name={row.clientName} avatarUrl={row.avatarUrl} />
           <span className="flex min-w-0 flex-col">
             {name(row)}
-            <span className="text-xs text-text-muted">{t("book.sat.clients.barbers", { count: row.barbers })}</span>
+            <span className="text-ui text-text-muted">{t("book.sat.clients.barbers", { count: row.barbers })}</span>
           </span>
         </span>
       ),
@@ -94,7 +94,7 @@ export function SatisfactionClients({ rows, views, view, onViewChange, sort, onS
             <span className="text-base font-semibold tabular-nums text-text-primary">{stars(row.weighted)}</span>
             <Rating value={Math.round(row.weighted)} readOnly size="sm" label={t("book.sat.clients.weightedAria", { value: stars(row.weighted) })} />
           </span>
-          {row.count > 1 && row.average !== row.weighted && <span className="text-xs text-text-muted">{t("book.sat.clients.simple", { value: stars(row.average) })}</span>}
+          {row.count > 1 && row.average !== row.weighted && <span className="text-ui text-text-muted">{t("book.sat.clients.simple", { value: stars(row.average) })}</span>}
         </span>
       ),
     },
@@ -105,7 +105,7 @@ export function SatisfactionClients({ rows, views, view, onViewChange, sort, onS
       cell: (row) => (
         <span className="flex flex-col gap-0.5">
           <Rating value={row.last.rating} readOnly size="sm" label={t("book.sat.detail.ratingAria", { rating: formatNumber(row.last.rating) })} />
-          <span className="text-xs text-text-muted">{t("book.sat.list.visit", { barber: row.last.barberName, date: formatDate(new Date(row.last.answeredAt), SHORT) })}</span>
+          <span className="text-ui text-text-muted">{t("book.sat.list.visit", { barber: row.last.barberName, date: formatDate(new Date(row.last.answeredAt), SHORT) })}</span>
         </span>
       ),
     },
@@ -120,6 +120,7 @@ export function SatisfactionClients({ rows, views, view, onViewChange, sort, onS
     <section aria-label={t("book.sat.clients.title")} data-testid="satisfaction-clients" className="scroll-mt-4">
       <DataListBlock
         tableId="clientes-satisfaccion-por-cliente"
+        hostsScreenActions
         title={t("book.sat.clients.title")}
         description={compact ? undefined : t("book.sat.clients.hint")}
         views={views}
@@ -147,7 +148,8 @@ export function SatisfactionClients({ rows, views, view, onViewChange, sort, onS
             title={compact ? row.clientName : name(row)}
             onClick={compact ? () => onOpen(row) : undefined}
             description={t(compact ? "book.sat.clients.rowShort" : "book.sat.clients.rowSummary", { count: row.count, value: stars(row.weighted) })}
-            badge={trendBadge(row)}
+            // Con una sola calificación no hay tendencia, y el detalle ya dice cuántas lleva.
+            badge={compact && row.count === 1 ? undefined : trendBadge(row)}
           />
         )}
       />

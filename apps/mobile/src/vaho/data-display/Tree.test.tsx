@@ -49,4 +49,13 @@ describe("Tree", () => {
     await fireEvent.press(screen.getByRole("radio", { name: /^Sergio/ }));
     expect(onSelectedChange).toHaveBeenCalledTimes(1);
   });
+
+  test("solo de lectura, una hoja se lee como texto: ni apagada ni con papel de botón", async () => {
+    await renderVaho(<Tree nodes={NODES} defaultExpandedIds={["centro", "barberos"]} />);
+    const leaf = screen.getByLabelText("Mateo, nivel 3");
+    expect(leaf.props.accessibilityRole).toBe("text");
+    expect(leaf).toBeEnabled();
+    expect(leaf).not.toHaveStyle({ opacity: 0.5 });
+    expect(screen.getByLabelText("Sergio (de vacaciones), nivel 2")).toBeDisabled();
+  });
 });

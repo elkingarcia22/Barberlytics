@@ -227,7 +227,7 @@ export function EmptyGallery() {
               aria-checked={isSelected}
               onClick={() => setSelected(item.id)}
               className={cn(
-                "dos-rise rounded-2xl border px-4 py-3 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "dos-rise rounded-2xl border px-4 py-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 isSelected ? "border-primary/70 bg-surface shadow-glow-brand" : "border-border/60 bg-card/60 hover:-translate-y-0.5"
               )}
               style={{ "--i": i } as React.CSSProperties}
@@ -316,7 +316,7 @@ export function QueryLifecycle() {
                 setPhase(item.id);
               }}
               className={cn(
-                "flex items-center justify-between rounded-xl border px-4 py-2.5 text-sm transition-all",
+                "flex items-center justify-between rounded-xl border px-4 py-2.5 text-sm transition",
                 phase === item.id ? "border-primary/60 bg-primary/10 font-semibold text-text-primary" : "border-transparent text-text-secondary hover:bg-muted"
               )}
             >

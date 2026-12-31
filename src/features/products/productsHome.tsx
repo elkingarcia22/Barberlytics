@@ -6,6 +6,7 @@ import { Wrench } from "@/icons/glyphs/Wrench";
 import type { AppMessageKey } from "@/app/i18n/types";
 import type { AttentionTone } from "@/components/feedback";
 import type { TableColumnCells, TableColumnSpec } from "@/components/data-display/table-config";
+import type { SortValues } from "@/features/catalog/catalogSort";
 import { marginOf } from "@/features/services/servicesUtils";
 import { ProductActiveBadge, ProductGlyph, ProductVisibilityBadge, SellableBadge } from "./productsShared";
 import type { CatalogProduct, ProductCategory } from "./types";
@@ -59,6 +60,22 @@ export interface ProductCellContext {
   formatPercent: (value: number) => string;
 }
 
+/** Lo que ordena cada columna. A la venta y a la vista van primero. */
+export const productSortValues = (categories: readonly ProductCategory[]): SortValues<CatalogProduct> => ({
+  product: (row) => row.name,
+  category: (row) => categoryName(categories, row.categoryId),
+  sku: (row) => row.sku,
+  price: (row) => row.branchPrice ?? row.price,
+  cost: (row) => row.cost,
+  margin: marginOf,
+  distributor: (row) => row.distributor,
+  sale: (row) => (row.sellable ? 0 : 1),
+  booking: (row) => (row.visibility === "public" ? 0 : 1),
+  status: (row) => (row.active ? 0 : 1),
+});
+
+export const PRODUCT_DESC_FIRST: ReadonlySet<string> = new Set(["price", "cost", "margin"]);
+
 export function productCells(t: Translate, { categories, formatMoney, formatPercent }: ProductCellContext): TableColumnCells<CatalogProduct> {
   const muted = <span className="text-text-muted">{EMPTY}</span>;
   return {
@@ -71,13 +88,13 @@ export function productCells(t: Translate, { categories, formatMoney, formatPerc
             <Link to={`/productos/${row.id}`} className="truncate font-semibold text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
               {row.name}
             </Link>
-            {row.brand && <span className="truncate text-xs text-text-muted">{row.brand}</span>}
+            {row.brand && <span className="truncate text-ui text-text-muted">{row.brand}</span>}
           </span>
         </span>
       ),
     },
     category: { head: t("products.column.category"), cell: (row) => categoryName(categories, row.categoryId), cellClassName: "text-text-secondary" },
-    sku: { head: t("products.column.sku"), cell: (row) => row.sku ?? muted, cellClassName: "font-mono text-xs text-text-secondary" },
+    sku: { head: t("products.column.sku"), cell: (row) => row.sku ?? muted, cellClassName: "font-mono text-ui text-text-secondary" },
     price: { head: t("products.column.price"), headClassName: "text-right", cell: (row) => formatMoney(row.branchPrice ?? row.price), cellClassName: "text-right tabular-nums font-medium text-text-primary" },
     cost: { head: t("products.column.cost"), headClassName: "text-right", cell: (row) => (row.cost === null ? muted : formatMoney(row.cost)), cellClassName: "text-right tabular-nums text-text-secondary" },
     margin: {

@@ -1,4 +1,4 @@
-import type { CursorStroke } from "@/themes";
+import type { CursorStroke } from "./cursorSvg";
 
 /**
  * Los 36 punteros de CSS, dibujados para poder enseñarlos. Son una guía: en pantalla cada equipo

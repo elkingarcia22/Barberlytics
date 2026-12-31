@@ -164,7 +164,7 @@ export const SPECS_LOTE01: PieceSpecs = {
     aspects: {
       medidas: {
         web: "Controles de cabecera de 32 px, cabecera de tabla de 40 y celdas con 8 px de relleno. En lista, filas de unos 60.",
-        app: "Un bloque a 16 pt del borde, con filas de 56 (44 en `sm`), título de 17 y detalle de 15. Cada acción al deslizar mide 80 de ancho.",
+        app: "Tarjetas a 16 pt del borde y 10 entre ellas, título de 17 y detalle de 15. Cada acción al deslizar mide 80 de ancho.",
       },
       tocar: {
         web: "Clic en la fila, el menú «más» de cada fila y el clic derecho. Con dedo, mantener pulsado abre ese menú.",
@@ -172,11 +172,11 @@ export const SPECS_LOTE01: PieceSpecs = {
       },
       estados: {
         web: "Cargando, vacío, sin resultados, error, seleccionando y paginado con «Página 1 de 4» en escritorio.",
-        app: "Cargando con la silueta dentro del bloque, vacío, sin resultados, error, seleccionando y tirando para actualizar. No hay páginas: carga al llegar al final.",
+        app: "Cargando con la silueta de las tarjetas, vacío, sin resultados, error, seleccionando y tirando para actualizar. No hay páginas: carga al llegar al final.",
       },
       disposicion: {
-        web: "Tabla con columnas en escritorio; bajo 1024 px, un bloque de filas y una sola línea de controles: buscador y «Filtros» con su cifra. Vistas, orden y «Seleccionar» van en su hoja.",
-        app: "Siempre un bloque de filas, igual con 3 que con 300. Búsqueda en la cabecera del sistema, filtros en una hoja y la selección en una barra abajo.",
+        web: "Tabla con columnas en escritorio; bajo 1024 px, una tarjeta por registro y una sola línea de controles: buscador y «Filtros» con su cifra. Vistas, orden y «Seleccionar» van en su hoja.",
+        app: "Una tarjeta por registro, igual con 3 que con 300. Búsqueda en la cabecera del sistema, filtros en una hoja y la selección en una barra abajo.",
       },
       lector: {
         web: "Tabla o lista del navegador; cada casilla dice «Seleccionar Carlos». `aria-busy` marca la recarga.",

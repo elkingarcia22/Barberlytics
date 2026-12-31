@@ -1,3 +1,4 @@
+import * as React from "react";
 import { CalendarX2 } from "@/icons/glyphs/CalendarX2";
 import { Palmtree } from "@/icons/glyphs/Palmtree";
 import { Stethoscope } from "@/icons/glyphs/Stethoscope";
@@ -8,12 +9,13 @@ import { StatusBadge } from "@/components/data-display/StatusBadge";
 import { EmptyState } from "@/components/feedback";
 import { formatClockRange, parseClock, atMinutes } from "@/components/scheduling";
 import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { IconTile } from "@/components/utility/IconTile";
 import { ABSENCE_KIND_KEYS, type Absence } from "@/features/team/workforce";
 import { AppointmentStatusBadge, ClientAvatar, ClientTypeBadge, PersonAvatar } from "../calendarShared";
-import { appointmentRange, findBarber, findClient, isActive, nextStep, servicesOf, type ModelContext } from "../calendarModel";
-import { BLOCK_CATEGORY_KEYS, type Appointment, type TimeBlock } from "../types";
-import { clientsOf } from "./dayPanelModel";
+import { CLIENT_TYPE_ORDER, appointmentRange, findBarber, findClient, isActive, nextStep, servicesOf, type ModelContext } from "../calendarModel";
+import { BLOCK_CATEGORY_KEYS, CLIENT_TYPE_KEYS, type Appointment, type ClientType, type TimeBlock } from "../types";
+import { arrangeClients, clientsOf, type DayClientOrder } from "./dayPanelModel";
 import { TimeOffStatusBadge } from "../timeOff/TimeOffStatusBadge";
 
 /**
@@ -71,10 +73,43 @@ export function DayAppointments({ appointments, ctx, isToday, onOpen }: { appoin
 export function DayClients({ appointments, ctx, onOpenClient }: { appointments: readonly Appointment[]; ctx: ModelContext; onOpenClient: (clientId: string) => void }) {
   const t = useAppT();
   const clients = clientsOf(appointments).map((item) => ({ ...item, client: findClient(ctx.catalog, item.clientId) }));
+  const [type, setType] = React.useState<ClientType | "all">("all");
+  const [order, setOrder] = React.useState<DayClientOrder>("arrival");
   if (clients.length === 0) return <EmptyState icon="users" title={t("calendar.dayPanel.empty.clients")} />;
+  // Solo los tipos que vienen ese día. Si el elegido ya no viene (canceló), se ven todos.
+  const types = CLIENT_TYPE_ORDER.filter((id) => clients.some((item) => item.client?.type === id));
+  const shownType = type !== "all" && types.includes(type) ? type : "all";
   return (
+    <div className="space-y-3">
+    {clients.length > 1 && (
+      <div className="grid grid-cols-2 gap-2">
+        <Select value={shownType} onValueChange={(value) => setType(value as ClientType | "all")}>
+          <SelectTrigger size="sm" className="w-full" aria-label={t("calendar.dayPanel.client.type")} data-testid="day-panel-client-type">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">{t("calendar.dayPanel.client.allTypes")}</SelectItem>
+            {types.map((id) => (
+              <SelectItem key={id} value={id}>
+                {t(CLIENT_TYPE_KEYS[id])}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select value={order} onValueChange={(value) => setOrder(value as DayClientOrder)}>
+          <SelectTrigger size="sm" className="w-full" aria-label={t("calendar.dayPanel.client.order")} data-testid="day-panel-client-order">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="arrival">{t("calendar.dayPanel.client.byArrival")}</SelectItem>
+            <SelectItem value="az">{t("calendar.dayPanel.client.az")}</SelectItem>
+            <SelectItem value="za">{t("calendar.dayPanel.client.za")}</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+    )}
     <ListItemGroup>
-      {clients.map(({ clientId, client, first, count }) => {
+      {arrangeClients(clients, shownType, order).map(({ clientId, client, first, count }) => {
         const name = client?.name ?? t("calendar.clientType.walkin");
         const allergy = client?.notes.some((note) => note.kind === "allergy");
         const visits = client ? t("calendar.dayPanel.client.visits", { count: client.visits }) : "";
@@ -98,6 +133,7 @@ export function DayClients({ appointments, ctx, onOpenClient }: { appointments: 
         );
       })}
     </ListItemGroup>
+    </div>
   );
 }
 

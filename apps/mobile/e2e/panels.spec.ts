@@ -35,14 +35,10 @@ test("los ajustes abren una regla, guardan y preguntan al salir con cambios", as
   await expect(page.getByText("Tienes cambios sin guardar").last()).toBeVisible();
   await page.waitForTimeout(500);
   await page.screenshot({ path: info.outputPath("ajustes.png") });
-  const asked: string[] = [];
-  page.on("dialog", (dialog) => {
-    asked.push(dialog.message());
-    void dialog.accept();
-  });
   await page.getByText("Cancelar", { exact: true }).last().click();
+  await expect(page.getByText("¿Descartar los cambios?")).toBeVisible();
+  await page.getByText("Descartar", { exact: true }).last().click();
   await expect(page.getByText("Tienes cambios sin guardar")).toHaveCount(0);
-  expect(asked[0]).toContain("¿Descartar los cambios?");
 });
 
 test("el panel de cobro dice qué falta", async ({ page }, info) => {

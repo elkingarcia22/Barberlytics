@@ -21,9 +21,9 @@ function DatePickerDemo() {
   const [until, setUntil] = React.useState<Date | null>(addDays(today(), 5));
   return (
     <View className="gap-4">
-      <DatePicker label="Fecha del bloqueo" required value={block} onChange={(date) => setBlock(date ?? null)} minDate={today()} error={block ? undefined : "Elige la fecha del bloqueo"} />
-      <DatePicker label="Repetir hasta" description="Si la quitas, se repite siempre" value={until} onChange={(date) => setUntil(date ?? null)} minDate={today()} clearable />
-      <DatePicker label="Fecha de ingreso" value={new Date(2024, 2, 11)} onChange={() => undefined} disabled />
+      <DatePicker label="Fecha del bloqueo" required value={block} onValueChange={setBlock} minDate={today()} error={block ? undefined : "Elige la fecha del bloqueo"} />
+      <DatePicker label="Repetir hasta" description="Si la quitas, se repite siempre" value={until} onValueChange={setUntil} minDate={today()} clearable />
+      <DatePicker label="Fecha de ingreso" value={new Date(2024, 2, 11)} onValueChange={() => undefined} disabled />
     </View>
   );
 }
@@ -33,8 +33,8 @@ function TimePickerDemo() {
   const [end, setEnd] = React.useState<string | null>(null);
   return (
     <View className="gap-4">
-      <TimePicker label="Empieza" value={start} onChange={setStart} min="08:00" max="20:00" />
-      <TimePicker label="Termina" description="Cada 15 minutos" step={15} value={end} onChange={setEnd} clearable isTimeDisabled={(time) => (start && time <= start ? "Elige una hora después de la de inicio" : false)} />
+      <TimePicker label="Empieza" value={start} onValueChange={setStart} min="08:00" max="20:00" />
+      <TimePicker label="Termina" description="Cada 15 minutos" step={15} value={end} onValueChange={setEnd} clearable isTimeDisabled={(time) => (start && time <= start ? "Elige una hora después de la de inicio" : false)} />
     </View>
   );
 }
@@ -60,12 +60,12 @@ function DateRangePickerDemo() {
           setRange(null);
         }}
         value={range}
-        onChange={(next) => {
+        onValueChange={(next) => {
           setPreset(null);
           setRange(next ?? null);
         }}
       />
-      <DateRangePicker variant="field" label="Vacaciones" description="Los días que el barbero no atiende" value={vacation} onChange={(next) => setVacation(next ?? null)} minDate={today()} />
+      <DateRangePicker variant="field" label="Vacaciones" description="Los días que el barbero no atiende" value={vacation} onValueChange={setVacation} minDate={today()} />
     </View>
   );
 }
@@ -82,7 +82,7 @@ function PeriodStepperDemo() {
         onStep={step}
         previousLabel="Día anterior"
         nextLabel="Día siguiente"
-        picker={{ selected: day, onSelect: setDay, ariaLabel: "Ir a una fecha" }}
+        picker={{ selected: day, onSelect: setDay, "aria-label": "Ir a una fecha" }}
         today={isToday ? undefined : { label: "Hoy", onSelect: () => setDay(today()) }}
       />
       <PeriodSwipe onStep={step}>
@@ -106,7 +106,7 @@ function DayStripDemo() {
   const [marked] = React.useState(() => new Set([1, 3, 4].map((offset) => toIsoDate(addDays(today(), offset)))));
   return (
     <View className="gap-4">
-      <DayStrip first={today()} count={21} value={day} onChange={setDay} marked={marked} isDayDisabled={isSunday} />
+      <DayStrip first={today()} count={21} value={day} onValueChange={setDay} marked={marked} isDayDisabled={isSunday} />
       <Text tone="muted">{longDate(day)}</Text>
     </View>
   );
@@ -133,7 +133,7 @@ function TimeSlotPickerDemo() {
   return (
     <TimeSlotPicker
       value={value}
-      onChange={setValue}
+      onValueChange={setValue}
       day={day}
       onDayChange={setDay}
       startHour={9}

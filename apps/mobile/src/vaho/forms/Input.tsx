@@ -61,7 +61,7 @@ function spokenName(label: string | undefined, prefix: string | undefined, suffi
 export const Input = React.forwardRef<TextInputRef, InputProps>(function Input(
   {
     disabled: disabledProp,
-    readOnly = false,
+    readOnly: readOnlyProp,
     "aria-invalid": invalidProp,
     inputMode = "text",
     enterKeyHint,
@@ -89,6 +89,7 @@ export const Input = React.forwardRef<TextInputRef, InputProps>(function Input(
   const inputRef = React.useRef<TextInputRef>(null);
   React.useImperativeHandle(forwardedRef, () => inputRef.current as TextInputRef);
 
+  const readOnly = readOnlyProp ?? field?.readOnly ?? false;
   const disabled = disabledProp ?? field?.disabled ?? false;
   const invalid = invalidProp ?? field?.invalid ?? false;
   const [focused, setFocused] = React.useState(false);
@@ -102,10 +103,7 @@ export const Input = React.forwardRef<TextInputRef, InputProps>(function Input(
     return () => field?.setFocus(null);
   }, [field]);
 
-  const focusOrder = useFormFocus(
-    { focus: () => inputRef.current?.focus(), getError: () => (invalid ? field?.hint : undefined), label: field?.label },
-    !disabled && !readOnly,
-  );
+  const focusOrder = useFormFocus(() => inputRef.current?.focus(), !disabled && !readOnly);
 
   const handleChange = (next: string) => {
     if (value === undefined) setUncontrolledText(next);

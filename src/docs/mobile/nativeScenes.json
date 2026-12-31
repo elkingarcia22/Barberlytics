@@ -710,6 +710,10 @@
   ],
   "casos": [
    {
+    "id": "category",
+    "skip": "En la app el tipo ya dice de qué trata: la esquina es para la confianza."
+   },
+   {
     "id": "full",
     "note": "En qué se basa y qué cambia van uno debajo del otro; actionLabel añade la fila que se toca.",
     "code": "<AIInsightCard\n  type=\"risk\"\n  confidence=\"high\"\n  title=\"18 clientes frecuentes se pasaron de su fecha\"\n  description=\"Suelen volver cada 3 a 4 semanas y ya llevan más de 35 días sin cita.\"\n  evidence=\"Ritmo de las últimas 6 visitas\"\n  impact=\"Unos $1.260.000 al mes\"\n  actionLabel=\"Preparar mensajes\"\n  onAction={say(\"Mensajes en borrador\")}\n/>"
@@ -1133,8 +1137,11 @@
     "lead": "Cabecera, hilo y caja en una pantalla. El historial es otra.",
     "parts": [
      {
-      "mark": "La cabecera: el «⋯» abre «Nuevo chat» y las conversaciones anteriores, que son otra pantalla.",
-      "at": "Más acciones"
+      "mark": "Arriba: las conversaciones anteriores, que son otra pantalla, y «Nuevo chat».",
+      "at": [
+       "Conversaciones anteriores",
+       "Nuevo chat"
+      ]
      },
      {
       "mark": "El hilo de la conversación activa.",
@@ -1304,7 +1311,7 @@
    {
     "id": "page-actions",
     "full": true,
-    "note": "Lo principal es el botón redondo. «Copiar semana anterior», en el «⋯».",
+    "note": "Lo principal va a lo ancho y «Copiar semana anterior», a su lado.",
     "code": "const HEADER = { headerShown: true };\n\nfunction WorkHoursScreen() {\n  const actions: readonly RailAction[] = [\n    { id: \"new\", label: \"Nuevo horario\", icon: \"plus\", scope: [\"screen\"], primary: true, create: true, onSelect: () => toast.success(\"Abre el horario nuevo\") },\n    { id: \"copy\", label: \"Copiar semana anterior\", icon: \"copy\", scope: [\"screen\"], onSelect: () => toast.success(\"Semana copiada\") },\n  ];\n\n  return (\n    <>\n      <ModuleScreen title=\"Horas de trabajo\" actions={actions}>\n        <ListSection>\n          <ListItem leading={<Avatar name=\"Mateo Vargas\" size=\"md\" />} title=\"Mateo Vargas\" description=\"9:00 a. m. a 7:00 p. m.\" />\n          <ListItem leading={<Avatar name=\"Julián Ríos\" size=\"md\" />} title=\"Julián Ríos\" description=\"10:00 a. m. a 6:00 p. m.\" />\n        </ListSection>\n      </ModuleScreen>\n    </>\n  );\n}"
    },
    {
@@ -1325,10 +1332,10 @@
       "at": "Clientes"
      },
      {
-      "mark": "La acción principal, a la vista, y las demás en el «⋯».",
+      "mark": "Lo que se hace aquí, a la derecha: la acción principal al final. Si hay más de una de las otras, van en «⋮».",
       "at": [
-       "Crear cliente",
-       "Más acciones"
+       "Exportar",
+       "Crear cliente"
       ]
      },
      {
@@ -1377,7 +1384,7 @@
    {
     "id": "actions",
     "full": true,
-    "note": "La principal es el botón redondo de abajo y el resto va en el «⋯».",
+    "note": "La principal va a lo ancho y el resto, en «⋮».",
     "code": "<>\n  <ModuleScreen title=\"Clientes\" actions={MODULE_ACTIONS}>\n    <ClientRows />\n  </ModuleScreen>\n</>"
    },
    {
@@ -1507,7 +1514,7 @@
    {
     "id": "board",
     "note": "El control va encima y cambia las dos gráficas, una por fila.",
-    "code": "function ClientsDashboard() {\n  const [period, setPeriod] = React.useState(\"week\");\n  const byPeriod = {\n    week: { services: [38, 24, 13], channels: [41, 22, 12] },\n    month: { services: [148, 96, 54], channels: [172, 81, 45] },\n  };\n  const { services, channels } = period === \"week\" ? byPeriod.week : byPeriod.month;\n\n  return (\n    <View className=\"gap-section\">\n      <MetricRow\n        label=\"Cómo va la clientela\"\n        items={[\n          { label: \"Visitas\", value: 357, delta: 8, deltaLabel: \"+8 %\" },\n          { label: \"Nuevos\", value: 24, delta: 3, deltaLabel: \"+3\" },\n        ]}\n      />\n      <DashboardSection title=\"Qué piden\" description=\"Los servicios y por dónde llegan\">\n        <SegmentedControl\n          accessibilityLabel=\"Periodo\"\n          options={[\n            { value: \"week\", label: \"Semana\" },\n            { value: \"month\", label: \"Mes\" },\n          ]}\n          value={period}\n          onChange={setPeriod}\n        />\n        <BarList\n          title=\"Lo más pedido\"\n          unit=\"citas\"\n          items={[\n            { id: \"corte\", label: \"Corte clásico\", value: services[0] },\n            { id: \"combo\", label: \"Corte y barba\", value: services[1] },\n            { id: \"barba\", label: \"Perfilado de barba\", value: services[2] },\n          ]}\n        />\n        <CompositionDonut\n          title=\"Por dónde llegan\"\n          showShare\n          slices={[\n            { id: \"online\", label: \"Reserva en línea\", value: channels[0] },\n            { id: \"phone\", label: \"Teléfono\", value: channels[1] },\n            { id: \"walkin\", label: \"Sin cita\", value: channels[2] },\n          ]}\n        />\n      </DashboardSection>\n    </View>\n  );\n}"
+    "code": "function ClientsDashboard() {\n  const [period, setPeriod] = React.useState(\"week\");\n  const byPeriod = {\n    week: { services: [38, 24, 13], channels: [41, 22, 12] },\n    month: { services: [148, 96, 54], channels: [172, 81, 45] },\n  };\n  const { services, channels } = period === \"week\" ? byPeriod.week : byPeriod.month;\n\n  return (\n    <View className=\"gap-section\">\n      <MetricRow\n        label=\"Cómo va la clientela\"\n        items={[\n          { label: \"Visitas\", value: 357, delta: 8, deltaLabel: \"+8 %\" },\n          { label: \"Nuevos\", value: 24, delta: 3, deltaLabel: \"+3\" },\n        ]}\n      />\n      <DashboardSection title=\"Qué piden\" description=\"Los servicios y por dónde llegan\">\n        <SegmentedControl\n          aria-label=\"Periodo\"\n          options={[\n            { value: \"week\", label: \"Semana\" },\n            { value: \"month\", label: \"Mes\" },\n          ]}\n          value={period}\n          onValueChange={setPeriod}\n        />\n        <BarList\n          title=\"Lo más pedido\"\n          unit=\"citas\"\n          items={[\n            { id: \"corte\", label: \"Corte clásico\", value: services[0] },\n            { id: \"combo\", label: \"Corte y barba\", value: services[1] },\n            { id: \"barba\", label: \"Perfilado de barba\", value: services[2] },\n          ]}\n        />\n        <CompositionDonut\n          title=\"Por dónde llegan\"\n          showShare\n          slices={[\n            { id: \"online\", label: \"Reserva en línea\", value: channels[0] },\n            { id: \"phone\", label: \"Teléfono\", value: channels[1] },\n            { id: \"walkin\", label: \"Sin cita\", value: channels[2] },\n          ]}\n        />\n      </DashboardSection>\n    </View>\n  );\n}"
    }
   ],
   "anatomia": [
@@ -1594,14 +1601,14 @@
     "id": "list",
     "full": true,
     "note": "Toca una categoría: cambian la lista y su total.",
-    "code": "const HEADER = { headerShown: true };\n\nfunction ServiceCatalog() {\n  const [category, setCategory] = React.useState(\"all\");\n  const services = [\n    { id: \"1\", name: \"Corte clásico\", category: \"corte\", minutes: 30, price: 30000 },\n    { id: \"2\", name: \"Degradado\", category: \"corte\", minutes: 45, price: 38000 },\n    { id: \"3\", name: \"Arreglo de barba\", category: \"barba\", minutes: 20, price: 20000 },\n    { id: \"4\", name: \"Afeitado con toalla\", category: \"barba\", minutes: 30, price: 28000 },\n    { id: \"5\", name: \"Cubrir canas\", category: \"color\", minutes: 60, price: 65000 },\n  ];\n  const countOf = (id: string) => services.filter((service) => service.category === id).length;\n  const shown = category === \"all\" ? services : services.filter((service) => service.category === category);\n\n  return (\n    <>\n      <DataList\n        title=\"Servicios\"\n        noun=\"servicio\"\n        rows={shown}\n        getRowId={(service) => service.id}\n        item={(service) => ({ title: service.name, description: `${service.minutes} min`, meta: `$ ${formatNumber(service.price)}` })}\n        onRowPress={(service) => toast(`Abre «${service.name}»`)}\n        summary={shown.length === 1 ? \"1 servicio\" : `${shown.length} servicios`}\n        header={\n          <View className=\"pt-3\">\n            <FilterTiles\n              label=\"Filtrar el catálogo por categoría\"\n              items={[\n                { value: \"all\", label: \"Todas\", count: services.length },\n                { value: \"corte\", label: \"Corte\", count: countOf(\"corte\") },\n                { value: \"barba\", label: \"Barba\", count: countOf(\"barba\") },\n                { value: \"color\", label: \"Color\", count: countOf(\"color\") },\n              ]}\n              value={category}\n              onChange={setCategory}\n            />\n          </View>\n        }\n      />\n    </>\n  );\n}"
+    "code": "const HEADER = { headerShown: true };\n\nfunction ServiceCatalog() {\n  const [category, setCategory] = React.useState(\"all\");\n  const services = [\n    { id: \"1\", name: \"Corte clásico\", category: \"corte\", minutes: 30, price: 30000 },\n    { id: \"2\", name: \"Degradado\", category: \"corte\", minutes: 45, price: 38000 },\n    { id: \"3\", name: \"Arreglo de barba\", category: \"barba\", minutes: 20, price: 20000 },\n    { id: \"4\", name: \"Afeitado con toalla\", category: \"barba\", minutes: 30, price: 28000 },\n    { id: \"5\", name: \"Cubrir canas\", category: \"color\", minutes: 60, price: 65000 },\n  ];\n  const countOf = (id: string) => services.filter((service) => service.category === id).length;\n  const shown = category === \"all\" ? services : services.filter((service) => service.category === category);\n\n  return (\n    <>\n      <DataList\n        title=\"Servicios\"\n        noun=\"servicio\"\n        rows={shown}\n        getRowId={(service) => service.id}\n        item={(service) => ({ title: service.name, description: `${service.minutes} min`, meta: `$ ${formatNumber(service.price)}` })}\n        onRowPress={(service) => toast(`Abre «${service.name}»`)}\n        summary={shown.length === 1 ? \"1 servicio\" : `${shown.length} servicios`}\n        header={\n          <View className=\"pt-3\">\n            <FilterTiles\n              label=\"Filtrar el catálogo por categoría\"\n              items={[\n                { value: \"all\", label: \"Todas\", count: services.length },\n                { value: \"corte\", label: \"Corte\", count: countOf(\"corte\") },\n                { value: \"barba\", label: \"Barba\", count: countOf(\"barba\") },\n                { value: \"color\", label: \"Color\", count: countOf(\"color\") },\n              ]}\n              value={category}\n              onValueChange={setCategory}\n            />\n          </View>\n        }\n      />\n    </>\n  );\n}"
    },
    {
     "id": "loading",
     "full": true,
     "label": "Mientras llegan las cuentas",
     "note": "Los filtros y las filas cargan a la vez, en silueta. «Actualizar», en el «⋯», lo repite.",
-    "code": "const HEADER = { headerShown: true };\n\nfunction AccountsLoading() {\n  const [accounts, setAccounts] = React.useState<readonly { id: string; client: string; paid: boolean; total: number }[] | null>(null);\n  const [status, setStatus] = React.useState(\"all\");\n\n  // Aquí va tu consulta.\n  React.useEffect(() => {\n    if (accounts) return;\n    const answer = [\n      { id: \"1\", client: \"Carlos Pérez\", paid: true, total: 45000 },\n      { id: \"2\", client: \"Mateo Vargas\", paid: false, total: 30000 },\n      { id: \"3\", client: \"Andrés Gómez\", paid: true, total: 38000 },\n    ];\n    const timer = setTimeout(() => setAccounts(answer), 1500);\n    return () => clearTimeout(timer);\n  }, [accounts]);\n\n  const all = accounts ?? [];\n  const shown = all.filter((account) => status === \"all\" || account.paid === (status === \"paid\"));\n  const refresh: RailAction = { id: \"refresh\", label: \"Actualizar\", icon: \"refresh\", scope: [\"screen\"], primary: true, onSelect: () => setAccounts(null) };\n\n  return (\n    <>\n      <DataList\n        title=\"Cuentas\"\n        noun=\"cuenta\"\n        gender=\"f\"\n        loading={!accounts}\n        rows={shown}\n        getRowId={(account) => account.id}\n        item={(account) => ({ title: account.client, description: account.paid ? \"Pagada\" : \"Por cobrar\", meta: `$ ${formatNumber(account.total)}` })}\n        onRowPress={(account) => toast(`Abre la cuenta de ${account.client}`)}\n        screenActions={[refresh]}\n        header={\n          <View className=\"pt-3\">\n            <FilterTiles\n              loading={!accounts}\n              label=\"Filtrar las cuentas por estado\"\n              items={[\n                { value: \"all\", label: \"Todas\", count: all.length },\n                { value: \"paid\", label: \"Pagadas\", count: all.filter((account) => account.paid).length },\n                { value: \"pending\", label: \"Por cobrar\", count: all.filter((account) => !account.paid).length },\n              ]}\n              value={status}\n              onChange={setStatus}\n            />\n          </View>\n        }\n      />\n    </>\n  );\n}"
+    "code": "const HEADER = { headerShown: true };\n\nfunction AccountsLoading() {\n  const [accounts, setAccounts] = React.useState<readonly { id: string; client: string; paid: boolean; total: number }[] | null>(null);\n  const [status, setStatus] = React.useState(\"all\");\n\n  // Aquí va tu consulta.\n  React.useEffect(() => {\n    if (accounts) return;\n    const answer = [\n      { id: \"1\", client: \"Carlos Pérez\", paid: true, total: 45000 },\n      { id: \"2\", client: \"Mateo Vargas\", paid: false, total: 30000 },\n      { id: \"3\", client: \"Andrés Gómez\", paid: true, total: 38000 },\n    ];\n    const timer = setTimeout(() => setAccounts(answer), 1500);\n    return () => clearTimeout(timer);\n  }, [accounts]);\n\n  const all = accounts ?? [];\n  const shown = all.filter((account) => status === \"all\" || account.paid === (status === \"paid\"));\n  const refresh: RailAction = { id: \"refresh\", label: \"Actualizar\", icon: \"refresh\", scope: [\"screen\"], primary: true, onSelect: () => setAccounts(null) };\n\n  return (\n    <>\n      <DataList\n        title=\"Cuentas\"\n        noun=\"cuenta\"\n        gender=\"f\"\n        loading={!accounts}\n        rows={shown}\n        getRowId={(account) => account.id}\n        item={(account) => ({ title: account.client, description: account.paid ? \"Pagada\" : \"Por cobrar\", meta: `$ ${formatNumber(account.total)}` })}\n        onRowPress={(account) => toast(`Abre la cuenta de ${account.client}`)}\n        screenActions={[refresh]}\n        header={\n          <View className=\"pt-3\">\n            <FilterTiles\n              loading={!accounts}\n              label=\"Filtrar las cuentas por estado\"\n              items={[\n                { value: \"all\", label: \"Todas\", count: all.length },\n                { value: \"paid\", label: \"Pagadas\", count: all.filter((account) => account.paid).length },\n                { value: \"pending\", label: \"Por cobrar\", count: all.filter((account) => !account.paid).length },\n              ]}\n              value={status}\n              onValueChange={setStatus}\n            />\n          </View>\n        }\n      />\n    </>\n  );\n}"
    }
   ],
   "anatomia": [
@@ -1632,32 +1639,32 @@
    {
     "id": "plain",
     "note": "Solo el nombre y cuántos, en una fila que se desliza.",
-    "code": "<FilterTiles label=\"Categorías\" items={CATEGORIES} value={value} onChange={setValue} />"
+    "code": "<FilterTiles label=\"Categorías\" items={CATEGORIES} value={value} onValueChange={setValue} />"
    },
    {
     "id": "icons",
     "note": "Sin icono en el teléfono: el nombre y la cuenta bastan.",
-    "code": "<FilterTiles label=\"Estado de las cuentas\" items={BILL_STATUS} value={value} onChange={setValue} />"
+    "code": "<FilterTiles label=\"Estado de las cuentas\" items={BILL_STATUS} value={value} onValueChange={setValue} />"
    },
    {
     "id": "action",
-    "skip": "En la app esa acción va en el «⋯» de la pantalla."
+    "skip": "En la app esa acción va en la fila de acciones de la pantalla."
    }
   ],
   "casos": [
    {
     "id": "six",
     "note": "Siguen en una sola fila: las que sobran se ven al deslizar.",
-    "code": "function CategoryTiles() {\n  const [category, setCategory] = React.useState(\"all\");\n  return <FilterTiles label=\"Categorías\" items={SIX_CATEGORIES} value={category} onChange={setCategory} />;\n}"
+    "code": "function CategoryTiles() {\n  const [category, setCategory] = React.useState(\"all\");\n  return <FilterTiles label=\"Categorías\" items={SIX_CATEGORIES} value={category} onValueChange={setCategory} />;\n}"
    },
    {
     "id": "chosen",
     "note": "La elegida se rellena. La primera quita el filtro.",
-    "code": "function ChosenTile() {\n  const [category, setCategory] = React.useState(\"barba\");\n  return <FilterTiles label=\"Categorías\" items={CATEGORIES} value={category} onChange={setCategory} />;\n}"
+    "code": "function ChosenTile() {\n  const [category, setCategory] = React.useState(\"barba\");\n  return <FilterTiles label=\"Categorías\" items={CATEGORIES} value={category} onValueChange={setCategory} />;\n}"
    },
    {
     "id": "nocount",
-    "code": "<FilterTiles label=\"Categorías\" items={UNCOUNTED} value={value} onChange={setValue} />"
+    "code": "<FilterTiles label=\"Categorías\" items={UNCOUNTED} value={value} onValueChange={setValue} />"
    }
   ],
   "estados": [
@@ -1669,11 +1676,11 @@
     "id": "unknown",
     "label": "Cargando",
     "note": "Cuatro siluetas del tamaño de los filtros.",
-    "code": "<FilterTiles loading label=\"Categorías\" items={[]} value=\"all\" onChange={say(\"Filtra la lista\")} />"
+    "code": "<FilterTiles loading label=\"Categorías\" items={[]} value=\"all\" onValueChange={say(\"Filtra la lista\")} />"
    },
    {
     "id": "ready",
-    "code": "<FilterTiles label=\"Categorías\" items={CATEGORIES} value={value} onChange={setValue} />"
+    "code": "<FilterTiles label=\"Categorías\" items={CATEGORIES} value={value} onValueChange={setValue} />"
    }
   ]
  },
@@ -1763,7 +1770,7 @@
    {
     "id": "more",
     "hug": true,
-    "note": "Los demás destinos van en el «⋯» de la cabecera, no como otro botón.",
+    "note": "Los demás destinos van en «⋮», no como otro botón.",
     "code": "function DetailMorePlaces() {\n  const open = useDetailDrawer({\n    title: \"Se están alejando\",\n    hero: AWAY_HERO,\n    destination: { id: \"followup\", label: \"Ver en Seguimiento\", onSelect: say(\"Abre Seguimiento\") },\n    moreDestinations: [{ id: \"retention\", label: \"Ver en Retención\", onSelect: say(\"Abre Retención\") }],\n  });\n  return <Button variant=\"outline\" onPress={open}>Ver el detalle</Button>;\n}"
    },
    {
@@ -2030,7 +2037,7 @@
    {
     "id": "sale",
     "hug": true,
-    "code": "function WalkInSale() {\n  const services = [\n    { id: \"corte\", name: \"Corte clásico\", minutes: 30, price: 30000 },\n    { id: \"barba\", name: \"Arreglo de barba\", minutes: 20, price: 20000 },\n    { id: \"cejas\", name: \"Perfilado de cejas\", minutes: 10, price: 12000 },\n  ];\n  const [picked, setPicked] = React.useState<readonly string[]>([]);\n  const chosen = services.filter((service) => picked.includes(service.id));\n  const total = chosen.reduce((sum, service) => sum + service.price, 0);\n  const isMissing = chosen.length === 0;\n\n  const open = useTaskPanel({\n    title: \"Venta sin cita\",\n    head: { eyebrow: \"Venta sin cita\", title: \"Hoy · 3:00 p. m.\", lead: isMissing ? \"Elige qué se hizo\" : \"Con Mateo Ruiz\" },\n    summary: isMissing ? null : { label: chosen.length === 1 ? \"1 servicio\" : `${chosen.length} servicios`, value: `$ ${formatNumber(total)}` },\n    action: {\n      label: isMissing ? \"Elige un servicio\" : \"Registrar y cobrar\",\n      disabled: isMissing,\n      onPress: () => {\n        router.back();\n        setPicked([]);\n        toast.success(\"Venta registrada\");\n      },\n    },\n    children: (\n      <PanelQuestion title=\"¿Qué se hizo?\">\n        <PickerField\n          field={{ eyebrow: \"Servicios\", value: chosen.map((service) => service.name).join(\", \"), placeholder: \"Elige los servicios\", icon: \"scissors\" }}\n          list={{\n            title: \"¿Qué se hizo?\",\n            multiple: true,\n            inSheet: true,\n            options: services.map((service) => ({ value: service.id, label: service.name, detail: `${service.minutes} min · $ ${formatNumber(service.price)}` })),\n            value: picked,\n            onChange: (next) => setPicked([...next]),\n          }}\n        />\n      </PanelQuestion>\n    ),\n  });\n\n  return <Button onPress={open}>Registrar una venta</Button>;\n}"
+    "code": "function WalkInSale() {\n  const services = [\n    { id: \"corte\", name: \"Corte clásico\", minutes: 30, price: 30000 },\n    { id: \"barba\", name: \"Arreglo de barba\", minutes: 20, price: 20000 },\n    { id: \"cejas\", name: \"Perfilado de cejas\", minutes: 10, price: 12000 },\n  ];\n  const [picked, setPicked] = React.useState<readonly string[]>([]);\n  const chosen = services.filter((service) => picked.includes(service.id));\n  const total = chosen.reduce((sum, service) => sum + service.price, 0);\n  const isMissing = chosen.length === 0;\n\n  const open = useTaskPanel({\n    title: \"Venta sin cita\",\n    head: { eyebrow: \"Venta sin cita\", title: \"Hoy · 3:00 p. m.\", lead: isMissing ? \"Elige qué se hizo\" : \"Con Mateo Ruiz\" },\n    summary: isMissing ? null : { label: chosen.length === 1 ? \"1 servicio\" : `${chosen.length} servicios`, value: `$ ${formatNumber(total)}` },\n    action: {\n      label: isMissing ? \"Elige un servicio\" : \"Registrar y cobrar\",\n      disabled: isMissing,\n      onPress: () => {\n        router.back();\n        setPicked([]);\n        toast.success(\"Venta registrada\");\n      },\n    },\n    children: (\n      <PanelQuestion title=\"¿Qué se hizo?\">\n        <PickerField\n          field={{ eyebrow: \"Servicios\", value: chosen.map((service) => service.name).join(\", \"), placeholder: \"Elige los servicios\", icon: \"scissors\" }}\n          list={{\n            title: \"¿Qué se hizo?\",\n            multiple: true,\n            inSheet: true,\n            options: services.map((service) => ({ value: service.id, label: service.name, detail: `${service.minutes} min · $ ${formatNumber(service.price)}` })),\n            value: picked,\n            onValueChange: (next) => setPicked([...next]),\n          }}\n        />\n      </PanelQuestion>\n    ),\n  });\n\n  return <Button onPress={open}>Registrar una venta</Button>;\n}"
    }
   ],
   "anatomia": [
@@ -2138,7 +2145,7 @@
    {
     "id": "chain",
     "note": "Al elegir al cliente se abren los servicios, que suman su total. Después, el barbero.",
-    "code": "function BookingFields() {\n  const clients = [\n    { value: \"1\", label: \"Carlos Pérez\", detail: \"300 123 4567\" },\n    { value: \"2\", label: \"Mateo Vargas\", detail: \"301 456 7812\" },\n    { value: \"3\", label: \"Andrés Gómez\", detail: \"310 987 6543\" },\n  ];\n  const services = [\n    { value: \"corte\", label: \"Corte clásico\", detail: \"30 min · $ 30.000\", price: 30000 },\n    { value: \"barba\", label: \"Arreglo de barba\", detail: \"20 min · $ 20.000\", price: 20000 },\n    { value: \"cejas\", label: \"Perfilado de cejas\", detail: \"10 min · $ 12.000\", price: 12000 },\n  ];\n  const barbers = [\"Mateo Ruiz\", \"Julián Ríos\"].map((name) => ({ value: name, label: name, leading: <Avatar name={name} size=\"sm\" /> }));\n\n  const [clientId, setClientId] = React.useState<string | null>(null);\n  const [serviceIds, setServiceIds] = React.useState<readonly string[]>([]);\n  const [barber, setBarber] = React.useState<string | null>(null);\n  const servicesField = React.useRef<PickerFieldHandle>(null);\n\n  const client = clients.find((option) => option.value === clientId);\n  const chosen = services.filter((service) => serviceIds.includes(service.value));\n  const totalOf = (ids: readonly string[]) => `$ ${formatNumber(services.filter((service) => ids.includes(service.value)).reduce((sum, service) => sum + service.price, 0))}`;\n\n  return (\n    <View className=\"gap-3\">\n      <PickerField\n        field={{ eyebrow: \"Cliente\", value: client?.label ?? \"\", detail: client?.detail, placeholder: \"Elige al cliente\", round: true }}\n        list={{\n          title: \"¿Quién viene?\",\n          options: clients,\n          value: clientId,\n          onChange: (next) => setClientId(String(next)),\n          search: true,\n          searchPlaceholder: \"Nombre o celular\",\n          emptyMessage: \"Nadie coincide\",\n          footerAction: { label: \"Crear cliente\", icon: \"userAdd\", onPress: () => toast.success(\"Abre el cliente nuevo\") },\n        }}\n        next={() => servicesField.current?.open()}\n      />\n      <PickerField\n        ref={servicesField}\n        field={{ eyebrow: \"Servicios\", value: chosen.map((service) => service.label).join(\", \"), detail: chosen.length > 0 ? totalOf(serviceIds) : undefined, placeholder: \"Elige los servicios\", icon: \"scissors\" }}\n        list={{\n          title: \"¿Qué se va a hacer?\",\n          multiple: true,\n          options: services,\n          value: serviceIds,\n          onChange: (next) => setServiceIds([...next]),\n          summary: (ids) => (ids.length > 0 ? { label: \"Total\", value: totalOf(ids) } : null),\n        }}\n      />\n      <PickerField\n        field={{ eyebrow: \"Barbero\", value: barber ?? \"\", placeholder: \"Elige al barbero\", round: true }}\n        list={{ title: \"¿Con quién?\", options: barbers, value: barber, onChange: (next) => setBarber(String(next)) }}\n      />\n    </View>\n  );\n}"
+    "code": "function BookingFields() {\n  const clients = [\n    { value: \"1\", label: \"Carlos Pérez\", detail: \"300 123 4567\" },\n    { value: \"2\", label: \"Mateo Vargas\", detail: \"301 456 7812\" },\n    { value: \"3\", label: \"Andrés Gómez\", detail: \"310 987 6543\" },\n  ];\n  const services = [\n    { value: \"corte\", label: \"Corte clásico\", detail: \"30 min · $ 30.000\", price: 30000 },\n    { value: \"barba\", label: \"Arreglo de barba\", detail: \"20 min · $ 20.000\", price: 20000 },\n    { value: \"cejas\", label: \"Perfilado de cejas\", detail: \"10 min · $ 12.000\", price: 12000 },\n  ];\n  const barbers = [\"Mateo Ruiz\", \"Julián Ríos\"].map((name) => ({ value: name, label: name, leading: <Avatar name={name} size=\"sm\" /> }));\n\n  const [clientId, setClientId] = React.useState<string | null>(null);\n  const [serviceIds, setServiceIds] = React.useState<readonly string[]>([]);\n  const [barber, setBarber] = React.useState<string | null>(null);\n  const servicesField = React.useRef<PickerFieldHandle>(null);\n\n  const client = clients.find((option) => option.value === clientId);\n  const chosen = services.filter((service) => serviceIds.includes(service.value));\n  const totalOf = (ids: readonly string[]) => `$ ${formatNumber(services.filter((service) => ids.includes(service.value)).reduce((sum, service) => sum + service.price, 0))}`;\n\n  return (\n    <View className=\"gap-3\">\n      <PickerField\n        field={{ eyebrow: \"Cliente\", value: client?.label ?? \"\", detail: client?.detail, placeholder: \"Elige al cliente\", round: true }}\n        list={{\n          title: \"¿Quién viene?\",\n          options: clients,\n          value: clientId,\n          onValueChange: (next) => setClientId(String(next)),\n          search: true,\n          searchPlaceholder: \"Nombre o celular\",\n          emptyMessage: \"Nadie coincide\",\n          footerAction: { label: \"Crear cliente\", icon: \"userAdd\", onPress: () => toast.success(\"Abre el cliente nuevo\") },\n        }}\n        next={() => servicesField.current?.open()}\n      />\n      <PickerField\n        ref={servicesField}\n        field={{ eyebrow: \"Servicios\", value: chosen.map((service) => service.label).join(\", \"), detail: chosen.length > 0 ? totalOf(serviceIds) : undefined, placeholder: \"Elige los servicios\", icon: \"scissors\" }}\n        list={{\n          title: \"¿Qué se va a hacer?\",\n          multiple: true,\n          options: services,\n          value: serviceIds,\n          onValueChange: (next) => setServiceIds([...next]),\n          summary: (ids) => (ids.length > 0 ? { label: \"Total\", value: totalOf(ids) } : null),\n        }}\n      />\n      <PickerField\n        field={{ eyebrow: \"Barbero\", value: barber ?? \"\", placeholder: \"Elige al barbero\", round: true }}\n        list={{ title: \"¿Con quién?\", options: barbers, value: barber, onValueChange: (next) => setBarber(String(next)) }}\n      />\n    </View>\n  );\n}"
    }
   ],
   "anatomia": [
@@ -2176,12 +2183,12 @@
    {
     "id": "one",
     "note": "La lista se abre en su pantalla. Tocar una la elige y vuelve.",
-    "code": "function PickBarber() {\n  const [barber, setBarber] = React.useState(\"Mateo Ruiz\");\n  return <PickerField field={{ eyebrow: \"Barbero\", value: barber, detail: BARBERS.find((option) => option.value === barber)?.detail, round: true }} list={{ title: \"¿Con quién?\", options: BARBERS, value: barber, onChange: (next) => setBarber(String(next)) }} />;\n}"
+    "code": "function PickBarber() {\n  const [barber, setBarber] = React.useState(\"Mateo Ruiz\");\n  return <PickerField field={{ eyebrow: \"Barbero\", value: barber, detail: BARBERS.find((option) => option.value === barber)?.detail, round: true }} list={{ title: \"¿Con quién?\", options: BARBERS, value: barber, onValueChange: (next) => setBarber(String(next)) }} />;\n}"
    },
    {
     "id": "many",
     "note": "Cada toque guarda. El pie de la lista dice lo que va sumando.",
-    "code": "function PickServices() {\n  const [picked, setPicked] = React.useState<readonly string[]>([\"corte\", \"barba\"]);\n  const names = EXTRAS.filter((extra) => picked.includes(extra.value)).map((extra) => extra.label);\n  return (\n    <PickerField\n      field={{ eyebrow: \"Servicios\", value: names.join(\" + \"), placeholder: \"Elige los servicios\", detail: `${picked.length} elegidos`, icon: \"scissors\" }}\n      list={{ title: \"Servicios\", multiple: true, options: EXTRAS, value: picked, onChange: (next) => setPicked([...next]), summary: (ids) => ({ label: \"Elegidos\", value: String(ids.length) }) }}\n    />\n  );\n}"
+    "code": "function PickServices() {\n  const [picked, setPicked] = React.useState<readonly string[]>([\"corte\", \"barba\"]);\n  const names = EXTRAS.filter((extra) => picked.includes(extra.value)).map((extra) => extra.label);\n  return (\n    <PickerField\n      field={{ eyebrow: \"Servicios\", value: names.join(\" + \"), placeholder: \"Elige los servicios\", detail: `${picked.length} elegidos`, icon: \"scissors\" }}\n      list={{ title: \"Servicios\", multiple: true, options: EXTRAS, value: picked, onValueChange: (next) => setPicked([...next]), summary: (ids) => ({ label: \"Elegidos\", value: String(ids.length) }) }}\n    />\n  );\n}"
    }
   ],
   "casos": [
@@ -2189,34 +2196,34 @@
     "id": "footer",
     "full": true,
     "note": "`footerAction` es la última fila: si no está en la lista, se crea desde ahí.",
-    "code": "<>\n  <SelectionScreen key={value} request={{ title: \"Cliente\", mode: \"single\", options: KNOWN_CLIENTS, value, onChange: (next) => setValue(String(next)), search: false, footerAction: { label: \"Crear cliente\", icon: \"userAdd\", onPress: say(\"Abre el cliente nuevo\") } }} />\n</>"
+    "code": "<>\n  <SelectionScreen key={value} request={{ title: \"Cliente\", mode: \"single\", options: KNOWN_CLIENTS, value, onValueChange: (next) => setValue(String(next)), search: false, footerAction: { label: \"Crear cliente\", icon: \"userAdd\", onPress: say(\"Abre el cliente nuevo\") } }} />\n</>"
    },
    {
     "id": "custom",
     "full": true,
     "note": "Un calendario o unas notas van en su propia página, con `PanelField` y `PanelSubpage`.",
-    "code": "function PickTime() {\n  const [time, setTime] = React.useState(CHOSEN_TIME);\n  return (\n    <>\n      <PanelSubpage title=\"¿Cuándo?\" footer={<Button fullWidth onPress={say(\"Hora elegida\")}>Usar esta hora</Button>}>\n        <TimeSlotPicker value={time} onChange={setTime} startDate={FIRST_DAY} daysCount={14} startHour={9} endHour={19} />\n      </PanelSubpage>\n    </>\n  );\n}"
+    "code": "function PickTime() {\n  const [time, setTime] = React.useState(CHOSEN_TIME);\n  return (\n    <>\n      <PanelSubpage title=\"¿Cuándo?\" footer={<Button fullWidth onPress={say(\"Hora elegida\")}>Usar esta hora</Button>}>\n        <TimeSlotPicker value={time} onValueChange={setTime} startDate={FIRST_DAY} daysCount={14} startHour={9} endHour={19} />\n      </PanelSubpage>\n    </>\n  );\n}"
    }
   ],
   "estados": [
    {
     "id": "empty",
-    "code": "<PickerField field={{ eyebrow: \"Barbero\", value, placeholder: \"Elige un barbero\", round: true }} list={{ title: \"¿Con quién?\", options: BARBERS, value: value || null, onChange: (next) => setValue(String(next)) }} />"
+    "code": "<PickerField field={{ eyebrow: \"Barbero\", value, placeholder: \"Elige un barbero\", round: true }} list={{ title: \"¿Con quién?\", options: BARBERS, value: value || null, onValueChange: (next) => setValue(String(next)) }} />"
    },
    {
     "id": "chosen",
-    "code": "<PickerField field={{ eyebrow: \"Barbero\", value, detail: value === \"Mateo Ruiz\" ? \"Senior\" : \"Master\", round: true }} list={{ title: \"¿Con quién?\", options: BARBERS, value, onChange: (next) => setValue(String(next)) }} />"
+    "code": "<PickerField field={{ eyebrow: \"Barbero\", value, detail: value === \"Mateo Ruiz\" ? \"Senior\" : \"Master\", round: true }} list={{ title: \"¿Con quién?\", options: BARBERS, value, onValueChange: (next) => setValue(String(next)) }} />"
    },
    {
     "id": "open",
     "full": true,
     "note": "La lista ocupa su pantalla y marca la que está puesta.",
-    "code": "<SelectionScreen key={value} request={{ title: \"¿Con quién?\", mode: \"single\", description: \"¿Con quién?\", options: BARBERS, value, onChange: (next) => setValue(String(next)) }} />"
+    "code": "<SelectionScreen key={value} request={{ title: \"¿Con quién?\", mode: \"single\", description: \"¿Con quién?\", options: BARBERS, value, onValueChange: (next) => setValue(String(next)) }} />"
    },
    {
     "id": "locked",
     "note": "No abre y dice por qué debajo del dato.",
-    "code": "<PickerField field={{ eyebrow: \"Barbero\", value: \"Mateo Ruiz\", round: true, locked: true, lockedHint: \"Solo puedes agendar en tu columna\" }} list={{ title: \"¿Con quién?\", options: BARBERS, value: \"Mateo Ruiz\", onChange: NOOP }} />"
+    "code": "<PickerField field={{ eyebrow: \"Barbero\", value: \"Mateo Ruiz\", round: true, locked: true, lockedHint: \"Solo puedes agendar en tu columna\" }} list={{ title: \"¿Con quién?\", options: BARBERS, value: \"Mateo Ruiz\", onValueChange: NOOP }} />"
    }
   ]
  },
@@ -2642,12 +2649,12 @@
       "at": "Clientes"
      },
      {
-      "mark": "El menú de la pantalla. Con «Seleccionar» salen las casillas y, abajo, la barra con lo que se puede hacer.",
-      "at": "Más acciones"
+      "mark": "«Seleccionar»: salen las casillas y, abajo, la barra con lo que se puede hacer.",
+      "at": "Seleccionar"
      },
      {
-      "mark": "El buscador. En el teléfono es el de la cabecera del sistema.",
-      "at": "css:input ^1"
+      "mark": "Buscar: abre su campo debajo, con el teclado listo.",
+      "at": "Buscar"
      },
      {
       "mark": "Las vistas, encima de las filas.",
@@ -2675,7 +2682,7 @@
     "id": "views",
     "full": true,
     "note": "Las vistas van en `header`, encima de las filas.",
-    "code": "function ListWithViews() {\n  const [view, setView] = React.useState(\"all\");\n  return (\n    <>\n      <DataList\n        title=\"Clientes\"\n        noun=\"cliente\"\n        rows={view === \"all\" ? CLIENTS : CLIENTS.filter((client) => client.rhythm === view)}\n        getRowId={clientId}\n        item={clientItem}\n        onRowPress={openClient}\n        header={\n          <View className=\"pt-3\">\n            <FilterTiles label=\"Vistas\" items={VIEWS} value={view} onChange={setView} />\n          </View>\n        }\n      />\n    </>\n  );\n}"
+    "code": "function ListWithViews() {\n  const [view, setView] = React.useState(\"all\");\n  return (\n    <>\n      <DataList\n        title=\"Clientes\"\n        noun=\"cliente\"\n        rows={view === \"all\" ? CLIENTS : CLIENTS.filter((client) => client.rhythm === view)}\n        getRowId={clientId}\n        item={clientItem}\n        onRowPress={openClient}\n        header={\n          <View className=\"pt-3\">\n            <FilterTiles label=\"Vistas\" items={VIEWS} value={view} onValueChange={setView} />\n          </View>\n        }\n      />\n    </>\n  );\n}"
    },
    {
     "id": "read-only",
@@ -2770,7 +2777,7 @@
       "at": "css:[data-testid=cancelar]"
      },
      {
-      "mark": "«⋮» con lo demás, en la cabecera de la pantalla",
+      "mark": "«⋮» con lo demás",
       "at": "Más acciones"
      }
     ]
@@ -3444,7 +3451,7 @@
     "id": "with-actions",
     "label": "Con menú y detalle",
     "note": "El menú va en la cabecera de la sección y la fecha de corte, en el pie. La tarjeta entera abre el detalle.",
-    "code": "function RetentionMetric() {\n  const PERIODS = {\n    month: { label: \"Este mes\", value: \"63 %\", delta: 2, trend: [58, 60, 59, 61, 63], barbers: { Mateo: \"71 %\", Daniela: \"64 %\", Camilo: \"52 %\" } },\n    quarter: { label: \"Últimos tres meses\", value: \"60 %\", delta: -2, trend: [62, 61, 61, 59, 60], barbers: { Mateo: \"68 %\", Daniela: \"61 %\", Camilo: \"50 %\" } },\n  } as const;\n  type Period = keyof typeof PERIODS;\n\n  const [period, setPeriod] = React.useState<Period>(\"month\");\n  const [open, setOpen] = React.useState(false);\n  const { label, value, delta, trend, barbers } = PERIODS[period];\n\n  return (\n    <View className=\"gap-3\">\n      <SectionHeader\n        title=\"Clientela\"\n        description={label}\n        action={\n          <Menu\n            accessibilityLabel=\"Cambiar el periodo\"\n            title=\"Periodo\"\n            items={[\n              { id: \"month\", label: PERIODS.month.label, checked: period === \"month\" },\n              { id: \"quarter\", label: PERIODS.quarter.label, checked: period === \"quarter\" },\n            ]}\n            onSelect={(id) => setPeriod(id as Period)}\n          />\n        }\n      />\n      <MetricCard\n        label=\"Clientes que vuelven\"\n        value={value}\n        delta={delta}\n        deltaLabel={`${delta > 0 ? \"+\" : \"\"}${delta} puntos`}\n        caption=\"Corte al 9 de diciembre\"\n        chartPlacement=\"bottom\"\n        chart={<SparklineChart data={trend.map((point, index) => ({ label: `Corte ${index + 1}`, value: point }))} height={44} />}\n        onOpen={() => setOpen(!open)}\n      />\n      {open ? (\n        <ListSection title=\"Por barbero\">\n          {Object.entries(barbers).map(([name, share]) => (\n            <ListItem key={name} leading={<Avatar name={name} />} title={name} meta={share} />\n          ))}\n        </ListSection>\n      ) : null}\n    </View>\n  );\n}"
+    "code": "function RetentionMetric() {\n  const PERIODS = {\n    month: { label: \"Este mes\", value: \"63 %\", delta: 2, trend: [58, 60, 59, 61, 63], barbers: { Mateo: \"71 %\", Daniela: \"64 %\", Camilo: \"52 %\" } },\n    quarter: { label: \"Últimos tres meses\", value: \"60 %\", delta: -2, trend: [62, 61, 61, 59, 60], barbers: { Mateo: \"68 %\", Daniela: \"61 %\", Camilo: \"50 %\" } },\n  } as const;\n  type Period = keyof typeof PERIODS;\n\n  const [period, setPeriod] = React.useState<Period>(\"month\");\n  const [open, setOpen] = React.useState(false);\n  const { label, value, delta, trend, barbers } = PERIODS[period];\n\n  return (\n    <View className=\"gap-3\">\n      <SectionHeader\n        title=\"Clientela\"\n        description={label}\n        action={\n          <Menu\n            aria-label=\"Cambiar el periodo\"\n            title=\"Periodo\"\n            items={[\n              { id: \"month\", label: PERIODS.month.label, checked: period === \"month\" },\n              { id: \"quarter\", label: PERIODS.quarter.label, checked: period === \"quarter\" },\n            ]}\n            onSelect={(id) => setPeriod(id as Period)}\n          />\n        }\n      />\n      <MetricCard\n        label=\"Clientes que vuelven\"\n        value={value}\n        delta={delta}\n        deltaLabel={`${delta > 0 ? \"+\" : \"\"}${delta} puntos`}\n        caption=\"Corte al 9 de diciembre\"\n        chartPlacement=\"bottom\"\n        chart={<SparklineChart data={trend.map((point, index) => ({ label: `Corte ${index + 1}`, value: point }))} height={44} />}\n        onOpen={() => setOpen(!open)}\n      />\n      {open ? (\n        <ListSection title=\"Por barbero\">\n          {Object.entries(barbers).map(([name, share]) => (\n            <ListItem key={name} leading={<Avatar name={name} />} title={name} meta={share} />\n          ))}\n        </ListSection>\n      ) : null}\n    </View>\n  );\n}"
    }
   ]
  },
@@ -3754,7 +3761,7 @@
    },
    {
     "id": "filter",
-    "code": "function FilterLegend() {\n  const etapas = useEtapas();\n  const [active, setActive] = React.useState<string | null>(\"late\");\n  return (\n    <ChartLegend\n      accessibilityLabel=\"Clientes por etapa\"\n      items={etapas.map((part) => ({ ...part, value: String(part.value) }))}\n      selectedId={active}\n      onSelect={(id) => setActive(id === active ? null : id)}\n    />\n  );\n}"
+    "code": "function FilterLegend() {\n  const etapas = useEtapas();\n  const [active, setActive] = React.useState<string | null>(\"late\");\n  return (\n    <ChartLegend\n      aria-label=\"Clientes por etapa\"\n      items={etapas.map((part) => ({ ...part, value: String(part.value) }))}\n      selectedId={active}\n      onSelect={(id) => setActive(id === active ? null : id)}\n    />\n  );\n}"
    },
    {
     "id": "read",
@@ -3805,7 +3812,7 @@
    {
     "id": "filter",
     "note": "Con selectedId cada parte se enciende y se apaga de un toque.",
-    "code": "function ReviewFilter() {\n  const { tones } = useChartColors();\n  const reviews = [\n    { id: \"1\", client: \"Carlos Pérez\", text: \"El mejor fade de la ciudad.\", kind: \"good\" },\n    { id: \"2\", client: \"Samuel Ruiz\", text: \"Me atendieron a la hora.\", kind: \"good\" },\n    { id: \"3\", client: \"Julián Mora\", text: \"Esperé media hora.\", kind: \"bad\" },\n  ];\n  const [active, setActive] = React.useState<string | null>(null);\n\n  return (\n    <View className=\"gap-4\">\n      <ChartLegend\n        accessibilityLabel=\"Filtrar los comentarios\"\n        items={[\n          { id: \"good\", label: \"Gusta\", value: \"2\", color: tones.brand },\n          { id: \"bad\", label: \"Molesta\", value: \"1\", color: tones.negative },\n        ]}\n        selectedId={active}\n        onSelect={(id) => setActive(active === id ? null : id)}\n      />\n      <ListSection title=\"Comentarios\">\n        {reviews\n          .filter(({ kind }) => !active || kind === active)\n          .map(({ id, client, text }) => (\n            <ListItem key={id} title={client} description={text} />\n          ))}\n      </ListSection>\n    </View>\n  );\n}"
+    "code": "function ReviewFilter() {\n  const { tones } = useChartColors();\n  const reviews = [\n    { id: \"1\", client: \"Carlos Pérez\", text: \"El mejor fade de la ciudad.\", kind: \"good\" },\n    { id: \"2\", client: \"Samuel Ruiz\", text: \"Me atendieron a la hora.\", kind: \"good\" },\n    { id: \"3\", client: \"Julián Mora\", text: \"Esperé media hora.\", kind: \"bad\" },\n  ];\n  const [active, setActive] = React.useState<string | null>(null);\n\n  return (\n    <View className=\"gap-4\">\n      <ChartLegend\n        aria-label=\"Filtrar los comentarios\"\n        items={[\n          { id: \"good\", label: \"Gusta\", value: \"2\", color: tones.brand },\n          { id: \"bad\", label: \"Molesta\", value: \"1\", color: tones.negative },\n        ]}\n        selectedId={active}\n        onSelect={(id) => setActive(active === id ? null : id)}\n      />\n      <ListSection title=\"Comentarios\">\n        {reviews\n          .filter(({ kind }) => !active || kind === active)\n          .map(({ id, client, text }) => (\n            <ListItem key={id} title={client} description={text} />\n          ))}\n      </ListSection>\n    </View>\n  );\n}"
    },
    {
     "id": "static",
@@ -3832,7 +3839,7 @@
       "at": "css:[data-testid=donut]"
      },
      {
-      "mark": "La leyenda: nombre, valor y %. Cada fila destaca su porción; con onSliceClick, el segundo toque abre su detalle.",
+      "mark": "La leyenda: nombre, valor y %. Cada fila destaca su porción; con onItemPress, el segundo toque abre su detalle.",
       "at": "css:[role=list]"
      }
     ]
@@ -3982,8 +3989,8 @@
    },
    {
     "id": "clickable",
-    "note": "onItemClick: cada fila es un botón que abre su detalle.",
-    "code": "<BarList title=\"Citas por barbero\" items={BARBEROS_CON_AVISO} onItemClick={() => toast(\"Abre su detalle\")} />"
+    "note": "onItemPress: cada fila es un botón que abre su detalle.",
+    "code": "<BarList title=\"Citas por barbero\" items={BARBEROS_CON_AVISO} onItemPress={() => toast(\"Abre su detalle\")} />"
    },
    {
     "id": "empty",
@@ -4153,7 +4160,7 @@
     "id": "in-table",
     "label": "En una lista",
     "note": "El uso habitual: el estado a la derecha de cada fila. Toca una cita para cambiarlo.",
-    "code": "function AppointmentList() {\n  const STATUS = {\n    unconfirmed: { variant: \"warning\", label: \"Sin confirmar\" },\n    confirmed: { variant: \"info\", label: \"Confirmada\" },\n    paid: { variant: \"positive\", label: \"Cobrada\" },\n  } as const satisfies StatusVocabulary<\"unconfirmed\" | \"confirmed\" | \"paid\">;\n  type Status = keyof typeof STATUS;\n\n  const sheet = useActionSheet();\n  const [appointments, setAppointments] = React.useState<readonly { id: string; client: string; time: string; status: Status }[]>([\n    { id: \"1\", client: \"Carlos Pérez\", time: \"9:00 a. m.\", status: \"paid\" },\n    { id: \"2\", client: \"Andrés Gómez\", time: \"10:30 a. m.\", status: \"confirmed\" },\n    { id: \"3\", client: \"Felipe Cano\", time: \"11:15 a. m.\", status: \"unconfirmed\" },\n  ]);\n  const changeStatus = (id: string, status: Status) => setAppointments((all) => all.map((item) => (item.id === id ? { ...item, status } : item)));\n\n  return (\n    <ListSection title=\"Citas de hoy\">\n      {appointments.map(({ id, client, time, status }) => (\n        <ListItem\n          key={id}\n          title={client}\n          description={time}\n          badge={<StatusBadge vocabulary={STATUS} status={status} />}\n          accessibilityLabel={`${client}, ${time}, ${STATUS[status].label}`}\n          onPress={() =>\n            sheet.show({\n              title: `Cita de ${client}`,\n              options: [\n                { label: \"Confirmar\", onPress: () => changeStatus(id, \"confirmed\") },\n                { label: \"Marcar como cobrada\", onPress: () => changeStatus(id, \"paid\") },\n              ],\n            })\n          }\n        />\n      ))}\n    </ListSection>\n  );\n}"
+    "code": "function AppointmentList() {\n  const STATUS = {\n    unconfirmed: { variant: \"warning\", label: \"Sin confirmar\" },\n    confirmed: { variant: \"info\", label: \"Confirmada\" },\n    paid: { variant: \"positive\", label: \"Cobrada\" },\n  } as const satisfies StatusVocabulary<\"unconfirmed\" | \"confirmed\" | \"paid\">;\n  type Status = keyof typeof STATUS;\n\n  const sheet = useActionSheet();\n  const [appointments, setAppointments] = React.useState<readonly { id: string; client: string; time: string; status: Status }[]>([\n    { id: \"1\", client: \"Carlos Pérez\", time: \"9:00 a. m.\", status: \"paid\" },\n    { id: \"2\", client: \"Andrés Gómez\", time: \"10:30 a. m.\", status: \"confirmed\" },\n    { id: \"3\", client: \"Felipe Cano\", time: \"11:15 a. m.\", status: \"unconfirmed\" },\n  ]);\n  const changeStatus = (id: string, status: Status) => setAppointments((all) => all.map((item) => (item.id === id ? { ...item, status } : item)));\n\n  return (\n    <ListSection title=\"Citas de hoy\">\n      {appointments.map(({ id, client, time, status }) => (\n        <ListItem\n          key={id}\n          title={client}\n          description={time}\n          badge={<StatusBadge vocabulary={STATUS} status={status} />}\n          aria-label={`${client}, ${time}, ${STATUS[status].label}`}\n          onPress={() =>\n            sheet.show({\n              title: `Cita de ${client}`,\n              options: [\n                { label: \"Confirmar\", onPress: () => changeStatus(id, \"confirmed\") },\n                { label: \"Marcar como cobrada\", onPress: () => changeStatus(id, \"paid\") },\n              ],\n            })\n          }\n        />\n      ))}\n    </ListSection>\n  );\n}"
    }
   ],
   "anatomia": [
@@ -4261,7 +4268,7 @@
     "id": "periods",
     "label": "Meses y semanas",
     "note": "formatPeriodLabel escribe el periodo, shiftPeriod pasa al siguiente y periodRange da sus días.",
-    "code": "function PeriodLabels() {\n  const [granularity, setGranularity] = React.useState<PeriodGranularity>(\"month\");\n  const [date, setDate] = React.useState(new Date(2026, 11, 9));\n  const { from, to } = periodRange(date, granularity);\n\n  return (\n    <View className=\"gap-4\">\n      <SegmentedControl\n        accessibilityLabel=\"Agrupar por\"\n        options={[\n          { value: \"month\", label: \"Mes\" },\n          { value: \"week\", label: \"Semana\" },\n        ]}\n        value={granularity}\n        onChange={(value) => setGranularity(value as PeriodGranularity)}\n      />\n      <PeriodStepper\n        label={formatPeriodLabel(date, granularity, \"es-CO\")}\n        caption={shortRange(from, to)}\n        onStep={(direction) => setDate(shiftPeriod(date, granularity, direction))}\n        previousLabel=\"Periodo anterior\"\n        nextLabel=\"Periodo siguiente\"\n      />\n    </View>\n  );\n}"
+    "code": "function PeriodLabels() {\n  const [granularity, setGranularity] = React.useState<PeriodGranularity>(\"month\");\n  const [date, setDate] = React.useState(new Date(2026, 11, 9));\n  const { from, to } = periodRange(date, granularity);\n\n  return (\n    <View className=\"gap-4\">\n      <SegmentedControl\n        aria-label=\"Agrupar por\"\n        options={[\n          { value: \"month\", label: \"Mes\" },\n          { value: \"week\", label: \"Semana\" },\n        ]}\n        value={granularity}\n        onValueChange={(value) => setGranularity(value as PeriodGranularity)}\n      />\n      <PeriodStepper\n        label={formatPeriodLabel(date, granularity, \"es-CO\")}\n        caption={shortRange(from, to)}\n        onStep={(direction) => setDate(shiftPeriod(date, granularity, direction))}\n        previousLabel=\"Periodo anterior\"\n        nextLabel=\"Periodo siguiente\"\n      />\n    </View>\n  );\n}"
    },
    {
     "id": "comparison",
@@ -4304,7 +4311,7 @@
     "id": "toolbar",
     "label": "Arriba de una pantalla",
     "note": "Toca la fecha para abrir el calendario. «Hoy» aparece al mirar otro día.",
-    "code": "function AgendaDay() {\n  const today = new Date(2026, 11, 9);\n  const [day, setDay] = React.useState(today);\n  const weekday = shortWeekday(day);\n\n  return (\n    <PeriodStepper\n      label={`${weekday.charAt(0).toUpperCase()}${weekday.slice(1)} ${shortDate(day, today)}`}\n      onStep={(direction) => setDay(shiftPeriod(day, \"day\", direction))}\n      previousLabel=\"Día anterior\"\n      nextLabel=\"Día siguiente\"\n      today={isSameDay(day, today) ? undefined : { label: \"Hoy\", onSelect: () => setDay(today) }}\n      picker={{ selected: day, onSelect: setDay, ariaLabel: \"Ir a una fecha\" }}\n    />\n  );\n}"
+    "code": "function AgendaDay() {\n  const today = new Date(2026, 11, 9);\n  const [day, setDay] = React.useState(today);\n  const weekday = shortWeekday(day);\n\n  return (\n    <PeriodStepper\n      label={`${weekday.charAt(0).toUpperCase()}${weekday.slice(1)} ${shortDate(day, today)}`}\n      onStep={(direction) => setDay(shiftPeriod(day, \"day\", direction))}\n      previousLabel=\"Día anterior\"\n      nextLabel=\"Día siguiente\"\n      today={isSameDay(day, today) ? undefined : { label: \"Hoy\", onSelect: () => setDay(today) }}\n      picker={{ selected: day, onSelect: setDay, \"aria-label\": \"Ir a una fecha\" }}\n    />\n  );\n}"
    },
    {
     "id": "spread",
@@ -4356,7 +4363,7 @@
     "id": "toolbar",
     "label": "Con calendario",
     "note": "Con picker, tocar el periodo abre el calendario del sistema.",
-    "code": "<PeriodStepper label={dayLabel(date)} onStep={(direction) => setDate(shiftPeriod(date, \"day\", direction))} previousLabel=\"Día anterior\" nextLabel=\"Día siguiente\" picker={{ selected: date, onSelect: setDate, ariaLabel: \"Ir a una fecha\" }} />"
+    "code": "<PeriodStepper label={dayLabel(date)} onStep={(direction) => setDate(shiftPeriod(date, \"day\", direction))} previousLabel=\"Día anterior\" nextLabel=\"Día siguiente\" picker={{ selected: date, onSelect: setDate, \"aria-label\": \"Ir a una fecha\" }} />"
    },
    {
     "id": "spread",
@@ -4755,7 +4762,7 @@
    {
     "id": "actions",
     "note": "actions va al lado de la parte que se toca, no encima.",
-    "code": "<ListSection>\n  <ListItem leading={<Avatar name=\"Julián Torres\" />} title=\"Julián Torres\" description=\"Mañana 9:00 a. m. · con Daniela\" onPress={say(\"Abre la cita de Julián\")} actions={<Menu items={APPOINTMENT_ACTIONS} onSelect={sayAction} title=\"Julián Torres\" accessibilityLabel=\"Más acciones de Julián Torres\" />} />\n</ListSection>"
+    "code": "<ListSection>\n  <ListItem leading={<Avatar name=\"Julián Torres\" />} title=\"Julián Torres\" description=\"Mañana 9:00 a. m. · con Daniela\" onPress={say(\"Abre la cita de Julián\")} actions={<Menu items={APPOINTMENT_ACTIONS} onSelect={sayAction} title=\"Julián Torres\" aria-label=\"Más acciones de Julián Torres\" />} />\n</ListSection>"
    },
    {
     "id": "plain",
@@ -4773,7 +4780,7 @@
    {
     "id": "actions",
     "note": "La fila abre la ficha y el «⋯» actúa por su lado. El estado va en `badge`.",
-    "code": "<ListSection>\n  <ListItem\n    leading={<Avatar name=\"Andrés Gómez\" />}\n    title=\"Andrés Gómez\"\n    description=\"10:30 a. m.\"\n    badge={<StatusBadge status=\"active\" label=\"Confirmada\" />}\n    onPress={() => toast(\"Abre la cita de Andrés\")}\n    actions={<Menu items={APPOINTMENT_ACTIONS} onSelect={sayAction} title=\"Andrés Gómez\" accessibilityLabel=\"Acciones de Andrés Gómez\" />}\n  />\n</ListSection>"
+    "code": "<ListSection>\n  <ListItem\n    leading={<Avatar name=\"Andrés Gómez\" />}\n    title=\"Andrés Gómez\"\n    description=\"10:30 a. m.\"\n    badge={<StatusBadge status=\"active\" label=\"Confirmada\" />}\n    onPress={() => toast(\"Abre la cita de Andrés\")}\n    actions={<Menu items={APPOINTMENT_ACTIONS} onSelect={sayAction} title=\"Andrés Gómez\" aria-label=\"Acciones de Andrés Gómez\" />}\n  />\n</ListSection>"
    },
    {
     "id": "static",
@@ -5015,12 +5022,12 @@
    {
     "id": "menu",
     "note": "Un «⋯» al final de la fila. Abre el menú del sistema en iOS y una hoja en Android.",
-    "code": "<ListSection>\n  <ListItem title=\"Santiago Pérez\" description=\"10:00 · Corte y barba\" actions={<Menu items={APPOINTMENT_ACTIONS} onSelect={sayAction} title=\"Santiago Pérez\" accessibilityLabel=\"Acciones de Santiago Pérez\" />} />\n</ListSection>"
+    "code": "<ListSection>\n  <ListItem title=\"Santiago Pérez\" description=\"10:00 · Corte y barba\" actions={<Menu items={APPOINTMENT_ACTIONS} onSelect={sayAction} title=\"Santiago Pérez\" aria-label=\"Acciones de Santiago Pérez\" />} />\n</ListSection>"
    },
    {
     "id": "single",
     "note": "También va en el «⋯»: así todas las filas se abren igual.",
-    "code": "<ListSection>\n  <ListItem title=\"Mateo Rojas\" description=\"10:45 · Fade\" actions={<Menu items={[{ id: \"charge\", label: \"Cobrar\" }]} onSelect={sayAction} accessibilityLabel=\"Acciones de Mateo Rojas\" />} />\n</ListSection>"
+    "code": "<ListSection>\n  <ListItem title=\"Mateo Rojas\" description=\"10:45 · Fade\" actions={<Menu items={[{ id: \"charge\", label: \"Cobrar\" }]} onSelect={sayAction} aria-label=\"Acciones de Mateo Rojas\" />} />\n</ListSection>"
    },
    {
     "id": "single-danger",
@@ -5031,17 +5038,17 @@
    {
     "id": "basic",
     "note": "El «⋯» nombra la fila para el lector: «Acciones de Santiago Pérez». Tócalo para ver el menú.",
-    "code": "<ListSection>\n  <ListItem title=\"Santiago Pérez\" description=\"10:30 a. m. · Corte y barba\" actions={<Menu items={APPOINTMENT_ACTIONS} onSelect={sayAction} title=\"Santiago Pérez\" accessibilityLabel=\"Acciones de Santiago Pérez\" />} />\n  <ListItem title=\"Mateo Rojas\" description=\"11:15 a. m. · Corte\" actions={<Menu items={APPOINTMENT_ACTIONS} onSelect={sayAction} title=\"Mateo Rojas\" accessibilityLabel=\"Acciones de Mateo Rojas\" />} />\n</ListSection>"
+    "code": "<ListSection>\n  <ListItem title=\"Santiago Pérez\" description=\"10:30 a. m. · Corte y barba\" actions={<Menu items={APPOINTMENT_ACTIONS} onSelect={sayAction} title=\"Santiago Pérez\" aria-label=\"Acciones de Santiago Pérez\" />} />\n  <ListItem title=\"Mateo Rojas\" description=\"11:15 a. m. · Corte\" actions={<Menu items={APPOINTMENT_ACTIONS} onSelect={sayAction} title=\"Mateo Rojas\" aria-label=\"Acciones de Mateo Rojas\" />} />\n</ListSection>"
    },
    {
     "id": "blocked",
     "note": "Con `disabled`, «Cobrar» no se puede elegir mientras el servicio no termine. La razón va en la fila.",
-    "code": "<ListSection>\n  <ListItem title=\"Mateo Rojas\" description=\"En silla · se cobra al terminar\" actions={<Menu items={BLOCKED_ACTIONS} onSelect={sayAction} title=\"Mateo Rojas\" accessibilityLabel=\"Acciones de Mateo Rojas\" />} />\n</ListSection>"
+    "code": "<ListSection>\n  <ListItem title=\"Mateo Rojas\" description=\"En silla · se cobra al terminar\" actions={<Menu items={BLOCKED_ACTIONS} onSelect={sayAction} title=\"Mateo Rojas\" aria-label=\"Acciones de Mateo Rojas\" />} />\n</ListSection>"
    },
    {
     "id": "single",
     "note": "Con una sola, el «⋯» se mantiene: el botón no cambia de forma entre una fila y otra.",
-    "code": "<ListSection>\n  <ListItem title=\"Cierre de caja de ayer\" description=\"$640.000\" actions={<Menu items={[{ id: \"receipt\", label: \"Enviar el recibo\" }]} onSelect={sayAction} accessibilityLabel=\"Acciones del cierre de caja\" />} />\n</ListSection>"
+    "code": "<ListSection>\n  <ListItem title=\"Cierre de caja de ayer\" description=\"$640.000\" actions={<Menu items={[{ id: \"receipt\", label: \"Enviar el recibo\" }]} onSelect={sayAction} aria-label=\"Acciones del cierre de caja\" />} />\n</ListSection>"
    }
   ],
   "estados": [
@@ -5049,7 +5056,7 @@
     "id": "rest",
     "note": "El «⋯» en reposo, con todo su menú detrás.",
     "hug": true,
-    "code": "<Menu items={APPOINTMENT_ACTIONS} onSelect={sayAction} accessibilityLabel=\"Acciones de Santiago Pérez\" />"
+    "code": "<Menu items={APPOINTMENT_ACTIONS} onSelect={sayAction} aria-label=\"Acciones de Santiago Pérez\" />"
    },
    {
     "id": "blocked",
@@ -5113,7 +5120,7 @@
     "id": "basic",
     "label": "Mantener pulsada una fila",
     "note": "Es un atajo: las mismas acciones están en el «⋯», a la vista.",
-    "code": "<ContextMenu title=\"Santiago Pérez\" items={APPOINTMENT_ACTIONS} onSelect={sayAction}>\n  <ListItem\n    title=\"Santiago Pérez\"\n    description=\"10:30 a. m. · Corte y barba\"\n    separator={false}\n    onPress={() => toast(\"Abre la cita de Santiago\")}\n    actions={<Menu items={APPOINTMENT_ACTIONS} onSelect={sayAction} title=\"Santiago Pérez\" accessibilityLabel=\"Acciones de Santiago Pérez\" />}\n  />\n</ContextMenu>"
+    "code": "<ContextMenu title=\"Santiago Pérez\" items={APPOINTMENT_ACTIONS} onSelect={sayAction}>\n  <ListItem\n    title=\"Santiago Pérez\"\n    description=\"10:30 a. m. · Corte y barba\"\n    separator={false}\n    onPress={() => toast(\"Abre la cita de Santiago\")}\n    actions={<Menu items={APPOINTMENT_ACTIONS} onSelect={sayAction} title=\"Santiago Pérez\" aria-label=\"Acciones de Santiago Pérez\" />}\n  />\n</ContextMenu>"
    },
    {
     "id": "by-row",
@@ -5420,22 +5427,22 @@
   "tipos": [
    {
     "id": "brand",
-    "code": "<TicketCard stub={<TicketStub />} accessibilityLabel=\"Parte 1 de 3 de tu visita\">\n  <Text weight=\"semibold\">Corte clásico con Mateo</Text>\n  <Text variant=\"caption\">Jueves 19 · 4:30 p. m. · 30 min</Text>\n</TicketCard>"
+    "code": "<TicketCard stub={<TicketStub />} aria-label=\"Parte 1 de 3 de tu visita\">\n  <Text weight=\"semibold\">Corte clásico con Mateo</Text>\n  <Text variant=\"caption\">Jueves 19 · 4:30 p. m. · 30 min</Text>\n</TicketCard>"
    },
    {
     "id": "neutral",
-    "code": "<TicketCard tone=\"neutral\" stub={<TicketStub part={2} />} accessibilityLabel=\"Parte 2 de 3 de tu visita\">\n  <Text weight=\"semibold\">Perfilado de barba con Mateo</Text>\n  <Text variant=\"caption\">Jueves 19 · 5:00 p. m. · 20 min</Text>\n</TicketCard>"
+    "code": "<TicketCard tone=\"neutral\" stub={<TicketStub part={2} />} aria-label=\"Parte 2 de 3 de tu visita\">\n  <Text weight=\"semibold\">Perfilado de barba con Mateo</Text>\n  <Text variant=\"caption\">Jueves 19 · 5:00 p. m. · 20 min</Text>\n</TicketCard>"
    },
    {
     "id": "icon",
-    "code": "<TicketCard stub={<ThemaIcon name=\"ticket\" tone=\"inverse\" />} accessibilityLabel=\"Paquete de 5 cortes\">\n  <Text weight=\"semibold\">Paquete de 5 cortes</Text>\n  <Text variant=\"caption\">Quedan 3 · vence el 30 de enero</Text>\n</TicketCard>"
+    "code": "<TicketCard stub={<ThemaIcon name=\"ticket\" tone=\"inverse\" />} aria-label=\"Paquete de 5 cortes\">\n  <Text weight=\"semibold\">Paquete de 5 cortes</Text>\n  <Text variant=\"caption\">Quedan 3 · vence el 30 de enero</Text>\n</TicketCard>"
    }
   ],
   "casos": [
    {
     "id": "neutral",
     "note": "Con `tone=\"neutral\"` el talón es gris suave: para cuando el color de la marca ya está en otra parte de la pantalla.",
-    "code": "<TicketCard tone=\"neutral\" stub={<TicketStub total={2} />} accessibilityLabel=\"Parte 1 de 2 de tu visita\">\n  <Text weight=\"semibold\">Corte clásico</Text>\n  <Text variant=\"caption\">Luego: corte de niño</Text>\n  <Button variant=\"outline\" size=\"sm\" onPress={say(\"Junta las dos partes en una visita\")}>Juntar todo</Button>\n</TicketCard>"
+    "code": "<TicketCard tone=\"neutral\" stub={<TicketStub total={2} />} aria-label=\"Parte 1 de 2 de tu visita\">\n  <Text weight=\"semibold\">Corte clásico</Text>\n  <Text variant=\"caption\">Luego: corte de niño</Text>\n  <Button variant=\"outline\" size=\"sm\" onPress={say(\"Junta las dos partes en una visita\")}>Juntar todo</Button>\n</TicketCard>"
    }
   ]
  },
@@ -5475,32 +5482,36 @@
    {
     "id": "leak",
     "note": "weakTransition y highlight señalan dónde se pierde más. En el teléfono, el camino baja en dos listas.",
-    "code": "<JourneyLoop path={LEAKY_PATH} transitions={TRANSITIONS} weakTransition={0} loop={LOOP} outLabel=\"Se alejan desde cualquier etapa\" backLabel=\"Vuelven al camino\" accessibilityLabel=\"El camino del cliente\" />"
+    "code": "<JourneyLoop path={LEAKY_PATH} transitions={TRANSITIONS} weakTransition={0} loop={LOOP} outLabel=\"Se alejan desde cualquier etapa\" backLabel=\"Vuelven al camino\" aria-label=\"El camino del cliente\" />"
    },
    {
     "id": "plain",
-    "code": "<JourneyLoop path={PATH} transitions={TRANSITIONS} loop={LOOP} outLabel=\"Se alejan desde cualquier etapa\" backLabel=\"Vuelven al camino\" accessibilityLabel=\"El camino del cliente\" />"
+    "code": "<JourneyLoop path={PATH} transitions={TRANSITIONS} loop={LOOP} outLabel=\"Se alejan desde cualquier etapa\" backLabel=\"Vuelven al camino\" aria-label=\"El camino del cliente\" />"
    },
    {
     "id": "short",
-    "code": "<JourneyLoop\n  path={[{ id: \"new\", label: \"Nuevo\", value: \"120\", caption: \"Llegaron\" }, { id: \"repeat\", label: \"Recurrente\", value: \"41\" }]}\n  transitions={[\"Pasa el 34 %\"]}\n  loop={[{ id: \"atRisk\", label: \"Se alejan\", value: \"14\", tone: \"warning\" }, { id: \"wonBack\", label: \"Recuperados\", value: \"5\", tone: \"brand\" }]}\n  outLabel=\"Se alejan desde cualquier etapa\"\n  backLabel=\"Vuelven al camino\"\n  accessibilityLabel=\"De nuevo a recurrente\"\n/>"
+    "code": "<JourneyLoop\n  path={[{ id: \"new\", label: \"Nuevo\", value: \"120\", caption: \"Llegaron\" }, { id: \"repeat\", label: \"Recurrente\", value: \"41\" }]}\n  transitions={[\"Pasa el 34 %\"]}\n  loop={[{ id: \"atRisk\", label: \"Se alejan\", value: \"14\", tone: \"warning\" }, { id: \"wonBack\", label: \"Recuperados\", value: \"5\", tone: \"brand\" }]}\n  outLabel=\"Se alejan desde cualquier etapa\"\n  backLabel=\"Vuelven al camino\"\n  aria-label=\"De nuevo a recurrente\"\n/>"
    }
   ],
   "casos": [
    {
+    "id": "exits",
+    "skip": "En la app el camino todavía no lleva las salidas de cada etapa (`exit`)."
+   },
+   {
     "id": "two-steps",
     "note": "Dos etapas de ida y dos de vuelta, con lo que pasa de una a otra escrito entre las dos.",
-    "code": "<JourneyLoop\n  path={[{ id: \"first\", label: \"Primera visita\", value: \"80\" }, { id: \"second\", label: \"Segunda\", value: \"52\" }]}\n  transitions={[\"Pasa el 65 %\"]}\n  loop={[{ id: \"late\", label: \"Tarde\", value: \"12\", tone: \"warning\" }, { id: \"back\", label: \"Volvieron\", value: \"7\", tone: \"brand\" }]}\n  outLabel=\"Pasan su ventana\"\n  backLabel=\"Vuelven\"\n  accessibilityLabel=\"De la primera a la segunda visita\"\n/>"
+    "code": "<JourneyLoop\n  path={[{ id: \"first\", label: \"Primera visita\", value: \"80\" }, { id: \"second\", label: \"Segunda\", value: \"52\" }]}\n  transitions={[\"Pasa el 65 %\"]}\n  loop={[{ id: \"late\", label: \"Tarde\", value: \"12\", tone: \"warning\" }, { id: \"back\", label: \"Volvieron\", value: \"7\", tone: \"brand\" }]}\n  outLabel=\"Pasan su ventana\"\n  backLabel=\"Vuelven\"\n  aria-label=\"De la primera a la segunda visita\"\n/>"
    }
   ],
   "estados": [
    {
     "id": "leak",
-    "code": "<JourneyLoop path={LEAKY_PATH} transitions={TRANSITIONS} weakTransition={0} loop={LOOP} outLabel=\"Se alejan\" backLabel=\"Vuelven\" accessibilityLabel=\"El camino del cliente, con su fuga\" />"
+    "code": "<JourneyLoop path={LEAKY_PATH} transitions={TRANSITIONS} weakTransition={0} loop={LOOP} outLabel=\"Se alejan\" backLabel=\"Vuelven\" aria-label=\"El camino del cliente, con su fuga\" />"
    },
    {
     "id": "calm",
-    "code": "<JourneyLoop path={PATH} transitions={TRANSITIONS} loop={LOOP} outLabel=\"Se alejan\" backLabel=\"Vuelven\" accessibilityLabel=\"El camino del cliente\" />"
+    "code": "<JourneyLoop path={PATH} transitions={TRANSITIONS} loop={LOOP} outLabel=\"Se alejan\" backLabel=\"Vuelven\" aria-label=\"El camino del cliente\" />"
    }
   ]
  },
@@ -5562,14 +5573,14 @@
    {
     "id": "team",
     "full": true,
-    "note": "Un barbero por página, elegido en las caras de arriba. Deslizar pasa al siguiente o, con `onDayStep`, de día.",
-    "code": "<ResourceDayGrid date={TODAY} now={TODAY} resources={BARBERS} events={DAY_EVENTS} startHour={9} endHour={14} onSlotPress={openSlot} onEventPress={openEvent} />"
+    "note": "Con `presets`, «Trabajando» pone a todos lado a lado y se recorren deslizando. Una cara deja solo a esa persona.",
+    "code": "function TeamSideBySide() {\n  const [who, setWho] = React.useState(\"working\");\n  return <ResourceDayGrid date={TODAY} now={TODAY} resources={BARBERS} presets={TEAM_PRESETS} resourceId={who} onResourceChange={setWho} events={DAY_EVENTS} startHour={9} endHour={14} onSlotPress={openSlot} onEventPress={openEvent} />;\n}"
    },
    {
     "id": "week",
     "full": true,
-    "note": "Con resource.date, cada página es un día de la misma persona.",
-    "code": "function WeekOfOne() {\n  const [day, setDay] = React.useState(\"2026-09-25\");\n  return <ResourceDayGrid date={TODAY} now={TODAY} resources={WEEK_RESOURCES} resourceId={day} onResourceChange={setDay} events={WEEK_EVENTS} startHour={9} endHour={14} onSlotPress={openSlot} onEventPress={openEvent} />;\n}"
+    "note": "Con `sideBySide` y resource.date, cada columna es un día de la misma persona.",
+    "code": "function WeekOfOne() {\n  return <ResourceDayGrid sideBySide date={TODAY} now={TODAY} resources={WEEK_RESOURCES} events={WEEK_EVENTS} startHour={9} endHour={14} onSlotPress={openSlot} onEventPress={openEvent} />;\n}"
    },
    {
     "id": "proposal",
@@ -5585,7 +5596,7 @@
    {
     "id": "basic",
     "full": true,
-    "note": "Fuera de la jornada la columna se raya. El almuerzo va tachado y no se mueve. Sebastián no trabaja y su página lo dice.",
+    "note": "Fuera de la jornada la columna se raya. El almuerzo va tachado. Sebastián no trabaja y su página lo dice.",
     "code": "<ResourceDayGrid\n  date={TODAY}\n  now={TODAY}\n  resources={BARBERS}\n  events={DAY_EVENTS}\n  startHour={8}\n  endHour={20}\n  onSlotPress={() => toast(\"Abre la cita nueva\")}\n  onEventPress={(event) => toast(`Abre la cita de ${event.title}`)}\n/>"
    },
    {
@@ -5593,20 +5604,20 @@
     "full": true,
     "label": "Pasar de día",
     "note": "Con `onDayStep`, deslizar la agenda pasa de día. La persona se elige en las caras de arriba.",
-    "code": "function DayByDay() {\n  const [day, setDay] = React.useState(TODAY);\n  const step = (direction: -1 | 1) => setDay((current) => shiftPeriod(current, \"day\", direction));\n  return (\n    <View className=\"flex-1\">\n      <PeriodStepper\n        label={shortDate(day, TODAY)}\n        onStep={step}\n        previousLabel=\"Día anterior\"\n        nextLabel=\"Día siguiente\"\n        picker={{ selected: day, onSelect: setDay, ariaLabel: \"Ir a una fecha\" }}\n      />\n      <ResourceDayGrid date={day} now={TODAY} resources={BARBERS} events={isSameDay(day, TODAY) ? DAY_EVENTS : []} startHour={9} endHour={14} onDayStep={step} />\n    </View>\n  );\n}"
+    "code": "function DayByDay() {\n  const [day, setDay] = React.useState(TODAY);\n  const step = (direction: -1 | 1) => setDay((current) => shiftPeriod(current, \"day\", direction));\n  return (\n    <View className=\"flex-1\">\n      <PeriodStepper\n        label={shortDate(day, TODAY)}\n        onStep={step}\n        previousLabel=\"Día anterior\"\n        nextLabel=\"Día siguiente\"\n        picker={{ selected: day, onSelect: setDay, \"aria-label\": \"Ir a una fecha\" }}\n      />\n      <ResourceDayGrid date={day} now={TODAY} resources={BARBERS} events={isSameDay(day, TODAY) ? DAY_EVENTS : []} startHour={9} endHour={14} onDayStep={step} />\n    </View>\n  );\n}"
    },
    {
     "id": "week",
     "full": true,
-    "note": "Cada página es un día: toca arriba o desliza de lado para cambiar. Abre en hoy.",
-    "code": "function WeekOfOne() {\n  const [day, setDay] = React.useState(\"2026-09-25\");\n  return <ResourceDayGrid date={TODAY} now={TODAY} resources={WEEK_RESOURCES} resourceId={day} onResourceChange={setDay} events={WEEK_EVENTS} startHour={9} endHour={14} onSlotPress={openSlot} onEventPress={openEvent} />;\n}"
+    "note": "Un día por columna, y se recorren deslizando de lado. Abre en hoy.",
+    "code": "function WeekOfOne() {\n  return <ResourceDayGrid sideBySide date={TODAY} now={TODAY} resources={WEEK_RESOURCES} events={WEEK_EVENTS} startHour={9} endHour={14} onSlotPress={openSlot} onEventPress={openEvent} />;\n}"
    },
    {
     "id": "drag",
     "full": true,
     "label": "Mover con el dedo",
     "note": "Mantén pulsada una cita y muévela: cambia de hora de 15 en 15 minutos. Suéltala sin mover y salen sus acciones.",
-    "code": "function MovableDay() {\n  const [events, setEvents] = React.useState(DAY_EVENTS);\n  return (\n    <ResourceDayGrid\n      date={TODAY}\n      now={TODAY}\n      resources={BARBERS}\n      events={events}\n      startHour={8}\n      endHour={20}\n      onSlotPress={openSlot}\n      onEventPress={openEvent}\n      onEventMove={(event, drop) => {\n        setEvents(events.map((item) => (item.id === event.id ? { ...item, ...drop } : item)));\n        toast.success(`${event.title}: ${dropText(drop)}`);\n      }}\n    />\n  );\n}"
+    "code": "function MovableDay() {\n  const [events, setEvents] = React.useState(DAY_EVENTS);\n  const change = (event: ScheduleEvent, drop: ScheduleDrop) => {\n    setEvents(events.map((item) => (item.id === event.id ? { ...item, ...drop } : item)));\n    toast.success(`${event.title}: ${dropText(drop)}`);\n  };\n  return (\n    <ResourceDayGrid\n      date={TODAY}\n      now={TODAY}\n      resources={BARBERS}\n      events={events}\n      startHour={8}\n      endHour={20}\n      onSlotPress={openSlot}\n      onEventPress={openEvent}\n      onEventMove={change}\n      onEventResize={change}\n    />\n  );\n}"
    },
    {
     "id": "nobody",
@@ -5720,6 +5731,11 @@
     "label": "Septiembre de un barbero",
     "note": "Descansa los domingos y estuvo de vacaciones del 7 al 12: esos días van sin porcentaje. Toca un día para ver su detalle.",
     "code": "<SelectableMonth days={VACATION_WEEK_MONTH} />"
+   },
+   {
+    "id": "figure",
+    "note": "figure: la cifra del filtro en lugar del porcentaje. Los días sin ninguna cita van atenuados.",
+    "code": "<SelectableMonth days={FILTERED_MONTH} />"
    }
   ],
   "estados": [
@@ -5778,50 +5794,50 @@
   "tipos": [
    {
     "id": "desk",
-    "code": "<TimeSlotPicker startDate={TODAY} value={value} onChange={setValue} startHour={9} endHour={14} isSlotDisabled={isBusy} />"
+    "code": "<TimeSlotPicker startDate={TODAY} value={value} onValueChange={setValue} startHour={9} endHour={14} isSlotDisabled={isBusy} />"
    },
    {
     "id": "client",
     "note": "hideUnavailable: solo lo libre. En la app el tamaño ya es el del dedo.",
-    "code": "<TimeSlotPicker startDate={TODAY} value={value} onChange={setValue} startHour={9} endHour={14} isSlotDisabled={isBusy} hideUnavailable />"
+    "code": "<TimeSlotPicker startDate={TODAY} value={value} onValueChange={setValue} startHour={9} endHour={14} isSlotDisabled={isBusy} hideUnavailable />"
    },
    {
     "id": "step",
-    "code": "<TimeSlotPicker startDate={TODAY} value={value} onChange={setValue} startHour={9} endHour={12} slotMinutes={15} isSlotDisabled={isBusy} />"
+    "code": "<TimeSlotPicker startDate={TODAY} value={value} onValueChange={setValue} startHour={9} endHour={12} slotMinutes={15} isSlotDisabled={isBusy} />"
    }
   ],
   "casos": [
    {
     "id": "basic",
     "note": "La tira de días se desliza con el dedo. Las horas van de media en media y se agrupan en mañana, tarde y noche.",
-    "code": "function PickDayAndTime() {\n  const [value, setValue] = React.useState<Date | null>(null);\n  return <TimeSlotPicker startDate={TODAY} value={value} onChange={setValue} startHour={8} endHour={20} />;\n}"
+    "code": "function PickDayAndTime() {\n  const [value, setValue] = React.useState<Date | null>(null);\n  return <TimeSlotPicker startDate={TODAY} value={value} onValueChange={setValue} startHour={8} endHour={20} />;\n}"
    },
    {
     "id": "availability",
-    "code": "function PickAvailable() {\n  const [value, setValue] = React.useState<Date | null>(null);\n  return <TimeSlotPicker startDate={TODAY} value={value} onChange={setValue} startHour={9} endHour={19} isSlotDisabled={isBusy} />;\n}"
+    "code": "function PickAvailable() {\n  const [value, setValue] = React.useState<Date | null>(null);\n  return <TimeSlotPicker startDate={TODAY} value={value} onValueChange={setValue} startHour={9} endHour={19} isSlotDisabled={isBusy} />;\n}"
    },
    {
     "id": "client",
     "note": "Solo las horas libres, con los domingos apagados. La pantalla lleva el día para pedir sus horas al servidor.",
-    "code": "function PickAsClient() {\n  const [value, setValue] = React.useState<Date | null>(null);\n  const [day, setDay] = React.useState(TODAY);\n  return (\n    <TimeSlotPicker\n      startDate={TODAY}\n      value={value}\n      onChange={setValue}\n      day={day}\n      onDayChange={setDay}\n      startHour={9}\n      endHour={19}\n      hideUnavailable\n      isDayDisabled={isSunday}\n      isSlotDisabled={isBusy}\n    />\n  );\n}"
+    "code": "function PickAsClient() {\n  const [value, setValue] = React.useState<Date | null>(null);\n  const [day, setDay] = React.useState(TODAY);\n  return (\n    <TimeSlotPicker\n      startDate={TODAY}\n      value={value}\n      onValueChange={setValue}\n      day={day}\n      onDayChange={setDay}\n      startHour={9}\n      endHour={19}\n      hideUnavailable\n      isDayDisabled={isSunday}\n      isSlotDisabled={isBusy}\n    />\n  );\n}"
    }
   ],
   "estados": [
    {
     "id": "empty",
-    "code": "<TimeSlotPicker startDate={TODAY} value={value} onChange={setValue} startHour={9} endHour={17} />"
+    "code": "<TimeSlotPicker startDate={TODAY} value={value} onValueChange={setValue} startHour={9} endHour={17} />"
    },
    {
     "id": "picked",
-    "code": "<TimeSlotPicker startDate={TODAY} value={value} onChange={setValue} startHour={9} endHour={17} />"
+    "code": "<TimeSlotPicker startDate={TODAY} value={value} onValueChange={setValue} startHour={9} endHour={17} />"
    },
    {
     "id": "loading",
-    "code": "<TimeSlotPicker startDate={TODAY} value={null} onChange={() => undefined} loading />"
+    "code": "<TimeSlotPicker startDate={TODAY} value={null} onValueChange={() => undefined} loading />"
    },
    {
     "id": "emptyDay",
-    "code": "<TimeSlotPicker\n  startDate={TODAY}\n  value={value}\n  onChange={setValue}\n  hideUnavailable\n  isSlotDisabled={() => true}\n  emptyDay={\n    <View className=\"gap-3\">\n      <Text tone=\"muted\">Este día ya no tiene horas libres.</Text>\n      <Button variant=\"outline\" onPress={say(\"Pasa al día siguiente\")}>Ver el siguiente día</Button>\n    </View>\n  }\n/>"
+    "code": "<TimeSlotPicker\n  startDate={TODAY}\n  value={value}\n  onValueChange={setValue}\n  hideUnavailable\n  isSlotDisabled={() => true}\n  emptyDay={\n    <View className=\"gap-3\">\n      <Text tone=\"muted\">Este día ya no tiene horas libres.</Text>\n      <Button variant=\"outline\" onPress={say(\"Pasa al día siguiente\")}>Ver el siguiente día</Button>\n    </View>\n  }\n/>"
    }
   ]
  },
@@ -5864,11 +5880,11 @@
   "tipos": [
    {
     "id": "default",
-    "code": "<DayStrip first={TODAY} count={14} value={value} onChange={setValue} />"
+    "code": "<DayStrip first={TODAY} count={14} value={value} onValueChange={setValue} />"
    },
    {
     "id": "marked",
-    "code": "<DayStrip first={TODAY} count={14} value={value} onChange={setValue} marked={IN_CART} />"
+    "code": "<DayStrip first={TODAY} count={14} value={value} onValueChange={setValue} marked={IN_CART} />"
    },
    {
     "id": "lg",
@@ -5879,25 +5895,25 @@
    {
     "id": "marked",
     "note": "`marked` lleva las fechas que ya tienen una cita en el carrito: un punto bajo el número, que también se lee en voz alta.",
-    "code": "function MarkedDays() {\n  const [day, setDay] = React.useState(TODAY);\n  return <DayStrip first={TODAY} count={21} value={day} onChange={setDay} marked={IN_CART} />;\n}"
+    "code": "function MarkedDays() {\n  const [day, setDay] = React.useState(TODAY);\n  return <DayStrip first={TODAY} count={21} value={day} onValueChange={setDay} marked={IN_CART} />;\n}"
    },
    {
     "id": "with-slots",
-    "code": "function DayWithSlots() {\n  const [day, setDay] = React.useState(TODAY);\n  const [time, setTime] = React.useState<string | null>(\"09:30\");\n  return (\n    <View className=\"gap-5\">\n      <DayStrip\n        first={TODAY}\n        count={14}\n        value={day}\n        onChange={(next) => {\n          setDay(next);\n          setTime(null);\n        }}\n      />\n      <TimeSlotGroups groups={groupsWith(time)} onPick={setTime} />\n    </View>\n  );\n}"
+    "code": "function DayWithSlots() {\n  const [day, setDay] = React.useState(TODAY);\n  const [time, setTime] = React.useState<string | null>(\"09:30\");\n  return (\n    <View className=\"gap-5\">\n      <DayStrip\n        first={TODAY}\n        count={14}\n        value={day}\n        onValueChange={(next) => {\n          setDay(next);\n          setTime(null);\n        }}\n      />\n      <TimeSlotGroups groups={groupsWith(time)} onPick={setTime} />\n    </View>\n  );\n}"
    }
   ],
   "estados": [
    {
     "id": "first",
-    "code": "<DayStrip first={TODAY} count={14} value={value} onChange={setValue} />"
+    "code": "<DayStrip first={TODAY} count={14} value={value} onValueChange={setValue} />"
    },
    {
     "id": "other",
-    "code": "<DayStrip first={TODAY} count={14} value={value} onChange={setValue} />"
+    "code": "<DayStrip first={TODAY} count={14} value={value} onValueChange={setValue} />"
    },
    {
     "id": "marked",
-    "code": "<DayStrip first={TODAY} count={14} value={value} onChange={setValue} marked={IN_CART} />"
+    "code": "<DayStrip first={TODAY} count={14} value={value} onValueChange={setValue} marked={IN_CART} />"
    }
   ]
  },
@@ -8065,13 +8081,13 @@
     "id": "people",
     "full": true,
     "note": "La lista que abre el campo: foto, nombre y celular. Se busca por los dos.",
-    "code": "<SelectionScreen request={{ title: \"Cliente\", mode: \"single\", options: CLIENTS, value, onChange: setValue, searchPlaceholder: \"Nombre o celular\" }} />"
+    "code": "<SelectionScreen request={{ title: \"Cliente\", mode: \"single\", options: CLIENTS, value, onValueChange: setValue, searchPlaceholder: \"Nombre o celular\" }} />"
    },
    {
     "id": "services",
     "full": true,
     "note": "La lista que abre el campo: duración y precio, agrupados por categoría.",
-    "code": "<SelectionScreen request={{ title: \"Servicio\", mode: \"single\", options: CATALOG, value, onChange: setValue, searchPlaceholder: \"Buscar servicio\" }} />"
+    "code": "<SelectionScreen request={{ title: \"Servicio\", mode: \"single\", options: CATALOG, value, onValueChange: setValue, searchPlaceholder: \"Buscar servicio\" }} />"
    }
   ],
   "casos": [
@@ -8092,6 +8108,10 @@
     "label": "Con foto",
     "note": "La foto sale en la lista; el campo enseña solo el nombre.",
     "code": "function ClientSearch() {\n  const [client, setClient] = React.useState<string | null>(\"andres\");\n  return (\n    <Field label=\"Cliente\">\n      <Select searchable options={CLIENTS} value={client} onValueChange={setClient} searchPlaceholder=\"Nombre o celular\" />\n    </Field>\n  );\n}"
+   },
+   {
+    "id": "create",
+    "skip": "En la app todavía se elige solo de la lista: crear desde el campo está en la web."
    },
    {
     "id": "disabled",
@@ -8315,15 +8335,15 @@
    {
     "id": "six",
     "note": "Una raya en la mitad, como llega en el SMS. El teléfono ofrece el código solo.",
-    "code": "<InputOtp autoFocus={false} value={value} onChange={setValue} />"
+    "code": "<InputOtp autoFocus={false} value={value} onValueChange={setValue} />"
    },
    {
     "id": "pin",
-    "code": "<InputOtp autoFocus={false} length={4} mask aria-label=\"PIN de la caja\" value={value} onChange={setValue} />"
+    "code": "<InputOtp autoFocus={false} length={4} mask aria-label=\"PIN de la caja\" value={value} onValueChange={setValue} />"
    },
    {
     "id": "alnum",
-    "code": "<InputOtp autoFocus={false} type=\"alphanumeric\" aria-label=\"Código de invitación\" value={value} onChange={setValue} />"
+    "code": "<InputOtp autoFocus={false} type=\"alphanumeric\" aria-label=\"Código de invitación\" value={value} onValueChange={setValue} />"
    }
   ],
   "casos": [
@@ -8331,16 +8351,16 @@
     "id": "login",
     "label": "Código para entrar",
     "note": "`onComplete` avisa al llenar la última celda: verifica ahí, sin botón de por medio.",
-    "code": "function LoginCode() {\n  const [code, setCode] = React.useState(\"\");\n  return (\n    <Field label=\"Código de verificación\" description=\"Escribe los 6 dígitos que te mandamos por SMS.\">\n      <InputOtp autoFocus={false} value={code} onChange={setCode} onComplete={() => toast.success(\"Código completo\")} />\n    </Field>\n  );\n}"
+    "code": "function LoginCode() {\n  const [code, setCode] = React.useState(\"\");\n  return (\n    <Field label=\"Código de verificación\" description=\"Escribe los 6 dígitos que te mandamos por SMS.\">\n      <InputOtp autoFocus={false} value={code} onValueChange={setCode} onComplete={() => toast.success(\"Código completo\")} />\n    </Field>\n  );\n}"
    },
    {
     "id": "masked",
     "note": "`mask` pinta puntos en vez de números. Úsalo solo si el código se repite.",
-    "code": "function PinCode() {\n  const [pin, setPin] = React.useState(\"24\");\n  return <InputOtp autoFocus={false} length={4} mask value={pin} onChange={setPin} aria-label=\"PIN de la caja\" />;\n}"
+    "code": "function PinCode() {\n  const [pin, setPin] = React.useState(\"24\");\n  return <InputOtp autoFocus={false} length={4} mask value={pin} onValueChange={setPin} aria-label=\"PIN de la caja\" />;\n}"
    },
    {
     "id": "alphanumeric",
-    "code": "function InviteCode() {\n  const [code, setCode] = React.useState(\"BRB7\");\n  return <InputOtp autoFocus={false} type=\"alphanumeric\" value={code} onChange={setCode} aria-label=\"Código de invitación\" />;\n}"
+    "code": "function InviteCode() {\n  const [code, setCode] = React.useState(\"BRB7\");\n  return <InputOtp autoFocus={false} type=\"alphanumeric\" value={code} onValueChange={setCode} aria-label=\"Código de invitación\" />;\n}"
    },
    {
     "id": "disabled",
@@ -8350,20 +8370,20 @@
   "estados": [
    {
     "id": "empty",
-    "code": "<InputOtp autoFocus={false} value={value} onChange={setValue} />"
+    "code": "<InputOtp autoFocus={false} value={value} onValueChange={setValue} />"
    },
    {
     "id": "partial",
-    "code": "<InputOtp autoFocus={false} value={value} onChange={setValue} />"
+    "code": "<InputOtp autoFocus={false} value={value} onValueChange={setValue} />"
    },
    {
     "id": "full",
-    "code": "<InputOtp autoFocus={false} value={value} onChange={setValue} />"
+    "code": "<InputOtp autoFocus={false} value={value} onValueChange={setValue} />"
    },
    {
     "id": "error",
     "note": "Al fallar tiembla, vibra y se vacía; el mensaje dice qué hacer.",
-    "code": "<Field label=\"Código de verificación\" error=\"Ese código no es. Revisa el SMS y escríbelo otra vez.\"><InputOtp autoFocus={false} value={value} onChange={setValue} /></Field>"
+    "code": "<Field label=\"Código de verificación\" error=\"Ese código no es. Revisa el SMS y escríbelo otra vez.\"><InputOtp autoFocus={false} value={value} onValueChange={setValue} /></Field>"
    },
    {
     "id": "disabled",
@@ -8417,7 +8437,7 @@
     "id": "input",
     "hug": true,
     "note": "Estrellas grandes: toca una o desliza el dedo por encima.",
-    "code": "<Rating value={value} onChange={setValue} />"
+    "code": "<Rating value={value} onValueChange={setValue} />"
    },
    {
     "id": "half",
@@ -8459,19 +8479,19 @@
     "id": "editable",
     "label": "Calificar una visita",
     "note": "Toca una estrella o desliza el dedo: vibra en cada una.",
-    "code": "function RateVisit() {\n  const [stars, setStars] = React.useState(0);\n  return (\n    <Field label=\"¿Cómo te fue con Daniela?\">\n      <Rating value={stars} onChange={setStars} aria-label=\"Tu calificación\" />\n    </Field>\n  );\n}"
+    "code": "function RateVisit() {\n  const [stars, setStars] = React.useState(0);\n  return (\n    <Field label=\"¿Cómo te fue con Daniela?\">\n      <Rating value={stars} onValueChange={setStars} aria-label=\"Tu calificación\" />\n    </Field>\n  );\n}"
    }
   ],
   "estados": [
    {
     "id": "empty",
     "hug": true,
-    "code": "<Rating value={value} onChange={setValue} />"
+    "code": "<Rating value={value} onValueChange={setValue} />"
    },
    {
     "id": "picked",
     "hug": true,
-    "code": "<Rating value={value} onChange={setValue} />"
+    "code": "<Rating value={value} onValueChange={setValue} />"
    },
    {
     "id": "readonly",
@@ -8592,40 +8612,44 @@
   "tipos": [
    {
     "id": "swatches",
-    "code": "<ColorPicker label=\"Color primario\" value={value} onChange={setValue} swatches={LOGO_COLORS} swatchesLabel=\"Colores de tu logo\" />"
+    "code": "<ColorPicker label=\"Color primario\" value={value} onValueChange={setValue} swatches={LOGO_COLORS} swatchesLabel=\"Colores de tu logo\" />"
    },
    {
     "id": "plain",
     "label": "Sin muestras",
     "note": "Sin logo todavía: el código HEX. En iPhone sale el selector de color del sistema.",
-    "code": "<ColorPicker label=\"Color primario\" value={value} onChange={setValue} />"
+    "code": "<ColorPicker label=\"Color primario\" value={value} onValueChange={setValue} />"
    }
   ],
   "casos": [
    {
     "id": "brand",
     "note": "Arriba, los colores del logo; debajo, el código para afinarlos. La muestra elegida lleva un aro.",
-    "code": "function BrandColor() {\n  const [color, setColor] = React.useState(\"#C8102E\");\n  return <ColorPicker label=\"Color primario\" value={color} onChange={setColor} swatches={LOGO_COLORS} swatchesLabel=\"Colores de tu logo\" />;\n}"
+    "code": "function BrandColor() {\n  const [color, setColor] = React.useState(\"#C8102E\");\n  return <ColorPicker label=\"Color primario\" value={color} onValueChange={setColor} swatches={LOGO_COLORS} swatchesLabel=\"Colores de tu logo\" />;\n}"
    },
    {
     "id": "field",
     "note": "`Field` pone la etiqueta y la ayuda.",
-    "code": "function CategoryColor() {\n  const [color, setColor] = React.useState(\"#0F766E\");\n  return (\n    <Field label=\"Color de la categoría\" description=\"Se ve en la agenda y en los reportes.\">\n      <ColorPicker label=\"Color de la categoría\" value={color} onChange={setColor} />\n    </Field>\n  );\n}"
+    "code": "function CategoryColor() {\n  const [color, setColor] = React.useState(\"#0F766E\");\n  return (\n    <Field label=\"Color de la categoría\" description=\"Se ve en la agenda y en los reportes.\">\n      <ColorPicker label=\"Color de la categoría\" value={color} onValueChange={setColor} />\n    </Field>\n  );\n}"
    },
    {
     "id": "popover",
     "skip": "En la app el selector es bajo: va a la vista, sin un botón que lo abra."
+   },
+   {
+    "id": "list",
+    "skip": "En la app el selector siempre deja escribir otro color: todavía no tiene la lista cerrada."
    }
   ],
   "estados": [
    {
     "id": "logo",
-    "code": "<ColorPicker label=\"Color primario\" value={value} onChange={setValue} swatches={LOGO_COLORS} swatchesLabel=\"Colores de tu logo\" />"
+    "code": "<ColorPicker label=\"Color primario\" value={value} onValueChange={setValue} swatches={LOGO_COLORS} swatchesLabel=\"Colores de tu logo\" />"
    },
    {
     "id": "custom",
     "note": "Ninguna muestra marcada: el color se escribió a mano.",
-    "code": "<ColorPicker label=\"Color primario\" value={value} onChange={setValue} swatches={LOGO_COLORS} swatchesLabel=\"Colores de tu logo\" />"
+    "code": "<ColorPicker label=\"Color primario\" value={value} onValueChange={setValue} swatches={LOGO_COLORS} swatchesLabel=\"Colores de tu logo\" />"
    }
   ]
  },
@@ -8814,7 +8838,7 @@
    {
     "id": "select",
     "note": "La fila enseña lo elegido y abre la lista al tocarla.",
-    "code": "function ReminderChannel() {\n  const [channel, setChannel] = React.useState(\"sms\");\n  const choose = () =>\n    openSelection({ title: \"Por dónde\", mode: \"single\", options: CHANNELS, value: channel, onChange: (next) => setChannel(String(next)) });\n  return (\n    <SettingsBlock title=\"Recordatorios\">\n      <SettingsRow label=\"Por dónde\" value={CHANNELS.find((item) => item.value === channel)?.label} onPress={choose} />\n    </SettingsBlock>\n  );\n}"
+    "code": "function ReminderChannel() {\n  const [channel, setChannel] = React.useState(\"sms\");\n  const choose = () =>\n    openSelection({ title: \"Por dónde\", mode: \"single\", options: CHANNELS, value: channel, onValueChange: (next) => setChannel(String(next)) });\n  return (\n    <SettingsBlock title=\"Recordatorios\">\n      <SettingsRow label=\"Por dónde\" value={CHANNELS.find((item) => item.value === channel)?.label} onPress={choose} />\n    </SettingsBlock>\n  );\n}"
    },
    {
     "id": "button",
@@ -8922,13 +8946,13 @@
    {
     "id": "basic",
     "note": "El menú se cierra al elegir y llama a `onSelect` con el id. Una opción con `disabled` se ve atenuada: Corte clásico tiene citas y no se puede archivar.",
-    "code": "function ServiceActions() {\n  const [services, setServices] = React.useState([\n    { id: \"1\", name: \"Corte clásico\", detail: \"30 min · $ 30.000\", booked: true },\n    { id: \"2\", name: \"Arreglo de barba\", detail: \"20 min · $ 20.000\", booked: false },\n  ]);\n  const run = async (action: string, service: (typeof services)[number]) => {\n    if (action === \"duplicate\") setServices([...services, { ...service, id: String(Date.now()), name: `${service.name} (copia)`, booked: false }]);\n    if (action === \"share\") await share({ message: `${service.name}, ${service.detail}` });\n    if (action === \"archive\") setServices(services.filter((other) => other.id !== service.id));\n    if (action === \"delete\" && (await confirm({ title: `¿Eliminar ${service.name}?`, message: \"Sale del catálogo y no se puede recuperar.\", confirmLabel: \"Eliminar\", destructive: true }))) {\n      setServices(services.filter((other) => other.id !== service.id));\n    }\n  };\n  return (\n    <ListSection title=\"Servicios\">\n      {services.map((service) => (\n        <ListItem\n          key={service.id}\n          title={service.name}\n          description={service.detail}\n          actions={\n            <Menu\n              title={service.name}\n              accessibilityLabel={`Más acciones de ${service.name}`}\n              items={[\n                { id: \"duplicate\", label: \"Duplicar\" },\n                { id: \"share\", label: \"Compartir\" },\n                { id: \"archive\", label: \"Archivar\", disabled: service.booked },\n                { id: \"delete\", label: \"Eliminar\", destructive: true },\n              ]}\n              onSelect={(action) => void run(action, service)}\n            />\n          }\n        />\n      ))}\n    </ListSection>\n  );\n}"
+    "code": "function ServiceActions() {\n  const [services, setServices] = React.useState([\n    { id: \"1\", name: \"Corte clásico\", detail: \"30 min · $ 30.000\", booked: true },\n    { id: \"2\", name: \"Arreglo de barba\", detail: \"20 min · $ 20.000\", booked: false },\n  ]);\n  const run = async (action: string, service: (typeof services)[number]) => {\n    if (action === \"duplicate\") setServices([...services, { ...service, id: `${service.id}-copia-${services.length}`, name: `${service.name} (copia)`, booked: false }]);\n    if (action === \"share\") await share({ message: `${service.name}, ${service.detail}` });\n    if (action === \"archive\") setServices(services.filter((other) => other.id !== service.id));\n    if (action === \"delete\" && (await confirm({ title: `¿Eliminar ${service.name}?`, message: \"Sale del catálogo y no se puede recuperar.\", confirmLabel: \"Eliminar\", destructive: true }))) {\n      setServices(services.filter((other) => other.id !== service.id));\n    }\n  };\n  return (\n    <ListSection title=\"Servicios\">\n      {services.map((service) => (\n        <ListItem\n          key={service.id}\n          title={service.name}\n          description={service.detail}\n          actions={\n            <Menu\n              title={service.name}\n              aria-label={`Más acciones de ${service.name}`}\n              items={[\n                { id: \"duplicate\", label: \"Duplicar\" },\n                { id: \"share\", label: \"Compartir\" },\n                { id: \"archive\", label: \"Archivar\", disabled: service.booked },\n                { id: \"delete\", label: \"Eliminar\", destructive: true },\n              ]}\n              onSelect={(action) => void run(action, service)}\n            />\n          }\n        />\n      ))}\n    </ListSection>\n  );\n}"
    },
    {
     "id": "sub-items",
     "label": "Opciones dentro de otra",
     "note": "Con `children`, «Compartir» abre un segundo nivel en vez de llamar a `onSelect`. Solo hay uno.",
-    "code": "// Las constantes _PHOTO son las direcciones de tus fotos.\nconst WORKS: readonly MediaItem[] = [\n  { id: \"fade\", src: FADE_PHOTO, alt: \"Corte degradado bajo\", title: \"Corte degradado bajo\", meta: \"12 dic · Mateo Vargas\" },\n  { id: \"beard\", src: BEARD_PHOTO, alt: \"Barba perfilada\", title: \"Barba perfilada\", meta: \"10 dic · Mateo Vargas\" },\n  { id: \"texture\", src: TEXTURE_PHOTO, alt: \"Corte con textura\", title: \"Corte con textura\", meta: \"9 dic · Mateo Vargas\" },\n  { id: \"combo\", src: COMBO_PHOTO, alt: \"Corte y barba\", title: \"Corte y barba\", meta: \"7 dic · Mateo Vargas\" },\n  { id: \"classic\", src: CLASSIC_PHOTO, alt: \"Corte clásico\", title: \"Corte clásico\", meta: \"5 dic · Mateo Vargas\" },\n  { id: \"scissors\", src: SCISSORS_PHOTO, alt: \"Corte corto a tijera\", title: \"Corte corto a tijera\", meta: \"3 dic · Mateo Vargas\" },\n];\n\nfunction ShareBookingPage() {\n  const url = \"https://barberlytics.com/reservar/centro\";\n  const run = async (action: string) => {\n    if (action === \"open\") openMedia(WORKS);\n    if (action === \"send\") await share({ message: \"Reserva tu corte aquí\", url });\n    if (action === \"copy\") {\n      await Clipboard.setStringAsync(url);\n      toast.success(\"Enlace copiado\");\n    }\n  };\n  return (\n    <ListSection>\n      <ListItem\n        leading={<IconTile icon=\"link\" />}\n        title=\"Página de reservas\"\n        description=\"Sucursal Centro\"\n        actions={\n          <Menu\n            title=\"Página de reservas\"\n            accessibilityLabel=\"Más acciones de la página de reservas\"\n            items={[\n              { id: \"open\", label: \"Ver sus fotos\" },\n              {\n                id: \"share\",\n                label: \"Compartir\",\n                children: [\n                  { id: \"copy\", label: \"Copiar enlace\" },\n                  { id: \"send\", label: \"Enviar a un cliente\" },\n                ],\n              },\n            ]}\n            onSelect={(action) => void run(action)}\n          />\n        }\n      />\n    </ListSection>\n  );\n}"
+    "code": "// Las constantes _PHOTO son las direcciones de tus fotos.\nconst WORKS: readonly MediaItem[] = [\n  { id: \"fade\", src: FADE_PHOTO, alt: \"Corte degradado bajo\", title: \"Corte degradado bajo\", meta: \"12 dic · Mateo Vargas\" },\n  { id: \"beard\", src: BEARD_PHOTO, alt: \"Barba perfilada\", title: \"Barba perfilada\", meta: \"10 dic · Mateo Vargas\" },\n  { id: \"texture\", src: TEXTURE_PHOTO, alt: \"Corte con textura\", title: \"Corte con textura\", meta: \"9 dic · Mateo Vargas\" },\n  { id: \"combo\", src: COMBO_PHOTO, alt: \"Corte y barba\", title: \"Corte y barba\", meta: \"7 dic · Mateo Vargas\" },\n  { id: \"classic\", src: CLASSIC_PHOTO, alt: \"Corte clásico\", title: \"Corte clásico\", meta: \"5 dic · Mateo Vargas\" },\n  { id: \"scissors\", src: SCISSORS_PHOTO, alt: \"Corte corto a tijera\", title: \"Corte corto a tijera\", meta: \"3 dic · Mateo Vargas\" },\n];\n\nfunction ShareBookingPage() {\n  const url = \"https://barberlytics.com/reservar/centro\";\n  const run = async (action: string) => {\n    if (action === \"open\") openMedia(WORKS);\n    if (action === \"send\") await share({ message: \"Reserva tu corte aquí\", url });\n    if (action === \"copy\") {\n      await Clipboard.setStringAsync(url);\n      toast.success(\"Enlace copiado\");\n    }\n  };\n  return (\n    <ListSection>\n      <ListItem\n        leading={<IconTile icon=\"link\" />}\n        title=\"Página de reservas\"\n        description=\"Sucursal Centro\"\n        actions={\n          <Menu\n            title=\"Página de reservas\"\n            aria-label=\"Más acciones de la página de reservas\"\n            items={[\n              { id: \"open\", label: \"Ver sus fotos\" },\n              {\n                id: \"share\",\n                label: \"Compartir\",\n                children: [\n                  { id: \"copy\", label: \"Copiar enlace\" },\n                  { id: \"send\", label: \"Enviar a un cliente\" },\n                ],\n              },\n            ]}\n            onSelect={(action) => void run(action)}\n          />\n        }\n      />\n    </ListSection>\n  );\n}"
    },
    {
     "id": "custom-icon",
@@ -8995,18 +9019,18 @@
     "id": "account",
     "label": "Acciones de una cita",
     "note": "El «⋯» de la fila abre las opciones; «Avisar» abre un segundo nivel.",
-    "code": "function AppointmentMenu() {\n  return (\n    <ListSection>\n      <ListItem\n        leading={<Avatar name=\"Andrés Gómez\" />}\n        title=\"Andrés Gómez\"\n        description=\"Corte y barba · 10:30\"\n        actions={<Menu title=\"Cita de Andrés\" accessibilityLabel=\"Acciones de la cita\" items={APPOINTMENT_ACTIONS} onSelect={(id) => toast(id === \"cancel\" ? \"Cita cancelada\" : \"Listo\")} />}\n      />\n    </ListSection>\n  );\n}"
+    "code": "function AppointmentMenu() {\n  return (\n    <ListSection>\n      <ListItem\n        leading={<Avatar name=\"Andrés Gómez\" />}\n        title=\"Andrés Gómez\"\n        description=\"Corte y barba · 10:30\"\n        actions={<Menu title=\"Cita de Andrés\" aria-label=\"Acciones de la cita\" items={APPOINTMENT_ACTIONS} onSelect={(id) => toast(id === \"cancel\" ? \"Cita cancelada\" : \"Listo\")} />}\n      />\n    </ListSection>\n  );\n}"
    },
    {
     "id": "checkbox",
     "note": "Cada toque pone o quita una y cierra la hoja.",
-    "code": "function VisibleDataMenu() {\n  const [visible, setVisible] = React.useState<readonly string[]>([\"phone\"]);\n  const toggle = (id: string) => setVisible(visible.includes(id) ? visible.filter((other) => other !== id) : [...visible, id]);\n  return (\n    <ListSection>\n      <ListItem\n        title=\"Datos en la lista\"\n        description={`${visible.length} a la vista`}\n        actions={\n          <Menu\n            title=\"Mostrar en la lista\"\n            accessibilityLabel=\"Elegir los datos\"\n            items={[\n              { id: \"phone\", label: \"Celular\", checked: visible.includes(\"phone\") },\n              { id: \"visit\", label: \"Última visita\", checked: visible.includes(\"visit\") },\n              { id: \"barber\", label: \"Barbero\", checked: visible.includes(\"barber\") },\n            ]}\n            onSelect={toggle}\n          />\n        }\n      />\n    </ListSection>\n  );\n}"
+    "code": "function VisibleDataMenu() {\n  const [visible, setVisible] = React.useState<readonly string[]>([\"phone\"]);\n  const toggle = (id: string) => setVisible(visible.includes(id) ? visible.filter((other) => other !== id) : [...visible, id]);\n  return (\n    <ListSection>\n      <ListItem\n        title=\"Datos en la lista\"\n        description={`${visible.length} a la vista`}\n        actions={\n          <Menu\n            title=\"Mostrar en la lista\"\n            aria-label=\"Elegir los datos\"\n            items={[\n              { id: \"phone\", label: \"Celular\", checked: visible.includes(\"phone\") },\n              { id: \"visit\", label: \"Última visita\", checked: visible.includes(\"visit\") },\n              { id: \"barber\", label: \"Barbero\", checked: visible.includes(\"barber\") },\n            ]}\n            onSelect={toggle}\n          />\n        }\n      />\n    </ListSection>\n  );\n}"
    },
    {
     "id": "radio",
     "label": "Opción única",
     "note": "Una sola activa; la fila dice cuál es.",
-    "code": "function SortMenu() {\n  const [sort, setSort] = React.useState(\"recent\");\n  return (\n    <ListSection>\n      <ListItem\n        title=\"Orden\"\n        description={sort === \"recent\" ? \"Más recientes\" : \"Nombre\"}\n        actions={\n          <Menu\n            title=\"Ordenar por\"\n            accessibilityLabel=\"Cambiar el orden\"\n            items={[\n              { id: \"recent\", label: \"Más recientes\", checked: sort === \"recent\" },\n              { id: \"name\", label: \"Nombre\", checked: sort === \"name\" },\n            ]}\n            onSelect={setSort}\n          />\n        }\n      />\n    </ListSection>\n  );\n}"
+    "code": "function SortMenu() {\n  const [sort, setSort] = React.useState(\"recent\");\n  return (\n    <ListSection>\n      <ListItem\n        title=\"Orden\"\n        description={sort === \"recent\" ? \"Más recientes\" : \"Nombre\"}\n        actions={\n          <Menu\n            title=\"Ordenar por\"\n            aria-label=\"Cambiar el orden\"\n            items={[\n              { id: \"recent\", label: \"Más recientes\", checked: sort === \"recent\" },\n              { id: \"name\", label: \"Nombre\", checked: sort === \"name\" },\n            ]}\n            onSelect={setSort}\n          />\n        }\n      />\n    </ListSection>\n  );\n}"
    }
   ],
   "estados": [
@@ -9034,7 +9058,7 @@
    {
     "id": "switch",
     "note": "Con `onPress` y `checked`, tocar cualquier parte de la caja lo enciende. El campo sale debajo.",
-    "code": "function BookForSon() {\n  const [isOn, setIsOn] = React.useState(false);\n  const [name, setName] = React.useState(\"\");\n  return (\n    <View className=\"gap-stack\">\n      <PanelBox onPress={() => setIsOn(!isOn)} checked={isOn} accessibilityLabel=\"Agendar también a su hijo\">\n        <PanelBoxHead title=\"Agendar también a su hijo\" description=\"La misma hora, con otro barbero\" action={<Switch checked={isOn} onCheckedChange={setIsOn} />} />\n      </PanelBox>\n      {isOn ? (\n        <Field label=\"Nombre del niño\">\n          <Input value={name} onChangeText={setName} placeholder=\"Samuel\" />\n        </Field>\n      ) : null}\n    </View>\n  );\n}"
+    "code": "function BookForSon() {\n  const [isOn, setIsOn] = React.useState(false);\n  const [name, setName] = React.useState(\"\");\n  return (\n    <View className=\"gap-stack\">\n      <PanelBox onPress={() => setIsOn(!isOn)} checked={isOn} aria-label=\"Agendar también a su hijo\">\n        <PanelBoxHead title=\"Agendar también a su hijo\" description=\"La misma hora, con otro barbero\" action={<Switch checked={isOn} onCheckedChange={setIsOn} />} />\n      </PanelBox>\n      {isOn ? (\n        <Field label=\"Nombre del niño\">\n          <Input value={name} onChangeText={setName} placeholder=\"Samuel\" />\n        </Field>\n      ) : null}\n    </View>\n  );\n}"
    }
   ],
   "anatomia": [
@@ -9090,7 +9114,7 @@
    {
     "id": "switch",
     "note": "Con onPress y checked, se enciende tocando cualquier parte.",
-    "code": "function ReceiptSwitch() {\n  const [isOn, setIsOn] = React.useState(true);\n  return (\n    <PanelBox onPress={() => setIsOn(!isOn)} checked={isOn} accessibilityLabel=\"Enviar el recibo\">\n      <PanelBoxHead title=\"Enviar el recibo\" description=\"Por mensaje, al terminar\" action={<Switch checked={isOn} onCheckedChange={setIsOn} />} />\n    </PanelBox>\n  );\n}"
+    "code": "function ReceiptSwitch() {\n  const [isOn, setIsOn] = React.useState(true);\n  return (\n    <PanelBox onPress={() => setIsOn(!isOn)} checked={isOn} aria-label=\"Enviar el recibo\">\n      <PanelBoxHead title=\"Enviar el recibo\" description=\"Por mensaje, al terminar\" action={<Switch checked={isOn} onCheckedChange={setIsOn} />} />\n    </PanelBox>\n  );\n}"
    },
    {
     "id": "plain",
@@ -9329,6 +9353,10 @@
     "full": true,
     "note": "Escribe «santiago» o «nómina». Los registros van por grupo y las pantallas, por cualquier tramo de su ruta.",
     "code": "<GlobalSearch objects={CLIENTS} navigate={SCREENS} onAsk={askClipper} recentsKey={null} />"
+   },
+   {
+    "id": "en-la-pagina",
+    "skip": "En la app la búsqueda es siempre una pantalla: el teclado ocupa la mitad de abajo."
    },
    {
     "id": "sin-agente",
@@ -9650,7 +9678,7 @@
     "id": "view",
     "label": "En un panel",
     "note": "Cambia lo que hay debajo sin salir de la ficha.",
-    "code": "function PanelTabs() {\n  const [tab, setTab] = React.useState(\"resumen\");\n  return (\n    <View className=\"gap-stack\">\n      <ThemaTabs tabs={CLIENT_TABS} activeTabId={tab} onTabChange={setTab} accessibilityLabel=\"Ficha del cliente\" />\n      <Text tone=\"muted\">{CLIENT_TABS.find((item) => item.id === tab)?.label} de Santiago Pérez</Text>\n    </View>\n  );\n}"
+    "code": "function PanelTabs() {\n  const [tab, setTab] = React.useState(\"resumen\");\n  return (\n    <View className=\"gap-stack\">\n      <ThemaTabs tabs={CLIENT_TABS} activeTabId={tab} onTabChange={setTab} aria-label=\"Ficha del cliente\" />\n      <Text tone=\"muted\">{CLIENT_TABS.find((item) => item.id === tab)?.label} de Santiago Pérez</Text>\n    </View>\n  );\n}"
    },
    {
     "id": "page",
@@ -9663,7 +9691,7 @@
     "id": "badges",
     "label": "Con contadores",
     "note": "count va junto al nombre, sin color.",
-    "code": "function CountTabs() {\n  const [tab, setTab] = React.useState(\"satisfaccion\");\n  return <ThemaTabs tabs={COUNT_TABS} activeTabId={tab} onTabChange={setTab} accessibilityLabel=\"Fidelización\" />;\n}"
+    "code": "function CountTabs() {\n  const [tab, setTab] = React.useState(\"satisfaccion\");\n  return <ThemaTabs tabs={COUNT_TABS} activeTabId={tab} onTabChange={setTab} aria-label=\"Fidelización\" />;\n}"
    }
   ],
   "estados": [
@@ -9711,9 +9739,8 @@
   "tipos": [
    {
     "id": "screen",
-    "hug": true,
-    "note": "Sin nada marcado no hay barra: las acciones esperan en el «⋯» de la cabecera.",
-    "code": "<HeaderActions actions={[EXPORT, NEW]} />"
+    "note": "Sin nada marcado no hay barra: las acciones van en la fila de arriba.",
+    "code": "<ScreenActionsRow actions={[EXPORT, NEW]} />"
    },
    {
     "id": "selection",
@@ -9735,14 +9762,14 @@
     "full": true,
     "label": "Con filas marcadas",
     "note": "Toca los clientes: la barra se va al soltar el último.",
-    "code": "function MarkedVisits() {\n  const { marked, toggle, clear } = useMarks([\"1\", \"2\"]);\n  return (\n    <View className=\"flex-1 bg-background\">\n      <Visits marked={marked} onToggle={toggle} />\n      <SelectionToolbar actions={ACTIONS} selectedCount={marked.length} onDone={clear} />\n    </View>\n  );\n}"
+    "code": "function MarkedVisits() {\n  const { marked, toggle, clear } = useMarks([\"1\", \"2\"]);\n  return (\n    <View className=\"flex-1 bg-background\">\n      {marked.length === 0 ? <ScreenActionsRow actions={ACTIONS} title=\"Clientes\" className=\"px-page pt-2\" /> : null}\n      <Visits marked={marked} onToggle={toggle} />\n      <SelectionToolbar actions={ACTIONS} selectedCount={marked.length} onDone={clear} />\n    </View>\n  );\n}"
    },
    {
     "id": "blocked",
     "full": true,
     "label": "Mientras editas",
     "note": "Con locked la barra se quita y lo marcado se conserva. Al terminar, vuelve.",
-    "code": "function LockedRail() {\n  const { marked, toggle, clear } = useMarks([\"1\", \"2\"]);\n  const [editing, setEditing] = React.useState(false);\n  return (\n    <View className=\"flex-1 bg-background\">\n      <Visits marked={marked} onToggle={toggle} />\n      <View className=\"p-page\">\n        <Switch label=\"Editando un cliente\" checked={editing} onCheckedChange={setEditing} />\n      </View>\n      <DataListActionRail title=\"Clientes\" actions={ACTIONS} selectedCount={marked.length} onClearSelection={clear} locked={editing} />\n    </View>\n  );\n}"
+    "code": "function LockedRail() {\n  const { marked, toggle, clear } = useMarks([\"1\", \"2\"]);\n  const [editing, setEditing] = React.useState(false);\n  return (\n    <View className=\"flex-1 bg-background\">\n      {marked.length === 0 ? <ScreenActionsRow actions={ACTIONS} title=\"Clientes\" className=\"px-page pt-2\" /> : null}\n      <Visits marked={marked} onToggle={toggle} />\n      <View className=\"p-page\">\n        <Switch label=\"Editando un cliente\" checked={editing} onCheckedChange={setEditing} />\n      </View>\n      <DataListActionRail title=\"Clientes\" actions={ACTIONS} selectedCount={marked.length} onClearSelection={clear} locked={editing} />\n    </View>\n  );\n}"
    },
    {
     "id": "context-key",
@@ -9758,7 +9785,7 @@
     "id": "open",
     "hug": true,
     "label": "Sin selección",
-    "note": "Las acciones de la pantalla, en la hoja del «⋯».",
+    "note": "Las acciones de la pantalla, en la hoja de «⋮».",
     "code": "<ActionsPanel actions={[EXPORT, NEW]} />"
    },
    {
@@ -9782,18 +9809,18 @@
    {
     "id": "pieza",
     "full": true,
-    "lead": "Sin nada marcado: arriba, un solo botón con las acciones; abajo, la principal.",
+    "lead": "Sin nada marcado, las acciones van juntas encima de la lista. Al marcar, la barra de abajo las sustituye.",
     "parts": [
      {
       "mark": "El título de la pantalla. Al marcar filas pasa a decir cuántas.",
       "at": "Citas"
      },
      {
-      "mark": "La principal: el botón redondo. Solo una por pantalla.",
+      "mark": "La principal, con su nombre y a lo ancho. Solo una por pantalla.",
       "at": "css:[aria-label='Nueva cita']"
      },
      {
-      "mark": "El «⋯»: abre la hoja con las demás, por grupos.",
+      "mark": "«⋮»: abre la hoja con las demás, por grupos.",
       "at": "Más acciones"
      }
     ]
@@ -9802,7 +9829,7 @@
   "tipos": [
    {
     "id": "screen",
-    "note": "La hoja del «⋯»: lo que se hace y, aparte, los ajustes. «Nuevo» es el botón redondo de abajo.",
+    "note": "La hoja de «⋮»: lo que se hace y, aparte, los ajustes. «Nuevo» queda fuera, a la vista.",
     "code": "function ActionsPanel({ actions = SCREEN_ACTIONS }: { actions?: readonly RailAction[] }) {\n  return <ActionsSheetPanel title=\"Clientes\" actions={actions} />;\n}"
    },
    {
@@ -9817,9 +9844,9 @@
    },
    {
     "id": "fab",
-    "label": "La principal",
-    "note": "La acción con primary es el botón redondo de abajo, igual en iPhone y Android.",
-    "code": "<View className=\"h-24\"><ActionFab label=\"Nuevo cliente\" icon=\"userAdd\" onPress={say(\"Abre el cliente nuevo\")} /></View>"
+    "label": "La fila de la pantalla",
+    "note": "La acción con primary va con su nombre, a lo ancho; las demás, en «⋮». Es ScreenActionsRow.",
+    "code": "<ScreenActionsRow actions={SCREEN_ACTIONS} title=\"Clientes\" />"
    }
   ],
   "casos": [
@@ -9827,14 +9854,14 @@
     "id": "modes",
     "full": true,
     "note": "Marca un cliente y luego otro: «Editar» y «Agendar» solo valen para uno.",
-    "code": "function RailModes() {\n  const { marked, toggle, clear } = useMarks([]);\n  return (\n    <View className=\"flex-1 bg-background\">\n      <Visits marked={marked} onToggle={toggle} />\n      <DataListActionRail title=\"Clientes\" actions={ACTIONS} selectedCount={marked.length} onClearSelection={clear} />\n    </View>\n  );\n}"
+    "code": "function RailModes() {\n  const { marked, toggle, clear } = useMarks([]);\n  return (\n    <View className=\"flex-1 bg-background\">\n      {marked.length === 0 ? <ScreenActionsRow actions={ACTIONS} title=\"Clientes\" className=\"px-page pt-2\" /> : null}\n      <Visits marked={marked} onToggle={toggle} />\n      <DataListActionRail title=\"Clientes\" actions={ACTIONS} selectedCount={marked.length} onClearSelection={clear} />\n    </View>\n  );\n}"
    },
    {
     "id": "tiers",
     "full": true,
     "label": "Los pesos de una pantalla",
-    "note": "La principal, abajo a la derecha. Lo demás espera en el «⋯» de la cabecera.",
-    "code": "function RailModes() {\n  const { marked, toggle, clear } = useMarks([]);\n  return (\n    <View className=\"flex-1 bg-background\">\n      <Visits marked={marked} onToggle={toggle} />\n      <DataListActionRail title=\"Clientes\" actions={ACTIONS} selectedCount={marked.length} onClearSelection={clear} />\n    </View>\n  );\n}"
+    "note": "La principal, a lo ancho. Lo demás espera en «⋮», a su lado.",
+    "code": "function RailModes() {\n  const { marked, toggle, clear } = useMarks([]);\n  return (\n    <View className=\"flex-1 bg-background\">\n      {marked.length === 0 ? <ScreenActionsRow actions={ACTIONS} title=\"Clientes\" className=\"px-page pt-2\" /> : null}\n      <Visits marked={marked} onToggle={toggle} />\n      <DataListActionRail title=\"Clientes\" actions={ACTIONS} selectedCount={marked.length} onClearSelection={clear} />\n    </View>\n  );\n}"
    },
    {
     "id": "overflow",
@@ -9845,8 +9872,7 @@
   "estados": [
    {
     "id": "screen",
-    "hug": true,
-    "code": "<HeaderActions actions={SCREEN_ACTIONS} />"
+    "code": "<ScreenActionsRow actions={SCREEN_ACTIONS} title=\"Clientes\" />"
    },
    {
     "id": "blocked",
@@ -9863,11 +9889,77 @@
    }
   ]
  },
+ "compact-actions-row": {
+  "anatomia": [
+   {
+    "id": "pieza",
+    "lead": "Todo lo que se hace en la pantalla, junto y encima del contenido.",
+    "parts": [
+     {
+      "mark": "La principal: la única con color, donde llega el pulgar.",
+      "at": "Nueva cita"
+     },
+     {
+      "mark": "«⋮»: abre una hoja con las demás, por grupos.",
+      "at": "Más acciones"
+     }
+    ]
+   }
+  ],
+  "tipos": [
+   {
+    "id": "list",
+    "label": "Con filtros",
+    "note": "La acción con id «filters» sale entre buscar y «⋮».",
+    "code": "function SearchingRow({ initial = \"\" }: { initial?: string }) {\n  const [text, setText] = React.useState(initial);\n  const [isOpen, setIsOpen] = React.useState(initial !== \"\");\n  const close = () => {\n    setText(\"\");\n    setIsOpen(false);\n  };\n  return (\n    <View className=\"gap-3\">\n      <ScreenActionsRow title=\"Clientes\" actions={[...ROW_ACTIONS, ROW_FILTERS]} search={{ label: \"Buscar por nombre\", isOpen, onToggle: isOpen ? close : () => setIsOpen(true) }} />\n      {isOpen ? <SearchField value={text} onChangeText={setText} placeholder=\"Buscar por nombre\" onCancel={close} /> : null}\n    </View>\n  );\n}"
+   },
+   {
+    "id": "screen",
+    "note": "«⋮» y la principal, a la derecha.",
+    "code": "<ScreenActionsRow title=\"Clientes\" actions={ROW_ACTIONS} />"
+   },
+   {
+    "id": "search",
+    "code": "<SearchingRow initial=\"Mateo\" />"
+   }
+  ],
+  "casos": [
+   {
+    "id": "direct",
+    "note": "Va directa: un menú de una opción sobra.",
+    "code": "<ScreenActionsRow actions={ROW_ACTIONS.slice(0, 2)} />"
+   },
+   {
+    "id": "alone",
+    "note": "Un solo icono, en el mismo sitio.",
+    "code": "<ScreenActionsRow actions={ROW_ACTIONS.slice(1, 2)} />"
+   }
+  ],
+  "ejemplos": [
+   {
+    "id": "list",
+    "full": true,
+    "note": "`ModuleScreen` la pone sola con `actions`; `DataList` suma los filtros con `filters`.",
+    "code": "const ROW_ACTIONS: readonly RailAction[] = [\n  { id: \"create\", label: \"Crear cliente\", icon: \"userAdd\", scope: [\"screen\"], primary: true, onSelect: say(\"Abre el cliente nuevo\") },\n  { id: \"export\", label: \"Exportar\", icon: \"download\", scope: [\"screen\"], onSelect: say(\"Prepara el archivo\") },\n  { id: \"import\", label: \"Cargar clientes\", icon: \"upload\", scope: [\"screen\"], onSelect: say(\"Abre la carga\") },\n  { id: \"rules\", label: \"Reglas de fidelidad\", icon: \"settings\", scope: [\"screen\"], group: \"settings\", onSelect: say(\"Abre las reglas\") },\n];\n\nconst ROW_FILTERS: RailAction = { id: \"filters\", label: \"Filtros\", icon: \"filter\", scope: [\"screen\"], group: \"view\", value: \"2 puestos\", onSelect: say(\"Abre los filtros\") };\n\n<ScreenActionsRow title=\"Clientes\" actions={[...ROW_ACTIONS, ROW_FILTERS]} />"
+   }
+  ],
+  "estados": [
+   {
+    "id": "ready",
+    "code": "<ScreenActionsRow title=\"Clientes\" actions={ROW_ACTIONS} />"
+   },
+   {
+    "id": "blocked",
+    "note": "Al tocarla, un aviso dice por qué.",
+    "code": "<ScreenActionsRow title=\"Clientes\" actions={[{ ...ROW_ACTIONS[0], blockedReason: \"Sin conexión no se puede crear\" }, ...ROW_ACTIONS.slice(1)]} />"
+   }
+  ]
+ },
  "action-fab": {
   "anatomia": [
    {
     "id": "pieza",
-    "lead": "La acción principal de la pantalla. Al tocarlo la hace: no despliega un abanico.",
+    "lead": "La acción principal de la agenda. Al tocarlo la hace: no despliega un abanico.",
     "parts": [
      {
       "mark": "El botón: redondo, de 56, abajo a la derecha, cerca del pulgar.",
@@ -9883,7 +9975,7 @@
   "tipos": [
    {
     "id": "primary",
-    "note": "La acción principal de la pantalla: un botón redondo, igual en iPhone y Android.",
+    "note": "La acción principal de la agenda: un botón redondo, igual en iPhone y Android.",
     "code": "<View className=\"h-24\"><ActionFab label=\"Nuevo cliente\" icon=\"userAdd\" onPress={say(\"Abre el cliente nuevo\")} /></View>"
    },
    {
@@ -9968,7 +10060,7 @@
    },
    {
     "id": "primary",
-    "note": "No va en la barra: es el botón redondo de abajo.",
+    "note": "No va en la barra: en la agenda es el botón redondo; en las demás pantallas, la primera de la fila de acciones.",
     "code": "<View className=\"h-24\"><ActionFab label=\"Nueva cita\" icon=\"calendarAdd\" onPress={say(\"Abre la cita nueva\")} /></View>"
    },
    {
@@ -9986,7 +10078,7 @@
    {
     "id": "primary",
     "label": "La principal",
-    "note": "Un botón redondo abajo a la derecha, igual en los dos teléfonos. No comparte sitio con la barra.",
+    "note": "En la agenda, un botón redondo abajo a la derecha. No comparte sitio con la barra.",
     "code": "<View className=\"h-24\">\n  <ActionFab label=\"Nueva cita\" icon=\"calendarAdd\" onPress={say(\"Abre la cita nueva\")} />\n</View>"
    },
    {
@@ -10053,12 +10145,12 @@
     "full": true,
     "label": "En la cabecera",
     "note": "El recuento es el título de la pantalla. «Listo» suelta lo marcado.",
-    "code": "<View className=\"flex-1 bg-background\">\n  <Visits marked={marked} onToggle={(id) => setMarked(toggleId(marked, id))} />\n  <DataListActionRail title=\"Clientes\" actions={ACTIONS} selectedCount={marked.length} onClearSelection={() => setMarked([])} />\n</View>"
+    "code": "<View className=\"flex-1 bg-background\">\n  {marked.length === 0 ? <ScreenActionsRow actions={ACTIONS} title=\"Clientes\" className=\"px-page pt-2\" /> : null}\n  <Visits marked={marked} onToggle={(id) => setMarked(toggleId(marked, id))} />\n  <DataListActionRail title=\"Clientes\" actions={ACTIONS} selectedCount={marked.length} onClearSelection={() => setMarked([])} />\n</View>"
    },
    {
     "id": "one",
     "full": true,
-    "code": "<View className=\"flex-1 bg-background\">\n  <Visits marked={marked} onToggle={(id) => setMarked(toggleId(marked, id))} />\n  <DataListActionRail title=\"Clientes\" actions={ACTIONS} selectedCount={marked.length} onClearSelection={() => setMarked([])} />\n</View>"
+    "code": "<View className=\"flex-1 bg-background\">\n  {marked.length === 0 ? <ScreenActionsRow actions={ACTIONS} title=\"Clientes\" className=\"px-page pt-2\" /> : null}\n  <Visits marked={marked} onToggle={(id) => setMarked(toggleId(marked, id))} />\n  <DataListActionRail title=\"Clientes\" actions={ACTIONS} selectedCount={marked.length} onClearSelection={() => setMarked([])} />\n</View>"
    },
    {
     "id": "feminine",
@@ -10076,7 +10168,7 @@
     "full": true,
     "label": "Ligado a la lista",
     "note": "Marca otro cliente y el título cambia. Al soltar el último vuelve a decir «Clientes».",
-    "code": "function SelectionTitle() {\n  const { marked, toggle, clear } = useMarks([\"1\"]);\n  return (\n    <View className=\"flex-1 bg-background\">\n      <Visits marked={marked} onToggle={toggle} />\n      <DataListActionRail title=\"Clientes\" actions={ACTIONS} selectedCount={marked.length} onClearSelection={clear} />\n    </View>\n  );\n}"
+    "code": "function SelectionTitle() {\n  const { marked, toggle, clear } = useMarks([\"1\"]);\n  return (\n    <View className=\"flex-1 bg-background\">\n      {marked.length === 0 ? <ScreenActionsRow actions={ACTIONS} title=\"Clientes\" className=\"px-page pt-2\" /> : null}\n      <Visits marked={marked} onToggle={toggle} />\n      <DataListActionRail title=\"Clientes\" actions={ACTIONS} selectedCount={marked.length} onClearSelection={clear} />\n    </View>\n  );\n}"
    },
    {
     "id": "gender",
@@ -10091,12 +10183,12 @@
    {
     "id": "one",
     "full": true,
-    "code": "<View className=\"flex-1 bg-background\">\n  <Visits marked={marked} onToggle={(id) => setMarked(toggleId(marked, id))} />\n  <DataListActionRail title=\"Clientes\" actions={ACTIONS} selectedCount={marked.length} onClearSelection={() => setMarked([])} />\n</View>"
+    "code": "<View className=\"flex-1 bg-background\">\n  {marked.length === 0 ? <ScreenActionsRow actions={ACTIONS} title=\"Clientes\" className=\"px-page pt-2\" /> : null}\n  <Visits marked={marked} onToggle={(id) => setMarked(toggleId(marked, id))} />\n  <DataListActionRail title=\"Clientes\" actions={ACTIONS} selectedCount={marked.length} onClearSelection={() => setMarked([])} />\n</View>"
    },
    {
     "id": "many",
     "full": true,
-    "code": "<View className=\"flex-1 bg-background\">\n  <Visits marked={marked} onToggle={(id) => setMarked(toggleId(marked, id))} />\n  <DataListActionRail title=\"Clientes\" actions={ACTIONS} selectedCount={marked.length ? marked.length + OFF_SCREEN : 0} onClearSelection={() => setMarked([])} />\n</View>"
+    "code": "<View className=\"flex-1 bg-background\">\n  {marked.length === 0 ? <ScreenActionsRow actions={ACTIONS} title=\"Clientes\" className=\"px-page pt-2\" /> : null}\n  <Visits marked={marked} onToggle={(id) => setMarked(toggleId(marked, id))} />\n  <DataListActionRail title=\"Clientes\" actions={ACTIONS} selectedCount={marked.length ? marked.length + OFF_SCREEN : 0} onClearSelection={() => setMarked([])} />\n</View>"
    },
    {
     "id": "upright",
@@ -10195,12 +10287,12 @@
       "at": "Camilo Restrepo ^2"
      },
      {
-      "mark": "Las sucursales, a la vista. La activa lleva la marca.",
+      "mark": "La sucursal en la que estás. Al tocarla sale la lista para cambiarla.",
       "at": "Sucursal ^1"
      },
      {
-      "mark": "Los roles: uno marcado. Cambiarlo vuelve a abrir la app con lo suyo.",
-      "at": "Ver la app como ^1"
+      "mark": "El rol con el que miras. Al tocarlo salen los demás; cambiarlo vuelve a abrir la app con lo suyo.",
+      "at": "Rol ^1"
      }
     ]
    }
@@ -10209,12 +10301,12 @@
    {
     "id": "full",
     "full": true,
-    "note": "Una hoja, no un menú: quién eres, tu sucursal y tu rol, cada cosa en su grupo.",
+    "note": "Una hoja, no un menú: quién eres, tu sucursal y tu rol, cada uno en su fila y con su lista.",
     "code": "<AccountScreen />"
    },
    {
     "id": "no-role",
-    "skip": "En la app los roles son un grupo de la misma hoja, no una píldora."
+    "skip": "En la app el rol es una fila de la misma hoja, no una píldora."
    },
    {
     "id": "no-user",
@@ -10617,7 +10709,7 @@
     "id": "table",
     "label": "En una lista",
     "note": "Sin label, con accessibilityLabel que dice de qué fila es.",
-    "code": "<ListSection><ListItem title=\"Corte clásico\" actions={<Switch accessibilityLabel=\"Activar Corte clásico\" checked={value} onCheckedChange={setValue} />} /></ListSection>"
+    "code": "<ListSection><ListItem title=\"Corte clásico\" actions={<Switch aria-label=\"Activar Corte clásico\" checked={value} onCheckedChange={setValue} />} /></ListSection>"
    }
   ],
   "casos": [
@@ -10661,7 +10753,7 @@
      "«HH:mm» de 24 horas se compara como texto: `closes > opens` basta.",
      "Cambiar una hora quita el error; se vuelve a revisar al guardar."
     ],
-    "code": "const scheduleSchema = z\n.object({ opens: z.string().min(1, \"Elige la hora.\"), closes: z.string().min(1, \"Elige la hora.\") })\n.refine(({ opens, closes }) => closes > opens, { path: [\"closes\"], message: \"Tiene que cerrar después de abrir.\" });\n\ntype Schedule = z.infer<typeof scheduleSchema>;\n\nfunction ScheduleForm({ saveSchedule }: { saveSchedule: (schedule: Schedule) => Promise<unknown> }) {\n  const [schedule, setSchedule] = React.useState<Schedule>({ opens: \"09:00\", closes: \"08:00\" });\n  const [errors, setErrors] = React.useState<Partial<Record<keyof Schedule, string[]>>>({});\n  const [pending, setPending] = React.useState(false);\n\n  const change = (next: Partial<Schedule>) => {\n    setSchedule((current) => ({ ...current, ...next }));\n    setErrors({});\n  };\n\n  const save = async () => {\n    const parsed = scheduleSchema.safeParse(schedule);\n    if (!parsed.success) return setErrors(z.flattenError(parsed.error).fieldErrors);\n    setPending(true);\n    try {\n      await saveSchedule(parsed.data);\n      toast.success(\"Horario guardado\");\n    } catch (error) {\n      toastError(error);\n    } finally {\n      setPending(false);\n    }\n  };\n\n  return (\n    <View className=\"gap-4\">\n      <TimePicker label=\"Abre\" value={schedule.opens} onChange={(opens) => change({ opens })} error={errors.opens?.[0]} disabled={pending} />\n      <TimePicker label=\"Cierra\" value={schedule.closes} onChange={(closes) => change({ closes })} error={errors.closes?.[0]} disabled={pending} />\n      <Button fullWidth loading={pending} onPress={save}>\n        Guardar horario\n      </Button>\n    </View>\n  );\n}"
+    "code": "const scheduleSchema = z\n.object({ opens: z.string().min(1, \"Elige la hora.\"), closes: z.string().min(1, \"Elige la hora.\") })\n.refine(({ opens, closes }) => closes > opens, { path: [\"closes\"], message: \"Tiene que cerrar después de abrir.\" });\n\ntype Schedule = z.infer<typeof scheduleSchema>;\n\nfunction ScheduleForm({ saveSchedule }: { saveSchedule: (schedule: Schedule) => Promise<unknown> }) {\n  const [schedule, setSchedule] = React.useState<Schedule>({ opens: \"09:00\", closes: \"08:00\" });\n  const [errors, setErrors] = React.useState<Partial<Record<keyof Schedule, string[]>>>({});\n  const [pending, setPending] = React.useState(false);\n\n  const change = (next: Partial<Schedule>) => {\n    setSchedule((current) => ({ ...current, ...next }));\n    setErrors({});\n  };\n\n  const save = async () => {\n    const parsed = scheduleSchema.safeParse(schedule);\n    if (!parsed.success) return setErrors(z.flattenError(parsed.error).fieldErrors);\n    setPending(true);\n    try {\n      await saveSchedule(parsed.data);\n      toast.success(\"Horario guardado\");\n    } catch (error) {\n      toastError(error);\n    } finally {\n      setPending(false);\n    }\n  };\n\n  return (\n    <View className=\"gap-4\">\n      <TimePicker label=\"Abre\" value={schedule.opens} onValueChange={(opens) => change({ opens })} error={errors.opens?.[0]} disabled={pending} />\n      <TimePicker label=\"Cierra\" value={schedule.closes} onValueChange={(closes) => change({ closes })} error={errors.closes?.[0]} disabled={pending} />\n      <Button fullWidth loading={pending} onPress={save}>\n        Guardar horario\n      </Button>\n    </View>\n  );\n}"
    }
   ],
   "anatomia": [
@@ -10702,51 +10794,51 @@
    {
     "id": "half",
     "note": "Lo normal en un horario. La lista se abre en una hoja, ya en la hora elegida.",
-    "code": "<TimePicker label=\"Hora\" value={value} onChange={setValue} />"
+    "code": "<TimePicker label=\"Hora\" value={value} onValueChange={setValue} />"
    },
    {
     "id": "quarter",
-    "code": "<TimePicker label=\"Hora\" step={15} value={value} onChange={setValue} />"
+    "code": "<TimePicker label=\"Hora\" step={15} value={value} onValueChange={setValue} />"
    },
    {
     "id": "bounds",
-    "code": "<TimePicker label=\"Hora\" min=\"08:00\" max=\"12:00\" value={value} onChange={setValue} />"
+    "code": "<TimePicker label=\"Hora\" min=\"08:00\" max=\"12:00\" value={value} onValueChange={setValue} />"
    },
    {
     "id": "taken",
     "note": "En la lista salen apagadas, con el porqué debajo de la hora.",
-    "code": "<TimePicker label=\"Hora\" min=\"08:00\" max=\"12:00\" isTimeDisabled={(hour) => (TAKEN_HOURS.includes(hour) ? \"Ya tiene cita\" : false)} value={value} onChange={setValue} />"
+    "code": "<TimePicker label=\"Hora\" min=\"08:00\" max=\"12:00\" isTimeDisabled={(hour) => (TAKEN_HOURS.includes(hour) ? \"Ya tiene cita\" : false)} value={value} onValueChange={setValue} />"
    }
   ],
   "casos": [
    {
     "id": "basic",
     "note": "La etiqueta, la ayuda y el error van en la misma pieza.",
-    "code": "function OpeningTime() {\n  const [open, setOpen] = React.useState<string | null>(\"09:30\");\n  return <TimePicker label=\"Abre\" value={open} onChange={setOpen} />;\n}"
+    "code": "function OpeningTime() {\n  const [open, setOpen] = React.useState<string | null>(\"09:30\");\n  return <TimePicker label=\"Abre\" value={open} onValueChange={setOpen} />;\n}"
    },
    {
     "id": "taken",
     "note": "Abre la lista: las 10:00 y las 10:30 están apagadas y dicen por qué.",
-    "code": "function FreeTime() {\n  const [time, setTime] = React.useState<string | null>(null);\n  return (\n    <TimePicker\n      label=\"Hora de la cita\"\n      min=\"08:00\"\n      max=\"12:00\"\n      isTimeDisabled={(hour) => (TAKEN_HOURS.includes(hour) ? \"Ya tiene cita\" : false)}\n      value={time}\n      onChange={setTime}\n    />\n  );\n}"
+    "code": "function FreeTime() {\n  const [time, setTime] = React.useState<string | null>(null);\n  return (\n    <TimePicker\n      label=\"Hora de la cita\"\n      min=\"08:00\"\n      max=\"12:00\"\n      isTimeDisabled={(hour) => (TAKEN_HOURS.includes(hour) ? \"Ya tiene cita\" : false)}\n      value={time}\n      onValueChange={setTime}\n    />\n  );\n}"
    }
   ],
   "estados": [
    {
     "id": "filled",
-    "code": "<TimePicker label=\"Abre\" value={value} onChange={setValue} />"
+    "code": "<TimePicker label=\"Abre\" value={value} onValueChange={setValue} />"
    },
    {
     "id": "empty",
-    "code": "<TimePicker label=\"Abre\" value={value} onChange={setValue} />"
+    "code": "<TimePicker label=\"Abre\" value={value} onValueChange={setValue} />"
    },
    {
     "id": "error",
     "note": "Borde de error y el mensaje debajo.",
-    "code": "<TimePicker label=\"Cierra\" error={value && value > \"08:00\" ? undefined : \"Elige una hora después de la de abrir.\"} value={value} onChange={setValue} />"
+    "code": "<TimePicker label=\"Cierra\" error={value && value > \"08:00\" ? undefined : \"Elige una hora después de la de abrir.\"} value={value} onValueChange={setValue} />"
    },
    {
     "id": "disabled",
-    "code": "<TimePicker disabled label=\"Abre\" value=\"09:30\" onChange={ignore} />"
+    "code": "<TimePicker disabled label=\"Abre\" value=\"09:30\" onValueChange={ignore} />"
    }
   ]
  },
@@ -10779,7 +10871,7 @@
    {
     "id": "icon",
     "note": "El icono va en leading y reconoce la opción antes de leerla.",
-    "code": "<CardSelection\n  aria-label=\"Dónde es la cita\"\n  value={value}\n  onChange={setValue}\n  options={[\n    { value: \"shop\", label: \"En la sucursal\", leading: <IconTile icon=\"barbershop\" /> },\n    { value: \"home\", label: \"A domicilio\", leading: <IconTile icon=\"home\" /> },\n  ]}\n/>"
+    "code": "<CardSelection\n  aria-label=\"Dónde es la cita\"\n  value={value}\n  onValueChange={setValue}\n  options={[\n    { value: \"shop\", label: \"En la sucursal\", leading: <IconTile icon=\"barbershop\" /> },\n    { value: \"home\", label: \"A domicilio\", leading: <IconTile icon=\"home\" /> },\n  ]}\n/>"
    },
    {
     "id": "eyebrow",
@@ -10788,7 +10880,7 @@
    {
     "id": "column",
     "note": "En el teléfono siempre va en una columna, sin pedirla.",
-    "code": "<CardSelection aria-label=\"Dónde es la cita\" options={PLACES} value={value} onChange={setValue} />"
+    "code": "<CardSelection aria-label=\"Dónde es la cita\" options={PLACES} value={value} onValueChange={setValue} />"
    }
   ],
   "casos": [
@@ -10796,43 +10888,43 @@
     "id": "campaign",
     "label": "Tipo de campaña",
     "note": "Se elige al tocarla: queda marcada y suelta la anterior.",
-    "code": "<CardSelection\n  aria-label=\"Tipo de campaña\"\n  value={value}\n  onChange={setValue}\n  options={[\n    { value: \"return\", label: \"Que vuelvan\", description: \"Clientes que pasaron su ritmo.\", leading: <IconTile icon=\"loyalClients\" /> },\n    { value: \"birthday\", label: \"Cumpleaños\", description: \"Un detalle la semana de su día.\", leading: <IconTile icon=\"award\" /> },\n    { value: \"review\", label: \"Reseña\", description: \"Pedirla al día siguiente.\", leading: <IconTile icon=\"star\" /> },\n  ]}\n/>"
+    "code": "<CardSelection\n  aria-label=\"Tipo de campaña\"\n  value={value}\n  onValueChange={setValue}\n  options={[\n    { value: \"return\", label: \"Que vuelvan\", description: \"Clientes que pasaron su ritmo.\", leading: <IconTile icon=\"loyalClients\" /> },\n    { value: \"birthday\", label: \"Cumpleaños\", description: \"Un detalle la semana de su día.\", leading: <IconTile icon=\"award\" /> },\n    { value: \"review\", label: \"Reseña\", description: \"Pedirla al día siguiente.\", leading: <IconTile icon=\"star\" /> },\n  ]}\n/>"
    },
    {
     "id": "basic",
     "label": "Con iconos",
     "note": "Toda la tarjeta se toca; la marca está siempre a la derecha.",
-    "code": "function CardsWithIcons() {\n  const [channel, setChannel] = React.useState<string | null>(null);\n  return (\n    <Field label=\"Por dónde avisar\" description=\"Podrás cambiarlo después.\">\n      <CardSelection aria-label=\"Por dónde avisar\" options={CHANNELS} value={channel} onChange={setChannel} />\n    </Field>\n  );\n}"
+    "code": "function CardsWithIcons() {\n  const [channel, setChannel] = React.useState<string | null>(null);\n  return (\n    <Field label=\"Por dónde avisar\" description=\"Podrás cambiarlo después.\">\n      <CardSelection aria-label=\"Por dónde avisar\" options={CHANNELS} value={channel} onValueChange={setChannel} />\n    </Field>\n  );\n}"
    },
    {
     "id": "validation",
     "label": "Error y opción deshabilitada",
     "note": "El error lo pone el Field y desaparece al elegir.",
-    "code": "function CardsWithError() {\n  const [payment, setPayment] = React.useState<string | null>(null);\n  return (\n    <Field label=\"Cómo se cobra la reserva\" error={payment ? undefined : \"Elige cómo se cobra para continuar.\"}>\n      <CardSelection aria-label=\"Cómo se cobra la reserva\" options={PAYMENTS_ONE_OFF} value={payment} onChange={setPayment} />\n    </Field>\n  );\n}"
+    "code": "function CardsWithError() {\n  const [payment, setPayment] = React.useState<string | null>(null);\n  return (\n    <Field label=\"Cómo se cobra la reserva\" error={payment ? undefined : \"Elige cómo se cobra para continuar.\"}>\n      <CardSelection aria-label=\"Cómo se cobra la reserva\" options={PAYMENTS_ONE_OFF} value={payment} onValueChange={setPayment} />\n    </Field>\n  );\n}"
    },
    {
     "id": "single-column",
     "note": "Las tarjetas se apilan a todo el ancho del teléfono.",
-    "code": "function CardsInOneColumn() {\n  const [payment, setPayment] = React.useState<string | null>(\"arrive\");\n  return <CardSelection aria-label=\"Cómo se cobra la reserva\" options={PAYMENTS} value={payment} onChange={setPayment} />;\n}"
+    "code": "function CardsInOneColumn() {\n  const [payment, setPayment] = React.useState<string | null>(\"arrive\");\n  return <CardSelection aria-label=\"Cómo se cobra la reserva\" options={PAYMENTS} value={payment} onValueChange={setPayment} />;\n}"
    }
   ],
   "estados": [
    {
     "id": "empty",
-    "code": "<CardSelection aria-label=\"Dónde es la cita\" options={SHOP_PLACE} value={value} onChange={setValue} />"
+    "code": "<CardSelection aria-label=\"Dónde es la cita\" options={SHOP_PLACE} value={value} onValueChange={setValue} />"
    },
    {
     "id": "selected",
-    "code": "<CardSelection aria-label=\"Dónde es la cita\" options={SHOP_PLACE} value={value} onChange={setValue} />"
+    "code": "<CardSelection aria-label=\"Dónde es la cita\" options={SHOP_PLACE} value={value} onValueChange={setValue} />"
    },
    {
     "id": "error",
     "note": "El Field muestra el mensaje bajo las tarjetas.",
-    "code": "<Field label=\"¿Dónde?\" error={value ? undefined : \"Elige dónde se hace la cita.\"}>\n  <CardSelection aria-label=\"¿Dónde?\" options={PLACES} value={value} onChange={setValue} />\n</Field>"
+    "code": "<Field label=\"¿Dónde?\" error={value ? undefined : \"Elige dónde se hace la cita.\"}>\n  <CardSelection aria-label=\"¿Dónde?\" options={PLACES} value={value} onValueChange={setValue} />\n</Field>"
    },
    {
     "id": "disabled",
-    "code": "<CardSelection aria-label=\"Dónde es la cita\" options={EVENT_PLACE} value={null} onChange={ignore} />"
+    "code": "<CardSelection aria-label=\"Dónde es la cita\" options={EVENT_PLACE} value={null} onValueChange={ignore} />"
    }
   ]
  },
@@ -10872,12 +10964,12 @@
    {
     "id": "one",
     "note": "La forma de la app: CardSelection, que elige una.",
-    "code": "<CardSelection aria-label=\"Dónde es la cita\" options={PLACES} value={value} onChange={setValue} />"
+    "code": "<CardSelection aria-label=\"Dónde es la cita\" options={PLACES} value={value} onValueChange={setValue} />"
    },
    {
     "id": "form",
     "note": "El Field pone la etiqueta; el valor lo guarda tu pantalla.",
-    "code": "<Field label=\"Plan\">\n  <CardSelection aria-label=\"Plan\" options={PLANS} value={value} onChange={setValue} />\n</Field>"
+    "code": "<Field label=\"Plan\">\n  <CardSelection aria-label=\"Plan\" options={PLANS} value={value} onValueChange={setValue} />\n</Field>"
    }
   ],
   "casos": [
@@ -10888,31 +10980,31 @@
    {
     "id": "form",
     "note": "Guarda sin elegir para ver el error del Field.",
-    "code": "function ChannelForm() {\n  const [channel, setChannel] = React.useState<string | null>(null);\n  const [tried, setTried] = React.useState(false);\n  return (\n    <View className=\"gap-section\">\n      <Field label=\"Canal\" error={tried && !channel ? \"Elige un canal.\" : undefined}>\n        <CardSelection aria-label=\"Canal\" options={CHANNELS} value={channel} onChange={setChannel} />\n      </Field>\n      <Button onPress={() => (channel ? toast.success(\"Preferencia guardada\") : setTried(true))}>Guardar preferencia</Button>\n    </View>\n  );\n}"
+    "code": "function ChannelForm() {\n  const [channel, setChannel] = React.useState<string | null>(null);\n  const [tried, setTried] = React.useState(false);\n  return (\n    <View className=\"gap-section\">\n      <Field label=\"Canal\" error={tried && !channel ? \"Elige un canal.\" : undefined}>\n        <CardSelection aria-label=\"Canal\" options={CHANNELS} value={channel} onValueChange={setChannel} />\n      </Field>\n      <Button onPress={() => (channel ? toast.success(\"Preferencia guardada\") : setTried(true))}>Guardar preferencia</Button>\n    </View>\n  );\n}"
    },
    {
     "id": "single-column",
     "label": "Con la recomendada",
     "note": "La descripción dice cuál es la más usada, sin elegirla por nadie.",
-    "code": "function PayModelCards() {\n  const [model, setModel] = React.useState<string | null>(\"commission\");\n  return (\n    <Field label=\"Cómo se le paga\">\n      <CardSelection aria-label=\"Cómo se le paga\" options={PAY_MODELS} value={model} onChange={setModel} />\n    </Field>\n  );\n}"
+    "code": "function PayModelCards() {\n  const [model, setModel] = React.useState<string | null>(\"commission\");\n  return (\n    <Field label=\"Cómo se le paga\">\n      <CardSelection aria-label=\"Cómo se le paga\" options={PAY_MODELS} value={model} onValueChange={setModel} />\n    </Field>\n  );\n}"
    }
   ],
   "estados": [
    {
     "id": "empty",
-    "code": "<CardSelection aria-label=\"Canal\" options={CHANNELS} value={value} onChange={setValue} />"
+    "code": "<CardSelection aria-label=\"Canal\" options={CHANNELS} value={value} onValueChange={setValue} />"
    },
    {
     "id": "selected",
-    "code": "<CardSelection aria-label=\"Canal\" options={CHANNELS} value={value} onChange={setValue} />"
+    "code": "<CardSelection aria-label=\"Canal\" options={CHANNELS} value={value} onValueChange={setValue} />"
    },
    {
     "id": "error",
-    "code": "<Field label=\"Canal\" error={value ? undefined : \"Elige un canal.\"}>\n  <CardSelection aria-label=\"Canal\" options={CHANNELS} value={value} onChange={setValue} />\n</Field>"
+    "code": "<Field label=\"Canal\" error={value ? undefined : \"Elige un canal.\"}>\n  <CardSelection aria-label=\"Canal\" options={CHANNELS} value={value} onValueChange={setValue} />\n</Field>"
    },
    {
     "id": "disabled",
-    "code": "<CardSelection disabled aria-label=\"Canal\" options={CHANNELS} value=\"sms\" onChange={ignore} />"
+    "code": "<CardSelection disabled aria-label=\"Canal\" options={CHANNELS} value=\"sms\" onValueChange={ignore} />"
    }
   ]
  },
@@ -11021,7 +11113,7 @@
    {
     "id": "one",
     "note": "La forma de la app: CardSelection con mode=\"multiple\".",
-    "code": "<CardSelection mode=\"multiple\" aria-label=\"Avisos al cliente\" options={NOTICES} value={value} onChange={setValue} />"
+    "code": "<CardSelection mode=\"multiple\" aria-label=\"Avisos al cliente\" options={NOTICES} value={value} onValueChange={setValue} />"
    },
    {
     "id": "badge",
@@ -11031,33 +11123,33 @@
   "casos": [
    {
     "id": "basic",
-    "code": "function ModuleCards() {\n  const [modules, setModules] = React.useState<string[]>([\"reports\", \"reminders\"]);\n  return (\n    <Field label=\"Módulos activos\" description=\"Puedes activar varios.\">\n      <CardSelection mode=\"multiple\" aria-label=\"Módulos activos\" options={MODULES} value={modules} onChange={setModules} />\n    </Field>\n  );\n}"
+    "code": "function ModuleCards() {\n  const [modules, setModules] = React.useState<string[]>([\"reports\", \"reminders\"]);\n  return (\n    <Field label=\"Módulos activos\" description=\"Puedes activar varios.\">\n      <CardSelection mode=\"multiple\" aria-label=\"Módulos activos\" options={MODULES} value={modules} onValueChange={setModules} />\n    </Field>\n  );\n}"
    },
    {
     "id": "minimum",
-    "code": "function ModulesWithMinimum() {\n  const [modules, setModules] = React.useState<string[]>([\"reports\"]);\n  return (\n    <Field label=\"Elige al menos un módulo\" error={modules.length === 0 ? \"Elige al menos uno.\" : undefined}>\n      <CardSelection mode=\"multiple\" aria-label=\"Elige al menos un módulo\" options={MODULES} value={modules} onChange={setModules} />\n    </Field>\n  );\n}"
+    "code": "function ModulesWithMinimum() {\n  const [modules, setModules] = React.useState<string[]>([\"reports\"]);\n  return (\n    <Field label=\"Elige al menos un módulo\" error={modules.length === 0 ? \"Elige al menos uno.\" : undefined}>\n      <CardSelection mode=\"multiple\" aria-label=\"Elige al menos un módulo\" options={MODULES} value={modules} onValueChange={setModules} />\n    </Field>\n  );\n}"
    },
    {
     "id": "maximum",
-    "code": "function ModulesWithMaximum() {\n  const [modules, setModules] = React.useState<string[]>([\"reports\", \"loyalty\"]);\n  const isFull = modules.length >= 2;\n  return (\n    <Field label=\"Elige hasta dos\" description={`${modules.length} de 2`}>\n      <CardSelection\n        mode=\"multiple\"\n        aria-label=\"Elige hasta dos\"\n        options={MODULES.map((option) => ({ ...option, disabled: isFull && !modules.includes(option.value) }))}\n        value={modules}\n        onChange={setModules}\n      />\n    </Field>\n  );\n}"
+    "code": "function ModulesWithMaximum() {\n  const [modules, setModules] = React.useState<string[]>([\"reports\", \"loyalty\"]);\n  const isFull = modules.length >= 2;\n  return (\n    <Field label=\"Elige hasta dos\" description={`${modules.length} de 2`}>\n      <CardSelection\n        mode=\"multiple\"\n        aria-label=\"Elige hasta dos\"\n        options={MODULES.map((option) => ({ ...option, disabled: isFull && !modules.includes(option.value) }))}\n        value={modules}\n        onValueChange={setModules}\n      />\n    </Field>\n  );\n}"
    }
   ],
   "estados": [
    {
     "id": "none",
-    "code": "<CardSelection mode=\"multiple\" aria-label=\"Por dónde avisar\" options={CHANNELS} value={value} onChange={setValue} />"
+    "code": "<CardSelection mode=\"multiple\" aria-label=\"Por dónde avisar\" options={CHANNELS} value={value} onValueChange={setValue} />"
    },
    {
     "id": "some",
-    "code": "<CardSelection mode=\"multiple\" aria-label=\"Por dónde avisar\" options={CHANNELS} value={value} onChange={setValue} />"
+    "code": "<CardSelection mode=\"multiple\" aria-label=\"Por dónde avisar\" options={CHANNELS} value={value} onValueChange={setValue} />"
    },
    {
     "id": "error",
-    "code": "<Field label=\"Por dónde avisar\" error={value.length ? undefined : \"Elige al menos uno.\"}>\n  <CardSelection mode=\"multiple\" aria-label=\"Por dónde avisar\" options={CHANNELS} value={value} onChange={setValue} />\n</Field>"
+    "code": "<Field label=\"Por dónde avisar\" error={value.length ? undefined : \"Elige al menos uno.\"}>\n  <CardSelection mode=\"multiple\" aria-label=\"Por dónde avisar\" options={CHANNELS} value={value} onValueChange={setValue} />\n</Field>"
    },
    {
     "id": "disabled",
-    "code": "<CardSelection mode=\"multiple\" aria-label=\"Por dónde avisar\" options={CHANNELS_ONE_OFF} value={value} onChange={setValue} />"
+    "code": "<CardSelection mode=\"multiple\" aria-label=\"Por dónde avisar\" options={CHANNELS_ONE_OFF} value={value} onValueChange={setValue} />"
    }
   ]
  },
@@ -11099,7 +11191,7 @@
    {
     "id": "solid",
     "note": "El activo se eleva sobre la pista. En el teléfono lo pinta el sistema.",
-    "code": "<SegmentedControl accessibilityLabel=\"Vista de la agenda\" options={VIEWS} value={value} onChange={setValue} />"
+    "code": "<SegmentedControl aria-label=\"Vista de la agenda\" options={VIEWS} value={value} onValueChange={setValue} />"
    },
    {
     "id": "outline",
@@ -11118,43 +11210,43 @@
    {
     "id": "client",
     "label": "Secciones de una ficha",
-    "code": "<SegmentedControl accessibilityLabel=\"Ficha del cliente\" options={[{ value: \"summary\", label: \"Resumen\" }, { value: \"visits\", label: \"Visitas\" }, { value: \"payments\", label: \"Pagos\" }]} value={value} onChange={setValue} />"
+    "code": "<SegmentedControl aria-label=\"Ficha del cliente\" options={[{ value: \"summary\", label: \"Resumen\" }, { value: \"visits\", label: \"Visitas\" }, { value: \"payments\", label: \"Pagos\" }]} value={value} onValueChange={setValue} />"
    },
    {
     "id": "views",
     "label": "Cambio de vista",
     "note": "De dos a cinco opciones cortas, a todo el ancho.",
-    "code": "function ViewSwitch() {\n  const [view, setView] = React.useState(\"day\");\n  return <SegmentedControl accessibilityLabel=\"Vista de la agenda\" options={VIEWS} value={view} onChange={setView} />;\n}"
+    "code": "function ViewSwitch() {\n  const [view, setView] = React.useState(\"day\");\n  return <SegmentedControl aria-label=\"Vista de la agenda\" options={VIEWS} value={view} onValueChange={setView} />;\n}"
    },
    {
     "id": "periods",
     "label": "Periodos con una opción deshabilitada",
-    "code": "function PeriodSwitch() {\n  const [period, setPeriod] = React.useState(\"30d\");\n  return <SegmentedControl accessibilityLabel=\"Periodo\" options={PERIODS} value={period} onChange={setPeriod} />;\n}"
+    "code": "function PeriodSwitch() {\n  const [period, setPeriod] = React.useState(\"30d\");\n  return <SegmentedControl aria-label=\"Periodo\" options={PERIODS} value={period} onValueChange={setPeriod} />;\n}"
    },
    {
     "id": "underline",
     "label": "Con etiqueta y número",
     "note": "El Field pone la etiqueta y la ayuda; count suma un número al lado.",
-    "code": "function StatusSwitch() {\n  const [status, setStatus] = React.useState(\"active\");\n  return (\n    <Field label=\"Estado\" description=\"Filtra la lista de servicios.\">\n      <SegmentedControl\n        accessibilityLabel=\"Estado\"\n        options={[\n          { value: \"all\", label: \"Todos\", count: 14 },\n          { value: \"active\", label: \"Activos\", count: 12 },\n          { value: \"off\", label: \"Fuera\", count: 2 },\n        ]}\n        value={status}\n        onChange={setStatus}\n      />\n    </Field>\n  );\n}"
+    "code": "function StatusSwitch() {\n  const [status, setStatus] = React.useState(\"active\");\n  return (\n    <Field label=\"Estado\" description=\"Filtra la lista de servicios.\">\n      <SegmentedControl\n        aria-label=\"Estado\"\n        options={[\n          { value: \"all\", label: \"Todos\", count: 14 },\n          { value: \"active\", label: \"Activos\", count: 12 },\n          { value: \"off\", label: \"Fuera\", count: 2 },\n        ]}\n        value={status}\n        onValueChange={setStatus}\n      />\n    </Field>\n  );\n}"
    }
   ],
   "estados": [
    {
     "id": "default",
-    "code": "<SegmentedControl accessibilityLabel=\"Vista de la agenda\" options={VIEWS} value={value} onChange={setValue} />"
+    "code": "<SegmentedControl aria-label=\"Vista de la agenda\" options={VIEWS} value={value} onValueChange={setValue} />"
    },
    {
     "id": "option-disabled",
-    "code": "<SegmentedControl accessibilityLabel=\"Periodo\" options={PERIODS} value={value} onChange={setValue} />"
+    "code": "<SegmentedControl aria-label=\"Periodo\" options={PERIODS} value={value} onValueChange={setValue} />"
    },
    {
     "id": "disabled",
-    "code": "<SegmentedControl disabled accessibilityLabel=\"Vista de la agenda\" options={VIEWS} value=\"day\" onChange={ignore} />"
+    "code": "<SegmentedControl disabled aria-label=\"Vista de la agenda\" options={VIEWS} value=\"day\" onValueChange={ignore} />"
    },
    {
     "id": "error",
     "note": "El Field pone el mensaje debajo.",
-    "code": "<Field label=\"Vista de la agenda\" error=\"No se guardó la vista. Intenta de nuevo.\">\n  <SegmentedControl accessibilityLabel=\"Vista de la agenda\" options={VIEWS} value={value} onChange={setValue} />\n</Field>"
+    "code": "<Field label=\"Vista de la agenda\" error=\"No se guardó la vista. Intenta de nuevo.\">\n  <SegmentedControl aria-label=\"Vista de la agenda\" options={VIEWS} value={value} onValueChange={setValue} />\n</Field>"
    }
   ]
  },
@@ -11474,7 +11566,7 @@
     "id": "inline-footer",
     "label": "Elegir y confirmar",
     "note": "La lista se abre en su pantalla. Al volver, el botón dice qué va a pasar.",
-    "code": "function SlotThenBook() {\n  const [slot, setSlot] = React.useState<string | null>(\"mié 1:00 p. m.\");\n  return (\n    <View className=\"gap-3\">\n      <PickerField\n        field={{ eyebrow: \"Para agendarlo\", value: slot ?? \"\", placeholder: \"Elige un hueco\", icon: \"clock\" }}\n        list={{ title: \"Para agendarlo\", description: \"Huecos reales con su barbero.\", options: SLOT_OPTIONS, value: slot, onChange: (next) => setSlot(String(next)) }}\n      />\n      <Button fullWidth disabled={!slot} onPress={say(\"Cita agendada\")}>{slot ? `Agendar ${slot}` : \"Elige un hueco\"}</Button>\n    </View>\n  );\n}"
+    "code": "function SlotThenBook() {\n  const [slot, setSlot] = React.useState<string | null>(\"mié 1:00 p. m.\");\n  return (\n    <View className=\"gap-3\">\n      <PickerField\n        field={{ eyebrow: \"Para agendarlo\", value: slot ?? \"\", placeholder: \"Elige un hueco\", icon: \"clock\" }}\n        list={{ title: \"Para agendarlo\", description: \"Huecos reales con su barbero.\", options: SLOT_OPTIONS, value: slot, onValueChange: (next) => setSlot(String(next)) }}\n      />\n      <Button fullWidth disabled={!slot} onPress={say(\"Cita agendada\")}>{slot ? `Agendar ${slot}` : \"Elige un hueco\"}</Button>\n    </View>\n  );\n}"
    }
   ],
   "estados": [
@@ -11535,13 +11627,13 @@
     "full": true,
     "label": "Con lo elegido al pie",
     "note": "Para elegir varios: cada toque guarda y el pie dice lo que llevas.",
-    "code": "<SelectionScreen request={{ title: \"¿Qué se va a hacer?\", mode: \"multiple\", options: TWO_SERVICES, value, onChange: (next) => setValue([...next]), summary: pickedServices }} />"
+    "code": "<SelectionScreen request={{ title: \"¿Qué se va a hacer?\", mode: \"multiple\", options: TWO_SERVICES, value, onValueChange: (next) => setValue([...next]), summary: pickedServices }} />"
    },
    {
     "id": "plain",
     "full": true,
     "note": "Para elegir uno: tocarlo elige y vuelve.",
-    "code": "<SelectionScreen key={value} request={{ title: \"¿Qué se va a hacer?\", mode: \"single\", options: TWO_SERVICES, value, onChange: (next) => setValue(String(next)) }} />"
+    "code": "<SelectionScreen key={value} request={{ title: \"¿Qué se va a hacer?\", mode: \"single\", options: TWO_SERVICES, value, onValueChange: (next) => setValue(String(next)) }} />"
    }
   ],
   "casos": [
@@ -11549,7 +11641,7 @@
     "id": "basic",
     "label": "Desde su campo",
     "note": "PickerField une el campo y su lista, que se abre en otra pantalla.",
-    "code": "function ServicesField() {\n  const [services, setServices] = React.useState<readonly string[]>([\"corte\"]);\n  const names = SERVICE_OPTIONS.filter(({ value }) => services.includes(value)).map(({ label }) => label);\n  return (\n    <PickerField\n      field={{ eyebrow: \"Servicios\", value: names.join(\", \"), placeholder: \"Elige los servicios\", icon: \"scissors\" }}\n      list={{\n        title: \"¿Qué se va a hacer?\",\n        description: \"Los servicios de la sucursal.\",\n        multiple: true,\n        options: SERVICE_OPTIONS,\n        value: services,\n        onChange: (next) => setServices([...next]),\n        summary: countServices,\n      }}\n    />\n  );\n}"
+    "code": "function ServicesField() {\n  const [services, setServices] = React.useState<readonly string[]>([\"corte\"]);\n  const names = SERVICE_OPTIONS.filter(({ value }) => services.includes(value)).map(({ label }) => label);\n  return (\n    <PickerField\n      field={{ eyebrow: \"Servicios\", value: names.join(\", \"), placeholder: \"Elige los servicios\", icon: \"scissors\" }}\n      list={{\n        title: \"¿Qué se va a hacer?\",\n        description: \"Los servicios de la sucursal.\",\n        multiple: true,\n        options: SERVICE_OPTIONS,\n        value: services,\n        onValueChange: (next) => setServices([...next]),\n        summary: countServices,\n      }}\n    />\n  );\n}"
    }
   ]
  },
@@ -11582,7 +11674,7 @@
    {
     "id": "label",
     "note": "La etiqueta a la izquierda y la fecha a la derecha, como en los ajustes del teléfono.",
-    "code": "<DatePicker label=\"Fecha de la cita\" value={value} onChange={(next) => setValue(next ?? null)} />"
+    "code": "<DatePicker label=\"Fecha de la cita\" value={value} onValueChange={setValue} />"
    },
    {
     "id": "bare",
@@ -11590,7 +11682,7 @@
    },
    {
     "id": "help",
-    "code": "<DatePicker label=\"Inicio de la promoción\" description=\"Solo desde hoy.\" minDate={SEP_25} value={value} onChange={(next) => setValue(next ?? null)} />"
+    "code": "<DatePicker label=\"Inicio de la promoción\" description=\"Solo desde hoy.\" minDate={SEP_25} value={value} onValueChange={setValue} />"
    },
    {
     "id": "locale",
@@ -11601,17 +11693,17 @@
    {
     "id": "basic",
     "note": "El valor lo guarda tu pantalla. clearable suma un botón para quitar la fecha.",
-    "code": "function ControlledDate() {\n  const [date, setDate] = React.useState<Date | null>(null);\n  return <DatePicker label=\"Fecha de la cita\" value={date} onChange={(next) => setDate(next ?? null)} clearable />;\n}"
+    "code": "function ControlledDate() {\n  const [date, setDate] = React.useState<Date | null>(null);\n  return <DatePicker label=\"Fecha de la cita\" value={date} onValueChange={setDate} clearable />;\n}"
    },
    {
     "id": "bounded",
     "note": "El calendario del sistema no deja elegir fuera de minDate y maxDate.",
-    "code": "function BoundedDate() {\n  const [date, setDate] = React.useState<Date | null>(new Date(2026, 11, 12));\n  return <DatePicker label=\"Fecha de inicio\" description=\"Solo del 9 de diciembre al 8 de enero.\" value={date} onChange={(next) => setDate(next ?? null)} minDate={TODAY} maxDate={IN_30_DAYS} />;\n}"
+    "code": "function BoundedDate() {\n  const [date, setDate] = React.useState<Date | null>(new Date(2026, 11, 12));\n  return <DatePicker label=\"Fecha de inicio\" description=\"Solo del 9 de diciembre al 8 de enero.\" value={date} onValueChange={setDate} minDate={TODAY} maxDate={IN_30_DAYS} />;\n}"
    },
    {
     "id": "birth-date",
     "note": "El año se elige en el calendario del teléfono, sin pasar mes a mes.",
-    "code": "function BirthDate() {\n  const [date, setDate] = React.useState<Date | null>(new Date(1990, 2, 15));\n  return <DatePicker label=\"Fecha de nacimiento\" value={date} onChange={(next) => setDate(next ?? null)} maxDate={TODAY} clearable />;\n}"
+    "code": "function BirthDate() {\n  const [date, setDate] = React.useState<Date | null>(new Date(1990, 2, 15));\n  return <DatePicker label=\"Fecha de nacimiento\" value={date} onValueChange={setDate} maxDate={TODAY} clearable />;\n}"
    },
    {
     "id": "locale",
@@ -11622,19 +11714,19 @@
    {
     "id": "empty",
     "note": "«Elegir» dice que falta la fecha.",
-    "code": "<DatePicker label=\"Fecha de la cita\" value={value} onChange={(next) => setValue(next ?? null)} />"
+    "code": "<DatePicker label=\"Fecha de la cita\" value={value} onValueChange={setValue} />"
    },
    {
     "id": "filled",
-    "code": "<DatePicker label=\"Fecha de la cita\" value={value} onChange={(next) => setValue(next ?? null)} />"
+    "code": "<DatePicker label=\"Fecha de la cita\" value={value} onValueChange={setValue} />"
    },
    {
     "id": "error",
-    "code": "<DatePicker label=\"Fecha de la cita\" required error={value ? undefined : \"Elige el día de la cita.\"} value={value} onChange={(next) => setValue(next ?? null)} />"
+    "code": "<DatePicker label=\"Fecha de la cita\" required error={value ? undefined : \"Elige el día de la cita.\"} value={value} onValueChange={setValue} />"
    },
    {
     "id": "disabled",
-    "code": "<DatePicker disabled label=\"Fecha de la cita\" value={SEP_25} onChange={ignore} />"
+    "code": "<DatePicker disabled label=\"Fecha de la cita\" value={SEP_25} onValueChange={ignore} />"
    }
   ]
  },
@@ -11684,23 +11776,23 @@
    {
     "id": "range",
     "note": "Un campo que abre una hoja con «Desde» y «Hasta».",
-    "code": "<DateRangePicker variant=\"field\" label=\"Periodo del informe\" value={value} onChange={(next) => setValue(next ?? null)} />"
+    "code": "<DateRangePicker variant=\"field\" label=\"Periodo del informe\" value={value} onValueChange={setValue} />"
    },
    {
     "id": "presets",
     "hug": true,
     "note": "Los atajos van arriba en la hoja; el botón dice el que está puesto.",
-    "code": "<DateRangePicker label=\"Periodo\" presets={RANGE_PRESETS} preset={period.preset} onPresetChange={(preset) => setPeriod({ preset, range: null })} value={period.range} onChange={(range) => setPeriod({ preset: null, range: range ?? null })} />"
+    "code": "<DateRangePicker label=\"Periodo\" presets={RANGE_PRESETS} preset={period.preset} onPresetChange={(preset) => setPeriod({ preset, range: null })} value={period.range} onValueChange={(range) => setPeriod({ preset: null, range: range ?? null })} />"
    },
    {
     "id": "sm",
     "hug": true,
     "note": "La forma de serie: un botón de 32 de alto, junto a los filtros.",
-    "code": "<DateRangePicker label=\"Periodo\" value={value} onChange={(next) => setValue(next ?? null)} />"
+    "code": "<DateRangePicker label=\"Periodo\" value={value} onValueChange={setValue} />"
    },
    {
     "id": "bounded",
-    "code": "<DateRangePicker variant=\"field\" label=\"Últimos 90 días\" description=\"Solo fechas pasadas.\" maxDate={SEP_25} value={value} onChange={(next) => setValue(next ?? null)} />"
+    "code": "<DateRangePicker variant=\"field\" label=\"Últimos 90 días\" description=\"Solo fechas pasadas.\" maxDate={SEP_25} value={value} onValueChange={setValue} />"
    }
   ],
   "casos": [
@@ -11708,49 +11800,49 @@
     "id": "presets",
     "hug": true,
     "note": "Un atajo se aplica y cierra la hoja. Debajo están las fechas a mano.",
-    "code": "function RangeWithPresets() {\n  const [range, setRange] = React.useState<DateRange | null>(null);\n  const [preset, setPreset] = React.useState<string | null>(\"month\");\n  return (\n    <DateRangePicker\n      label=\"Periodo\"\n      presets={PRESETS}\n      preset={preset}\n      onPresetChange={(id) => {\n        setPreset(id);\n        setRange(null);\n      }}\n      value={range}\n      onChange={(next) => {\n        setRange(next ?? null);\n        setPreset(null);\n      }}\n    />\n  );\n}"
+    "code": "function RangeWithPresets() {\n  const [range, setRange] = React.useState<DateRange | null>(null);\n  const [preset, setPreset] = React.useState<string | null>(\"month\");\n  return (\n    <DateRangePicker\n      label=\"Periodo\"\n      presets={PRESETS}\n      preset={preset}\n      onPresetChange={(id) => {\n        setPreset(id);\n        setRange(null);\n      }}\n      value={range}\n      onValueChange={(next) => {\n        setRange(next ?? null);\n        setPreset(null);\n      }}\n    />\n  );\n}"
    },
    {
     "id": "basic",
     "note": "La hoja sigue abierta hasta elegir las dos fechas: «Desde» y «Hasta».",
-    "code": "function ControlledRange() {\n  const [range, setRange] = React.useState<DateRange | null>(null);\n  return <DateRangePicker variant=\"field\" label=\"Periodo del informe\" value={range} onChange={(next) => setRange(next ?? null)} />;\n}"
+    "code": "function ControlledRange() {\n  const [range, setRange] = React.useState<DateRange | null>(null);\n  return <DateRangePicker variant=\"field\" label=\"Periodo del informe\" value={range} onValueChange={setRange} />;\n}"
    },
    {
     "id": "preset",
     "note": "Un rango ya puesto, aquí diciembre, sale escrito en el campo.",
-    "code": "function RangeOfTheMonth() {\n  const [range, setRange] = React.useState<DateRange | null>(DECEMBER);\n  return <DateRangePicker variant=\"field\" label=\"Mes en curso\" value={range} onChange={(next) => setRange(next ?? null)} />;\n}"
+    "code": "function RangeOfTheMonth() {\n  const [range, setRange] = React.useState<DateRange | null>(DECEMBER);\n  return <DateRangePicker variant=\"field\" label=\"Mes en curso\" value={range} onValueChange={setRange} />;\n}"
    },
    {
     "id": "bounded",
     "note": "minDate y maxDate no dejan elegir días fuera de la ventana.",
-    "code": "function BoundedRange() {\n  const [range, setRange] = React.useState<DateRange | null>(WEEK);\n  return <DateRangePicker variant=\"field\" label=\"Últimos 90 días\" description=\"Hasta el 13 de diciembre.\" value={range} onChange={(next) => setRange(next ?? null)} minDate={NINETY_DAYS_AGO} maxDate={WEEK.to} />;\n}"
+    "code": "function BoundedRange() {\n  const [range, setRange] = React.useState<DateRange | null>(WEEK);\n  return <DateRangePicker variant=\"field\" label=\"Últimos 90 días\" description=\"Hasta el 13 de diciembre.\" value={range} onValueChange={setRange} minDate={NINETY_DAYS_AGO} maxDate={WEEK.to} />;\n}"
    }
   ],
   "estados": [
    {
     "id": "empty",
-    "code": "<DateRangePicker variant=\"field\" label=\"Periodo\" presets={NAMED_PERIODS} preset={period.preset} onPresetChange={(preset) => setPeriod({ preset, range: null })} value={period.range} onChange={(range) => setPeriod({ preset: null, range: range ?? null })} />"
+    "code": "<DateRangePicker variant=\"field\" label=\"Periodo\" presets={NAMED_PERIODS} preset={period.preset} onPresetChange={(preset) => setPeriod({ preset, range: null })} value={period.range} onValueChange={(range) => setPeriod({ preset: null, range: range ?? null })} />"
    },
    {
     "id": "range",
-    "code": "<DateRangePicker variant=\"field\" label=\"Rango\" value={value} onChange={(next) => setValue(next ?? null)} />"
+    "code": "<DateRangePicker variant=\"field\" label=\"Rango\" value={value} onValueChange={setValue} />"
    },
    {
     "id": "preset",
-    "code": "<DateRangePicker variant=\"field\" label=\"Periodo\" presets={NAMED_PERIODS} preset={period.preset} onPresetChange={(preset) => setPeriod({ preset, range: null })} value={period.range} onChange={(range) => setPeriod({ preset: null, range: range ?? null })} />"
+    "code": "<DateRangePicker variant=\"field\" label=\"Periodo\" presets={NAMED_PERIODS} preset={period.preset} onPresetChange={(preset) => setPeriod({ preset, range: null })} value={period.range} onValueChange={(range) => setPeriod({ preset: null, range: range ?? null })} />"
    },
    {
     "id": "disabled-day",
     "label": "Un día, bloqueado",
-    "code": "<DatePicker disabled label=\"Un día\" value={new Date(2026, 8, 25)} onChange={ignore} />"
+    "code": "<DatePicker disabled label=\"Un día\" value={new Date(2026, 8, 25)} onValueChange={ignore} />"
    },
    {
     "id": "error",
-    "code": "<DateRangePicker variant=\"field\" label=\"Periodo\" presets={NAMED_PERIODS} error={period.range || period.preset ? undefined : \"Elige un periodo.\"} preset={period.preset} onPresetChange={(preset) => setPeriod({ preset, range: null })} value={period.range} onChange={(range) => setPeriod({ preset: null, range: range ?? null })} />"
+    "code": "<DateRangePicker variant=\"field\" label=\"Periodo\" presets={NAMED_PERIODS} error={period.range || period.preset ? undefined : \"Elige un periodo.\"} preset={period.preset} onPresetChange={(preset) => setPeriod({ preset, range: null })} value={period.range} onValueChange={(range) => setPeriod({ preset: null, range: range ?? null })} />"
    },
    {
     "id": "disabled",
-    "code": "<DateRangePicker disabled variant=\"field\" label=\"Periodo\" presets={NAMED_PERIODS} preset=\"today\" value={null} onChange={ignore} />"
+    "code": "<DateRangePicker disabled variant=\"field\" label=\"Periodo\" presets={NAMED_PERIODS} preset=\"today\" value={null} onValueChange={ignore} />"
    }
   ]
  },
@@ -12505,31 +12597,31 @@
    {
     "id": "none",
     "note": "Toca una sede: se abre en su sitio y enseña a su gente.",
-    "code": "<Tree nodes={SEDES_SMALL} defaultExpandedIds={[\"norte\"]} accessibilityLabel=\"Sedes\" />"
+    "code": "<Tree nodes={SEDES_SMALL} defaultExpandedIds={[\"norte\"]} aria-label=\"Sedes\" />"
    },
    {
     "id": "single",
     "note": "Tocar una rama la abre; se elige una persona.",
-    "code": "<Tree nodes={SEDES_SMALL} selectable=\"single\" defaultExpandedIds={[\"norte\"]} defaultSelectedIds={[\"nicolas\"]} accessibilityLabel=\"Sedes\" />"
+    "code": "<Tree nodes={SEDES_SMALL} selectable=\"single\" defaultExpandedIds={[\"norte\"]} defaultSelectedIds={[\"nicolas\"]} aria-label=\"Sedes\" />"
    },
    {
     "id": "multiple",
     "note": "La casilla de la sede marca a todos; el resto de la fila la abre.",
-    "code": "<Tree nodes={SEDES_SMALL} selectable=\"multiple\" defaultExpandedIds={[\"norte\"]} defaultSelectedIds={[\"felipe\"]} accessibilityLabel=\"Sedes\" />"
+    "code": "<Tree nodes={SEDES_SMALL} selectable=\"multiple\" defaultExpandedIds={[\"norte\"]} defaultSelectedIds={[\"felipe\"]} aria-label=\"Sedes\" />"
    }
   ],
   "estados": [
    {
     "id": "collapsed",
-    "code": "<Tree nodes={SEDES} accessibilityLabel=\"Sedes\" />"
+    "code": "<Tree nodes={SEDES} aria-label=\"Sedes\" />"
    },
    {
     "id": "expanded",
-    "code": "<Tree nodes={SEDES} defaultExpandedIds={[\"norte\"]} accessibilityLabel=\"Sedes\" />"
+    "code": "<Tree nodes={SEDES} defaultExpandedIds={[\"norte\"]} aria-label=\"Sedes\" />"
    },
    {
     "id": "partial",
-    "code": "<Tree nodes={SEDES} selectable=\"multiple\" defaultExpandedIds={[\"centro\"]} defaultSelectedIds={[\"mateo\"]} accessibilityLabel=\"Sedes\" />"
+    "code": "<Tree nodes={SEDES} selectable=\"multiple\" defaultExpandedIds={[\"centro\"]} defaultSelectedIds={[\"mateo\"]} aria-label=\"Sedes\" />"
    },
    {
     "id": "empty",
@@ -12586,13 +12678,13 @@
     "id": "single-select",
     "label": "Elegir quién atiende",
     "note": "Una persona a la vez. Las sedes solo se abren.",
-    "code": "<Tree nodes={SEDES} selectable=\"single\" defaultExpandedIds={[\"centro\"]} defaultSelectedIds={[\"mateo\"]} accessibilityLabel=\"Sedes y equipo\" />"
+    "code": "<Tree nodes={SEDES} selectable=\"single\" defaultExpandedIds={[\"centro\"]} defaultSelectedIds={[\"mateo\"]} aria-label=\"Sedes y equipo\" />"
    },
    {
     "id": "icons-and-disabled",
     "label": "Tres niveles y uno apagado",
     "note": "Lo apagado no se elige ni cuenta para su rama.",
-    "code": "<Tree nodes={EQUIPO} selectable=\"multiple\" defaultExpandedIds={[\"el-corte\", \"atencion\"]} accessibilityLabel=\"Equipo\" />"
+    "code": "<Tree nodes={EQUIPO} selectable=\"multiple\" defaultExpandedIds={[\"el-corte\", \"atencion\"]} aria-label=\"Equipo\" />"
    },
    {
     "id": "empty",
@@ -13470,7 +13562,7 @@
     "hug": true,
     "label": "Con título",
     "note": "En el teléfono no hay globo: sube una hoja con su título y lo que se ajusta.",
-    "code": "function DurationSheet() {\n  const [minutes, setMinutes] = React.useState(\"45\");\n  const open = useDetailDrawer({\n    title: \"Duración\",\n    description: \"Cuánto bloquea en la agenda.\",\n    children: <SegmentedControl accessibilityLabel=\"Duración en minutos\" options={[\"30\", \"45\", \"60\", \"90\"].map((value) => ({ value, label: value }))} value={minutes} onChange={setMinutes} />,\n  });\n  return <Button variant=\"outline\" onPress={open}>{`${minutes} min`}</Button>;\n}"
+    "code": "function DurationSheet() {\n  const [minutes, setMinutes] = React.useState(\"45\");\n  const open = useDetailDrawer({\n    title: \"Duración\",\n    description: \"Cuánto bloquea en la agenda.\",\n    children: <SegmentedControl aria-label=\"Duración en minutos\" options={[\"30\", \"45\", \"60\", \"90\"].map((value) => ({ value, label: value }))} value={minutes} onValueChange={setMinutes} />,\n  });\n  return <Button variant=\"outline\" onPress={open}>{`${minutes} min`}</Button>;\n}"
    },
    {
     "id": "info",
@@ -13625,7 +13717,7 @@
    {
     "id": "cards",
     "note": "Con CardSelection la tarjeta se toca entera.",
-    "code": "<CardSelection aria-label=\"Cómo paga\" options={PAYMENTS} value={value} onChange={setValue} />"
+    "code": "<CardSelection aria-label=\"Cómo paga\" options={PAYMENTS} value={value} onValueChange={setValue} />"
    }
   ],
   "casos": [
@@ -13637,7 +13729,7 @@
    {
     "id": "cards",
     "note": "CardSelection: cada opción es una tarjeta con su explicación.",
-    "code": "function PaymentCards() {\n  const [payment, setPayment] = React.useState<string | null>(\"card\");\n  return <CardSelection aria-label=\"Cómo paga\" options={PAYMENTS} value={payment} onChange={setPayment} />;\n}"
+    "code": "function PaymentCards() {\n  const [payment, setPayment] = React.useState<string | null>(\"card\");\n  return <CardSelection aria-label=\"Cómo paga\" options={PAYMENTS} value={payment} onValueChange={setPayment} />;\n}"
    },
    {
     "id": "disabled-item",
@@ -13920,12 +14012,12 @@
   "tipos": [
    {
     "id": "view",
-    "code": "function ViewTabs() {\n  const [view, setView] = React.useState(\"hoy\");\n  return (\n    <View className=\"gap-3\">\n      <ThemaTabs accessibilityLabel=\"Periodo\" tabs={VIEW_TABS} activeTabId={view} onTabChange={setView} />\n      <PeriodFigures period={view} />\n    </View>\n  );\n}"
+    "code": "function ViewTabs() {\n  const [view, setView] = React.useState(\"hoy\");\n  return (\n    <View className=\"gap-3\">\n      <ThemaTabs aria-label=\"Periodo\" tabs={VIEW_TABS} activeTabId={view} onTabChange={setView} />\n      <PeriodFigures period={view} />\n    </View>\n  );\n}"
    },
    {
     "id": "page",
     "note": "Las secciones de una pantalla. Si caben, salen igual; si no, se deslizan con una raya debajo.",
-    "code": "function ViewTabs() {\n  const [view, setView] = React.useState(\"hoy\");\n  return (\n    <View className=\"gap-3\">\n      <ThemaTabs accessibilityLabel=\"Periodo\" tabs={VIEW_TABS} activeTabId={view} onTabChange={setView} />\n      <PeriodFigures period={view} />\n    </View>\n  );\n}"
+    "code": "function ViewTabs() {\n  const [view, setView] = React.useState(\"hoy\");\n  return (\n    <View className=\"gap-3\">\n      <ThemaTabs aria-label=\"Periodo\" tabs={VIEW_TABS} activeTabId={view} onTabChange={setView} />\n      <PeriodFigures period={view} />\n    </View>\n  );\n}"
    }
   ],
   "casos": [
@@ -13933,24 +14025,24 @@
     "id": "view",
     "label": "Pocas pestañas",
     "note": "Si caben, son el control segmentado del sistema.",
-    "code": "function ViewTabs() {\n  const [view, setView] = React.useState(\"hoy\");\n  return (\n    <View className=\"gap-3\">\n      <ThemaTabs accessibilityLabel=\"Periodo\" tabs={VIEW_TABS} activeTabId={view} onTabChange={setView} />\n      <PeriodFigures period={view} />\n    </View>\n  );\n}"
+    "code": "function ViewTabs() {\n  const [view, setView] = React.useState(\"hoy\");\n  return (\n    <View className=\"gap-3\">\n      <ThemaTabs aria-label=\"Periodo\" tabs={VIEW_TABS} activeTabId={view} onTabChange={setView} />\n      <PeriodFigures period={view} />\n    </View>\n  );\n}"
    },
    {
     "id": "page",
     "label": "Muchas pestañas",
     "note": "Con más de cinco, la tira se desliza. La pieza lo decide sola.",
-    "code": "function ClientTabs() {\n  const [tab, setTab] = React.useState(\"resumen\");\n  return <ThemaTabs accessibilityLabel=\"Ficha del cliente\" tabs={CLIENT_TABS} activeTabId={tab} onTabChange={setTab} />;\n}"
+    "code": "function ClientTabs() {\n  const [tab, setTab] = React.useState(\"resumen\");\n  return <ThemaTabs aria-label=\"Ficha del cliente\" tabs={CLIENT_TABS} activeTabId={tab} onTabChange={setTab} />;\n}"
    },
    {
     "id": "controlled",
     "note": "Anterior y Siguiente cambian la pestaña igual que un toque.",
-    "code": "function StepTabs() {\n  const [step, setStep] = React.useState(\"servicio\");\n  const index = STEPS.findIndex((item) => item.id === step);\n  return (\n    <View className=\"gap-stack\">\n      <ThemaTabs accessibilityLabel=\"Pasos de la cita\" tabs={STEPS} activeTabId={step} onTabChange={setStep} />\n      <View className=\"flex-row justify-between\">\n        <Button size=\"sm\" variant=\"outline\" disabled={index === 0} onPress={() => setStep(STEPS[index - 1].id)}>Anterior</Button>\n        <Button size=\"sm\" disabled={index === STEPS.length - 1} onPress={() => setStep(STEPS[index + 1].id)}>Siguiente</Button>\n      </View>\n    </View>\n  );\n}"
+    "code": "function StepTabs() {\n  const [step, setStep] = React.useState(\"servicio\");\n  const index = STEPS.findIndex((item) => item.id === step);\n  return (\n    <View className=\"gap-stack\">\n      <ThemaTabs aria-label=\"Pasos de la cita\" tabs={STEPS} activeTabId={step} onTabChange={setStep} />\n      <View className=\"flex-row justify-between\">\n        <Button size=\"sm\" variant=\"outline\" disabled={index === 0} onPress={() => setStep(STEPS[index - 1].id)}>Anterior</Button>\n        <Button size=\"sm\" disabled={index === STEPS.length - 1} onPress={() => setStep(STEPS[index + 1].id)}>Siguiente</Button>\n      </View>\n    </View>\n  );\n}"
    }
   ],
   "estados": [
    {
     "id": "active",
-    "code": "<ThemaTabs accessibilityLabel=\"Vista de la agenda\" tabs={VIEW_TABS} activeTabId={value} onTabChange={setValue} />"
+    "code": "<ThemaTabs aria-label=\"Vista de la agenda\" tabs={VIEW_TABS} activeTabId={value} onTabChange={setValue} />"
    },
    {
     "id": "focus",
@@ -14426,7 +14518,7 @@
     "id": "segmented-multiple",
     "label": "Junto a un segmentado",
     "note": "Una sola va en el segmentado; varias, en chips. Si no caben, se deslizan.",
-    "code": "function MilestoneToggle() {\n  const [audience, setAudience] = React.useState(\"all\");\n  const [chosen, setChosen] = React.useState<string[]>([\"3m\", \"1a\"]);\n  return (\n    <View className=\"gap-stack\">\n      <Field label=\"Avisar a\"><SegmentedControl accessibilityLabel=\"Avisar a\" options={[{ value: \"all\", label: \"Todos\" }, { value: \"vip\", label: \"Frecuentes\" }]} value={audience} onChange={setAudience} /></Field>\n      <Field label=\"Hitos que se celebran\"><ToggleGroup type=\"multiple\" aria-label=\"Hitos que se celebran\" options={MILESTONES} value={chosen} onValueChange={setChosen} /></Field>\n    </View>\n  );\n}"
+    "code": "function MilestoneToggle() {\n  const [audience, setAudience] = React.useState(\"all\");\n  const [chosen, setChosen] = React.useState<string[]>([\"3m\", \"1a\"]);\n  return (\n    <View className=\"gap-stack\">\n      <Field label=\"Avisar a\"><SegmentedControl aria-label=\"Avisar a\" options={[{ value: \"all\", label: \"Todos\" }, { value: \"vip\", label: \"Frecuentes\" }]} value={audience} onValueChange={setAudience} /></Field>\n      <Field label=\"Hitos que se celebran\"><ToggleGroup type=\"multiple\" aria-label=\"Hitos que se celebran\" options={MILESTONES} value={chosen} onValueChange={setChosen} /></Field>\n    </View>\n  );\n}"
    },
    {
     "id": "disabled",
@@ -14601,18 +14693,18 @@
    {
     "id": "pieza",
     "full": true,
-    "lead": "En la cabecera del sistema, el título y un solo botón; lo demás, debajo. No hay migas: de dónde vienes lo dice «Atrás».",
+    "lead": "En la cabecera del sistema, solo el título; lo demás, debajo. No hay migas: de dónde vienes lo dice «Atrás».",
     "parts": [
      {
       "mark": "title: solo texto, en la cabecera del sistema. En iOS va grande y se encoge al bajar.",
       "at": "Corte y barba"
      },
      {
-      "mark": "El «⋯»: abre una hoja con todo lo que se hace aquí, por grupos.",
+      "mark": "«⋮»: abre una hoja con las demás acciones, por grupos.",
       "at": "Más acciones"
      },
      {
-      "mark": "La acción principal: un botón redondo abajo, donde llega el pulgar.",
+      "mark": "La acción principal, con su nombre y a lo ancho.",
       "at": "css:[aria-label=Publicar]"
      },
      {
@@ -14636,7 +14728,7 @@
    {
     "id": "actions",
     "full": true,
-    "note": "Arriba, solo el «⋯» con lo demás. La principal es el botón redondo de abajo.",
+    "note": "Debajo de la descripción: la principal a lo ancho y «⋮» con lo demás.",
     "code": "<>\n  <ModuleScreen title=\"Clientes\" description=\"412 clientes · 38 nuevos este mes\" actions={CLIENT_ACTIONS} />\n</>"
    },
    {
@@ -14810,7 +14902,7 @@
    {
     "id": "shortcut",
     "note": "La ilustración a la izquierda y el texto al lado. El lector lee solo el texto.",
-    "code": "<Card onPress={say(\"Abre las encuestas\")} accessibilityLabel=\"Encuestas\" className=\"flex-row items-center gap-4\">\n  <GlassIcon name=\"survey\" tone=\"violet\" />\n  <View className=\"flex-1\">\n    <Text weight=\"semibold\">Encuestas</Text>\n    <Text variant=\"muted\">Pregunta cómo les fue en su última visita.</Text>\n  </View>\n</Card>"
+    "code": "<Card onPress={say(\"Abre las encuestas\")} aria-label=\"Encuestas\" className=\"flex-row items-center gap-4\">\n  <GlassIcon name=\"survey\" tone=\"violet\" />\n  <View className=\"flex-1\">\n    <Text weight=\"semibold\">Encuestas</Text>\n    <Text variant=\"muted\">Pregunta cómo les fue en su última visita.</Text>\n  </View>\n</Card>"
    },
    {
     "id": "empty-state",

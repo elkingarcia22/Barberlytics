@@ -21,7 +21,7 @@ import { QueryBoundary } from "@/lib/query";
 import { useCompactViewport } from "@/lib/viewport";
 import { ScreenActions } from "@/components/app-shell";
 import { railFilterAction, type RailActionSpec } from "@/components/action-rail";
-import { DataListBlock, FilterTiles, MetricRow, ModuleShell } from "@/components/blocks";
+import { DataListBlock, FilterTiles, MetricSummary, ModuleShell } from "@/components/blocks";
 import { MetricRing } from "@/components/charts";
 import { ListItem } from "@/components/data-display/ListItem";
 import { AttentionCenter, EmptyState } from "@/components/feedback";
@@ -29,6 +29,8 @@ import { ConfirmDialog } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
 import { useAccess } from "@/features/access";
 import { catalogAccess } from "@/features/catalog/catalogAccess";
+import { sortCatalog, type CatalogSort } from "@/features/catalog/catalogSort";
+import { sortableCells } from "@/features/catalog/sortableCells";
 import { CatalogHomeSkeleton, type PulseSlot } from "@/features/catalog/CatalogHomeSkeleton";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { useBranchId } from "@/features/team/teamUtils";
@@ -36,8 +38,9 @@ import { CategoriesDrawer } from "./CategoriesDrawer";
 import { MenuEngineeringView } from "./MenuEngineeringView";
 import { ResourcesDrawer } from "./ResourcesDrawer";
 import { ServiceFormDrawer } from "./ServiceFormDrawer";
-import { useRemoveService, useServicesQuery, useSetServicesActive } from "./queries";
-import { ALL, SERVICE_ALERTS, parseCategory, parseKind, serviceCells, serviceColumns, servicesPulse, type ServiceAlertId } from "./servicesHome";
+import { ServiceStatusConfirm, type ServiceStatusChange } from "./ServiceStatusConfirm";
+import { useRemoveService, useServicesQuery } from "./queries";
+import { ALL, SERVICE_ALERTS, parseCategory, parseKind, SERVICE_DESC_FIRST, serviceCells, serviceSortValues, serviceColumns, servicesPulse, type ServiceAlertId } from "./servicesHome";
 import { ActiveBadge, ServiceGlyph } from "./servicesShared";
 import { categoryName, formatDuration } from "./servicesUtils";
 import type { CatalogService, ServiceKind, ServicesCatalog } from "./types";
@@ -117,7 +120,6 @@ function ServicesHome({ catalog, branchId }: { catalog: ServicesCatalog; branchI
   const { formatNumber } = useLocale();
   const formatMoney = useMoney();
   const [searchParams, setSearchParams] = useSearchParams();
-  const setActive = useSetServicesActive(branchId);
   const remove = useRemoveService();
   const { categories, items } = catalog;
   const compact = useCompactViewport();
@@ -142,6 +144,7 @@ function ServicesHome({ catalog, branchId }: { catalog: ServicesCatalog; branchI
   const [selected, setSelected] = React.useState<ReadonlySet<string>>(new Set());
   const [drawer, setDrawer] = React.useState<Drawer | null>(null);
   const [removing, setRemoving] = React.useState<CatalogService | null>(null);
+  const [statusChange, setStatusChange] = React.useState<ServiceStatusChange | null>(null);
   const clearSelection = () => setSelected(new Set());
 
   const formatPercent = React.useCallback((value: number) => `${formatNumber(value, { maximumFractionDigits: 1 })}%`, [formatNumber]);
@@ -149,12 +152,17 @@ function ServicesHome({ catalog, branchId }: { catalog: ServicesCatalog; branchI
   const access = useAccess();
   const can = React.useMemo(() => catalogAccess(access, "services"), [access]);
   const columns = React.useMemo(() => serviceColumns(t, { money: can.seesMoney }), [t, can.seesMoney]);
-  const cells = React.useMemo(() => serviceCells(t, { categories, formatMoney, formatPercent }), [t, categories, formatMoney, formatPercent]);
+  const [sort, setSort] = React.useState<CatalogSort | null>(null);
+  const sortValues = React.useMemo(() => serviceSortValues(categories), [categories]);
+  const cells = React.useMemo(
+    () => sortableCells(serviceCells(t, { categories, formatMoney, formatPercent }), { sort, onSort: setSort, values: sortValues, descFirst: SERVICE_DESC_FIRST }),
+    [t, categories, formatMoney, formatPercent, sort, sortValues]
+  );
 
   const pool = React.useMemo(() => items.filter((item) => (category === ALL || item.categoryId === category) && (kind === ALL || item.kind === kind)), [items, category, kind]);
   const pulse = React.useMemo(() => servicesPulse(pool), [pool]);
   const preset = SERVICE_ALERTS.find((item) => item.id === alert);
-  const filtered = React.useMemo(() => pool.filter((item) => !preset || preset.matches(item)), [pool, preset]);
+  const filtered = React.useMemo(() => sortCatalog(pool.filter((item) => !preset || preset.matches(item)), sort, sortValues), [pool, preset, sort, sortValues]);
 
   const marked = React.useMemo(() => items.filter((item) => selected.has(item.id)), [items, selected]);
   const single = marked.length === 1 ? marked[0] : undefined;
@@ -162,18 +170,8 @@ function ServicesHome({ catalog, branchId }: { catalog: ServicesCatalog; branchI
   const turningOn = marked.some((item) => !item.active);
 
   const toggleActive = React.useCallback(() => {
-    if (marked.length === 0) return;
-    setActive.mutate(
-      { serviceIds: marked.map((item) => item.id), active: turningOn },
-      {
-        onSuccess: () => {
-          toast.success(t(turningOn ? "services.activated" : "services.deactivated", { count: marked.length }), { description: t(turningOn ? "services.activatedHint" : "services.deactivatedHint") });
-          setSelected(new Set());
-        },
-        onError: (error) => toast.error(describeError(error).title, { description: describeError(error).description }),
-      }
-    );
-  }, [marked, setActive, t, turningOn]);
+    if (marked.length > 0) setStatusChange({ services: marked, active: turningOn });
+  }, [marked, turningOn]);
 
   const actions = React.useMemo<readonly RailActionSpec[]>(
     () => {
@@ -281,8 +279,8 @@ function ServicesHome({ catalog, branchId }: { catalog: ServicesCatalog; branchI
         testId="services-category"
       />
 
-      <React.Suspense fallback={<MetricRow loading className="mb-section" label={t("services.pulseAria")} items={servicesPulseSlots(t, can.seesMoney)} />}>
-        <MetricRow
+      <React.Suspense fallback={<MetricSummary phone="none" loading className="mb-section" label={t("services.pulseAria")} items={servicesPulseSlots(t, can.seesMoney)} />}>
+        <MetricSummary phone="none"
           className="mb-section"
           label={t("services.pulseAria")}
           items={[
@@ -341,6 +339,7 @@ function ServicesHome({ catalog, branchId }: { catalog: ServicesCatalog; branchI
 
       <DataListBlock
         tableId="servicios-catalogo"
+        hostsScreenActions
         title={t("services.listTitle")}
         views={[
           { id: ALL, label: t("services.kind.all"), count: countOf("service") + countOf("combo") },
@@ -381,7 +380,8 @@ function ServicesHome({ catalog, branchId }: { catalog: ServicesCatalog; branchI
             title={row.name}
             description={`${categoryName(categories, row.categoryId)} · ${formatDuration(row.durationMin)}`}
             meta={<span className="font-medium tabular-nums text-text-primary">{formatMoney(row.branchPrice ?? row.price)}</span>}
-            badge={<ActiveBadge active={row.active} />}
+            // Casi todos están activos: en el teléfono la insignia sale solo en el que no.
+            badge={compact && row.active ? undefined : <ActiveBadge active={row.active} />}
             actions={state.menu}
             selected={state.selected}
             onClick={compact && !state.checkbox ? () => navigate(`/servicios/${row.id}`) : undefined}
@@ -389,9 +389,11 @@ function ServicesHome({ catalog, branchId }: { catalog: ServicesCatalog; branchI
         )}
       />
 
-      <ScreenActions moreLabel={t("action.more")} selectedCount={selected.size} onClearSelection={clearSelection} actions={railActions} gender="m" isBlocked={drawer !== null || removing !== null} />
+      <ScreenActions moreLabel={t("action.more")} selectedCount={selected.size} onClearSelection={clearSelection} actions={railActions} gender="m" isBlocked={drawer !== null || removing !== null || statusChange !== null} />
 
       {drawers}
+
+      <ServiceStatusConfirm change={statusChange} branchId={branchId} onClose={() => setStatusChange(null)} onDone={clearSelection} />
 
       <ConfirmDialog
         open={removing !== null}

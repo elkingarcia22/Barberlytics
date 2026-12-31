@@ -38,7 +38,7 @@ function DropdownMenuTrigger({
 }
 
 const MENU_SHEET_CLASS =
-  "relative z-50 flex w-full flex-col overflow-hidden bg-popover px-4 pb-[calc(0.75rem+var(--sheet-safe-bottom))] text-popover-foreground shadow-drawer outline-none data-open:animate-in data-open:slide-in-from-bottom data-open:duration-300 data-open:ease-out-expo data-closed:animate-out data-closed:slide-out-to-bottom data-closed:duration-200"
+  "relative z-popover flex w-full flex-col overflow-hidden bg-popover px-4 pb-[calc(0.75rem+var(--sheet-safe-bottom))] text-popover-foreground shadow-drawer outline-none data-open:animate-in data-open:slide-in-from-bottom data-open:duration-normal data-open:ease-out-expo data-closed:animate-out data-closed:slide-out-to-bottom data-closed:duration-moderate"
 
 /** El menú en pantalla chica: la hoja de acciones de la app. Asa, de qué son las acciones, filas de 48 px y «Cancelar». */
 function MenuSheetBody({ children }: { children: React.ReactNode }) {
@@ -97,7 +97,7 @@ function DropdownMenuContent({
         // `relative` + `popup-cascade`: lo primero da bloque contenedor a la
         // píldora de resaltado, lo segundo escalona la entrada de los ítems
         // (ambos definidos en globals.css).
-        className={cn("popup-cascade relative z-50 max-h-[var(--radix-dropdown-menu-content-available-height)] w-max min-w-[max(10rem,var(--radix-dropdown-menu-trigger-width))] max-w-[min(24rem,var(--radix-dropdown-menu-content-available-width))] origin-[var(--radix-dropdown-menu-content-transform-origin)] overflow-x-hidden overflow-y-auto rounded-xl bg-popover p-2 text-popover-foreground shadow-drawer ring-1 ring-foreground/10 data-[side=bottom]:data-open:slide-in-from-top-2 data-[side=left]:data-open:slide-in-from-right-2 data-[side=right]:data-open:slide-in-from-left-2 data-[side=top]:data-open:slide-in-from-bottom-2 data-[state=closed]:overflow-hidden data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-open:duration-200 data-open:[animation-timing-function:cubic-bezier(0.16,1,0.3,1)] data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-closed:duration-200 data-closed:[animation-timing-function:cubic-bezier(0.4,0,1,1)]", className )}
+        className={cn("popup-cascade relative z-popover max-h-[var(--radix-dropdown-menu-content-available-height)] w-max min-w-[max(10rem,var(--radix-dropdown-menu-trigger-width))] max-w-[min(24rem,var(--radix-dropdown-menu-content-available-width))] origin-[var(--radix-dropdown-menu-content-transform-origin)] overflow-x-hidden overflow-y-auto rounded-xl bg-popover p-2 text-popover-foreground shadow-drawer ring-1 ring-foreground/10 data-[side=bottom]:data-open:slide-in-from-top-2 data-[side=left]:data-open:slide-in-from-right-2 data-[side=right]:data-open:slide-in-from-left-2 data-[side=top]:data-open:slide-in-from-bottom-2 data-[state=closed]:overflow-hidden data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-open:duration-moderate data-open:[animation-timing-function:cubic-bezier(0.16,1,0.3,1)] data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-closed:duration-moderate data-closed:[animation-timing-function:cubic-bezier(0.4,0,1,1)]", className )}
         {...props}
       >
         <FluidHighlight />
@@ -136,7 +136,7 @@ function DropdownMenuItem({
         // ítem también pintara el suyo, el destino ya estaría relleno antes de
         // que la píldora llegue y el recorrido no se vería.
         // `z-[1]` mantiene texto e iconos por encima de esa píldora.
-        "group/dropdown-menu-item relative z-[1] flex cursor-default items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm outline-none select-none transition-colors duration-150 focus:text-accent-foreground data-inset:pl-8 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:text-destructive data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "group/dropdown-menu-item relative z-[1] flex cursor-default items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm outline-none select-none transition-colors duration-fast focus:text-accent-foreground data-inset:pl-8 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:text-destructive data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       {...props}
@@ -158,7 +158,7 @@ function DropdownMenuCheckboxItem({
       data-slot="dropdown-menu-checkbox-item"
       data-inset={inset}
       className={cn(
-        "relative z-[1] flex cursor-default items-center gap-2 rounded-lg py-1.5 pr-8 pl-2.5 text-sm outline-none select-none transition-colors duration-150 focus:text-accent-foreground data-inset:pl-8 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "relative z-[1] flex cursor-default items-center gap-2 rounded-lg py-1.5 pr-8 pl-2.5 text-sm outline-none select-none transition-colors duration-fast focus:text-accent-foreground data-inset:pl-8 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       checked={checked}
@@ -169,7 +169,7 @@ function DropdownMenuCheckboxItem({
         data-slot="dropdown-menu-checkbox-item-indicator"
       >
         <DropdownMenuPrimitive.ItemIndicator>
-          <CheckIcon className="motion-safe:animate-in motion-safe:zoom-in-50 motion-safe:fade-in-0 motion-safe:duration-200" />
+          <CheckIcon className="motion-safe:animate-in motion-safe:zoom-in-50 motion-safe:fade-in-0 motion-safe:duration-moderate" />
         </DropdownMenuPrimitive.ItemIndicator>
       </span>
       {children}
@@ -201,7 +201,7 @@ function DropdownMenuRadioItem({
       data-slot="dropdown-menu-radio-item"
       data-inset={inset}
       className={cn(
-        "relative z-[1] flex cursor-default items-center gap-2 rounded-lg py-1.5 pr-8 pl-2.5 text-sm outline-none select-none transition-colors duration-150 focus:text-accent-foreground data-inset:pl-8 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "relative z-[1] flex cursor-default items-center gap-2 rounded-lg py-1.5 pr-8 pl-2.5 text-sm outline-none select-none transition-colors duration-fast focus:text-accent-foreground data-inset:pl-8 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       {...props}
@@ -211,7 +211,7 @@ function DropdownMenuRadioItem({
         data-slot="dropdown-menu-radio-item-indicator"
       >
         <DropdownMenuPrimitive.ItemIndicator>
-          <CheckIcon className="motion-safe:animate-in motion-safe:zoom-in-50 motion-safe:fade-in-0 motion-safe:duration-200" />
+          <CheckIcon className="motion-safe:animate-in motion-safe:zoom-in-50 motion-safe:fade-in-0 motion-safe:duration-moderate" />
         </DropdownMenuPrimitive.ItemIndicator>
       </span>
       {children}
@@ -287,13 +287,13 @@ function DropdownMenuSubTrigger({
       data-slot="dropdown-menu-sub-trigger"
       data-inset={inset}
       className={cn(
-        "group/sub-trigger relative z-[1] flex cursor-default items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm outline-none select-none transition-colors duration-150 focus:text-accent-foreground data-inset:pl-8 data-open:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "group/sub-trigger relative z-[1] flex cursor-default items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm outline-none select-none transition-colors duration-fast focus:text-accent-foreground data-inset:pl-8 data-open:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       {...props}
     >
       {children}
-      <ChevronRightIcon className="ml-auto transition-transform duration-200 ease-out-expo group-data-[state=open]/sub-trigger:translate-x-0.5" />
+      <ChevronRightIcon className="ml-auto transition-transform duration-moderate ease-out-expo group-data-[state=open]/sub-trigger:translate-x-0.5" />
     </DropdownMenuPrimitive.SubTrigger>
   )
 }
@@ -344,7 +344,7 @@ function DropdownMenuSubContent({
       data-slot="dropdown-menu-sub-content"
       collisionPadding={collisionPadding}
       sideOffset={sideOffset}
-      className={cn("popup-cascade relative z-50 w-max min-w-40 max-w-[min(24rem,var(--radix-dropdown-menu-content-available-width))] max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto origin-[var(--radix-dropdown-menu-content-transform-origin)] overflow-x-hidden rounded-xl bg-popover p-2 text-popover-foreground shadow-drawer ring-1 ring-foreground/10 duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95", className )}
+      className={cn("popup-cascade relative z-popover w-max min-w-40 max-w-[min(24rem,var(--radix-dropdown-menu-content-available-width))] max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto origin-[var(--radix-dropdown-menu-content-transform-origin)] overflow-x-hidden rounded-xl bg-popover p-2 text-popover-foreground shadow-drawer ring-1 ring-foreground/10 duration-instant data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95", className )}
       {...props}
     >
       <FluidHighlight />

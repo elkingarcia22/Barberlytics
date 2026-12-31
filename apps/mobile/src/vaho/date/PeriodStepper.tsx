@@ -10,7 +10,8 @@ import { SystemCalendar } from "./SystemCalendar";
 
 /**
  * PeriodStepper (ola E): el periodo al centro, las flechas a los lados y «Hoy» cuando no se mira hoy.
- * Con `picker`, tocar el periodo abre el calendario del sistema. Para pasar también deslizando, envuelve
+ * Con `picker`, tocar el periodo abre el calendario del sistema; con `picker.panel`, solo avisa y el mes lo pinta
+ * quien monta, debajo de toda la fila. Para pasar también deslizando, envuelve
  * el contenido de debajo con `PeriodSwipe`.
  */
 export interface PeriodStepperProps {
@@ -27,11 +28,14 @@ export interface PeriodStepperProps {
   nextDisabled?: boolean;
   /** Solo cuando no se está mirando hoy. */
   today?: { label: string; onSelect: () => void };
-  picker?: { selected: Date; onSelect: (date: Date) => void; ariaLabel: string; minDate?: Date; maxDate?: Date };
+  picker?: { selected: Date; onSelect: (date: Date) => void; "aria-label": string; minDate?: Date; maxDate?: Date; panel?: { open: boolean; onOpenChange: (open: boolean) => void } };
 }
 
 export function PeriodStepper({ label, spokenLabel = label, caption, badge, onStep, previousLabel, nextLabel, nextDisabled = false, today, picker }: PeriodStepperProps) {
-  const [open, setOpen] = React.useState(false);
+  const [ownOpen, setOwnOpen] = React.useState(false);
+  const panel = picker?.panel;
+  const open = panel?.open ?? ownOpen;
+  const setOpen = panel?.onOpenChange ?? setOwnOpen;
   // El cambio puede venir de deslizar: sin ver la pantalla no se nota si no se dice.
   const spoken = React.useRef(spokenLabel);
   React.useEffect(() => {
@@ -52,11 +56,15 @@ export function PeriodStepper({ label, spokenLabel = label, caption, badge, onSt
         </Text>
       ) : null}
       <View className="flex-row items-center gap-1.5">
-        <Text weight="semibold" className="shrink text-center" numberOfLines={2}>
+        <Text size={panel ? "sm" : undefined} weight="semibold" className="shrink text-center" numberOfLines={2}>
           {label}
         </Text>
         {badge}
-        {picker ? <ThemaIcon name="chevronDown" size="xs" tone="muted" /> : null}
+        {picker ? (
+          <View style={{ transform: [{ rotate: open ? "180deg" : "0deg" }] }}>
+            <ThemaIcon name="chevronDown" size="xs" tone="muted" />
+          </View>
+        ) : null}
       </View>
     </View>
   );
@@ -69,9 +77,9 @@ export function PeriodStepper({ label, spokenLabel = label, caption, badge, onSt
         </Button>
         {picker ? (
           <VahoPressable
-            onPress={() => setOpen((current) => !current)}
+            onPress={() => setOpen(!open)}
             accessibilityRole="button"
-            accessibilityLabel={`${label}. ${picker.ariaLabel}`}
+            accessibilityLabel={`${label}. ${picker["aria-label"]}`}
             accessibilityState={{ expanded: open }}
             pressedClassName="active:bg-muted"
             className="min-h-11 flex-1 items-center justify-center rounded-lg"
@@ -90,7 +98,7 @@ export function PeriodStepper({ label, spokenLabel = label, caption, badge, onSt
           </Button>
         ) : null}
       </View>
-      {picker && open ? <SystemCalendar value={picker.selected} min={picker.minDate} max={picker.maxDate} onPick={picker.onSelect} onClose={() => setOpen(false)} /> : null}
+      {picker && !panel && open ? <SystemCalendar value={picker.selected} min={picker.minDate} max={picker.maxDate} onPick={picker.onSelect} onClose={() => setOpen(false)} /> : null}
     </View>
   );
 }

@@ -43,6 +43,23 @@ const BARBERS: SearchableSelectOption[] = [
   { value: "santiago", label: "Santiago Ríos", description: "Sin huecos hoy", disabled: true },
 ];
 
+function CreateDemo() {
+  const [brand, setBrand] = React.useState("");
+  const [brands, setBrands] = React.useState(["Johnny B", "Tec Italy"]);
+  return (
+    <SearchableSelect
+      options={brands.map((name) => ({ value: name, label: name }))}
+      value={brand}
+      onValueChange={setBrand}
+      onCreate={(text) => {
+        setBrands((current) => [...current, text]);
+        return text;
+      }}
+      placeholder="Elige o escribe una marca"
+    />
+  );
+}
+
 function PlaygroundDemo({ placeholder, searchPlaceholder, disabled }: { placeholder: string; searchPlaceholder: string; disabled: boolean }) {
   const [value, setValue] = React.useState<string | undefined>(undefined);
   return <SearchableSelect options={SERVICES} value={value} onValueChange={setValue} placeholder={placeholder} searchPlaceholder={searchPlaceholder} disabled={disabled} />;
@@ -82,7 +99,7 @@ export const searchableSelectEntry = defineEntry({
     layout: "start",
     controls: {
       placeholder: { type: "text", default: "Selecciona una opción" },
-      searchPlaceholder: { type: "text", label: "Placeholder de búsqueda", default: "Buscar..." },
+      searchPlaceholder: { type: "text", label: "Placeholder de búsqueda", default: "Buscar…" },
       disabled: { type: "boolean", label: "Deshabilitado", default: false },
     },
     render: ({ placeholder, searchPlaceholder, disabled }) => (
@@ -93,7 +110,7 @@ export const searchableSelectEntry = defineEntry({
     code: ({ placeholder, searchPlaceholder, disabled }) => {
       const attrs = [
         placeholder !== "Selecciona una opción" ? `placeholder="${placeholder}"` : "",
-        searchPlaceholder !== "Buscar..." ? `searchPlaceholder="${searchPlaceholder}"` : "",
+        searchPlaceholder !== "Buscar…" ? `searchPlaceholder="${searchPlaceholder}"` : "",
         disabled ? "disabled" : "",
       ]
         .filter(Boolean)
@@ -181,6 +198,31 @@ export const searchableSelectEntry = defineEntry({
       ),
     },
     {
+      id: "create",
+      title: "Crear lo que no está",
+      description: "Con `onCreate` se sugieren los que ya existen y se crea el nuevo al escribirlo. Escribe «Suavecito» y pulsa Enter. No ofrece crear uno que ya está, aunque cambien las mayúsculas.",
+      layout: "start",
+      frameClassName: "min-h-[320px]",
+      code: `const [brand, setBrand] = React.useState("");
+const [brands, setBrands] = React.useState(["Johnny B", "Tec Italy"]);
+
+<SearchableSelect
+  options={brands.map((name) => ({ value: name, label: name }))}
+  value={brand}
+  onValueChange={setBrand}
+  onCreate={(text) => {
+    setBrands((current) => [...current, text]);
+    return text;
+  }}
+  placeholder="Elige o escribe una marca"
+/>`,
+      render: () => (
+        <div className="w-full max-w-sm">
+          <CreateDemo />
+        </div>
+      ),
+    },
+    {
       id: "disabled",
       title: "Deshabilitado",
       layout: "start",
@@ -197,15 +239,19 @@ export const searchableSelectEntry = defineEntry({
     { name: "value", type: "string", description: "Valor seleccionado (controlado)." },
     { name: "onValueChange", type: "(value: string) => void", description: "Se llama al elegir; el popover se cierra solo." },
     { name: "placeholder", type: "string", default: '"Selecciona una opción"', description: "Texto del trigger sin selección." },
-    { name: "searchPlaceholder", type: "string", default: '"Buscar..."', description: "Placeholder del CommandInput." },
+    { name: "searchPlaceholder", type: "string", default: '"Buscar…"', description: "Placeholder del CommandInput." },
     { name: "emptyMessage", type: "string", default: '"No se encontraron resultados."', description: "Mensaje cuando el filtro no coincide con nada." },
     { name: "disabled", type: "boolean", default: "false", description: "Deshabilita el trigger." },
     { name: "className", type: "string", description: "Clases extra para el trigger." },
     { name: "defaultOpen", type: "boolean", default: "false", description: "Abre la lista al aparecer, cuando lo siguiente es elegir." },
     { name: "onOpenChange", type: "(open: boolean) => void", description: "Avisa al abrirse y al cerrarse, también al elegir." },
+    { name: "onCreate", type: "(text: string) => string | null", description: "Deja crear lo que no está en la lista: al escribir algo nuevo aparece la fila para crearlo. Devuelve el valor que queda elegido; súmalo tú a `options`." },
+    { name: "createLabel", type: "(text: string) => string", default: "«Crear «texto»»", description: "El texto de la fila para crear." },
+    { name: "id", type: "string", description: "Para enlazarlo con su `<label htmlFor>`." },
+    { name: "aria-label", type: "string", description: "El nombre del campo cuando no hay etiqueta visible; sin él ni `id`, el `placeholder`." },
   ],
   choose: {
-    when: ["Se elige una entre más de 10 opciones, o entre nombres propios: clientes, ciudades.", "Hay que encontrar por algo que no se ve, como el celular (`keywords`)."],
+    when: ["Se elige una entre más de 10 opciones, o entre nombres propios: clientes, ciudades.", "Hay que encontrar por algo que no se ve, como el celular (`keywords`).", "Se repiten nombres que alguien escribe, como una marca: sugiere los que ya hay y crea el nuevo (`onCreate`)."],
     instead: [
       { need: "La lista es corta", use: "single-select" },
       { need: "Se eligen varias", use: "multi-select" },

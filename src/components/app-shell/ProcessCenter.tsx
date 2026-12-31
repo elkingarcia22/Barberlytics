@@ -46,7 +46,7 @@ const DEFAULT_ICON: IconName = "queue";
 export function ProcessCenter({ onOpenHistory, className }: ProcessCenterProps) {
   const t = useT();
   const [open, setOpen] = React.useState(false);
-  const origin = useLiquidOrigin();
+  const { triggerRef, contentRef, style: originStyle } = useLiquidOrigin();
   const processes = useShellProcesses();
 
   const running = processes.filter((process) => processState(process) === "running").length;
@@ -55,7 +55,7 @@ export function ProcessCenter({ onOpenHistory, className }: ProcessCenterProps) 
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <button
-          ref={origin.triggerRef}
+          ref={triggerRef}
           type="button"
           className={cn(
             "tap-target relative flex h-8 w-8 items-center justify-center rounded-full border border-border/70 bg-surface text-text-muted transition-colors hover:bg-surface-muted hover:text-text-primary",
@@ -71,11 +71,11 @@ export function ProcessCenter({ onOpenHistory, className }: ProcessCenterProps) 
         </button>
       </PopoverTrigger>
       <PopoverContent
-        ref={origin.contentRef}
+        ref={contentRef}
         align="end"
         sideOffset={8}
         liquid
-        style={origin.style}
+        style={originStyle}
         aria-label={t("shell.processes")}
         className={cn("w-[min(340px,calc(100vw-1rem))] overflow-hidden p-0", SHELL_MENU_PANEL)}
       >

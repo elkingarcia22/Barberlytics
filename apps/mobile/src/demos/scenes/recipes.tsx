@@ -258,8 +258,8 @@ function ScheduleForm({ saveSchedule }: { saveSchedule: (schedule: Schedule) => 
 
   return (
     <View className="gap-4">
-      <TimePicker label="Abre" value={schedule.opens} onChange={(opens) => change({ opens })} error={errors.opens?.[0]} disabled={pending} />
-      <TimePicker label="Cierra" value={schedule.closes} onChange={(closes) => change({ closes })} error={errors.closes?.[0]} disabled={pending} />
+      <TimePicker label="Abre" value={schedule.opens} onValueChange={(opens) => change({ opens })} error={errors.opens?.[0]} disabled={pending} />
+      <TimePicker label="Cierra" value={schedule.closes} onValueChange={(closes) => change({ closes })} error={errors.closes?.[0]} disabled={pending} />
       <Button fullWidth loading={pending} onPress={save}>
         Guardar horario
       </Button>

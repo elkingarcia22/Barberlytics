@@ -35,7 +35,7 @@ export type ToggleGroupProps = (SingleProps | MultipleProps) & {
 
 export function ToggleGroup(props: ToggleGroupProps) {
   if (props.type === "single") {
-    return <SegmentedControl options={props.options} value={props.value} onChange={props.onValueChange} disabled={props.disabled} accessibilityLabel={props["aria-label"]} />;
+    return <SegmentedControl options={props.options} value={props.value} onValueChange={props.onValueChange} disabled={props.disabled} aria-label={props["aria-label"]} />;
   }
   const { value, onValueChange, options } = props;
   const toggle = (id: string) => onValueChange(value.includes(id) ? value.filter((v) => v !== id) : [...value, id]);
@@ -112,7 +112,7 @@ export function Toggle({ pressed, onPressedChange, icon, disabled, "aria-label":
       className={pressed ? "size-9 items-center justify-center rounded-lg bg-primary/15" : "size-9 items-center justify-center rounded-lg"}
     >
       <View>
-        <ThemaIcon name={icon} size="sm" color={pressed ? theme.colors.primary : theme.colors.textSecondary} />
+        <ThemaIcon name={icon} size="sm" color={pressed ? theme.colors.primaryText : theme.colors.textSecondary} />
       </View>
     </VahoPressable>
   );

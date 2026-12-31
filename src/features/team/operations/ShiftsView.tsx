@@ -135,7 +135,7 @@ function OpenShiftRow({ shift, manages, memberId }: { shift: OpenShift; manages:
           <p className="text-sm font-medium text-text-primary">
             {formatDate(new Date(`${shift.date}T12:00:00`), DAY)} · <span className="tabular-nums">{slotOf(shift.range)}</span>
           </p>
-          <p className="text-xs text-text-muted">{t("team.shiftReq.of", { name: shift.memberName, reason: t(REASON_KEYS[shift.reason]).toLowerCase() })}</p>
+          <p className="text-ui text-text-muted">{t("team.shiftReq.of", { name: shift.memberName, reason: t(REASON_KEYS[shift.reason]).toLowerCase() })}</p>
         </div>
         {!manages && memberId && memberId !== shift.memberId && (
           <Button size="sm" className="max-lg:h-11 max-lg:w-full" variant={mine ? "ghost" : "outline"} disabled={Boolean(mine) || cover.isPending} onClick={() => cover.mutate(shift.id, { onSuccess: () => toast.success(t("team.shiftReq.requested")), onError: fail })} data-testid="shift-cover">
@@ -151,7 +151,7 @@ function OpenShiftRow({ shift, manages, memberId }: { shift: OpenShift; manages:
             </Button>
           ))}
           {shift.available.length === 0 ? (
-            <Text size="xs" tone="muted">
+            <Text size="ui" tone="muted">
               {t("team.shiftReq.nobodyFree")}
             </Text>
           ) : (
@@ -282,7 +282,7 @@ function RequestRow({ request, manages, memberId }: { request: ShiftRequest; man
     <li className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0" data-testid={`shift-request-${request.id}`}>
       <div className="min-w-0 space-y-0.5">
         <p className="text-sm text-text-primary">{summary}</p>
-        {request.reason && <p className="text-xs text-text-muted">{request.reason}</p>}
+        {request.reason && <p className="text-ui text-text-muted">{request.reason}</p>}
       </div>
       <div className="flex flex-wrap items-center gap-2 max-lg:w-full max-lg:[&>button]:h-11 max-lg:[&>button]:flex-1">
         <StatusBadge status={STATUS[request.status].badge} label={t(STATUS[request.status].key)} />

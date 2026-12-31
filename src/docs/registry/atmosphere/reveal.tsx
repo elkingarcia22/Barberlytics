@@ -68,6 +68,13 @@ export const revealEntry = defineEntry({
     { name: "as", type: '"div" | "li" | "article" | "section"', default: '"div"', description: "Etiqueta a renderizar; `li` dentro de una lista para no romper el marcado." },
     { name: "...props", type: "React.HTMLAttributes<HTMLElement>", description: "Atributos del elemento." },
   ],
+  choose: {
+    when: ["Una sección de portada aparece cuando se llega a ella."],
+    instead: [
+      { need: "Se ve desde el principio", use: "enter" },
+      { need: "Se espera a que lleguen datos", use: "skeleton" },
+    ],
+  },
   guidelines: {
     do: ["Envuelve bloques, no palabras: una sección, una card, una fila.", "Escalona con `delay` solo dentro de una misma rejilla; entre secciones el scroll ya escalona."],
     dont: ["No lo uses sobre el pliegue: el titular de portada es el LCP y no puede esperar a un observador (usa Enter).", "No lo anides: un Reveal dentro de otro se revela dos veces."],

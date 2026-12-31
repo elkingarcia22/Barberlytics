@@ -1,4 +1,3 @@
-import { router } from "expo-router";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -10,8 +9,10 @@ import { RadioGroup } from "~/vaho/selection/RadioGroup";
 import { SelectTrigger } from "~/vaho/selection/SelectTrigger";
 import { MAX_SCALE, Text } from "~/vaho/typography";
 import { cn } from "~/vaho/utils";
+import { goBack } from "~/vaho/navigation/goBack";
 
 import { DatePicker } from "./DatePicker";
+import { isDayAllowed } from "./dateLimits";
 import { shortRange, spokenRange } from "./dateText";
 
 export interface DateRange {
@@ -25,7 +26,7 @@ export interface DateRange {
  */
 export interface DateRangePickerProps {
   value: DateRange | null;
-  onChange: (range: DateRange | undefined) => void;
+  onValueChange: (range: DateRange | null) => void;
   /** Qué periodo es: «Periodo», «Vacaciones». También es el título de la hoja. */
   label: string;
   presets?: readonly { id: string; label: string }[];
@@ -38,6 +39,8 @@ export interface DateRangePickerProps {
   description?: string;
   error?: string;
   disabled?: boolean;
+  /** Solo en «field». */
+  readOnly?: boolean;
   /** «chip» en la cabecera de un informe, «field» en un formulario. */
   variant?: "chip" | "field";
 }
@@ -45,14 +48,16 @@ export interface DateRangePickerProps {
 const earliest = (a?: Date, b?: Date) => (a && b ? (a < b ? a : b) : (a ?? b));
 const latest = (a?: Date, b?: Date) => (a && b ? (a > b ? a : b) : (a ?? b));
 
-export function DateRangePicker({ value, onChange, label, presets = [], preset = null, onPresetChange, presetsLabel = "Atajos", minDate, maxDate, description, error, disabled = false, variant = "chip" }: DateRangePickerProps) {
+export function DateRangePicker({ value, onValueChange, label, presets = [], preset = null, onPresetChange, presetsLabel = "Atajos", minDate, maxDate, description, error, disabled = false, readOnly = false, variant = "chip" }: DateRangePickerProps) {
   const { from, to } = value ?? {};
   const active = presets.find((item) => item.id === preset);
   const text = active?.label ?? shortRange(from, to);
   const spoken = active?.label ?? spokenRange(from, to) ?? "sin elegir";
+  // Una fecha que ya no se puede elegir no le pone tope a la otra: las dejaría sin ningún día posible.
+  const bound = (date?: Date) => (date && isDayAllowed(date, minDate, maxDate) ? date : undefined);
   const setSide = (side: DateRange) => {
     const next = { from, to, ...side };
-    onChange(next.from || next.to ? next : undefined);
+    onValueChange(next.from || next.to ? next : null);
   };
 
   const open = useFilterSheet({
@@ -60,7 +65,7 @@ export function DateRangePicker({ value, onChange, label, presets = [], preset =
     count: !active && (from || to) ? 1 : 0,
     noun: "fecha",
     nounPlural: "fechas",
-    onClear: () => onChange(undefined),
+    onClear: () => onValueChange(null),
     render: () => (
       <>
         {presets.length ? (
@@ -72,15 +77,15 @@ export function DateRangePicker({ value, onChange, label, presets = [], preset =
               value={preset ?? ""}
               onValueChange={(id) => {
                 onPresetChange?.(id);
-                router.back();
+                goBack();
               }}
             />
           </View>
         ) : null}
         <View className="gap-1">
           {presets.length ? <Text variant="eyebrow">Elegir fechas</Text> : null}
-          <DatePicker label="Desde" value={from ?? null} onChange={(date) => setSide({ from: date })} minDate={minDate} maxDate={earliest(to, maxDate)} clearable />
-          <DatePicker label="Hasta" value={to ?? null} onChange={(date) => setSide({ to: date })} minDate={latest(from, minDate)} maxDate={maxDate} clearable />
+          <DatePicker label="Desde" value={from ?? null} onValueChange={(date) => setSide({ from: date ?? undefined })} minDate={minDate} maxDate={earliest(bound(to), maxDate)} clearable />
+          <DatePicker label="Hasta" value={to ?? null} onValueChange={(date) => setSide({ to: date ?? undefined })} minDate={latest(bound(from), minDate)} maxDate={maxDate} clearable />
         </View>
       </>
     ),
@@ -88,8 +93,8 @@ export function DateRangePicker({ value, onChange, label, presets = [], preset =
 
   if (variant === "field") {
     return (
-      <Field label={label} description={description} error={error} disabled={disabled}>
-        <SelectTrigger valueLabel={text} placeholder="Elige las fechas" onPress={open} accessibilityLabel={`${label}, ${spoken}`} />
+      <Field label={label} description={description} error={error} disabled={disabled} readOnly={readOnly}>
+        <SelectTrigger valueLabel={text} placeholder="Elige las fechas" onPress={open} aria-label={`${label}, ${spoken}`} />
       </Field>
     );
   }

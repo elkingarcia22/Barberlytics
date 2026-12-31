@@ -155,6 +155,13 @@ export const aiButtonEntry = defineEntry({
     { name: "className", type: "string", description: "Clases extra para el contenedor." },
     { name: "data-testid", type: "string", description: "Identificador para pruebas (`data-testid`) del botón." },
   ],
+  choose: {
+    when: ["La acción la hace la IA: redactar, resumir, sugerir."],
+    instead: [
+      { need: "La acción no es de la IA", use: "button" },
+      { need: "Es una sugerencia corta que se toca", use: "chip" },
+    ],
+  },
   guidelines: {
     do: ["Úsalo solo para acciones que invocan a la IA: generar, resumir, sugerir.", "Añade `helperText` cuando haga falta saber qué datos usará la IA.", "Refleja el proceso con `loading` en vez de deshabilitar sin explicación."],
     dont: ["No lo uses para acciones normales: el degradado de IA está reservado para superficies de IA.", "No pongas más de un AIButton primario por vista.", "No cambies el texto durante `loading` a algo que no describa lo que pasa."],

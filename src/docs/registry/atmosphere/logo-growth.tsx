@@ -34,6 +34,13 @@ export const logoGrowthEntry = defineEntry({
     { name: "label", type: "string", default: '"Barberlytics"', description: "Nombre accesible del escenario." },
     { name: "className", type: "string", description: "El alto del escenario (`h-80` por defecto). El ancho es el del contenedor." },
   ],
+  choose: {
+    when: ["La marca se presenta una vez, en grande, y cuenta su idea."],
+    instead: [
+      { need: "Es un gesto corto o una espera", use: "logo-motion" },
+      { need: "El logo va quieto", use: "barberlytics-logo" },
+    ],
+  },
   guidelines: {
     do: ["Para el arranque de la app, la portada de una presentación o el inicio de un video.", "Dale al menos 320px de ancho: las barras y el logo necesitan sitio."],
     dont: ["No la repitas en cada visita a una pantalla: son 4,4 segundos.", "No pongas texto encima mientras corre."],

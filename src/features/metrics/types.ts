@@ -25,6 +25,9 @@ export type PaymentMethod = z.infer<typeof paymentMethodSchema>;
 const catalogRowSchema = z.object({ id: z.string(), name: z.string(), count: z.number(), amount: z.number() });
 export type CatalogRow = z.infer<typeof catalogRowSchema>;
 
+/** Cuántas unidades y cuánto dinero. */
+const soldSchema = z.object({ units: z.number(), amount: z.number() });
+
 export const metricsBusinessSchema = z.object({
   period: z.object({ granularity: periodGranularitySchema, from: z.string(), to: z.string() }),
   previous: z.object({ from: z.string(), to: z.string() }),
@@ -54,6 +57,8 @@ export const metricsBusinessSchema = z.object({
   payments: z.array(z.object({ id: paymentMethodSchema, amount: z.number() })),
   services: z.array(catalogRowSchema),
   products: z.array(catalogRowSchema),
+  /** Lo que se vendió en persona y no es un servicio: productos y tarjetas de regalo. */
+  inPerson: z.object({ products: soldSchema, giftCards: soldSchema }),
 });
 export type MetricsBusiness = z.infer<typeof metricsBusinessSchema>;
 
@@ -131,6 +136,9 @@ export type MetricsMarketing = z.infer<typeof metricsMarketingSchema>;
 export const suggestionGroupSchema = z.enum(["clients", "growth", "operations"]);
 export type SuggestionGroup = z.infer<typeof suggestionGroupSchema>;
 export const suggestionTypeSchema = z.enum(["risk", "recommendation", "opportunity", "insight"]);
+/** De qué trata la sugerencia; las mismas cuatro del servidor. */
+export const suggestionCategorySchema = z.enum(["retention", "capacity", "revenue", "marketing"]);
+export type SuggestionCategory = z.infer<typeof suggestionCategorySchema>;
 
 export const metricsInsightsSchema = z.object({
   /** Los tres meses que alimentan el diagnóstico. */
@@ -153,7 +161,7 @@ export const metricsInsightsSchema = z.object({
       id: z.string(),
       group: suggestionGroupSchema,
       type: suggestionTypeSchema,
-      tag: z.string(),
+      category: suggestionCategorySchema,
       title: z.string(),
       description: z.string(),
       action: z.string(),

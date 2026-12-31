@@ -101,8 +101,8 @@ function CloseForm({ data }: { data: RegisterDay }) {
             { value: "shift", label: t("transactions.register.shiftLabel", { shift: data.shift }) },
           ]}
           value={scope}
-          onChange={(value) => setScope(value as Scope)}
-          accessibilityLabel="¿Qué cierras?"
+          onValueChange={(value) => setScope(value as Scope)}
+          aria-label="¿Qué cierras?"
         />
         <Text variant="muted">{isDay ? "No se vuelve a abrir: ya no se anotan entradas ni salidas de este día." : "La caja sigue abierta. El turno siguiente empieza con lo que cuentes."}</Text>
       </PanelQuestion>

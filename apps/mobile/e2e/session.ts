@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
-const API_URL = "http://localhost:8795/api";
+export const API_URL = `http://localhost:${process.env.E2E_API_PORT ?? 8795}/api`;
 const FIRST = { timeout: 30_000 };
 
 /** Las cuentas del backend de demo (`src/mocks/db.ts`). Todas entran con el mismo código. */

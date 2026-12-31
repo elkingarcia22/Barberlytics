@@ -187,7 +187,7 @@ function CompositionDonutDemo() {
         { id: "transfer", label: "Transferencia", value: 68 },
         { id: "gift", label: "Bono de regalo", value: 0 },
       ]}
-      onSliceClick={(id) => toast(`Abre ${id === "card" ? "Tarjeta" : "el detalle"}`)}
+      onItemPress={(id) => toast(`Abre ${id === "card" ? "Tarjeta" : "el detalle"}`)}
     />
   );
 }
@@ -228,7 +228,7 @@ function WaffleChartDemo() {
 function BarListDemo() {
   return (
     <View className="gap-4">
-      <BarList title="Lo más pedido" count={5} items={SERVICES} limit={3} unit="citas" onItemClick={() => toast("Abre el servicio")} />
+      <BarList title="Lo más pedido" count={5} items={SERVICES} limit={3} unit="citas" onItemPress={() => toast("Abre el servicio")} />
       <Card>
         <BarList
           items={[
@@ -272,7 +272,7 @@ function HeatmapChartDemo() {
 function JourneyLoopDemo() {
   return (
     <JourneyLoop
-      accessibilityLabel="El camino de los clientes"
+      aria-label="El camino de los clientes"
       path={[
         { id: "new", label: "Nuevos", value: "64", caption: "llegaron", onSelect: () => toast("Abre los nuevos") },
         { id: "second", label: "Segunda visita", value: "31", highlight: true, caption: "Aquí se pierden más" },

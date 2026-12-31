@@ -18,7 +18,7 @@ function LabelledSlider() {
         </Label>
         <span className="text-xs tabular-nums text-text-secondary">{value[0]}%</span>
       </div>
-      <Slider id="slider-volume" value={value} onValueChange={setValue} max={100} step={1} />
+      <Slider id="slider-volume" aria-label="Volumen" value={value} onValueChange={setValue} max={100} step={1} />
     </div>
   );
 }
@@ -38,7 +38,7 @@ function RangeSlider() {
           {currency.format(range[0])} – {currency.format(range[1])}
         </span>
       </div>
-      <Slider value={range} onValueChange={setRange} min={MIN_PRICE} max={MAX_PRICE} step={PRICE_STEP} minStepsBetweenThumbs={2} />
+      <Slider thumbLabels={["Precio mínimo", "Precio máximo"]} value={range} onValueChange={setRange} min={MIN_PRICE} max={MAX_PRICE} step={PRICE_STEP} minStepsBetweenThumbs={2} />
     </div>
   );
 }
@@ -50,7 +50,7 @@ function SteppedSlider() {
   return (
     <div className="flex w-full max-w-sm flex-col gap-3">
       <span className="text-sm font-medium text-text-primary">¿Cada cuánto te arreglas la barba?</span>
-      <Slider value={value} onValueChange={setValue} min={0} max={STEP_LABELS.length - 1} step={1} />
+      <Slider aria-label="¿Cada cuánto te arreglas la barba?" value={value} onValueChange={setValue} min={0} max={STEP_LABELS.length - 1} step={1} />
       <div className="flex justify-between text-[11px] text-text-muted">
         {STEP_LABELS.map((label, index) => (
           <span key={label} className={index === value[0] ? "font-semibold text-primary" : undefined}>
@@ -69,7 +69,7 @@ function VerticalSliders() {
     <div className="flex h-48 items-stretch gap-8">
       {["Mateo", "Daniela", "Camilo"].map((label, index) => (
         <div key={label} className="flex flex-col items-center gap-2">
-          <Slider orientation="vertical" value={[values[index]]} onValueChange={update(index)} max={100} step={5} />
+          <Slider aria-label={label} orientation="vertical" value={[values[index]]} onValueChange={update(index)} max={100} step={5} />
           <span className="text-xs text-text-secondary">{label}</span>
         </div>
       ))}
@@ -98,6 +98,7 @@ export const sliderEntry = defineEntry({
       <div className={orientation === "vertical" ? "h-48" : "w-full max-w-sm"}>
         <Slider
           key={`${value}-${step}-${orientation}`}
+          aria-label="Valor"
           defaultValue={[value]}
           step={step}
           orientation={orientation as Orientation}
@@ -108,6 +109,7 @@ export const sliderEntry = defineEntry({
     ),
     code: ({ value, step, orientation, disabled }) => {
       const attrs = [
+        'aria-label="Valor"',
         `defaultValue={[${value}]}`,
         "max={100}",
         step !== 1 ? `step={${step}}` : "",
@@ -130,7 +132,7 @@ export const sliderEntry = defineEntry({
   <Label htmlFor="volume"><Volume2 /> Volumen</Label>
   <span className="text-xs tabular-nums">{value[0]}%</span>
 </div>
-<Slider id="volume" value={value} onValueChange={setValue} max={100} step={1} />`,
+<Slider id="volume" aria-label="Volumen" value={value} onValueChange={setValue} max={100} step={1} />`,
       render: () => <LabelledSlider />,
     },
     {
@@ -139,7 +141,7 @@ export const sliderEntry = defineEntry({
       description: "Con dos valores se pintan dos pulgares; `minStepsBetweenThumbs` evita que se crucen.",
       code: `const [range, setRange] = React.useState([25000, 60000]);
 
-<Slider value={range} onValueChange={setRange} min={0} max={100000} step={1000} minStepsBetweenThumbs={2} />`,
+<Slider thumbLabels={["Precio mínimo", "Precio máximo"]} value={range} onValueChange={setRange} min={0} max={100000} step={1000} minStepsBetweenThumbs={2} />`,
       render: () => <RangeSlider />,
     },
     {
@@ -149,7 +151,7 @@ export const sliderEntry = defineEntry({
       code: `const LABELS = ["Nunca", "Rara vez", "A veces", "Seguido", "Siempre"];
 const [value, setValue] = React.useState([2]);
 
-<Slider value={value} onValueChange={setValue} min={0} max={LABELS.length - 1} step={1} />
+<Slider aria-label="¿Cada cuánto?" value={value} onValueChange={setValue} min={0} max={LABELS.length - 1} step={1} />
 <div className="flex justify-between text-[11px]">
   {LABELS.map((label, i) => <span key={label} className={i === value[0] ? "font-semibold text-primary" : ""}>{label}</span>)}
 </div>`,
@@ -160,7 +162,7 @@ const [value, setValue] = React.useState([2]);
       title: "Vertical",
       description: "Con `orientation=\"vertical\"` el contenedor define la altura (mínimo 160px).",
       code: `<div className="h-48">
-  <Slider orientation="vertical" value={[value]} onValueChange={([v]) => setValue(v)} max={100} step={5} />
+  <Slider aria-label={label} orientation="vertical" value={[value]} onValueChange={([v]) => setValue(v)} max={100} step={5} />
 </div>`,
       render: () => <VerticalSliders />,
     },

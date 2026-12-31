@@ -295,6 +295,23 @@ describe("Cifras y tableros en pantalla chica", () => {
     expect(await screen.findByRole("dialog", { name: "La clientela" })).toHaveTextContent("de 40");
   });
 
+  test("con `phone=\"none\"` las cifras no salen en el teléfono y siguen en computador", () => {
+    const { unmount } = render(<MetricSummary phone="none" label="La clientela" items={FIGURES} />);
+    expect(screen.getByText("de 40")).toBeInTheDocument();
+    unmount();
+    compact();
+    const { container } = render(<MetricSummary phone="none" label="La clientela" items={FIGURES} />);
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  test("con cuatro cifras la línea enseña tres y la hoja, todas", async () => {
+    compact();
+    render(<MetricSummary label="La nómina" items={["Uno", "Dos", "Tres", "Cuatro"].map((label) => ({ label, value: "1" }))} testId="cifras" />);
+    expect(screen.queryByText("Cuatro")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByTestId("cifras"));
+    expect(await screen.findByRole("dialog", { name: "La nómina" })).toHaveTextContent("Cuatro");
+  });
+
   test("en el teléfono se ve una parte a la vez, sin repetir su título, y la quitada no deja hueco", async () => {
     compact();
     const { rerender } = render(<DashboardParts parts={PARTS} />);

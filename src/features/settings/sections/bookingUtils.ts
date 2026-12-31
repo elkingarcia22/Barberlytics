@@ -1,3 +1,4 @@
+import { fillCodes } from "@/lib/richText";
 import type { BookingSettings } from "../settingsTypes";
 
 /** Las ayudas sin JSX de Reservas online: el enlace con seguimiento, la política con sus valores y el fragmento del widget. */
@@ -26,7 +27,7 @@ export interface PolicyValues {
 
 /** La política tal como la lee el cliente: las etiquetas `<<…>>` se cambian por lo configurado. */
 export function renderPolicy(policy: string, values: PolicyValues): string {
-  return policy.replaceAll("<<time_for_cancel>>", values.cancel).replaceAll("<<fee_cancellation>>", values.fee).replaceAll("<<max_cancellations>>", values.max);
+  return fillCodes(policy, { time_for_cancel: values.cancel, fee_cancellation: values.fee, max_cancellations: values.max });
 }
 
 export interface WidgetOptions {

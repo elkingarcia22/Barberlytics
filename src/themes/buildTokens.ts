@@ -1,4 +1,4 @@
-import { apcaContrast, hexToChannels, hexToHsl, hexToRgb, hslChannels, hslToHex, mix, readableForeground, shiftLightness } from "./color";
+import { apcaContrast, contrastRatio, hexToChannels, hexToHsl, hexToRgb, hslChannels, hslToHex, luminous, mix, readableForeground, shiftLightness } from "./color";
 import { findFont, resolveHeadingFont, type FontId, type HeadingFontId } from "./fonts";
 import type { ThemePreset } from "./presets";
 
@@ -179,6 +179,8 @@ function buildBrandGradientTokens(preset: ThemePreset, mode: ResolvedMode): Them
   const atmosphere = `radial-gradient(1400px 1000px at 12% -12%, rgba(${rgb}, ${glow}), transparent 70%)`;
   return {
     "--color-brand-rgb": rgb,
+    // La luz del `Halo`: en claro, el primario encendido; en oscuro ya es luminoso y va tal cual.
+    "--color-brand-glow-hsl": hexToChannels(mode === "light" ? luminous(primary) : primary),
     "--page-atmosphere": atmosphere,
     "--color-brand-gradient-from": from,
     "--color-brand-gradient-via": via,
@@ -223,8 +225,8 @@ function neutralScale(preset: ThemePreset, mode: ResolvedMode) {
       // pista de pestañas): a 54 % daba 2,8:1 y casi no se leía. El secundario
       // baja con él para que sigan siendo tres niveles.
       textPrimary: at(sat(60, 10), 14),
-      textSecondary: at(sat(40, 6), 29),
-      textMuted: at(sat(29, 4), 40),
+      textSecondary: at(sat(40, 6), 23),
+      textMuted: at(sat(29, 4), 33),
     };
   }
   if (mode === "light") {
@@ -239,9 +241,9 @@ function neutralScale(preset: ThemePreset, mode: ResolvedMode) {
       borderStrong: at(sat(6, 4), 62),
       // El tenue da 4,5:1 sobre la pista de pestañas (a 62 % daba 2,4:1); el
       // secundario baja con él para que principal, secundario y tenue se distingan.
-      textPrimary: at(sat(19, 10), 23),
-      textSecondary: at(sat(10, 6), 33),
-      textMuted: at(sat(6, 4), 43),
+      textPrimary: at(sat(19, 10), 19),
+      textSecondary: at(sat(10, 6), 29),
+      textMuted: at(sat(6, 4), 37),
     };
   }
   // En oscuro la saturación base la fija el preset (45 para el navy Thema,
@@ -270,8 +272,8 @@ function neutralScale(preset: ThemePreset, mode: ResolvedMode) {
     textPrimary: at(sat(6, 3), l(93, 92)),
     // El tenue da 4,5:1 sobre cada fondo oscuro donde vive, `surfaceMuted` incluida (a 46 % daba 2,8:1);
     // el secundario sube con él para que sigan siendo tres niveles.
-    textSecondary: at(sat(6, 3), l(72, 68)),
-    textMuted: at(sat(6, 3), l(61, 56)),
+    textSecondary: at(sat(6, 3), l(81, 79)),
+    textMuted: at(sat(6, 3), l(70, 67)),
   };
 }
 
@@ -294,6 +296,21 @@ function navScale(preset: ThemePreset) {
     },
     foreground: { h: hue, s: tinted ? 12 : 0, l: 98 },
   };
+}
+
+/** AA para texto normal, con un margen para el redondeo de los canales HSL. */
+const TEXT_CONTRAST = 4.55;
+
+/**
+ * El color de marca como letra o icono. Si ya se lee en las `surfaces` y sobre su propio tinte al 10 % (la pestaña
+ * activa), se queda igual. Si no, el mismo matiz aclarado u oscurecido, con margen para tintes algo más fuertes.
+ */
+function readablePrimary(primary: string, surfaces: readonly string[], direction: 1 | -1): string {
+  const reads = (color: string, tint: number) => surfaces.every((surface) => [surface, mix(surface, primary, tint)].every((ground) => contrastRatio(color, ground) >= TEXT_CONTRAST));
+  if (reads(primary, 0.1)) return primary;
+  let color = primary;
+  for (let delta = 1; delta <= 60 && !reads(color, 0.13); delta += 1) color = shiftLightness(primary, delta * direction);
+  return color;
 }
 
 /**
@@ -323,6 +340,8 @@ export function buildThemeTokens(preset: ThemePreset, mode: ResolvedMode): Theme
     "--color-brand-hsl": hexToChannels(primary),
     "--primary": hexToChannels(primary),
     "--primary-foreground": hexToChannels(primaryForeground),
+    "--primary-text": hexToChannels(readablePrimary(primary, [hslToHex(n.surface), hslToHex(n.bgApp)], mode === "light" ? -1 : 1)),
+    "--nav-primary-text": hexToChannels(readablePrimary(primary, [hslToHex(nav.surface)], 1)),
     "--ring": hexToChannels(primary),
 
     "--color-bg-app": hslToHex(n.bgApp),

@@ -3,12 +3,14 @@ import { FilterPanel, FilterPanelSelect } from "@/components/filters";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { STATUS_KEYS, appointmentStatusSchema, paymentMethodSchema } from "@/features/calendar/types";
 import { METHOD_KEYS } from "./types";
-import { ALL, type useTransactionsFilters } from "./useTransactionsFilters";
+import { ALL, ORIGINS, type useTransactionsFilters } from "./useTransactionsFilters";
 
 interface TransactionsFiltersProps {
   filters: ReturnType<typeof useTransactionsFilters>;
   /** Los barberos con cuentas en el periodo. */
   barbers: readonly { id: string; name: string }[];
+  /** Hay ventas importadas en el periodo: sin ellas, elegir el origen no sirve de nada. */
+  hasImported: boolean;
 }
 
 interface FilterField {
@@ -24,8 +26,8 @@ interface FilterField {
   options: readonly { value: string; label: string; standalone?: string }[];
 }
 
-/** Quién atendió, con qué se pagó y cómo está la cita: los mismos tres criterios en las dos formas. */
-function useFilterFields({ filters, barbers }: TransactionsFiltersProps): readonly FilterField[] {
+/** Quién atendió, con qué se pagó, cómo está la cita y, si hay importadas, el origen: lo mismo en las dos formas. */
+function useFilterFields({ filters, barbers, hasImported }: TransactionsFiltersProps): readonly FilterField[] {
   const t = useAppT();
   return [
     {
@@ -58,10 +60,24 @@ function useFilterFields({ filters, barbers }: TransactionsFiltersProps): readon
       onChange: filters.setAppointment,
       options: appointmentStatusSchema.options.map((status) => ({ value: status, label: t(STATUS_KEYS[status]), standalone: t("transactions.appointmentIs", { status: t(STATUS_KEYS[status]) }) })),
     },
+    ...(hasImported || filters.origin !== ALL
+      ? [
+          {
+            id: "transactions-origin",
+            label: t("transactions.origin.label"),
+            ariaLabel: t("transactions.origin.filter"),
+            anyLabel: t("transactions.origin.all"),
+            width: "w-[170px]",
+            value: filters.origin,
+            onChange: filters.setOrigin,
+            options: ORIGINS.map((origin) => ({ value: origin, label: t(`transactions.origin.${origin}`) })),
+          },
+        ]
+      : []),
   ];
 }
 
-/** En escritorio, los tres a la vista junto al periodo. */
+/** En escritorio, todos a la vista junto al periodo. */
 export function TransactionsFilterSelects(props: TransactionsFiltersProps) {
   return (
     <div className="flex flex-wrap items-center gap-2">

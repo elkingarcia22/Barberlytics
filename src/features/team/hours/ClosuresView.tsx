@@ -1,5 +1,6 @@
 import * as React from "react";
 import { format } from "date-fns";
+import { Pencil } from "@/icons/glyphs/Pencil";
 import { Plus } from "@/icons/glyphs/Plus";
 import { Trash2 } from "@/icons/glyphs/Trash2";
 import { TriangleAlert } from "@/icons/glyphs/TriangleAlert";
@@ -21,8 +22,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import { DividedRowsSkeleton } from "../teamShared";
-import { useAddClosure, useClosureImpact, useClosuresQuery, useRemoveClosure, useSetHoliday } from "../queries";
-import type { ClosureInput } from "../types";
+import { useOpenKey } from "@/features/calendar/calendarFormat";
+import { useClosureImpact, useClosuresQuery, useRemoveClosure, useSaveClosure, useSetHoliday } from "../queries";
+import type { ClosureInput, OwnClosure } from "../types";
 import { FIRST_SHIFT_HOUR, STEP_MINUTES, minutesOf } from "./shiftEditing";
 import { InfoCard } from "@/components/layout";
 import { useCompactViewport } from "@/lib/viewport";
@@ -53,7 +55,12 @@ export function ClosuresView({ branchId, manages, today }: ClosuresViewProps) {
   const removeClosure = useRemoveClosure();
   /** El cierre que se va a quitar: se confirma antes. */
   const [removing, setRemoving] = React.useState<{ id: string; date: string } | null>(null);
-  const [adding, setAdding] = React.useState(false);
+  /** El formulario: vacío para agregar o con el cierre que se edita (se conserva mientras la hoja se despide). */
+  const [form, setForm] = React.useState<{ open: boolean; closure: OwnClosure | null }>({ open: false, closure: null });
+  const formKey = useOpenKey(form.open);
+  const adding = form.open && form.closure === null;
+  const openForm = (closure: OwnClosure | null) => setForm({ open: true, closure });
+  const closeForm = () => setForm((current) => ({ ...current, open: false }));
   const todayKey = format(today, "yyyy-MM-dd");
   const longDate = (date: string) => format(new Date(`${date}T00:00:00`), "EEE d 'de' MMM", { locale: dateLocale });
   const clock = (value: string) => formatClock(new Date(2000, 0, 1, Math.floor(minutesOf(value) / 60), minutesOf(value) % 60), current.intl);
@@ -92,12 +99,12 @@ export function ClosuresView({ branchId, manages, today }: ClosuresViewProps) {
                   <Text as="span" size="sm" weight="medium">
                     {holiday.name}
                   </Text>
-                  <Text as="span" size="xs" tone="muted" className="first-letter:uppercase">
+                  <Text as="span" size="ui" tone="muted" className="first-letter:uppercase">
                     {longDate(holiday.date)}
                   </Text>
                 </span>
                 <label className="flex shrink-0 items-center gap-2">
-                  <Text as="span" size="xs" tone="secondary">
+                  <Text as="span" size="ui" tone="secondary">
                     {t("hours.closures.closes")}
                   </Text>
                   <Switch
@@ -124,16 +131,16 @@ export function ClosuresView({ branchId, manages, today }: ClosuresViewProps) {
         actions={
           manages &&
           (compact ? (
-            <PageActions isBlocked={adding || removing !== null} actions={[{ id: "add-closure", label: t("hours.closures.add"), icon: <Plus />, primary: true, onSelect: () => setAdding(true) }]} />
-          ) : !adding && (
-            <Button size="sm" variant="outline" onClick={() => setAdding(true)} data-testid="closure-add">
+            <PageActions isBlocked={form.open || removing !== null} actions={[{ id: "add-closure", label: t("hours.closures.add"), icon: <Plus />, primary: true, onSelect: () => openForm(null) }]} />
+          ) : !form.open && (
+            <Button size="sm" variant="outline" onClick={() => openForm(null)} data-testid="closure-add">
               <Plus /> {t("hours.closures.add")}
             </Button>
           ))
         }
       >
         <div className="flex flex-col gap-4">
-          {adding && !compact && <ClosureForm branchId={branchId} today={today} clock={clock} onDone={() => setAdding(false)} />}
+          {adding && !compact && <ClosureForm branchId={branchId} today={today} clock={clock} onDone={closeForm} />}
           {closures.isPending ? (
             <DividedRowsSkeleton rows={2} trailing={manages ? "button" : "none"} />
           ) : (data?.closures ?? []).length === 0 ? (
@@ -144,20 +151,29 @@ export function ClosuresView({ branchId, manages, today }: ClosuresViewProps) {
             )
           ) : (
             <ul className="flex flex-col divide-y divide-border">
-              {(data?.closures ?? []).map((closure) => (
+              {(data?.closures ?? []).map((closure) => !compact && form.open && form.closure?.id === closure.id ? (
+                <li key={closure.id} className="py-2.5">
+                  <ClosureForm closure={closure} branchId={branchId} today={today} clock={clock} onDone={closeForm} />
+                </li>
+              ) : (
                 <li key={closure.id} className="flex items-center justify-between gap-3 py-2.5">
                   <span className="flex min-w-0 flex-col">
                     <Text as="span" size="sm" weight="medium">
                       {closure.name}
                     </Text>
-                    <Text as="span" size="xs" tone="muted" className="first-letter:uppercase">
+                    <Text as="span" size="ui" tone="muted" className="first-letter:uppercase">
                       {`${longDate(closure.date)} · ${closure.open ? t("hours.closures.reducedLabel", { from: clock(closure.open.start), to: clock(closure.open.end) }) : t("hours.closures.fullLabel")}`}
                     </Text>
                   </span>
                   {manages && (
-                    <Button variant="destructive" size="icon-sm" aria-label={t("hours.closures.remove", { date: longDate(closure.date) })} onClick={() => setRemoving({ id: closure.id, date: closure.date })}>
-                      <Trash2 />
-                    </Button>
+                    <span className="flex shrink-0 items-center gap-2">
+                      <Button variant="outline" size="icon-sm" aria-label={t("hours.closures.edit", { date: longDate(closure.date) })} onClick={() => openForm(closure)} data-testid={`closure-edit-${closure.id}`}>
+                        <Pencil />
+                      </Button>
+                      <Button variant="destructive" size="icon-sm" aria-label={t("hours.closures.remove", { date: longDate(closure.date) })} onClick={() => setRemoving({ id: closure.id, date: closure.date })}>
+                        <Trash2 />
+                      </Button>
+                    </span>
                   )}
                 </li>
               ))}
@@ -166,7 +182,7 @@ export function ClosuresView({ branchId, manages, today }: ClosuresViewProps) {
         </div>
       </InfoCard>
       {/* En el teléfono lo que se llena es una hoja: en medio de la lista, el teclado la taparía. */}
-      {compact && <ClosureForm sheetOpen={adding} branchId={branchId} today={today} clock={clock} onDone={() => setAdding(false)} />}
+      {compact && <ClosureForm key={formKey} sheetOpen={form.open} closure={form.closure} branchId={branchId} today={today} clock={clock} onDone={closeForm} />}
       <ConfirmDialog
         open={removing !== null}
         onOpenChange={(open) => !open && setRemoving(null)}
@@ -182,36 +198,28 @@ export function ClosuresView({ branchId, manages, today }: ClosuresViewProps) {
   );
 }
 
-/** Agregar un cierre: el día, el motivo y si cierra todo el día o abre menos horas; antes de guardar, las citas que quedarían fuera. */
-function ClosureForm({ sheetOpen, branchId, today, clock, onDone }: { /** En el teléfono es una hoja completa: dice si está abierta. */ sheetOpen?: boolean; branchId: string; today: Date; clock: (value: string) => string; onDone: () => void }) {
+/** Agregar o cambiar un cierre: el día, el motivo y si cierra todo el día o abre menos horas; antes de guardar, las citas que quedarían fuera. */
+function ClosureForm({ sheetOpen, closure = null, branchId, today, clock, onDone }: { /** En el teléfono es una hoja completa: dice si está abierta. */ sheetOpen?: boolean; /** El que se edita; sin él, se agrega uno. */ closure?: OwnClosure | null; branchId: string; today: Date; clock: (value: string) => string; onDone: () => void }) {
   const t = useAppT();
   const { locale } = useLocale();
-  const add = useAddClosure();
-  const [date, setDate] = React.useState<Date | null>(null);
-  const [name, setName] = React.useState("");
-  const [fullDay, setFullDay] = React.useState(true);
-  const [open, setOpen] = React.useState({ start: "09:00", end: "13:00" });
+  const saveClosure = useSaveClosure();
+  const [date, setDate] = React.useState<Date | null>(closure ? new Date(`${closure.date}T00:00:00`) : null);
+  const [name, setName] = React.useState(closure?.name ?? "");
+  const [fullDay, setFullDay] = React.useState(closure ? closure.open === null : true);
+  const [open, setOpen] = React.useState(closure?.open ?? { start: "09:00", end: "13:00" });
   const reducedInvalid = !fullDay && minutesOf(open.end) <= minutesOf(open.start);
   const input: ClosureInput | null = date && !reducedInvalid ? { branchId, date: format(date, "yyyy-MM-dd"), name: name.trim() || t("hours.closures.own"), open: fullDay ? null : open } : null;
   const deferred = React.useDeferredValue(input);
   const impact = useClosureImpact(deferred);
   const affected = impact.data?.items ?? [];
 
-  // La hoja sigue montada para despedirse con su movimiento: lo escrito se limpia aquí.
-  const finish = () => {
-    setDate(null);
-    setName("");
-    setFullDay(true);
-    setOpen({ start: "09:00", end: "13:00" });
-    onDone();
-  };
   const saveLabel = affected.length > 0 ? t("hours.editor.saveAnyway") : t("hours.closures.save");
   const save = () => {
     if (!input) return;
-    add.mutate(input, {
+    saveClosure.mutate({ id: closure?.id, input }, {
       onSuccess: () => {
         toast.success(t("hours.closures.saved"));
-        finish();
+        onDone();
       },
       onError: (error) => toast.error(describeError(error).title, { description: describeError(error).description }),
     });
@@ -261,7 +269,7 @@ function ClosureForm({ sheetOpen, branchId, today, clock, onDone }: { /** En el 
 
   if (sheetOpen !== undefined)
     return (
-      <FormDrawer open={sheetOpen} onClose={finish} title={t("hours.closures.add")} submitLabel={saveLabel} disabled={!input} pending={add.isPending} onSubmit={save} testId="closure-form" submitTestId="closure-save">
+      <FormDrawer open={sheetOpen} onClose={onDone} title={t(closure ? "hours.closures.editTitle" : "hours.closures.add")} submitLabel={saveLabel} disabled={!input} pending={saveClosure.isPending} onSubmit={save} testId="closure-form" submitTestId="closure-save">
         {fields}
       </FormDrawer>
     );
@@ -269,10 +277,10 @@ function ClosureForm({ sheetOpen, branchId, today, clock, onDone }: { /** En el 
     <div className="flex flex-col gap-4 rounded-xl bg-surface-subtle p-4" data-testid="closure-form">
       {fields}
       <div className="flex justify-end gap-2">
-        <Button variant="ghost" onClick={finish}>
+        <Button variant="ghost" onClick={onDone}>
           {t("common.cancel")}
         </Button>
-        <Button disabled={!input || add.isPending} onClick={save} data-testid="closure-save">
+        <Button disabled={!input || saveClosure.isPending} onClick={save} data-testid="closure-save">
           {saveLabel}
         </Button>
       </div>

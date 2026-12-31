@@ -53,10 +53,10 @@ export function AgendaCartLines({ onEdit, readOnly = false }: { onEdit: () => vo
               <Text size="sm" weight="semibold" tabular>
                 {when ? fmt.when(when) : ""}
               </Text>
-              <Text size="xs" tone="secondary" className="line-clamp-2">
+              <Text size="ui" tone="secondary" className="line-clamp-2">
                 {services} · {barber?.name ?? t("booking.review.noPreference")}
               </Text>
-              <Text size="xs" tone="muted">
+              <Text size="ui" tone="muted">
                 {who}
               </Text>
               {!readOnly && (
@@ -97,7 +97,7 @@ function CartTotal({ onContinue }: { onContinue?: () => void }) {
   return (
     <div className="flex items-center gap-3">
       <div className="flex min-w-0 flex-1 flex-col">
-        <Text size="xs" tone="muted">
+        <Text size="ui" tone="muted">
           {t("booking.agenda.cart.count", { count: state.items.length })}
         </Text>
         <Text size="lg" weight="semibold" tabular>

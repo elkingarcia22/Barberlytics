@@ -62,14 +62,14 @@ export function ShopBranchesCard() {
           <Text size="sm" weight="semibold" truncate>
             {shop.name}
           </Text>
-          <Text size="xs" tone="secondary" className="flex min-w-0 items-center gap-1.5">
+          <Text size="ui" tone="secondary" className="flex min-w-0 items-center gap-1.5">
             <ThemaIcon name="compass" size="xs" className="shrink-0" />
             <span className="truncate">{where}</span>
           </Text>
           {hours && (
-            <Text size="xs" tone="muted" tabular className="flex min-w-0 items-center gap-1.5">
-              <ThemaIcon name="clock" size="xs" className="shrink-0" />
-              <span className="truncate">{t("booking.branch.hours", { from: fmt.clock(hours.from), to: fmt.clock(hours.to) })}</span>
+            <Text size="ui" tone="muted" tabular className="flex min-w-0 items-start gap-1.5">
+              <ThemaIcon name="clock" size="xs" className="mt-1 shrink-0" />
+              <span className="min-w-0">{t("booking.branch.hours", { from: fmt.clock(hours.from), to: fmt.clock(hours.to) })}</span>
             </Text>
           )}
         </div>

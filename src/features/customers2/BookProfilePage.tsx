@@ -6,6 +6,7 @@ import { ArrowLeft } from "@/icons/glyphs/ArrowLeft";
 import { Ban } from "@/icons/glyphs/Ban";
 import { HeartPulse } from "@/icons/glyphs/HeartPulse";
 import { useAppT } from "@/app/i18n";
+import { useLocale } from "@/i18n";
 import { describeError } from "@/lib/api";
 import { QueryBoundary } from "@/lib/query";
 import { ShellHeaderSlot } from "@/components/app-shell";
@@ -79,6 +80,7 @@ export function BookProfilePage() {
 function BookProfile({ detail }: { detail: BookDetail }) {
   const navigate = useNavigate();
   const t = useAppT();
+  const { formatDate } = useLocale();
   const perms = useCustomerPermissions();
   const formatMoney = useMoney();
   const nameOf = useBarberNames(detail.barbers);
@@ -179,19 +181,26 @@ function BookProfile({ detail }: { detail: BookDetail }) {
         <Alert variant="destructive">
           <Ban />
           <AlertTitle>{t("customers.profile.blockedTitle")}</AlertTitle>
-          <AlertDescription>{t("customers.profile.blockedHint")}</AlertDescription>
+          <AlertDescription>
+            {customer.data?.blockReason && (
+              <span className="block break-words" data-testid="customer-block-reason-shown">
+                {t("customers.profile.blockedReason", { ...customer.data.blockReason, at: formatDate(new Date(customer.data.blockReason.at), { day: "numeric", month: "short", year: "numeric" }) })}
+              </span>
+            )}
+            {t("customers.profile.blockedHint")}
+          </AlertDescription>
         </Alert>
       )}
-      {perms.showContact && item.medicalNotes > 0 && (
+      {perms.showContact && perms.canSeeNotes && item.medicalNotes > 0 && (
         <Alert variant="warning">
           <HeartPulse />
           <AlertDescription>{t("book.peek.health")}</AlertDescription>
         </Alert>
       )}
 
-      {/* En pantallas angostas la tira de pestañas se desliza de lado. */}
-      <div ref={tabsRef} className="-mx-1 min-w-0 scroll-mt-24 overflow-x-auto px-1 pb-1">
-        <ThemaTabs className="mb-0 w-max" variant="page" fitContent tabs={tabs} activeTabId={tab} onTabChange={(next) => setTab(next as ProfileTab)} />
+      {/* En pantallas angostas la tira se desliza de lado por dentro. */}
+      <div ref={tabsRef} className="-mx-1 min-w-0 scroll-mt-24 px-1 pb-1">
+        <ThemaTabs className="mb-0" variant="page" fitContent tabs={tabs} activeTabId={tab} onTabChange={(next) => setTab(next as ProfileTab)} />
       </div>
 
       <ProfileActionsProvider value={actions}>

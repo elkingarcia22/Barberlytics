@@ -1,7 +1,12 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { RowContextMenu } from "./RowContextMenu";
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+});
 
 describe("RowContextMenu", () => {
   test("el clic derecho abre las acciones de la fila y elegir una la ejecuta", async () => {
@@ -40,5 +45,25 @@ describe("RowContextMenu", () => {
     );
     fireEvent.contextMenu(screen.getByText("Fila"));
     expect(screen.queryByRole("menu")).toBeNull();
+  });
+
+  test("en el teléfono, dejar el dedo quieto abre la hoja; deslizar no", () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: true, media: query, addEventListener: () => undefined, removeEventListener: () => undefined, addListener: () => undefined, removeListener: () => undefined }));
+    vi.useFakeTimers();
+    render(
+      <RowContextMenu rowLabel="Plan 2026" actions={[{ id: "edit", label: "Editar" }]}>
+        <div>Fila</div>
+      </RowContextMenu>
+    );
+    const row = screen.getByText("Fila");
+    const touch = (y: number) => ({ touches: [{ clientX: 10, clientY: y }] });
+    fireEvent.touchStart(row, touch(10));
+    fireEvent.touchMove(row, touch(60));
+    act(() => void vi.advanceTimersByTime(600));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    fireEvent.touchStart(row, touch(10));
+    act(() => void vi.advanceTimersByTime(600));
+    expect(screen.getByRole("dialog", { name: "Plan 2026" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Editar" })).toBeInTheDocument();
   });
 });

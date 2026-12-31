@@ -26,6 +26,7 @@ const STATUS_BADGE: Record<AppointmentStatus, React.ComponentProps<typeof Status
   paid: "completed",
   no_show: "error",
   cancelled: "inactive",
+  missed: "error",
 };
 
 export function AppointmentStatusBadge({ status }: { status: AppointmentStatus }) {

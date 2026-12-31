@@ -70,7 +70,7 @@ export function CalendarSheet({ reservation, open, onOpenChange }: { reservation
             />
           ))}
         </ListItemGroup>
-        <Text size="xs" tone="muted" className="flex items-start gap-2">
+        <Text size="ui" tone="muted" className="flex items-start gap-2">
           <ThemaIcon name="info" size="sm" />
           {t("booking.calendar.note")}
         </Text>

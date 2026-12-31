@@ -63,6 +63,18 @@ test("sin conexión dice que queda guardado", async () => {
   expect(toast.success).toHaveBeenCalledWith("Comentario guardado", expect.anything());
 });
 
+test("si todavía no hay a dónde enviarlo, dice que se guarda y no promete que alguien lo lee", async () => {
+  const onSubmit = jest.fn().mockRejectedValueOnce(new Error("disk full")).mockResolvedValue("queued");
+  await renderVaho(<FeedbackDialog canSend={false} onSubmit={onSubmit} />);
+  expect(screen.queryByText("Enviar")).toBeNull();
+  expect(screen.queryByText("Lo lee el equipo de producto.")).toBeNull();
+  await fireEvent.changeText(comment(), "No encuentro el botón");
+  await fireEvent.press(screen.getByText("Guardar"));
+  expect(await screen.findByText(/No se pudo guardar/, HIDDEN)).toBeTruthy();
+  await fireEvent.press(screen.getByText("Guardar"));
+  expect(toast.success).toHaveBeenCalledWith("Comentario guardado en este teléfono", { description: "Todavía no se puede enviar. Queda guardado hasta entonces." });
+});
+
 const Entry = ({ capture }: { capture?: boolean }) => {
   const open = useFeedbackEntry();
   return <Button onPress={() => void open({ capture })}>Abrir</Button>;

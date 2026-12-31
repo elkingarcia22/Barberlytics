@@ -73,7 +73,7 @@ export function TimesheetView({ branchId, from, to }: { branchId: string; from: 
                       <TableCell className="font-medium text-text-primary">{row.name}</TableCell>
                       <TableCell className="text-right tabular-nums">
                         {t("team.timesheet.hours", { hours: hours(row.workedMinutes) })}
-                        {row.scheduledMinutes > 0 && <span className={diff < -30 ? "block text-xs text-status-warning" : "block text-xs text-text-muted"}>{`${diff >= 0 ? "+" : "−"}${hours(Math.abs(diff))} h`}</span>}
+                        {row.scheduledMinutes > 0 && <span className={diff < -30 ? "block text-xs text-status-warning" : "block text-ui text-text-muted"}>{`${diff >= 0 ? "+" : "−"}${hours(Math.abs(diff))} h`}</span>}
                       </TableCell>
                       <TableCell className="text-right tabular-nums text-text-secondary">{t("team.timesheet.hours", { hours: hours(row.scheduledMinutes) })}</TableCell>
                       <TableCell className={row.lateDays.length > 0 ? "text-status-warning" : "text-text-muted"}>{row.lateDays.length > 0 ? row.lateDays.map(day).join(", ") : "—"}</TableCell>
@@ -86,7 +86,7 @@ export function TimesheetView({ branchId, from, to }: { branchId: string; from: 
             </Table>
           </div>
           )}
-          <Text size="xs" tone="muted">
+          <Text size="ui" tone="muted">
             {t("team.timesheet.note")}
           </Text>
         </div>

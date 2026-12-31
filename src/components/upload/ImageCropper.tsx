@@ -119,7 +119,7 @@ export function ImageCropper({
             setFine(Math.max(-FINE_LIMIT, Math.min(FINE_LIMIT, Math.round(total - turns * 90))))
           }}
           onCropComplete={handleComplete}
-          cropperProps={{ "aria-label": labels.area, "aria-describedby": hintId }}
+          cropperProps={{ role: "group", "aria-label": labels.area, "aria-describedby": hintId }}
           classes={{ cropAreaClassName: "!border-primary-foreground/90" }}
         />
       </div>
@@ -157,7 +157,7 @@ export function ImageCropper({
         <Button type="button" variant="ghost" size="icon" aria-label={labels.rotateRight} onClick={() => setQuarterTurns((turns) => (turns + 1) % 4)}>
           <ThemaIcon name="rotateRight" size="sm" />
         </Button>
-        <Text as="span" size="xs" tone="secondary" className="w-10 text-right tabular-nums" aria-live="polite">
+        <Text as="span" size="ui" tone="secondary" className="w-10 text-right tabular-nums" aria-live="polite">
           {rotation}°
         </Text>
       </div>

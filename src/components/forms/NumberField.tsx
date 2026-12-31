@@ -1,4 +1,5 @@
 import * as React from "react"
+import { useT } from "@/i18n";
 import { Minus } from "@/icons/glyphs/Minus";
 import { Plus } from "@/icons/glyphs/Plus";
 
@@ -130,6 +131,7 @@ export function NumberField({
   onKeyDown,
   ...props
 }: NumberFieldProps) {
+  const t = useT();
   const sizes = SIZES[size]
   const decimals = precision ?? countDecimals(step)
   const isControlled = value !== undefined
@@ -205,7 +207,7 @@ export function NumberField({
 
   const minusButton = (bordered: boolean) => (
     <StepperButton
-      label="Restar"
+      label={t("forms.decrease")}
       icon={<Minus className={sizes.icon} aria-hidden="true" />}
       disabled={!interactive || atMin}
       bordered={bordered}
@@ -216,7 +218,7 @@ export function NumberField({
 
   const plusButton = (bordered: boolean) => (
     <StepperButton
-      label="Sumar"
+      label={t("forms.increase")}
       icon={<Plus className={sizes.icon} aria-hidden="true" />}
       disabled={!interactive || atMax}
       bordered={bordered}
@@ -231,7 +233,7 @@ export function NumberField({
 
       <div
         className={cn(
-          "flex min-w-0 flex-1 items-center gap-2 rounded-md border border-input bg-surface transition-all dark:bg-muted",
+          "flex min-w-0 flex-1 items-center gap-2 rounded-md border border-input bg-surface transition dark:bg-muted",
           "focus-within:border-primary focus-within:ring-2 focus-within:ring-ring/50",
           sizes.box,
           stepper === "inline" ? sizes.paddingInline : sizes.padding,

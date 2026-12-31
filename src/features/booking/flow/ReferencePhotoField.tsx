@@ -44,7 +44,7 @@ export function ReferencePhotoField() {
             <Text size="sm" weight="medium">
               {t("booking.photo.added")}
             </Text>
-            <Text size="xs" tone="muted">
+            <Text size="ui" tone="muted">
               {t("booking.photo.addedHint")}
             </Text>
           </div>
@@ -74,7 +74,7 @@ export function ReferencePhotoField() {
         </Button>
       )}
       {error && (
-        <Text size="xs" tone="negative">
+        <Text size="ui" tone="negative">
           {error}
         </Text>
       )}

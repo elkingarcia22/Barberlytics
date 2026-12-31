@@ -1,3 +1,4 @@
+import { isClosedStatus } from "../calendar/seed";
 import { delay, http, HttpResponse, type DefaultBodyType } from "msw";
 import { runBirthdays } from "../marketing/automations";
 import { accountById, db } from "../db";
@@ -7,6 +8,7 @@ import type { MockInboundReply } from "../booking/state";
 import { profileOf } from "../customers/handlers";
 import { forbidden, isBarber, sessionOf } from "../session";
 import { mockLatency } from "../latency";
+import { NO_SMS_BALANCE, hasSmsBalance } from "./messaging";
 
 /** Lo que «escribe» el cliente al simular una respuesta en la demo. */
 const SIMULATED_TEXT: Readonly<Record<MockInboundReply["intent"], string>> = { confirm: "Confirmo", reschedule: "¿Me la pueden pasar a otra hora?", cancel: "No puedo ir, lo siento", stop: "BAJA", start: "ALTA", help: "AYUDA", other: "¿Tienen parqueadero?" };
@@ -57,7 +59,7 @@ export const messagesHandlers = [
     if (!requireAuth(request)) return error(401, "unauthorized", "Tu sesión expiró.");
     const appointment = db.calendar.appointments.find((item) => item.id === params.id);
     if (!appointment) return error(404, "not_found", "Esa cita no existe.");
-    const items = messagesOf(appointment).map(({ id, kind, channel, sendAt, sentAt, status, simulated, error: failure }) => ({ id, kind, channel, sendAt, sentAt: sentAt ?? null, status, simulated: simulated === true, error: failure ?? null }));
+    const items = messagesOf(appointment).map(({ id, kind, channel, sendAt, sentAt, status, simulated, delivery, error: failure }) => ({ id, kind, channel, sendAt, sentAt: sentAt ?? null, status, simulated: simulated === true, delivery: delivery ?? null, error: failure ?? null }));
     const replies = repliesOf(appointment.id).map(({ id, at, intent, text }) => ({ id, at, intent, text }));
     return HttpResponse.json({ items, replies });
   }),
@@ -86,7 +88,7 @@ export const messagesHandlers = [
     const message = (db.booking.outbox ?? []).find((item) => item.id === params.id);
     if (!message) return error(404, "not_found", "Ese mensaje no existe.");
     if (message.status !== "failed") return error(409, "conflict", "Solo se reintenta un mensaje que falló.");
-    const retried = { ...message, status: "scheduled" as const, sendAt: new Date().toISOString(), sentAt: undefined, error: undefined, queued: false, providerId: null };
+    const retried = { ...message, status: "scheduled" as const, sendAt: new Date().toISOString(), sentAt: undefined, error: undefined, delivery: undefined, queued: false, providerId: null };
     db.booking.outbox = (db.booking.outbox ?? []).map((item) => (item.id === message.id ? retried : item));
     db.persist();
     return HttpResponse.json({ id: retried.id, status: retried.status });
@@ -112,6 +114,7 @@ export const messagesHandlers = [
     const client = db.calendar.clients.find((item) => item.id === appointment.clientId);
     // Respondió STOP por SMS: no se le manda ningún SMS hasta que responda ALTA (CTIA/TCPA).
     if (channel === "sms" && client && profileOf(client).smsStop) return error(409, "sms_stopped", "Este cliente respondió STOP: no se le pueden mandar SMS. Mándalo por correo.");
+    if (channel === "sms" && !hasSmsBalance()) return error(409, "sms_balance", NO_SMS_BALANCE);
     const now = new Date().toISOString();
     db.booking.outbox = [
       ...(db.booking.outbox ?? []),
@@ -127,7 +130,7 @@ export const messagesHandlers = [
     const token = String(asRecord(await request.json().catch(() => ({}))).token ?? "");
     const appointment = token ? db.calendar.appointments.find((item) => item.confirmToken === token) : undefined;
     if (!appointment) return error(404, "not_found", "Ese enlace no es válido o la cita ya no existe.");
-    if (appointment.status === "cancelled" || appointment.status === "no_show") return error(409, "conflict", "Esa cita ya no está activa.");
+    if (isClosedStatus(appointment.status)) return error(409, "conflict", "Esa cita ya no está activa.");
     const confirmed = appointment.confirmation?.status === "confirmed" ? appointment : { ...appointment, confirmation: { status: "confirmed" as const, at: new Date().toISOString(), via: "link" as const }, history: [...appointment.history, { id: `h_${Math.random().toString(36).slice(2, 9)}`, at: new Date().toISOString(), actor: "Cliente", event: "confirmed" }] };
     db.calendar.appointments = db.calendar.appointments.map((item) => (item.id === confirmed.id ? confirmed : item));
     db.persist();

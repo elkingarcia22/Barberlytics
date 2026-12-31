@@ -6,6 +6,7 @@ import { calendarLocale } from "@/components/date/calendarLocale";
 import { Heading, Text } from "@/components/typography";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ReceiptLinkActions } from "@/features/receipt/ReceiptLinkActions";
 import { ThemaIcon } from "@/icons";
 import { OrderSummary, type OrderLine } from "@/features/booking/flow/OrderSummary";
 import type { Totals } from "@/features/booking/pricing";
@@ -40,9 +41,9 @@ export function ReceiptPage({ model, ctx, onSend }: { model: AppointmentModel; c
   const subtotal = servicesTotal + productsTotal - discount;
   const gift = payment.gift?.amount ?? 0;
   const giftSale = payment.giftSale?.amount ?? 0;
-  // El recargo de tarjeta es lo que el total trae de más sobre la cuenta, la propina y la tarjeta de regalo vendida.
-  const beforeFee = (ctx.catalog.taxInclusive ? subtotal : subtotal + payment.tax) + payment.tip + giftSale;
-  const fee = Math.max(0, Math.round((payment.total - beforeFee) * 100) / 100);
+  // El total es la suma de lo que se lee, igual que en el recibo que abre el cliente (con la propina y la tarjeta vendida).
+  const fee = payment.surcharge ?? 0;
+  const total = Math.round(((ctx.catalog.taxInclusive ? subtotal : subtotal + payment.tax) + payment.tip + giftSale + fee) * 100) / 100;
   const totals: Totals = {
     services: servicesTotal,
     products: productsTotal,
@@ -56,7 +57,7 @@ export function ReceiptPage({ model, ctx, onSend }: { model: AppointmentModel; c
     gift,
     reward: 0,
     prepaid: payment.prepaid ?? 0,
-    total: payment.total,
+    total,
   };
   // Lo suyo, como la tarjeta de regalo: lo que cubrió cada cosa.
   const covered = [
@@ -75,7 +76,7 @@ export function ReceiptPage({ model, ctx, onSend }: { model: AppointmentModel; c
         <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1.5">
           <div className="flex min-w-[10rem] flex-1 flex-col">
             <Heading level={6}>{t("calendar.receipt.order")}</Heading>
-            <Text size="xs" tone="muted" tabular className="first-letter:uppercase">
+            <Text size="ui" tone="muted" tabular className="first-letter:uppercase">
               {t("calendar.receipt.number", { number })} · {when}
             </Text>
           </div>
@@ -85,6 +86,7 @@ export function ReceiptPage({ model, ctx, onSend }: { model: AppointmentModel; c
         </div>
         <OrderSummary totals={totals} money={ctx.formatMoney} lines={lines} covered={covered} restLabel={payment.parts || payment.method === "mixed" ? t("calendar.receipt.restParts") : t("calendar.receipt.rest", { method: t(PAYMENT_METHOD_KEYS[payment.method]) })} />
       </PanelBox>
+      <ReceiptLinkActions accountId={appointment.id} />
       {onSend && (
         <PanelFooter>
           <Button type="button" size="lg" className="w-full" onClick={onSend} data-testid="panel-receipt-send">

@@ -89,7 +89,7 @@ function MediaCard({
   return (
     <div 
       className={cn(
-        'group relative overflow-hidden transition-all duration-300',
+        'group relative overflow-hidden transition duration-normal',
         isBento ? bentoClasses : 'flex flex-col',
         selectable && 'cursor-pointer rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
         disabled && 'opacity-50 cursor-not-allowed grayscale'
@@ -126,7 +126,7 @@ function MediaCard({
             <img 
               src={item.src} 
               alt={item.alt || item.title} 
-              className="h-full w-full object-cover transition-opacity duration-300 group-hover:opacity-90"
+              className="h-full w-full object-cover transition-opacity duration-normal group-hover:opacity-90"
             />
           ) : (
             <Icon className={cn(
@@ -138,7 +138,7 @@ function MediaCard({
           {/* Selection Indicator */}
           {selectable && (
             <div className={cn(
-              'absolute top-3 right-3 h-6 w-6 rounded-full border-2 transition-all flex items-center justify-center z-10',
+              'absolute top-3 right-3 h-6 w-6 rounded-full border-2 transition flex items-center justify-center z-raised',
               selected
                 ? 'bg-primary border-primary text-primary-foreground'
                 : 'bg-black/20 border-white/50 opacity-0 group-hover:opacity-100 pointer-coarse:opacity-100'
@@ -149,7 +149,7 @@ function MediaCard({
 
           {/* Badge */}
           {item.badge && !isCompact && (
-            <Badge className="absolute top-3 left-3 bg-primary text-primary-foreground border-none text-[10px] uppercase font-bold z-10">
+            <Badge className="absolute top-3 left-3 bg-primary text-primary-foreground border-none text-micro uppercase font-bold z-raised">
               {item.badge}
             </Badge>
           )}
@@ -158,7 +158,7 @@ function MediaCard({
           {isBento && (
             <div className="absolute inset-x-0 bottom-0 p-5 bg-surface border-t border-border/60">
               <p className="font-bold text-sm leading-tight text-foreground">{item.title}</p>
-              {item.metadata && <p className="text-muted-foreground text-[10px] mt-1 font-medium">{item.metadata}</p>}
+              {item.metadata && <p className="text-muted-foreground text-micro mt-1 font-medium">{item.metadata}</p>}
             </div>
           )}
         </div>
@@ -168,10 +168,10 @@ function MediaCard({
           <CardHeader className="p-4 space-y-1">
             <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-0.5">
               <CardTitle className="text-sm line-clamp-2">{item.title}</CardTitle>
-              {item.metadata && <span className="text-[10px] text-muted-foreground whitespace-nowrap">{item.metadata}</span>}
+              {item.metadata && <span className="text-micro text-muted-foreground whitespace-nowrap">{item.metadata}</span>}
             </div>
             {item.description && (
-              <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
+              <p className="text-xs text-muted-foreground line-clamp-2 lg:line-clamp-1 leading-relaxed">
                 {item.description}
               </p>
             )}
@@ -181,7 +181,7 @@ function MediaCard({
         {/* Minimal info for compact */}
         {isCompact && (
           <div className="p-2 border-t border-border/60">
-            <p className="text-[11px] font-bold line-clamp-2 text-center">{item.title}</p>
+            <p className="text-caption font-bold line-clamp-2 text-center">{item.title}</p>
           </div>
         )}
       </Card>

@@ -94,7 +94,7 @@ interface PickRowProps {
 /** Una fila de ajustes que abre su lista y enseña lo elegido. */
 export function PickRow({ label, hint, options, start, disabled }: PickRowProps) {
   const [value, setValue] = React.useState(start);
-  const choose = () => openSelection({ title: label, mode: "single", options, value, onChange: (next) => setValue(String(next)) });
+  const choose = () => openSelection({ title: label, mode: "single", options, value, onValueChange: (next) => setValue(String(next)) });
   return <SettingsRow label={label} hint={hint} value={options.find((item) => item.value === value)?.label} disabled={disabled} onPress={choose} />;
 }
 

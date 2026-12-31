@@ -109,7 +109,7 @@ export function BarberLoyalty({ row, onOpen }: { row: BarberRow; onOpen: (drill:
           const body = (
             <>
               <span className={cn("min-w-0 flex-1 truncate", line.tone === "negative" ? "text-status-negative" : "text-text-secondary")}>{line.label}</span>
-              {line.hint && <span className="text-xs tabular-nums text-text-muted">{line.hint}</span>}
+              {line.hint && <span className="text-ui tabular-nums text-text-muted">{line.hint}</span>}
               <span className={cn("font-semibold tabular-nums", line.tone === "brand" ? "text-primary" : "text-text-primary")}>{line.value}</span>
             </>
           );

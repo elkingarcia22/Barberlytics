@@ -8,7 +8,7 @@ import { MetricRow, useDetailDrawer } from "~/vaho/blocks";
 import { BarChart, ChartCard, MetricCard } from "~/vaho/charts";
 import { Accordion, Avatar, Badge, Card, Chip, Collapsible, ProgressRing, Separator } from "~/vaho/data-display";
 import { Alert, LoadingRegion, Progress, Skeleton, SkeletonAttentionCenter, SkeletonFilterRow, SkeletonRow, SkeletonTabbedDrawer, toast } from "~/vaho/feedback";
-import { Field, Input, Label, NumberField, SettingsBlock, SettingsRow, SettingsSwitch, Textarea } from "~/vaho/forms";
+import { Field, Input, Label, NumberField, SettingsBlock, SettingsSwitch, Textarea } from "~/vaho/forms";
 import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
 import { InfoCardSkeleton } from "~/vaho/layout";
 import { ListItem, ListSection } from "~/vaho/lists";
@@ -278,7 +278,7 @@ function AppointmentMenu() {
         leading={<Avatar name="Andrés Gómez" />}
         title="Andrés Gómez"
         description="Corte y barba · 10:30"
-        actions={<Menu title="Cita de Andrés" accessibilityLabel="Acciones de la cita" items={APPOINTMENT_ACTIONS} onSelect={(id) => toast(id === "cancel" ? "Cita cancelada" : "Listo")} />}
+        actions={<Menu title="Cita de Andrés" aria-label="Acciones de la cita" items={APPOINTMENT_ACTIONS} onSelect={(id) => toast(id === "cancel" ? "Cita cancelada" : "Listo")} />}
       />
     </ListSection>
   );
@@ -295,7 +295,7 @@ function VisibleDataMenu() {
         actions={
           <Menu
             title="Mostrar en la lista"
-            accessibilityLabel="Elegir los datos"
+            aria-label="Elegir los datos"
             items={[
               { id: "phone", label: "Celular", checked: visible.includes("phone") },
               { id: "visit", label: "Última visita", checked: visible.includes("visit") },
@@ -319,7 +319,7 @@ function SortMenu() {
         actions={
           <Menu
             title="Ordenar por"
-            accessibilityLabel="Cambiar el orden"
+            aria-label="Cambiar el orden"
             items={[
               { id: "recent", label: "Más recientes", checked: sort === "recent" },
               { id: "name", label: "Nombre", checked: sort === "name" },
@@ -354,7 +354,7 @@ function DurationSheet() {
   const open = useDetailDrawer({
     title: "Duración",
     description: "Cuánto bloquea en la agenda.",
-    children: <SegmentedControl accessibilityLabel="Duración en minutos" options={["30", "45", "60", "90"].map((value) => ({ value, label: value }))} value={minutes} onChange={setMinutes} />,
+    children: <SegmentedControl aria-label="Duración en minutos" options={["30", "45", "60", "90"].map((value) => ({ value, label: value }))} value={minutes} onValueChange={setMinutes} />,
   });
   return <Button variant="outline" onPress={open}>{`${minutes} min`}</Button>;
 }
@@ -415,7 +415,7 @@ function ReminderChoice() {
 
 function PaymentCards() {
   const [payment, setPayment] = React.useState<string | null>("card");
-  return <CardSelection aria-label="Cómo paga" options={PAYMENTS} value={payment} onChange={setPayment} />;
+  return <CardSelection aria-label="Cómo paga" options={PAYMENTS} value={payment} onValueChange={setPayment} />;
 }
 
 function BarberSelect() {
@@ -500,7 +500,7 @@ function ViewTabs() {
   const [view, setView] = React.useState("hoy");
   return (
     <View className="gap-3">
-      <ThemaTabs accessibilityLabel="Periodo" tabs={VIEW_TABS} activeTabId={view} onTabChange={setView} />
+      <ThemaTabs aria-label="Periodo" tabs={VIEW_TABS} activeTabId={view} onTabChange={setView} />
       <PeriodFigures period={view} />
     </View>
   );
@@ -508,7 +508,7 @@ function ViewTabs() {
 
 function ClientTabs() {
   const [tab, setTab] = React.useState("resumen");
-  return <ThemaTabs accessibilityLabel="Ficha del cliente" tabs={CLIENT_TABS} activeTabId={tab} onTabChange={setTab} />;
+  return <ThemaTabs aria-label="Ficha del cliente" tabs={CLIENT_TABS} activeTabId={tab} onTabChange={setTab} />;
 }
 
 function StepTabs() {
@@ -516,7 +516,7 @@ function StepTabs() {
   const index = STEPS.findIndex((item) => item.id === step);
   return (
     <View className="gap-stack">
-      <ThemaTabs accessibilityLabel="Pasos de la cita" tabs={STEPS} activeTabId={step} onTabChange={setStep} />
+      <ThemaTabs aria-label="Pasos de la cita" tabs={STEPS} activeTabId={step} onTabChange={setStep} />
       <View className="flex-row justify-between">
         <Button size="sm" variant="outline" disabled={index === 0} onPress={() => setStep(STEPS[index - 1].id)}>Anterior</Button>
         <Button size="sm" disabled={index === STEPS.length - 1} onPress={() => setStep(STEPS[index + 1].id)}>Siguiente</Button>
@@ -679,7 +679,7 @@ function MilestoneToggle() {
   const [chosen, setChosen] = React.useState<string[]>(["3m", "1a"]);
   return (
     <View className="gap-stack">
-      <Field label="Avisar a"><SegmentedControl accessibilityLabel="Avisar a" options={[{ value: "all", label: "Todos" }, { value: "vip", label: "Frecuentes" }]} value={audience} onChange={setAudience} /></Field>
+      <Field label="Avisar a"><SegmentedControl aria-label="Avisar a" options={[{ value: "all", label: "Todos" }, { value: "vip", label: "Frecuentes" }]} value={audience} onValueChange={setAudience} /></Field>
       <Field label="Hitos que se celebran"><ToggleGroup type="multiple" aria-label="Hitos que se celebran" options={MILESTONES} value={chosen} onValueChange={setChosen} /></Field>
     </View>
   );
@@ -1240,7 +1240,7 @@ export const UI_SCENES = defineScenes({
       list: { note: "Una debajo de otra; la fila entera se toca.", render: () => <RadioGroup aria-label="Cómo avisar" defaultValue="sms" options={REMINDERS.slice(0, 2)} /> },
       hint: { render: () => <RadioGroup aria-label="Cómo avisar" defaultValue="none" options={REMINDERS_EXPLAINED} /> },
       inline: { skip: "En la app siempre va en vertical; dos o tres opciones cortas van en SegmentedControl." },
-      cards: { note: "Con CardSelection la tarjeta se toca entera.", render: () => <Live start="card">{(value, setValue) => <CardSelection aria-label="Cómo paga" options={PAYMENTS} value={value} onChange={setValue} />}</Live> },
+      cards: { note: "Con CardSelection la tarjeta se toca entera.", render: () => <Live start="card">{(value, setValue) => <CardSelection aria-label="Cómo paga" options={PAYMENTS} value={value} onValueChange={setValue} />}</Live> },
     },
     casos: {
       controlled: { note: "Con value y onValueChange, la elección vive fuera.", render: () => <ReminderChoice /> },
@@ -1378,7 +1378,7 @@ export const UI_SCENES = defineScenes({
     tipos: {
       inline: { note: "El nombre a la izquierda y el interruptor al final.", render: () => <Live start={true}>{(value, setValue) => <Switch label="Agenda online" checked={value} onCheckedChange={setValue} />}</Live> },
       row: { note: "En Configuración: el nombre, su ayuda y el interruptor al final.", render: () => <SettingsBlock title="Mensajes"><Live start={true}>{(value, setValue) => <SettingsSwitch label="Recordatorio 24 h antes" hint="Baja las ausencias." checked={value} onCheckedChange={setValue} />}</Live></SettingsBlock> },
-      table: { label: "En una lista", note: "Sin label, con accessibilityLabel que dice de qué fila es.", render: () => <ListSection><ListItem title="Corte clásico" actions={<Live start={true}>{(value, setValue) => <Switch accessibilityLabel="Activar Corte clásico" checked={value} onCheckedChange={setValue} />}</Live>} /></ListSection> },
+      table: { label: "En una lista", note: "Sin label, con accessibilityLabel que dice de qué fila es.", render: () => <ListSection><ListItem title="Corte clásico" actions={<Live start={true}>{(value, setValue) => <Switch aria-label="Activar Corte clásico" checked={value} onCheckedChange={setValue} />}</Live>} /></ListSection> },
     },
     casos: {
       labelled: { note: "Tocar el texto también cambia el interruptor.", render: () => <OnlineSwitch /> },
@@ -1402,7 +1402,7 @@ export const UI_SCENES = defineScenes({
       controlled: { note: "Anterior y Siguiente cambian la pestaña igual que un toque.", render: () => <StepTabs /> },
     },
     estados: {
-      active: { render: () => <Live start="semana">{(value, setValue) => <ThemaTabs accessibilityLabel="Vista de la agenda" tabs={VIEW_TABS} activeTabId={value} onTabChange={setValue} />}</Live> },
+      active: { render: () => <Live start="semana">{(value, setValue) => <ThemaTabs aria-label="Vista de la agenda" tabs={VIEW_TABS} activeTabId={value} onTabChange={setValue} />}</Live> },
       focus: { skip: "El anillo es del teclado: con el dedo no sale." },
       disabled: { skip: "En la app una pestaña que aún no tiene datos no se muestra." },
     },

@@ -18,6 +18,15 @@ import { FeedbackLauncher } from "@/components/feedback-loop"
 | `label` | `string` | `"Comentarios"` | Texto visible y nombre accesible. |
 | `...props` | `React.ComponentProps<"button">` |  | Atributos del botón: `onClick`, `data-tour` para que el recorrido lo señale. |
 
+## Cuándo usarlo
+
+- La opinión se pide desde cualquier pantalla con un botón flotante.
+
+Es otra pieza si:
+
+- Es la acción principal de la pantalla → `action-fab`
+- Hace falta el circuito completo → `feedback-campaign`
+
 ## Guías
 
 - Sí: Móntalo una sola vez, en el layout, para que acompañe a todas las páginas.

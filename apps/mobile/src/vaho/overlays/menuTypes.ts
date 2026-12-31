@@ -22,7 +22,7 @@ export interface MenuProps {
   items: readonly MenuItem[];
   onSelect: (id: string) => void;
   /** El nombre del disparador para el lector. Por defecto «Más acciones». */
-  accessibilityLabel?: string;
+  "aria-label"?: string;
   /** Lo que se ve encima de las opciones (en iOS, el título del menú). */
   title?: string;
 }

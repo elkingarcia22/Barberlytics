@@ -107,11 +107,11 @@ export function FilePreview({
         
         <div className="flex-1 min-w-0 flex flex-col">
           <FileName name={name} className="text-sm font-medium" />
-          <span className="text-[10px] text-muted-foreground  tracking-tight">
+          <span className="text-micro text-muted-foreground  tracking-tight">
             {formatFileSize(size)}{type && ` · ${type}`}
           </span>
           {hasError && (
-            <span className="text-[10px] text-destructive font-medium mt-0.5 flex items-center gap-1">
+            <span className="text-micro text-destructive font-medium mt-0.5 flex items-center gap-1">
               <AlertCircle className="h-2.5 w-2.5" />
               {error}
             </span>
@@ -135,7 +135,7 @@ export function FilePreview({
   // Default: Card variant
   return (
     <div className={cn(
-      'flex flex-col p-4 rounded-xl border bg-surface border-border/60 shadow-card transition-all',
+      'flex flex-col p-4 rounded-xl border bg-surface border-border/60 shadow-card transition',
       hasError && 'border-destructive/50 ring-1 ring-destructive/20',
       !disabled && !hasError && 'hover:border-primary/30',
       disabled && 'opacity-50 grayscale-[0.5]',
@@ -163,11 +163,11 @@ export function FilePreview({
       <div className="flex flex-col min-w-0">
         <FileName name={name} className="text-sm font-bold" />
         <div className="flex items-center gap-2 mt-0.5">
-          <span className="text-[10px] font-semibold text-muted-foreground  ">
+          <span className="text-micro font-semibold text-muted-foreground  ">
             {formatFileSize(size)}
           </span>
           {type && (
-            <span className="text-[10px] font-bold text-primary/70  px-1.5 py-0.5 rounded-md bg-primary/5 border border-primary/10">
+            <span className="text-micro font-bold text-primary  px-1.5 py-0.5 rounded-md bg-primary/5 border border-primary/10">
               {type}
             </span>
           )}
@@ -176,7 +176,7 @@ export function FilePreview({
         {hasError && (
           <div className="mt-3 flex items-start gap-2 p-2 rounded-lg bg-destructive/10 border border-destructive/20">
             <AlertCircle className="h-3 w-3 text-destructive shrink-0 mt-0.5" />
-            <span className="text-[10px] text-destructive font-medium leading-tight">
+            <span className="text-micro text-destructive font-medium leading-tight">
               {error}
             </span>
           </div>

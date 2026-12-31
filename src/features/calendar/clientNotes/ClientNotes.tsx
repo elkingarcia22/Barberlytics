@@ -14,6 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useRemoveClientNote, useUpdateClientNote } from "../queries";
 import { NOTE_KIND_KEYS, type ClientNote, type NoteKind } from "../types";
+import { useCustomerPermissions } from "@/features/customers/customerAccess";
 import { toastError } from "@/lib/query";
 
 /**
@@ -79,6 +80,7 @@ function ClientNoteItem({ clientId, note, kinds }: { clientId: string; note: Cli
   const { formatDate } = useLocale();
   const update = useUpdateClientNote();
   const remove = useRemoveClientNote();
+  const perms = useCustomerPermissions();
   const [editing, setEditing] = React.useState(false);
   const [confirming, setConfirming] = React.useState(false);
   const [kind, setKind] = React.useState<NoteKind>(note.kind);
@@ -118,8 +120,8 @@ function ClientNoteItem({ clientId, note, kinds }: { clientId: string; note: Cli
   };
 
   const actions: RowAction[] = [
-    { id: "edit", label: t("common.edit"), icon: <Pencil />, onSelect: startEditing },
-    { id: "delete", label: t("common.delete"), icon: <Trash2 />, tone: "danger", onSelect: () => setConfirming(true) },
+    ...(perms.canEditNotes ? [{ id: "edit", label: t("common.edit"), icon: <Pencil />, onSelect: startEditing }] : []),
+    ...(perms.canDeleteNotes ? [{ id: "delete", label: t("common.delete"), icon: <Trash2 />, tone: "danger" as const, onSelect: () => setConfirming(true) }] : []),
   ];
 
   if (editing) {

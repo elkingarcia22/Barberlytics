@@ -1,5 +1,6 @@
 import * as React from "react";
 
+import { useT } from "@/i18n";
 import { Heading, Text } from "@/components/typography";
 import { ThemaIcon } from "@/icons";
 import { cn } from "@/lib/utils";
@@ -51,7 +52,7 @@ const TONE_CHIP: Record<ActivityTone, string> = {
 
 /** Clases compartidas por la fila, sea botón o no. */
 const ROW_BASE =
-  "flex w-full items-start gap-3 rounded-xl p-3 text-left transition-all duration-normal ease-standard motion-reduce:transition-none";
+  "flex w-full items-start gap-3 rounded-xl p-3 text-left transition duration-normal ease-standard motion-reduce:transition-none";
 
 function ActivityRow({ item, index, isOpen }: { item: ActivityItem; index: number; isOpen: boolean }) {
   const tone = item.tone ?? "default";
@@ -115,14 +116,17 @@ function ActivityRow({ item, index, isOpen }: { item: ActivityItem; index: numbe
  */
 export function ActivityDropdown({
   items,
-  title = "Actividad reciente",
+  title: titleProp,
   description,
   defaultOpen = false,
   open,
   onOpenChange,
-  emptyLabel = "No hay actividad por ahora.",
+  emptyLabel: emptyLabelProp,
   className,
 }: ActivityDropdownProps) {
+  const t = useT();
+  const title = titleProp ?? t("activity.title");
+  const emptyLabel = emptyLabelProp ?? t("activity.empty");
   const panelId = React.useId();
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
   const isControlled = open !== undefined;
@@ -138,7 +142,7 @@ export function ActivityDropdown({
     <div
       className={cn(
         "w-full max-w-md overflow-hidden border border-border bg-card shadow-drawer",
-        "transition-all duration-normal ease-standard motion-reduce:transition-none",
+        "transition-[border-radius] duration-normal ease-standard motion-reduce:transition-none",
         isOpen ? "rounded-3xl" : "rounded-2xl",
         className
       )}
@@ -163,7 +167,7 @@ export function ActivityDropdown({
               size="sm"
               tone="secondary"
               className={cn(
-                "block transition-all duration-normal ease-standard motion-reduce:transition-none",
+                "block lg:line-clamp-1 transition-[margin,max-height,opacity] duration-normal ease-standard motion-reduce:transition-none",
                 isOpen ? "mt-0 max-h-0 opacity-0" : "mt-0.5 max-h-6 opacity-100"
               )}
             >
@@ -188,7 +192,7 @@ export function ActivityDropdown({
         id={panelId}
         inert={!isOpen}
         className={cn(
-          "grid transition-all duration-normal ease-standard motion-reduce:transition-none",
+          "grid transition-[grid-template-rows] duration-normal ease-standard motion-reduce:transition-none",
           isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
         )}
       >

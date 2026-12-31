@@ -319,26 +319,26 @@ function LoginCode() {
   const [code, setCode] = React.useState("");
   return (
     <Field label="Código de verificación" description="Escribe los 6 dígitos que te mandamos por SMS.">
-      <InputOtp autoFocus={false} value={code} onChange={setCode} onComplete={() => toast.success("Código completo")} />
+      <InputOtp autoFocus={false} value={code} onValueChange={setCode} onComplete={() => toast.success("Código completo")} />
     </Field>
   );
 }
 
 function PinCode() {
   const [pin, setPin] = React.useState("24");
-  return <InputOtp autoFocus={false} length={4} mask value={pin} onChange={setPin} aria-label="PIN de la caja" />;
+  return <InputOtp autoFocus={false} length={4} mask value={pin} onValueChange={setPin} aria-label="PIN de la caja" />;
 }
 
 function InviteCode() {
   const [code, setCode] = React.useState("BRB7");
-  return <InputOtp autoFocus={false} type="alphanumeric" value={code} onChange={setCode} aria-label="Código de invitación" />;
+  return <InputOtp autoFocus={false} type="alphanumeric" value={code} onValueChange={setCode} aria-label="Código de invitación" />;
 }
 
 function RateVisit() {
   const [stars, setStars] = React.useState(0);
   return (
     <Field label="¿Cómo te fue con Daniela?">
-      <Rating value={stars} onChange={setStars} aria-label="Tu calificación" />
+      <Rating value={stars} onValueChange={setStars} aria-label="Tu calificación" />
     </Field>
   );
 }
@@ -373,14 +373,14 @@ function MexicanPhone() {
 
 function BrandColor() {
   const [color, setColor] = React.useState("#C8102E");
-  return <ColorPicker label="Color primario" value={color} onChange={setColor} swatches={LOGO_COLORS} swatchesLabel="Colores de tu logo" />;
+  return <ColorPicker label="Color primario" value={color} onValueChange={setColor} swatches={LOGO_COLORS} swatchesLabel="Colores de tu logo" />;
 }
 
 function CategoryColor() {
   const [color, setColor] = React.useState("#0F766E");
   return (
     <Field label="Color de la categoría" description="Se ve en la agenda y en los reportes.">
-      <ColorPicker label="Color de la categoría" value={color} onChange={setColor} />
+      <ColorPicker label="Color de la categoría" value={color} onValueChange={setColor} />
     </Field>
   );
 }
@@ -422,7 +422,7 @@ function ReminderWithIcon() {
 function ReminderChannel() {
   const [channel, setChannel] = React.useState("sms");
   const choose = () =>
-    openSelection({ title: "Por dónde", mode: "single", options: CHANNELS, value: channel, onChange: (next) => setChannel(String(next)) });
+    openSelection({ title: "Por dónde", mode: "single", options: CHANNELS, value: channel, onValueChange: (next) => setChannel(String(next)) });
   return (
     <SettingsBlock title="Recordatorios">
       <SettingsRow label="Por dónde" value={CHANNELS.find((item) => item.value === channel)?.label} onPress={choose} />
@@ -671,14 +671,14 @@ export const FORMS_SCENES = defineScenes({
         full: true,
         note: "La lista que abre el campo: foto, nombre y celular. Se busca por los dos.",
         render: () => (
-          <Live<string | readonly string[]> start={"santiago"}>{(value, setValue) => <SelectionScreen request={{ title: "Cliente", mode: "single", options: CLIENTS, value, onChange: setValue, searchPlaceholder: "Nombre o celular" }} />}</Live>
+          <Live<string | readonly string[]> start={"santiago"}>{(value, setValue) => <SelectionScreen request={{ title: "Cliente", mode: "single", options: CLIENTS, value, onValueChange: setValue, searchPlaceholder: "Nombre o celular" }} />}</Live>
         ),
       },
       services: {
         full: true,
         note: "La lista que abre el campo: duración y precio, agrupados por categoría.",
         render: () => (
-          <Live<string | readonly string[]> start={"combo"}>{(value, setValue) => <SelectionScreen request={{ title: "Servicio", mode: "single", options: CATALOG, value, onChange: setValue, searchPlaceholder: "Buscar servicio" }} />}</Live>
+          <Live<string | readonly string[]> start={"combo"}>{(value, setValue) => <SelectionScreen request={{ title: "Servicio", mode: "single", options: CATALOG, value, onValueChange: setValue, searchPlaceholder: "Buscar servicio" }} />}</Live>
         ),
       },
     },
@@ -686,6 +686,7 @@ export const FORMS_SCENES = defineScenes({
       basic: { label: "Controlado con buscador", note: "Toca el campo y escribe: se filtra por el nombre y el detalle.", render: () => <ServiceSearch /> },
       descriptions: { label: "Con detalle, requerido y opción deshabilitada", note: "El error desaparece al elegir un barbero.", render: () => <BarberSearch /> },
       leading: { label: "Con foto", note: "La foto sale en la lista; el campo enseña solo el nombre.", render: () => <ClientSearch /> },
+      create: { skip: "En la app todavía se elige solo de la lista: crear desde el campo está en la web." },
       disabled: { render: () => <Select aria-label="Cliente" searchable disabled options={CLIENTS} value="andres" /> },
     },
     estados: {
@@ -734,9 +735,9 @@ export const FORMS_SCENES = defineScenes({
   },
   "input-otp": {
     tipos: {
-      six: { note: "Una raya en la mitad, como llega en el SMS. El teléfono ofrece el código solo.", render: () => <Live start="246">{(value, setValue) => <InputOtp autoFocus={false} value={value} onChange={setValue} />}</Live> },
-      pin: { render: () => <Live start="12">{(value, setValue) => <InputOtp autoFocus={false} length={4} mask aria-label="PIN de la caja" value={value} onChange={setValue} />}</Live> },
-      alnum: { render: () => <Live start="BX7">{(value, setValue) => <InputOtp autoFocus={false} type="alphanumeric" aria-label="Código de invitación" value={value} onChange={setValue} />}</Live> },
+      six: { note: "Una raya en la mitad, como llega en el SMS. El teléfono ofrece el código solo.", render: () => <Live start="246">{(value, setValue) => <InputOtp autoFocus={false} value={value} onValueChange={setValue} />}</Live> },
+      pin: { render: () => <Live start="12">{(value, setValue) => <InputOtp autoFocus={false} length={4} mask aria-label="PIN de la caja" value={value} onValueChange={setValue} />}</Live> },
+      alnum: { render: () => <Live start="BX7">{(value, setValue) => <InputOtp autoFocus={false} type="alphanumeric" aria-label="Código de invitación" value={value} onValueChange={setValue} />}</Live> },
     },
     casos: {
       login: { label: "Código para entrar", note: "`onComplete` avisa al llenar la última celda: verifica ahí, sin botón de por medio.", render: () => <LoginCode /> },
@@ -745,19 +746,19 @@ export const FORMS_SCENES = defineScenes({
       disabled: { render: () => <InputOtp autoFocus={false} disabled value="482915" /> },
     },
     estados: {
-      empty: { render: () => <Live start="">{(value, setValue) => <InputOtp autoFocus={false} value={value} onChange={setValue} />}</Live> },
-      partial: { render: () => <Live start="246">{(value, setValue) => <InputOtp autoFocus={false} value={value} onChange={setValue} />}</Live> },
-      full: { render: () => <Live start="246810">{(value, setValue) => <InputOtp autoFocus={false} value={value} onChange={setValue} />}</Live> },
+      empty: { render: () => <Live start="">{(value, setValue) => <InputOtp autoFocus={false} value={value} onValueChange={setValue} />}</Live> },
+      partial: { render: () => <Live start="246">{(value, setValue) => <InputOtp autoFocus={false} value={value} onValueChange={setValue} />}</Live> },
+      full: { render: () => <Live start="246810">{(value, setValue) => <InputOtp autoFocus={false} value={value} onValueChange={setValue} />}</Live> },
       error: {
         note: "Al fallar tiembla, vibra y se vacía; el mensaje dice qué hacer.",
-        render: () => <Field label="Código de verificación" error="Ese código no es. Revisa el SMS y escríbelo otra vez."><Live start="">{(value, setValue) => <InputOtp autoFocus={false} value={value} onChange={setValue} />}</Live></Field>,
+        render: () => <Field label="Código de verificación" error="Ese código no es. Revisa el SMS y escríbelo otra vez."><Live start="">{(value, setValue) => <InputOtp autoFocus={false} value={value} onValueChange={setValue} />}</Live></Field>,
       },
       disabled: { render: () => <InputOtp autoFocus={false} disabled value="246810" /> },
     },
   },
   rating: {
     tipos: {
-      input: { hug: true, note: "Estrellas grandes: toca una o desliza el dedo por encima.", render: () => <Live start={4}>{(value, setValue) => <Rating value={value} onChange={setValue} />}</Live> },
+      input: { hug: true, note: "Estrellas grandes: toca una o desliza el dedo por encima.", render: () => <Live start={4}>{(value, setValue) => <Rating value={value} onValueChange={setValue} />}</Live> },
       half: { skip: "En la app se califica con estrellas enteras: media no se acierta con el dedo." },
       readonly: { hug: true, note: "El promedio de un barbero: estrellas enteras y la cifra exacta al lado.", render: () => <Rating value={4.6} caption="4,6 de 5" aria-label="Promedio de Daniela" /> },
       primary: { skip: "En la app las estrellas son siempre ámbar." },
@@ -781,8 +782,8 @@ export const FORMS_SCENES = defineScenes({
       editable: { label: "Calificar una visita", note: "Toca una estrella o desliza el dedo: vibra en cada una.", render: () => <RateVisit /> },
     },
     estados: {
-      empty: { hug: true, render: () => <Live start={0}>{(value, setValue) => <Rating value={value} onChange={setValue} />}</Live> },
-      picked: { hug: true, render: () => <Live start={4}>{(value, setValue) => <Rating value={value} onChange={setValue} />}</Live> },
+      empty: { hug: true, render: () => <Live start={0}>{(value, setValue) => <Rating value={value} onValueChange={setValue} />}</Live> },
+      picked: { hug: true, render: () => <Live start={4}>{(value, setValue) => <Rating value={value} onValueChange={setValue} />}</Live> },
       readonly: { hug: true, note: "El lector dice «4.6 de 5 estrellas» y no se puede cambiar.", render: () => <Rating value={4.6} caption="4,6" /> },
       disabled: { skip: "En la app no se deshabilita: si no se puede calificar, va de solo lectura." },
     },
@@ -808,17 +809,18 @@ export const FORMS_SCENES = defineScenes({
   },
   "color-picker": {
     tipos: {
-      swatches: { render: () => <Live start="#C8102E">{(value, setValue) => <ColorPicker label="Color primario" value={value} onChange={setValue} swatches={LOGO_COLORS} swatchesLabel="Colores de tu logo" />}</Live> },
-      plain: { label: "Sin muestras", note: "Sin logo todavía: el código HEX. En iPhone sale el selector de color del sistema.", render: () => <Live start="#0B3D91">{(value, setValue) => <ColorPicker label="Color primario" value={value} onChange={setValue} />}</Live> },
+      swatches: { render: () => <Live start="#C8102E">{(value, setValue) => <ColorPicker label="Color primario" value={value} onValueChange={setValue} swatches={LOGO_COLORS} swatchesLabel="Colores de tu logo" />}</Live> },
+      plain: { label: "Sin muestras", note: "Sin logo todavía: el código HEX. En iPhone sale el selector de color del sistema.", render: () => <Live start="#0B3D91">{(value, setValue) => <ColorPicker label="Color primario" value={value} onValueChange={setValue} />}</Live> },
     },
     casos: {
       brand: { note: "Arriba, los colores del logo; debajo, el código para afinarlos. La muestra elegida lleva un aro.", render: () => <BrandColor /> },
       field: { note: "`Field` pone la etiqueta y la ayuda.", render: () => <CategoryColor /> },
       popover: { skip: "En la app el selector es bajo: va a la vista, sin un botón que lo abra." },
+      list: { skip: "En la app el selector siempre deja escribir otro color: todavía no tiene la lista cerrada." },
     },
     estados: {
-      logo: { render: () => <Live start="#C8102E">{(value, setValue) => <ColorPicker label="Color primario" value={value} onChange={setValue} swatches={LOGO_COLORS} swatchesLabel="Colores de tu logo" />}</Live> },
-      custom: { note: "Ninguna muestra marcada: el color se escribió a mano.", render: () => <Live start="#2F855A">{(value, setValue) => <ColorPicker label="Color primario" value={value} onChange={setValue} swatches={LOGO_COLORS} swatchesLabel="Colores de tu logo" />}</Live> },
+      logo: { render: () => <Live start="#C8102E">{(value, setValue) => <ColorPicker label="Color primario" value={value} onValueChange={setValue} swatches={LOGO_COLORS} swatchesLabel="Colores de tu logo" />}</Live> },
+      custom: { note: "Ninguna muestra marcada: el color se escribió a mano.", render: () => <Live start="#2F855A">{(value, setValue) => <ColorPicker label="Color primario" value={value} onValueChange={setValue} swatches={LOGO_COLORS} swatchesLabel="Colores de tu logo" />}</Live> },
     },
   },
   "filter-panel": {

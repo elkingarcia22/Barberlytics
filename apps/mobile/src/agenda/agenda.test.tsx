@@ -12,7 +12,7 @@ import { buildGrid, focusTiles } from "./agendaGrid";
 import { momentOf } from "./agendaText";
 import { CheckoutSheet } from "./CheckoutSheet";
 import type { AgendaDay } from "./useAgendaDay";
-import { checkWhen } from "./WhenPicker";
+import { checkWhen, type Visit } from "./WhenPicker";
 
 const mockPay = jest.fn(async () => undefined);
 const mockFee = { data: { enabled: true, name: "Recargo", rate: 10, type: "percent" }, isError: false };
@@ -33,7 +33,7 @@ const catalog = {
   services: [{ id: "s1", name: "Corte", price: 100, durationMin: 30, taxRate: 0 }],
   products: [],
 } as unknown as CalendarCatalog;
-const ctx: ModelContext = { t, intl: "es-CO", formatMoney: (value) => `$${value}`, catalog, now: NOW, access: { ownBarberId: null, canForce: true, canContact: true } as CalendarAccess };
+const ctx: ModelContext = { t, intl: "es-CO", formatMoney: (value) => `$${value}`, catalog, now: NOW, access: { ownBarberId: null, canViewAppointments: true, canCreateAppointments: true, canEditAppointments: true, canForce: true, canContact: true } as CalendarAccess };
 const appt = (id: string, time: string, over: Partial<Appointment> = {}) =>
   ({ id, clientId: "c1", barberId: "a", serviceIds: ["s1"], products: [], start: `${DATE}T${time}:00`, durationMin: 30, status: "scheduled", confirmation: "pending", history: [], notes: null, requestedBarberId: null, walkIn: false, linkId: null, payment: null, online: null, ...over }) as unknown as Appointment;
 const day = (appointments: Appointment[]) => ({ date: DATE, appointments, blocks: [] }) as unknown as CalendarDay;
@@ -60,10 +60,26 @@ test("las horas salen del horario y se estiran hasta la cita de fuera", () => {
   expect([grid.startHour, grid.endHour]).toEqual([9, 20]);
 });
 
+test("las horas se estiran hasta un bloqueo de fuera, no por uno de todo el día", () => {
+  const hoursOf = (startTime: string, endTime: string, barberId = "a") => {
+    const data = { ...day([]), blocks: [{ id: "b1", barberId, startTime, endTime, category: Object.keys(BLOCK_CATEGORY_KEYS)[0] }] } as unknown as CalendarDay;
+    const grid = buildGrid(data, ctx, date, "all");
+    return [grid.startHour, grid.endHour];
+  };
+  expect(hoursOf("05:30", "06:30")).toEqual([5, 17]);
+  expect(hoursOf("18:00", "19:15")).toEqual([9, 20]);
+  expect(hoursOf("00:00", "23:59")).toEqual([9, 17]);
+  // De alguien que no sale en la agenda.
+  expect(hoursOf("05:30", "06:30", "z")).toEqual([9, 17]);
+});
+
 test("quien no trabaja ese día pero tiene una cita también sale", () => {
   const off = { ...ctx, catalog: { ...catalog, barbers: [barber("a"), barber("b", { workingHours: WEEK.map(() => []) } as never)] } };
   expect(buildGrid(day([]), off, date, "all").resources.map(({ id }) => id)).toEqual(["a"]);
   expect(buildGrid(day([appt("1", "11:00", { barberId: "b" })]), off, date, "all").resources.map(({ id }) => id)).toEqual(["a", "b"]);
+  // «Todo el equipo» y la persona elegida salen aunque no trabajen.
+  expect(buildGrid(day([]), off, date, "all", { scope: "all" }).resources).toHaveLength(2);
+  expect(buildGrid(day([]), off, date, "all", { scope: "b" }).resources.map(({ id }) => id)).toContain("b");
 });
 
 test("una cita movida sale de su día y entra en el nuevo", () => {
@@ -82,10 +98,21 @@ test("a quien no puede llamar no se le pide que llame", () => {
 
 test("la hora se revisa contra lo que hay ese día, sin contar la cita que se mueve", () => {
   const agenda = { ctx, day: day([appt("1", "11:00")]), date, now: NOW } as unknown as AgendaDay;
-  expect(checkWhen(agenda, { date: DATE, time: "14:00" }, "a", 30)).toEqual({ isFree: true, reason: null });
-  expect(checkWhen(agenda, { date: DATE, time: "11:00" }, "a", 30)?.reason).toBeTruthy();
-  expect(checkWhen(agenda, { date: DATE, time: "11:00" }, "a", 30, "1")).toEqual({ isFree: true, reason: null });
-  expect(checkWhen({ ...agenda, day: undefined }, { date: DATE, time: "11:00" }, "a", 30)).toBeNull();
+  const visit: Visit = { barberId: "a", serviceIds: ["s1"], durationMin: 30, resources: [] };
+  expect(checkWhen(agenda, { date: DATE, time: "14:00" }, visit)).toEqual({ isFree: true, reason: null });
+  expect(checkWhen(agenda, { date: DATE, time: "11:00" }, visit)?.reason).toBeTruthy();
+  expect(checkWhen(agenda, { date: DATE, time: "11:00" }, { ...visit, excludeId: "1" })).toEqual({ isFree: true, reason: null });
+  expect(checkWhen({ ...agenda, day: undefined }, { date: DATE, time: "11:00" }, visit)).toBeNull();
+});
+
+test("una hora con el equipo compartido ocupado no está libre, aunque el barbero sí", () => {
+  const agenda = { ctx, day: day([appt("1", "11:00", { barberId: "b" })]), date, now: NOW } as unknown as AgendaDay;
+  const steamer = { id: "r", name: "Vaporizador", units: 1, serviceIds: ["s1"] };
+  const visit: Visit = { barberId: "a", serviceIds: ["s1"], durationMin: 30, resources: [steamer] };
+  expect(checkWhen(agenda, { date: DATE, time: "11:15" }, visit)).toMatchObject({ isFree: false, reason: expect.stringContaining("Vaporizador") });
+  expect(checkWhen(agenda, { date: DATE, time: "11:30" }, visit)).toEqual({ isFree: true, reason: null });
+  expect(checkWhen(agenda, { date: DATE, time: "11:15" }, { ...visit, resources: [{ ...steamer, units: 2 }] })?.isFree).toBe(true);
+  expect(checkWhen(agenda, { date: DATE, time: "11:15" }, { ...visit, serviceIds: [] })?.isFree).toBe(true);
 });
 
 test("con tarjeta, el recargo va sobre la cuenta con la propina; en efectivo no hay", async () => {

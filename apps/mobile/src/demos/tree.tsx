@@ -80,7 +80,7 @@ export function PayrollTree() {
           {people} {people === 1 ? "persona elegida" : "personas elegidas"}
         </Text>
       </View>
-      <Tree accessibilityLabel="Sedes y equipo" nodes={SEDES} selectable="multiple" defaultExpandedIds={["centro"]} selectedIds={selected} onSelectedChange={setSelected} />
+      <Tree aria-label="Sedes y equipo" nodes={SEDES} selectable="multiple" defaultExpandedIds={["centro"]} selectedIds={selected} onSelectedChange={setSelected} />
     </View>
   );
 }

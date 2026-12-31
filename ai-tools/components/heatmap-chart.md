@@ -49,6 +49,15 @@ import { HeatmapChart } from "@/components/charts"
 | `className` | `string` |  | Clases extra para la Card. |
 | `onChartReady` | `(instance: EChartsInstance) => void` |  | Recibe la instancia de ECharts una vez inicializada y con datos. |
 
+## Cuándo usarlo
+
+- Se cruzan dos cosas, como día y hora, para ver dónde se concentra.
+
+Es otra pieza si:
+
+- Las filas se despliegan o llevan total → `heatmap-matrix`
+- Es la ocupación de un mes → `month-occupancy-grid`
+
 ## Guías
 
 - Sí: Fija `min` y `max` cuando el mapa se compara con otro o se actualiza en el tiempo.

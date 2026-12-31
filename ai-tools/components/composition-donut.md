@@ -26,6 +26,16 @@ import { CompositionDonut } from "@/components/charts"
 | `onSliceClick` | `(id: string) => void` |  | Tocar una porción —en el anillo o en la leyenda— para ver qué hay detrás (un drawer con su lista). Con él, cada fila de la leyenda es un botón. |
 | `variant` | `"card" \| "inset"` | `"card"` | `card` trae su propia tarjeta; `inset` la quita para poner varios repartos dentro de un mismo panel. |
 
+## Cuándo usarlo
+
+- Un total se reparte en pocas partes y las cifras tienen que leerse.
+
+Es otra pieza si:
+
+- Cabe mejor como barra → `distribution-bar`
+- Las etiquetas van sobre el gráfico → `donut-chart`
+- Son cosas que no suman un total → `bar-list`
+
 ## Guías
 
 - Sí: Úsalo para un reparto de dos a cinco partes; a partir de seis, la leyenda deja de caber al lado y el anillo deja de leerse.

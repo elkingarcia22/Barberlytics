@@ -1,4 +1,5 @@
 import * as React from "react"
+import { useT } from "@/i18n"
 import { Card } from "@/components/ui/card"
 import { useCompactViewport } from "@/lib/viewport"
 import { cn } from "@/lib/utils"
@@ -130,13 +131,15 @@ export function CompositionDonut({
   showShare = false,
   size = 136,
   actions,
-  emptyLabel = "Sin datos en este periodo",
+  emptyLabel: emptyLabelProp,
   ariaLabel,
   variant = "card",
   layout = "auto",
   onSliceClick,
   className,
 }: CompositionDonutProps) {
+  const t = useT()
+  const emptyLabel = emptyLabelProp ?? t("chart.noPeriodData")
   const palette = useChartPalette()
   const total = slices.reduce((sum, slice) => sum + slice.value, 0)
   const isEmpty = total <= 0
@@ -240,7 +243,7 @@ export function CompositionDonut({
             >
               {centerValue}
             </span>
-            {center?.label && <span className="mt-1 text-[11px] font-medium text-text-muted">{center.label}</span>}
+            {center?.label && <span className="mt-1 text-caption font-medium text-text-muted">{center.label}</span>}
           </div>
         </div>
 

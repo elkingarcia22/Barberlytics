@@ -59,7 +59,7 @@ const [options, setOptions] = React.useState(["Corte clásico", "Arreglo de barb
   badge={String(options.length)}
   action={<Button size="xs" variant="outline" onClick={add}><Plus /> Agregar</Button>}
 >
-  {options.map((option) => <Input defaultValue={option} />)}
+  {options.map((option) => <Input aria-label="Opción" defaultValue={option} />)}
 </DrawerSection>
 ```
 

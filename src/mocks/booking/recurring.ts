@@ -1,7 +1,7 @@
 import { db } from "../db";
 import { clockOf, dateKey, localIso, parseClock, type MockAppointment } from "../calendar/seed";
 import { appointmentsOn } from "../calendar/handlers";
-import { barberFree, bookingRules } from "./logic";
+import { barberFree, restrictedOnline, bookingRules } from "./logic";
 import { scheduleMessages } from "./reminders";
 
 /**
@@ -21,7 +21,7 @@ const DAY_MS = 86_400_000;
 export function repeatAppointment(original: MockAppointment, everyWeeks: RepeatWeeks, count: number, phone: string): { created: MockAppointment[]; skipped: string[] } {
   const seriesId = original.seriesId ?? `ser_web_${original.id}`;
   const rule = RULES[everyWeeks];
-  const step = bookingRules().slotInterval;
+  const step = bookingRules(original.branchId).slotInterval;
   const startMinute = parseClock(original.start.slice(11, 16));
   const created: MockAppointment[] = [];
   const skipped: string[] = [];
@@ -31,7 +31,7 @@ export function repeatAppointment(original: MockAppointment, everyWeeks: RepeatW
     // La misma hora primero; si no, la más cercana alternando antes y después.
     const offsets = [0];
     for (let delta = step; delta <= NEARBY_MINUTES; delta += step) offsets.push(delta, -delta);
-    const minute = offsets.map((offset) => startMinute + offset).find((candidate) => candidate >= 0 && barberFree(original.branchId, original.barberId, day, candidate, original.durationMin));
+    const minute = offsets.map((offset) => startMinute + offset).find((candidate) => candidate >= 0 && !restrictedOnline(original.branchId, day, original.serviceIds, candidate) && barberFree(original.branchId, original.barberId, day, candidate, original.durationMin));
     if (minute === undefined) {
       skipped.push(day);
       continue;

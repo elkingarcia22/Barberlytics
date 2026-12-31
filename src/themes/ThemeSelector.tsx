@@ -165,7 +165,7 @@ export function ThemeSelectorPanel({
                     aria-label={item.name}
                     onClick={() => setPreset(item.id)}
                     className={cn(
-                      "relative flex size-7 shrink-0 items-center justify-center rounded-full p-0.5 ring-2 ring-transparent transition-all",
+                      "relative flex size-7 shrink-0 items-center justify-center rounded-full p-0.5 ring-2 ring-transparent transition",
                       "hover:scale-110 focus-visible:outline-none focus-visible:ring-primary/60",
                       active ? "ring-primary" : "hover:ring-border-strong/60"
                     )}
@@ -193,7 +193,7 @@ export function ThemeSelectorPanel({
                 data-testid="theme-custom"
                 onClick={() => setPreset(CUSTOM_THEME_ID)}
                 className={cn(
-                  "relative flex size-7 shrink-0 items-center justify-center rounded-full p-0.5 ring-2 ring-transparent transition-all",
+                  "relative flex size-7 shrink-0 items-center justify-center rounded-full p-0.5 ring-2 ring-transparent transition",
                   "hover:scale-110 focus-visible:outline-none focus-visible:ring-primary/60",
                   isCustom ? "ring-primary" : "hover:ring-border-strong/60"
                 )}
@@ -304,7 +304,7 @@ export function ThemeSelector({ compact = false, className }: ThemeSelectorProps
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="outline" size={compact ? "icon" : "default"} className={cn("gap-2", className)} aria-label="Cambiar tema">
+        <Button variant="outline" size={compact ? "icon" : "default"} className={cn("gap-2", className)} aria-label={`Cambiar tema: ${preset.name}`}>
           <Palette />
           {!compact && (
             <>

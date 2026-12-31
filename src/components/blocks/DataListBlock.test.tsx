@@ -483,7 +483,7 @@ describe("DataListBlock con datos del servidor", () => {
 
   test("si el tramo siguiente falla, ofrece reintentar", async () => {
     renderBlock({ server: { ...server, loadError: true } })
-    await userEvent.click(within(screen.getByRole("alert")).getByRole("button", { name: "Reintentar" }))
+    await userEvent.click(within(screen.getByRole("alert")).getByRole("button", { name: "Intentar de nuevo" }))
     expect(server.onLoadMore).toHaveBeenCalledTimes(1)
   })
 
@@ -538,19 +538,22 @@ describe("DataListBlock en pantalla chica", () => {
     expect(screen.queryAllByRole("checkbox")).toHaveLength(0)
   })
 
-  test("el buscador ofrece «Cancelar» mientras tiene el foco y lo vacía", async () => {
+  test("buscar es un icono que abre su campo con el foco puesto; «Cancelar» lo vacía y lo guarda", async () => {
     mockCompactViewport()
     renderBlock({ searchBy: (row) => row.name })
+    expect(screen.queryByRole("searchbox")).not.toBeInTheDocument()
+    await userEvent.click(screen.getByTestId("screen-search"))
     const search = screen.getByRole("searchbox")
+    expect(search).toHaveFocus()
     expect(search).toHaveAttribute("enterkeyhint", "search")
     await userEvent.click(search)
     await userEvent.type(search, "abc")
     await userEvent.click(screen.getByRole("button", { name: "Cancelar" }))
-    expect(search).toHaveValue("")
-    expect(screen.queryByRole("button", { name: "Cancelar" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("searchbox")).not.toBeInTheDocument()
+    expect(screen.getByText(ROWS[0]!.name)).toBeInTheDocument()
   })
 
-  test("la cabecera es el buscador y «Filtros» con su cifra; lo demás va en la hoja", async () => {
+  test("la cabecera lleva buscar y «Filtros» con su cifra; lo demás va en la hoja", async () => {
     mockCompactViewport()
     const onViewChange = vi.fn()
     renderBlock({
@@ -567,12 +570,12 @@ describe("DataListBlock en pantalla chica", () => {
       renderListItem: (row) => <ListItem title={row.name} />,
     })
     // Dos del panel y la vista elegida.
-    expect(screen.getByRole("button", { name: /Filtros\s*3/ })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Filtros: 3" })).toBeInTheDocument()
     expect(screen.getByRole("heading", { name: /· Abiertos/ })).toBeInTheDocument()
     expect(screen.queryByRole("tablist")).not.toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Exportar" })).not.toBeInTheDocument()
 
-    await userEvent.click(screen.getByRole("button", { name: /Filtros\s*3/ }))
+    await userEvent.click(screen.getByRole("button", { name: "Filtros: 3" }))
     const sheet = within(screen.getByRole("dialog"))
     expect(sheet.getByText("Sede")).toBeVisible()
     expect(sheet.getByRole("button", { name: "Exportar" })).toBeVisible()

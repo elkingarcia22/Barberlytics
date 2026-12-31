@@ -31,7 +31,7 @@ export function CallCard({ phone }: { phone: string }) {
         <Text size="sm" weight="medium">
           {t("booking.time.callTitle")}
         </Text>
-        <Text size="xs" tone="muted">
+        <Text size="ui" tone="muted">
           {t("booking.time.callLead")}
         </Text>
       </div>

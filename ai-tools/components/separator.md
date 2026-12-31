@@ -16,6 +16,15 @@ import { Separator } from "@/components/ui/separator"
 | `decorative` | `boolean` | `true` | Si es decorativa se oculta a lectores de pantalla; con `false` se anuncia como separador. |
 | `className` | `string` |  | Márgenes (`my-4`, `mx-2`) o color alternativo. |
 
+## Cuándo usarlo
+
+- Dos bloques necesitan una línea porque el espacio en blanco no basta.
+
+Es otra pieza si:
+
+- Separa secciones de una portada con un gesto de marca → `cut-line`
+- El bloque nuevo lleva título → `section-header`
+
 ## Guías
 
 - Sí: Añade el margen desde fuera (`my-*`, `mx-*`).

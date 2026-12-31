@@ -17,6 +17,7 @@ export interface SelectProps<T extends string = string> {
   /** El título de la pantalla de selección; si no, la etiqueta del Field. */
   title?: string;
   disabled?: boolean;
+  readOnly?: boolean;
   "aria-invalid"?: boolean;
   "aria-label"?: string;
   searchPlaceholder?: string;
@@ -47,7 +48,7 @@ export function useSelectModel<T extends string>(props: SelectProps<T>) {
         mode: "single",
         options: props.options,
         value: props.value ?? null,
-        onChange: (v) => choose(v as string),
+        onValueChange: (v) => choose(v as string),
         searchPlaceholder: props.searchPlaceholder,
         emptyMessage: props.emptyMessage,
         search: props.searchable,

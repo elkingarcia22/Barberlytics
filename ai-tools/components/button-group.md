@@ -23,6 +23,15 @@ import { ButtonGroup, ButtonGroupSeparator } from "@/components/ui/button-group"
 |---|---|---|---|
 | `orientation` | `"horizontal" \| "vertical"` | `"vertical"` | Usa `horizontal` dentro de un grupo vertical. Es un Separator decorativo con color `border`. |
 
+## Cuándo usarlo
+
+- Varias acciones hermanas van pegadas, como exportar e importar.
+
+Es otra pieza si:
+
+- Se elige una opción entre varias → `toggle-group`
+- Son muchas acciones y no caben → `dropdown-menu`
+
 ## Guías
 
 - Sí: Agrupa solo acciones relacionadas y del mismo tamaño.

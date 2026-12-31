@@ -113,6 +113,13 @@ export const dayStripEntry = defineEntry({
     { name: "size", type: '"default" | "lg"', default: '"default"', description: "`lg` para el dedo (tablet, kiosco)." },
     { name: "ariaLabel", type: "string", description: "El nombre del grupo para el lector de pantalla; por defecto «Elige el día»." },
   ],
+  choose: {
+    when: ["Se elige un día cercano para una cita y debajo cambia lo que hay libre."],
+    instead: [
+      { need: "El día puede estar a meses de distancia", use: "date-picker" },
+      { need: "También se elige la hora y no hay nada montado", use: "time-slot-picker" },
+    ],
+  },
   guidelines: {
     do: ["Pon debajo lo que depende del día (las horas libres) y recárgalo al cambiar.", "Dale a `first` el primer día reservable: si hoy ya cerró, mañana."],
     dont: ["No lo uses para meses ni rangos: para eso están DatePicker y Calendar.", "No lo metas dentro de otra tira con scroll horizontal."],

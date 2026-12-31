@@ -259,7 +259,7 @@ export const infoCardVisual: DocVisual = {
     { id: "tone", title: "El tono no va solo", detail: "La cifra en color lleva su `hint` para decir por qué.", code: 'tone="negative" hint="De 21 citas"' },
     { id: "place", title: "En pantallas, no en cajones", detail: "Dentro de un cajón, PanelCard y PanelBox.", code: "<PanelBox>…</PanelBox>" },
   ],
-  history: [
+  history: [{ date: "30 dic 2026", title: "La descripción se lee mejor", body: "La línea bajo el título y la referencia de `Stat` pasan de 12 a 13 px." }, 
     { date: "18 dic 2026", title: "Ficha completa", body: "Tipos, anatomía, casos, estados, escena, haz y evita y lista propia." },
     { date: "18 dic 2026", title: "Stat crece", body: "Icono, referencia y color cuando la cifra es una noticia." },
     { date: "18 dic 2026", title: "Pasa de Clientes al sistema", body: "La tarjeta de la ficha del cliente y la de Retención pasan a ser una." },

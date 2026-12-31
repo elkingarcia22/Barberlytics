@@ -20,6 +20,16 @@ import { PeriodNavigator, periodRange, previousPeriodRange } from "@/components/
 | `locale` | `string` | `"es-CO"` | Con qué idioma escribe el periodo. |
 | `clampToToday` | `boolean` | `true` | Desactiva la flecha de avance cuando el periodo ya incluye hoy. |
 
+## Cuándo usarlo
+
+- Un tablero se mira por día, semana o mes y se avanza con flechas.
+
+Es otra pieza si:
+
+- Se elige un rango libre → `date-range-picker`
+- Se escoge un periodo de una lista corta → `period-selector`
+- Basta con las flechas, sin elegir entre día, semana o mes → `period-stepper`
+
 ## Guías
 
 - Sí: Guarda el grano y la fecha ancla en la URL (`?period=week&date=2026-09-28`) y deriva el rango con `periodRange`.

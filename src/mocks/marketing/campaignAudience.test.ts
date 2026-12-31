@@ -75,4 +75,17 @@ describe("a quién va una campaña", () => {
     const sent = db.customers.campaigns?.[0];
     expect(sent?.recipients.every((id) => ids.includes(id))).toBe(true);
   });
+
+  test("con una hora que ya pasó no sale de inmediato: la rechaza y no deja nada en cola", async () => {
+    // Arrange
+    const ids = await clientIds(30);
+    const before = { campaigns: db.customers.campaigns?.length ?? 0, outbox: db.booking.outbox?.length ?? 0 };
+    const anHourAgo = new Date(Date.now() - 3_600_000).toISOString();
+    // Act
+    const response = await call("/campaigns", post({ name: "Tarde", clientIds: ids, body: BODY, scheduleAt: anHourAgo }));
+    // Assert
+    expect(response.status).toBe(422);
+    expect((await response.json()).fields.scheduleAt[0]).toMatch(/ya pasó/);
+    expect({ campaigns: db.customers.campaigns?.length ?? 0, outbox: db.booking.outbox?.length ?? 0 }).toEqual(before);
+  });
 });

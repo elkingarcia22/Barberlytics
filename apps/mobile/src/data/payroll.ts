@@ -6,6 +6,7 @@ import { payrollResponseSchema, type PayrollResponse } from "@/features/payroll/
 import { useSession } from "~/session/SessionProvider";
 
 import { api } from "./api";
+import { useBranchQuery } from "./branchQuery";
 
 /**
  * El pago del propio barbero, con el contrato de la web (`docs/API_CONTRACT.md`, «Nómina»). El servidor lo recorta a su
@@ -22,34 +23,34 @@ const cycleSchema = z.object({ cycle: z.enum(["weekly", "biweekly", "monthly"]),
 
 export function usePayCycle() {
   const { key, enabled } = usePayScope();
-  return useQuery({ queryKey: [...key, "cycle"], enabled, queryFn: ({ signal }) => api.get<z.infer<typeof cycleSchema>>("/settings/payrollCycle", { schema: cycleSchema, signal }) });
+  return useBranchQuery(useQuery({ queryKey: [...key, "cycle"], enabled, queryFn: ({ signal }) => api.get<z.infer<typeof cycleSchema>>("/settings/payrollCycle", { schema: cycleSchema, signal }) }));
 }
 
 export function useMyPay(period: { from: string; to: string } | null) {
   const { key, branchId, memberId, enabled } = usePayScope();
-  return useQuery({
+  return useBranchQuery(useQuery({
     queryKey: [...key, "period", period?.from, period?.to],
     enabled: enabled && period !== null,
     queryFn: ({ signal }) => api.get<PayrollResponse>("/payroll", { query: { branchId, memberId, from: period?.from, to: period?.to }, schema: payrollResponseSchema, signal }),
-  });
+  }));
 }
 
 export function useMyGoal() {
   const { key, branchId, memberId, enabled } = usePayScope();
-  return useQuery({ queryKey: [...key, "goal"], enabled, queryFn: ({ signal }) => api.get<MemberGoal>("/payroll/goals", { query: { branchId, memberId }, schema: memberGoalSchema, signal }) });
+  return useBranchQuery(useQuery({ queryKey: [...key, "goal"], enabled, queryFn: ({ signal }) => api.get<MemberGoal>("/payroll/goals", { query: { branchId, memberId }, schema: memberGoalSchema, signal }) }));
 }
 
 /** La renta ciclo por ciclo, con el saldo que se arrastra. Solo para quien renta su silla. */
 export function useMyStatement(wanted: boolean) {
   const { key, branchId, memberId, enabled } = usePayScope();
-  return useQuery({ queryKey: [...key, "statement"], enabled: enabled && wanted, queryFn: ({ signal }) => api.get<RentStatement>("/payroll/rent-statement", { query: { branchId, memberId }, schema: rentStatementSchema, signal }) });
+  return useBranchQuery(useQuery({ queryKey: [...key, "statement"], enabled: enabled && wanted, queryFn: ({ signal }) => api.get<RentStatement>("/payroll/rent-statement", { query: { branchId, memberId }, schema: rentStatementSchema, signal }) }));
 }
 
 const disputesSchema = z.object({ items: z.array(disputeSchema) });
 
 export function useMyDisputes() {
   const { key, branchId, memberId, enabled } = usePayScope();
-  return useQuery({ queryKey: [...key, "disputes"], enabled, queryFn: ({ signal }) => api.get<z.infer<typeof disputesSchema>>("/payroll/disputes", { query: { branchId, memberId }, schema: disputesSchema, signal }) });
+  return useBranchQuery(useQuery({ queryKey: [...key, "disputes"], enabled, queryFn: ({ signal }) => api.get<z.infer<typeof disputesSchema>>("/payroll/disputes", { query: { branchId, memberId }, schema: disputesSchema, signal }) }));
 }
 
 export interface DisputeInput {

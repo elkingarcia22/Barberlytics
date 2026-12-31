@@ -18,8 +18,14 @@ export interface CalendarCardPrefs {
   nextStep: boolean;
   /** Icono si el cliente tiene notas en su ficha o la cita trae una. */
   notes: boolean;
-  /** Icono si pidió a este barbero. */
+  /** Icono si pidió a este barbero o si reservó sin elegir uno. */
   requested: boolean;
+  /** Icono si está bloqueado o el equipo reportó su actitud. */
+  conduct: boolean;
+  /** Con qué pagó, en una cita cobrada. */
+  payment: boolean;
+  /** Las canceladas y las que no llegaron, atenuadas en su hora. No es de la tarjeta sino de la rejilla del día. */
+  closed: boolean;
   /** Icono de reserva online o de llegada sin cita. */
   origin: boolean;
   /** Icono si la cita se repite. */
@@ -44,6 +50,9 @@ export const DEFAULT_CARD_PREFS: CalendarCardPrefs = {
   nextStep: true,
   notes: true,
   requested: true,
+  conduct: true,
+  payment: true,
+  closed: true,
   origin: false,
   repeat: false,
   firstVisit: false,

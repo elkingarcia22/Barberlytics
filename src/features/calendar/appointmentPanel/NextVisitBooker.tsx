@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { ThemaIcon } from "@/icons";
 import { buildRebookLink } from "@/features/booking/rebookLink";
-import { appointmentStart, newLinkId, toLocalIso, type ModelContext } from "../calendarModel";
+import { appointmentStart, findClient, guestToRepeat, newLinkId, toLocalIso, type ModelContext } from "../calendarModel";
 import { useCreateAppointment, useUpdateAppointment } from "../queries";
 import type { Appointment } from "../types";
 import { useFreeSlots } from "./useFreeSlots";
@@ -84,7 +84,7 @@ function PickTime({ model, ctx, group, onDone }: { model: AppointmentModel; ctx:
     try {
       const created: Appointment[] = [];
       for (const { item, start } of plan) {
-        created.push(await create.mutateAsync({ clientId: item.clientId, barberId: item.barberId, serviceIds: item.serviceIds, start: toLocalIso(start), walkIn: false, repeat: "none", requestedBarberId: item.barberId, notes: null }));
+        created.push(await create.mutateAsync({ clientId: item.clientId, guestId: guestToRepeat(findClient(ctx.catalog, item.clientId), item), barberId: item.barberId, serviceIds: item.serviceIds, start: toLocalIso(start), walkIn: false, repeat: "none", requestedBarberId: item.barberId, notes: null }));
       }
       // Varias: quedan enlazadas, como la visita de la que salen.
       if (created.length > 1) await Promise.all(created.map((item) => update.mutateAsync({ id: item.id, patch: { linkId: newLinkId(created[0]) } })));

@@ -107,7 +107,7 @@ function PeopleRows({ ids, report }: { ids: readonly string[]; report: Retention
               rating !== undefined || person.condition ? (
                 <span className="flex items-center gap-2">
                   {rating !== undefined && (
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold tabular-nums text-text-secondary" aria-label={t("book.ret.people.rating", { value: formatNumber(rating, RATING) })}>
+                    <span className="inline-flex items-center gap-1 text-ui font-semibold tabular-nums text-text-secondary" aria-label={t("book.ret.people.rating", { value: formatNumber(rating, RATING) })}>
                       <Star aria-hidden className="size-3.5 fill-status-caution text-status-caution" />
                       {formatNumber(rating, RATING)}
                     </span>
@@ -187,7 +187,7 @@ function BarberPortfolio({ id, report, onOpen }: { id: string; report: Retention
                     <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: part.color }} />
                     <span className="min-w-0 flex-1 truncate text-text-secondary">{part.label}</span>
                     <span className="font-semibold tabular-nums text-text-primary">{formatNumber(part.ids.length)}</span>
-                    <span className="w-24 text-right text-xs tabular-nums text-text-muted">{formatMoney(valueOf(part.ids, report.people))}</span>
+                    <span className="w-24 text-right text-ui tabular-nums text-text-muted">{formatMoney(valueOf(part.ids, report.people))}</span>
                   </button>
                 </li>
               ))}

@@ -5,12 +5,11 @@ import { EyeOff } from "@/icons/glyphs/EyeOff";
 import { KeyRound } from "@/icons/glyphs/KeyRound";
 import { Mail } from "@/icons/glyphs/Mail";
 import { Phone } from "@/icons/glyphs/Phone";
-import { Plus } from "@/icons/glyphs/Plus";
 import { Trash2 } from "@/icons/glyphs/Trash2";
 import { X } from "@/icons/glyphs/X";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { Field, PhoneInput } from "@/components/forms";
+import { Field, MultiSelect, PhoneInput } from "@/components/forms";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -19,9 +18,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tag } from "@/components/utility";
 import { ImageCropDialog, UploadZone } from "@/components/upload";
 import { Text } from "@/components/typography";
-import { InfoRow, MemberAvatar } from "../teamShared";
+import { useSkillsQuery } from "../queries";
+import { ContactLink, InfoRow, MemberAvatar } from "../teamShared";
 import { isBarberRole, memberName, type Level, type ProfileInput, type TeamMember, type TeamRole } from "../types";
-import { branchName } from "../teamUtils";
+import { branchName, skillLabel } from "../teamUtils";
 import { InfoCard } from "@/components/layout";
 
 /**
@@ -54,7 +54,9 @@ export function ProfileForm({ role, value, onChange, levels, errors = {}, selfSe
   const t = useAppT();
   const isBarber = isBarberRole(role);
   const [cropSource, setCropSource] = React.useState<string | null>(null);
-  const [skillDraft, setSkillDraft] = React.useState("");
+  const { locale } = useLocale();
+  const skills = useSkillsQuery();
+  const skillOptions = (skills.data?.items ?? []).map((skill) => ({ value: skill.name, label: skillLabel(skill.name, skills.data?.items, locale) }));
   const fileRef = React.useRef<HTMLInputElement>(null);
   const set = <K extends keyof ProfileInput>(key: K, next: ProfileInput[K]) => onChange({ ...value, [key]: next });
 
@@ -63,13 +65,6 @@ export function ProfileForm({ role, value, onChange, levels, errors = {}, selfSe
     event.target.value = "";
     if (!file) return;
     setCropSource(await readAsDataUrl(file));
-  };
-
-  const addSkill = () => {
-    const skill = skillDraft.trim();
-    if (!skill || value.skills.includes(skill)) return;
-    set("skills", [...value.skills, skill]);
-    setSkillDraft("");
   };
 
   const addGallery = async (files: File[]) => {
@@ -166,30 +161,9 @@ export function ProfileForm({ role, value, onChange, levels, errors = {}, selfSe
           </Field>
           </>
           )}
-          <Field label={t("teamMember.profile.skills")} description={t("teamMember.profile.skillsHint")}>
-            <div className="space-y-2">
-              <div className="flex flex-wrap gap-2">
-                {value.skills.map((skill) => (
-                  <Tag key={skill} label={skill} tone="info" removable onRemove={() => set("skills", value.skills.filter((item) => item !== skill))} />
-                ))}
-              </div>
-              <div className="flex gap-2">
-                <Input
-                  value={skillDraft}
-                  placeholder={t("teamMember.profile.skillsPlaceholder")}
-                  onChange={(event) => setSkillDraft(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter") {
-                      event.preventDefault();
-                      addSkill();
-                    }
-                  }}
-                />
-                <Button type="button" variant="outline" size="icon" aria-label={t("teamMember.profile.skillsPlaceholder")} onClick={addSkill}>
-                  <Plus />
-                </Button>
-              </div>
-            </div>
+          {/* Lo que ya tenía escrito y no está en la lista se conserva, y se puede quitar. */}
+          <Field label={t("teamMember.profile.skills")} description={t("teamMember.profile.skillsHint")} error={skills.isError ? t("teamMember.profile.skillsError") : undefined}>
+            <MultiSelect options={skillOptions} value={value.skills} onValueChange={(next) => set("skills", next)} placeholder={t("teamMember.profile.skillsPlaceholder")} disabled={skills.isPending} data-testid="profile-skills" />
           </Field>
           <Field label={t("teamMember.profile.galleryCount", { count: value.gallery.length })} description={t("teamMember.profile.galleryHint")}>
             <div className="space-y-3">
@@ -231,7 +205,8 @@ export function ProfileForm({ role, value, onChange, levels, errors = {}, selfSe
 
 export function ProfileView({ member, levels, showPrivate = true }: { member: TeamMember; levels: readonly Level[]; showPrivate?: boolean }) {
   const t = useAppT();
-  const { formatDate } = useLocale();
+  const { formatDate, locale } = useLocale();
+  const skills = useSkillsQuery();
   const isBarber = isBarberRole(member.role) || member.isAlsoBarber;
   const level = levels.find((item) => item.id === member.levelId);
   return (
@@ -241,10 +216,10 @@ export function ProfileView({ member, levels, showPrivate = true }: { member: Te
         {showPrivate && (
           <>
             <InfoRow icon={<Phone />} label={t("teamMember.profile.phone")}>
-              {member.phone}
+              <ContactLink kind="phone" value={member.phone} />
             </InfoRow>
             <InfoRow icon={<Mail />} label={t("teamMember.profile.email")}>
-              {member.email}
+              <ContactLink kind="email" value={member.email} />
             </InfoRow>
             <InfoRow icon={<KeyRound />} label={t("teamMember.profile.code")}>
               <span className="font-mono tracking-widest">{member.code}</span>
@@ -268,7 +243,7 @@ export function ProfileView({ member, levels, showPrivate = true }: { member: Te
               ) : (
                 <span className="flex flex-wrap gap-1.5 pt-1">
                   {member.skills.map((skill) => (
-                    <Tag key={skill} label={skill} tone="info" />
+                    <Tag key={skill} label={skillLabel(skill, skills.data?.items, locale)} tone="info" />
                   ))}
                 </span>
               )}

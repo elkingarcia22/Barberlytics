@@ -1,10 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 import { buildDocsIndex, DOCS_INDEX_FILE } from "../../../scripts/lib/docsIndex.mjs";
 import { readFileSync } from "node:fs";
-import { createDocsSearch, openDoc } from "./docsSearch";
+import { createDocsSearch, openDoc, prepareDocsSearch } from "./docsSearch";
 import { buildDocsDocuments } from "./documents";
 import { PIECE_NAMES, understand } from "./concepts";
 import { KNOWN_ANSWERS } from "./answers";
+import { ENGLISH_ANSWERS } from "./englishAnswers";
+import { MISSING_PIECES } from "./missing";
 import pageSections from "./pageSections.json";
 import { ALL_ENTRIES } from "../registry";
 import { MOBILE_ONLY_PIECES } from "../mobileOnly";
@@ -20,6 +22,9 @@ const ids = (query: string, count = 6) => {
   return [...(answer ? [answer.source.id] : []), ...groups.flatMap((group) => group.hits.slice(0, count).map((hit) => hit.id))];
 };
 const topGroup = (query: string) => search(query).groups[0];
+
+// Varias pruebas recorren todo el índice: solas tardan un par de segundos, pero con la máquina cargada pasan de cinco.
+vi.setConfig({ testTimeout: 20_000 });
 
 describe("el índice de las páginas", () => {
   it("está al día con el código (si falla: npm run docs:index)", () => {
@@ -93,6 +98,130 @@ describe("preguntas", () => {
   });
 });
 
+describe("como pregunta quien no conoce nada", () => {
+  it.each([
+    ["como importo un boton", "component:button"],
+    ["cmo inporto un modal", "component:modal-shell"],
+    ["como hago una tabla", "component:table-shell"],
+    ["como implemento un modal", "component:modal-shell"],
+    ["como uso el componente de subir archivos", "component:file-upload"],
+    ["como implemento esto en react native", "answer:react-native"],
+    ["como pongo un icono", "answer:icono-nuevo"],
+    ["como hago un boton rojo", "answer:boton-rojo"],
+    ["como hago un dashboard", "answer:tablero"],
+    ["no se nada por donde empiezo", "answer:primer-dia"],
+    ["ayuda", "answer:primer-dia"],
+    ["xq no se cierra el modal", "answer:por-que-no-cierra"],
+    ["porque el check me da error", "answer:check-falla"],
+    ["porque no debo usar bg-blue-500", "answer:por-que-hex"],
+    ["si pongo dos botones primarios que pasa", "answer:dos-primarios"],
+    ["que pasa si no uso los componentes", "answer:romper-regla"],
+    ["que pasa si el internet se cae", "answer:sin-conexion"],
+    ["q boton uso", "answer:cual-boton"],
+    ["cual tabla uso", "answer:cual-tabla"],
+    ["cual input uso para dinero", "answer:cual-campo"],
+    ["de que depende el tamaño del boton", "answer:cual-tamano-boton"],
+    ["reglas de los botones", "answer:reglas-botones"],
+    ["reglas de los mensajes de error", "answer:reglas-textos"],
+    ["reglas para movil", "foundation:mobile/mas-reglas"],
+    ["que es un drawer", "component:drawer-shell"],
+    ["que es vaho", "answer:que-vaho"],
+    ["como se llama el circulito que da vueltas", "answer:rueda"],
+    ["which chart should i use", "answer:cual-grafica"],
+    ["what happens if i dont use the components", "answer:romper-regla"],
+  ])("«%s» responde %s", (query, id) => expect(search(query).answer?.source.id.split("/")[0]).toBe(id.startsWith("foundation") ? id.split("/")[0] : id));
+
+  it.each<[string, (name: string) => string]>([
+    ["importarla", (name) => `como importo ${name}`],
+    ["usarla", (name) => `como uso ${name}`],
+    ["saber qué es", (name) => `que es ${name}`],
+    ["sus reglas", (name) => `reglas de ${name}`],
+  ])("casi toda pieza contesta por su nombre: %s", (_, ask) => {
+    // Unas pocas mandan a otra a propósito: Table a TableShell, Toggle a Switch.
+    const lost = ALL_ENTRIES.filter(({ id, name }) => search(ask(name)).answer?.source.id.split("/")[0] !== `component:${id}`).map(({ name }) => name);
+    expect(lost.length / ALL_ENTRIES.length, lost.join(", ")).toBeLessThan(0.03);
+  });
+
+  it("importar trae la línea que se copia", () => {
+    expect(search("como importo Button").answer?.code).toMatch(/^import \{ Button \} from "@\/components\/ui\/button"/);
+  });
+  it("cada respuesta escrita lleva a una sección que existe", () => {
+    const routes = new Set(buildDocsDocuments().filter((doc) => doc.facet !== "respuesta").map((doc) => JSON.stringify(doc.route)));
+    const kept = KNOWN_ANSWERS.filter((item) => !routes.has(JSON.stringify(item.route))).map((item) => `${item.id} ${JSON.stringify(item.route)}`);
+    expect(kept).toEqual([]);
+  });
+});
+
+describe("lo que Vaho no tiene", () => {
+  it.each([["como imprimo un recibo", "answer:no-hay-imprimir"], ["codigo qr", "answer:no-hay-qr"], ["como pongo un mapa", "answer:no-hay-mapa"], ["how do i add a video", "answer:no-hay-video"], ["como exporto a excel", "answer:exportar"]])("«%s» lo dice", (query, id) => expect(search(query).answer?.source.id).toBe(id));
+  it("un mapa de calor sí existe", () => expect(search("mapa de calor").answer).toBeUndefined());
+  it("si no hay nada parecido, lo dice en vez de adivinar", () => expect(search("como hago un holograma").answer?.title).toBe("No encontré una pieza para «holograma»"));
+  it("ninguna de esas piezas se llama como una que ya existe", () => {
+    const taken = ALL_ENTRIES.filter(({ id, name }) => MISSING_PIECES.some(({ names, except }) => names.test(id.replaceAll("-", " ")) && !except?.test(id.replaceAll("-", " ")) && name)).map(({ id }) => id);
+    expect(taken).toEqual([]);
+  });
+});
+
+describe("lo que se copia del código", () => {
+  it.each([
+    ["shadow-card", "foundation:radius/elevaciones", /--shadow-card: 0 1px/],
+    ['className="p-section"', "foundation:spacing/alias", /32px/],
+    ["hover:bg-primary/90", "foundation:colors/marca", /cada tema/],
+    ["ease-out", "foundation:motion/curvas", /./],
+    ["z-50", "foundation:motion/capas", /./],
+    ["text-sm", "foundation:typography/tamanos", /./],
+    ["var(--radius-md)", "token:--radius-md", /10px/],
+    ["#0C57E4", "token:--color-brand", /--color-brand/],
+    ["#7C3AED", "answer:hex", /No\./],
+    ["bg-blue-500", "answer:hex", /No\./],
+  ])("«%s» lleva a %s", (query, id, text) => {
+    const { answer } = search(query);
+    expect(answer?.source.id).toBe(id);
+    expect(answer?.text).toMatch(text);
+  });
+  it.each(["border-beam", "text-area", "border-radius"])("«%s» no es una clase", (query) => expect(search(query).answer).toBeUndefined());
+});
+
+describe("en inglés", () => {
+  it("cada respuesta escrita tiene su versión en inglés", () => {
+    expect(KNOWN_ANSWERS.filter(({ id }) => !ENGLISH_ANSWERS[id]).map(({ id }) => id)).toEqual([]);
+    const ids = new Set(KNOWN_ANSWERS.map(({ id }) => id));
+    expect(Object.keys(ENGLISH_ANSWERS).filter((id) => !ids.has(id))).toEqual([]);
+  });
+  it("cada una se encuentra con su propia pregunta", () => {
+    const lost = Object.entries(ENGLISH_ANSWERS).filter(([id, { question }]) => search(question).answer?.source.id !== `answer:${id}`).map(([id]) => id);
+    expect(lost).toEqual([]);
+  });
+  it.each([
+    ["which button should i use", "answer:cual-boton", /primary, one per screen/],
+    ["how do i show an error", "answer:cual-aviso", /under the field/],
+    ["what happens if i use two primary buttons", "answer:dos-primarios", /Neither leads/],
+    ["how do i import a button", "component:button", /Copy the first line/],
+  ])("«%s» se contesta en inglés", (query, id, text) => {
+    const { answer } = search(query);
+    expect(answer?.source.id).toBe(id);
+    expect(answer?.text).toMatch(text);
+  });
+  it("con la doc en inglés, preguntar en español responde en español", () => {
+    const english = createDocsSearch("en");
+    expect(english.search("como hago una tabla").answer?.title).toBe("Cómo usar TableShell");
+    expect(english.search("button").groups.map((group) => group.label)).toContain("Components");
+  });
+});
+
+it("armado por ratos es el mismo buscador", async () => {
+  const sliced = await prepareDocsSearch();
+  for (const query of ["boton", "como importo una tabla", "shadow-card"]) expect(sliced.search(query).groups.map((group) => group.hits.map((hit) => hit.id))).toEqual(search(query).groups.map((group) => group.hits.map((hit) => hit.id)));
+});
+
+it.each([
+  ["como hago un holograma", true],
+  ["xyzxyz qwrt", true],
+  ["como importo una tabla", false],
+  ["boton", false],
+  ["como imprimo un recibo", false],
+])("«%s» sin respuesta: %s", (query, unanswered) => expect(search(query).unanswered).toBe(unanswered));
+
 describe("lo que se escribe todos los días", () => {
   it.each([
     ["eliminar", "component:confirm-dialog"],
@@ -111,7 +240,7 @@ describe("lo que se escribe todos los días", () => {
     ["Geist", "font:geist"],
     ["familia formularios", "group:forms"],
     ["150 ms", "token:--duration-fast"],
-    ["#0C5BEF", "token:--color-brand"],
+    ["#0C57E4", "token:--color-brand"],
   ])("«%s» enseña %s", (query, id) => expect(ids(query)).toContain(id));
 
   it("cada pieza sale por su nombre, su id y como etiqueta", () => {

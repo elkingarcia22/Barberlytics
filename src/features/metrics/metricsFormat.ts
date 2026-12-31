@@ -13,6 +13,12 @@ export interface MetricsFormatters {
   delta: (compared: Compared, unit?: "percent" | "pp") => { value: number; label: string } | undefined;
 }
 
+/** Una hora del día como la escribe el negocio (Configuración › formato de hora): «5:00 p. m.» o «17:00». */
+export function useHourLabel(): (hour: number) => string {
+  const { formatDate } = useLocale();
+  return React.useCallback((hour: number) => formatDate(new Date(2026, 0, 5, hour), { hour: "numeric", minute: "2-digit" }), [formatDate]);
+}
+
 /**
  * Cómo se escriben las cifras del tablero, con la convención del idioma
  * activo. Un solo sitio para que «$4.242» y «28,0 %» salgan igual en la

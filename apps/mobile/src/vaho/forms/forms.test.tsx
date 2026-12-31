@@ -1,8 +1,10 @@
 import { fireEvent, screen } from "@testing-library/react-native";
-import { AccessibilityInfo } from "react-native";
+import * as React from "react";
+import { AccessibilityInfo, Platform } from "react-native";
 
 import { renderVaho } from "~/test/render";
 import { Button } from "~/vaho/primitives";
+import { Checkbox, RadioGroup, Select } from "~/vaho/selection";
 import { Field } from "./Field";
 import { FormFocusScope, useFocusFirstError } from "./FormFocusScope";
 import { FormSheet } from "./FormSheet";
@@ -13,9 +15,15 @@ function Submit({ onOk }: { onOk: () => void }) {
   return <Button onPress={() => !check() && onOk()}>Guardar</Button>;
 }
 
+const spyAnnounce = () => {
+  const announce = Platform.OS === "ios" ? jest.spyOn(AccessibilityInfo, "announceForAccessibilityWithOptions") : jest.spyOn(AccessibilityInfo, "announceForAccessibility");
+  announce.mockClear();
+  return announce.mockImplementation(() => undefined) as jest.SpyInstance<void, [string, ...unknown[]]>;
+};
+
 describe("formularios", () => {
   test("al enviar con errores no guarda y anuncia una vez cuántos hay", async () => {
-    const announce = jest.spyOn(AccessibilityInfo, "announceForAccessibility").mockImplementation(() => undefined);
+    const announce = spyAnnounce();
     const onOk = jest.fn();
     await renderVaho(
       <FormFocusScope>
@@ -26,7 +34,7 @@ describe("formularios", () => {
     );
     await fireEvent.press(screen.getByText("Guardar"));
     expect(onOk).not.toHaveBeenCalled();
-    expect(announce.mock.calls).toEqual([["Faltan corregir 2 campos. Nombre: Escribe el nombre"]]);
+    expect(announce.mock.calls.map(([message]) => message)).toEqual(["Faltan corregir 2 campos. Nombre: Escribe el nombre"]);
   });
 
   test("si guardar falla, la hoja conserva lo escrito", async () => {
@@ -58,4 +66,39 @@ test("FormSheet: la tecla de retorno no guarda con el botón apagado, ni si la h
   await rerender(sheet({}));
   await fireEvent(screen.getByLabelText("Referencia"), "submitEditing");
   expect(save).toHaveBeenCalledTimes(1);
+});
+
+describe("FormSheet: al fallar el envío va al primer error", () => {
+  const OPTIONS = [{ value: "a", label: "Uno" }, { value: "b", label: "Dos" }];
+  function Sheet({ children }: { children: (error?: string) => React.ReactNode }) {
+    const [error, setError] = React.useState<string>();
+    const save = async () => {
+      setError("Falta elegir");
+      throw new Error("validación");
+    };
+    return <FormSheet title="Crear" submitLabel="Crear" onSubmit={save}>{children(error)}</FormSheet>;
+  }
+
+  test.each([
+    ["Select", <Select key="c" value={null} onValueChange={jest.fn()} options={Array.from({ length: 30 }, (_, i) => ({ value: `${i}`, label: `Opción ${i}` }))} />, /^Origen/],
+    ["Checkbox", <Checkbox key="c" description="Lo pide la ley" />, /^Origen/],
+    ["RadioGroup", <RadioGroup key="c" options={OPTIONS} aria-label="Origen" />, "Uno"],
+  ])("un %s: el lector llega al control y oye el error", async (_name, control, label) => {
+    const announce = spyAnnounce();
+    const send = jest.spyOn(AccessibilityInfo, "sendAccessibilityEvent").mockImplementation(() => undefined);
+    send.mockClear();
+    await renderVaho(<Sheet>{(error) => <><Field label="Nombre"><Input /></Field><Field label="Origen" error={error}>{control}</Field></>}</Sheet>);
+    await fireEvent.press(screen.getByRole("button", { name: "Crear" }));
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(send).toHaveBeenCalledWith(expect.anything(), "focus");
+    expect(screen.getByLabelText(label).props.accessibilityHint).toMatch(/^Falta elegir/);
+    expect(announce.mock.calls.map(([message]) => message)).toEqual(["Falta corregir un campo. Origen: Falta elegir"]);
+  });
+
+  test("sin campos con error, un fallo al guardar no mueve nada ni anuncia", async () => {
+    const announce = spyAnnounce();
+    await renderVaho(<Sheet>{() => <Field label="Nombre"><Input /></Field>}</Sheet>);
+    await fireEvent.press(screen.getByRole("button", { name: "Crear" }));
+    expect(announce).not.toHaveBeenCalled();
+  });
 });

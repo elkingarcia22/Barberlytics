@@ -137,6 +137,14 @@ export const fileUploadEntry = defineEntry({
     { name: "buttonLabel", type: "string", default: '"Choose file"', description: "Texto del botón de selección." },
     { name: "className", type: "string", description: "Clases extra para el contenedor." },
   ],
+  choose: {
+    when: ["Un formulario pide uno o pocos archivos y hay poco espacio."],
+    instead: [
+      { need: "Hay espacio para arrastrar o son muchos", use: "upload-zone" },
+      { need: "Es una lista de clientes o de servicios en CSV", use: "import-csv-panel" },
+      { need: "Es una foto que se encuadra", use: "image-cropper" },
+    ],
+  },
   guidelines: {
     do: ["Úsalo en formularios densos donde una zona de arrastre ocuparía demasiado.", "Define `accept` y `maxSizeMB` siempre: el mensaje de error se deriva de ellos.", "Pasa `buttonLabel` en español; el valor por defecto está en inglés."],
     dont: ["No lo uses para cargas masivas: ahí conviene UploadZone o ImportCsvPanel.", "No dupliques la lista de archivos fuera del componente; ya la muestra."],

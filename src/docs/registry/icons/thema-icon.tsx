@@ -154,6 +154,14 @@ names.map((name) => <ThemaIcon key={name} name={name} />)`,
     { name: "label", type: "string", description: "Texto para `aria-label` cuando `decorative` es `false`." },
     { name: "className", type: "string", description: "Clases extra; útil para el degradado de IA (`text-ai-gradient`) o animaciones." },
   ],
+  choose: {
+    when: ["Cualquier icono de la interfaz: botones, menús, campos y tablas."],
+    instead: [
+      { need: "Va grande y como ilustración", use: "glass-icon" },
+      { need: "Necesita su baldosa de color", use: "icon-tile" },
+      { need: "Marca que algo es de la IA", use: "ai-spark-glyph" },
+    ],
+  },
   guidelines: {
     do: ["Pide siempre el icono por su nombre semántico; nunca importes el proveedor (Hugeicons o Lucide) directamente en un componente.", "Deja `decorative` en `true` cuando hay texto al lado que ya lo describe.", "Añade nombres nuevos al registro y al tipo `IconName` en vez de usar `className` para disfrazar otro icono."],
     dont: ["No uses tamaños arbitrarios con `className`; las cinco tallas son el sistema.", "No uses `tone=\"inverse\"` sobre fondos claros.", "No pongas `label` sin `decorative={false}`: no tendrá efecto."],

@@ -25,6 +25,16 @@ import { Gallery } from "@/components/media"
 | `disabled` | `boolean` | `false` | Deshabilita toda la grilla. |
 | `className` | `string` |  | Clases del contenedor. |
 
+## Cuándo usarlo
+
+- Una página muestra una colección de imágenes con su título y sus acciones.
+
+Es otra pieza si:
+
+- Solo hace falta la cuadrícula → `image-grid`
+- Son archivos sin miniatura → `attachment-list`
+- Son pocas y el orden importa → `thema-carousel`
+
 ## Guías
 
 - Sí: Coloca la acción principal (subir, crear) en `actions`, y repítela en el `emptyState` para no dejar a la persona sin salida.

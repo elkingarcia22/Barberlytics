@@ -168,7 +168,7 @@ export function useQueueTable({ items, filters, setFilter, sort, onSort, nameOf,
             >
               {item.name}
             </button>
-            <span className="truncate text-xs text-text-muted">{describe(item)}</span>
+            <span className="truncate text-ui text-text-muted">{describe(item)}</span>
           </span>
         </span>
       ),

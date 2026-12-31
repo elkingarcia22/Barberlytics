@@ -31,6 +31,7 @@ export interface PermissionBlockSpec {
 }
 
 const ALL: readonly PermissionColumn[] = ["view", "create", "edit", "delete", "active"];
+const CRUD: readonly PermissionColumn[] = ["view", "create", "edit", "delete"];
 const ACTIVE: readonly PermissionColumn[] = ["active"];
 
 export const PERMISSION_BLOCKS: readonly PermissionBlockSpec[] = [
@@ -42,6 +43,8 @@ export const PERMISSION_BLOCKS: readonly PermissionBlockSpec[] = [
       { id: "appointments", labelKey: "teamMember.permissions.row.appointments", columns: ALL },
       { id: "block-calendar", labelKey: "teamMember.permissions.row.blockCalendar", columns: ALL },
       { id: "clients", labelKey: "teamMember.permissions.row.clients", columns: ALL },
+      { id: "client-notes", labelKey: "teamMember.permissions.row.clientNotes", columns: CRUD },
+      { id: "client-guests", labelKey: "teamMember.permissions.row.clientGuests", columns: CRUD },
       { id: "client-info", labelKey: "teamMember.permissions.row.clientInfo", columns: ACTIVE },
       { id: "import-clients", labelKey: "teamMember.permissions.row.importClients", columns: ACTIVE },
       { id: "export-clients", labelKey: "teamMember.permissions.row.exportClients", columns: ACTIVE },
@@ -89,6 +92,7 @@ export const PERMISSION_BLOCKS: readonly PermissionBlockSpec[] = [
       { id: "expenses", labelKey: "teamMember.permissions.row.expenses", columns: ALL },
       // Ver las cuentas cobradas; editar es devolver un pago o reasignar a quién se le acredita.
       { id: "transactions", labelKey: "teamMember.permissions.row.transactions", columns: ["view", "edit"] },
+      { id: "import-sales", labelKey: "teamMember.permissions.row.importSales", columns: ACTIVE },
     ],
   },
 ];
@@ -123,6 +127,8 @@ export const ROLE_DEFAULT_PERMISSIONS: Readonly<Record<TeamRole, Permissions>> =
     full("appointments"),
     full("block-calendar"),
     some("clients", ["view", "create", "edit", "active"]),
+    full("client-notes"),
+    full("client-guests"),
     full("client-info"),
     full("import-clients"),
     some("products", ["view"]),
@@ -136,6 +142,8 @@ export const ROLE_DEFAULT_PERMISSIONS: Readonly<Record<TeamRole, Permissions>> =
     full("appointments"),
     some("block-calendar", ["view", "active"]),
     some("clients", ["view", "create", "active"]),
+    full("client-notes"),
+    full("client-guests"),
     some("team", ["view"]),
     full("prices"),
     some("account-settings", ["view"])
@@ -145,6 +153,8 @@ export const ROLE_DEFAULT_PERMISSIONS: Readonly<Record<TeamRole, Permissions>> =
     full("appointments"),
     full("block-calendar"),
     full("clients"),
+    full("client-notes"),
+    full("client-guests"),
     full("import-clients"),
     full("export-clients"),
     full("prices"),

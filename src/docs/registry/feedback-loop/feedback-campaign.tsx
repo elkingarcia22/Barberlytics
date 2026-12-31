@@ -190,6 +190,13 @@ export const feedbackCampaignEntry = defineEntry({
     { name: "dialogLabels", type: "Partial<FeedbackDialogLabels>", description: "Textos del diálogo que quieras cambiar." },
     { name: "tourLabels", type: "Partial<GuidedTourLabels>", description: "Textos del recorrido que quieras cambiar." },
   ],
+  choose: {
+    when: ["Se lanzó algo nuevo y se pide opinión a todo el equipo."],
+    instead: [
+      { need: "Solo se explica cómo funciona", use: "guided-tour" },
+      { need: "Basta con el formulario", use: "feedback-dialog" },
+    ],
+  },
   guidelines: {
     // voz-ignora: nombre propio (FEEDBACK_LAUNCHER_TARGET es una constante del código)
     do: ["Cambia el `id` al lanzar otra cosa: así todos ven el nuevo recorrido.", "Apunta el último paso al botón con `FEEDBACK_LAUNCHER_TARGET`."],

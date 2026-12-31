@@ -28,7 +28,7 @@ describe("equipo: permisos en el servidor y acciones en lote", () => {
     expect(listed.items.find((item: { id: string }) => item.id === "team-30").payments.accountNumber).toBe("•••• 8901");
     expect((await (await call(OWNER, "/team/members/team-30")).json()).payments.accountNumber).toBe("•••• 8901");
     expect((await call(OWNER, "/team/members/team-30/bank")).status).toBe(403);
-    expect(await (await call(OWNER, "/team/members/team-30/bank", { stepUp: true })).json()).toEqual({ bankName: "Bancolombia", accountNumber: "12345678901" });
+    expect(await (await call(OWNER, "/team/members/team-30/bank", { stepUp: true })).json()).toEqual({ bankName: "Bancolombia", accountNumber: "12345678901", documentNumber: "" });
     // Un colega no la ve ni con código.
     expect((await call(BARBER, "/team/members/team-30/bank")).status).toBe(403);
     // Guardar la pestaña sin tocar la cuenta la conserva; cambiarla pide confirmar la identidad.

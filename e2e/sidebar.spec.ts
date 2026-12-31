@@ -70,8 +70,45 @@ test.describe("Menú lateral", () => {
     }
     // Y el conmutador de modo y el feedback siguen alcanzables.
     await expect(rail.getByLabel("Espacio de trabajo")).toBeVisible();
-    await expect(rail.getByLabel("Agente IA")).toBeVisible();
+    await expect(rail.getByLabel("Clipper")).toBeVisible();
     await expect(rail.getByLabel("Comentarios")).toBeVisible();
+  });
+});
+
+test.describe("Menú lateral con teclado", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await login(page);
+    // El Tab arranca en lo primero de la página, no donde lo dejó el login.
+    await page.getByRole("link", { name: "Saltar al contenido" }).focus();
+  });
+
+  test("plegar y desplegar lleva el foco al botón que lo deshace", async ({ page }) => {
+    const collapse = page.getByRole("button", { name: "Contraer menú" });
+    const expand = page.getByRole("button", { name: "Expandir menú" });
+    await page.keyboard.press("Tab");
+    await expect(collapse).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(expand).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(collapse).toBeFocused();
+  });
+
+  test("con el panel abierto, el Tab no pasa por el rail y todo enseña su foco", async ({ page }) => {
+    for (let step = 0; step < 24; step++) {
+      await page.keyboard.press("Tab");
+      const focus = await page.evaluate(async () => {
+        const active = document.activeElement as HTMLElement;
+        // El anillo entra con una transición: se mide cuando ya llegó, no a medio camino.
+        await Promise.allSettled(active.getAnimations().map((animation) => animation.finished));
+        const style = getComputedStyle(active);
+        // El vidrio también es un `box-shadow`: solo cuenta un anillo, sin desplazar ni difuminar y con grosor.
+        const ringed = style.boxShadow.split(/,(?![^(]*\))/).some((shadow) => !/, 0\)/.test(shadow) && / 0px 0px 0px [1-9][\d.]*px\s*$/.test(shadow));
+        const outlined = style.outlineStyle !== "none" && !/, 0\)$/.test(style.outlineColor);
+        return { name: active.getAttribute("aria-label") ?? active.innerText, inRail: !!active.closest('[aria-label="Navegación compacta"]'), visible: outlined || ringed };
+      });
+      expect(focus, `parada ${step + 1}`).toMatchObject({ inRail: false, visible: true });
+    }
   });
 });
 
@@ -93,7 +130,7 @@ test.describe("La cuenta y su contexto en la cabecera", () => {
     await expect(page.getByText("Licencias")).toHaveCount(0);
 
     await page.getByTestId("company-switch").hover();
-    await expect(page.getByText("Tus sucursales")).toBeVisible();
+    await expect(page.getByRole("menu", { name: "Cambiar de sucursal" })).toBeVisible();
     await page.getByRole("menuitem", { name: /North Carolina/ }).click();
     await expect(page.getByTestId("shell-avatar")).toContainText("North Carolina");
   });
@@ -194,7 +231,7 @@ test.describe("Submenús", () => {
     await login(page);
     await page.getByTestId("shell-avatar").click();
     await page.getByTestId("company-switch").hover();
-    await expect(page.getByText("Tus sucursales")).toBeVisible();
+    await expect(page.getByRole("menu", { name: "Cambiar de sucursal" })).toBeVisible();
     // El panel entra con un zoom del 95%: medir a media animación da una
     // caja más pequeña y desplazada.
     await page.waitForTimeout(400);

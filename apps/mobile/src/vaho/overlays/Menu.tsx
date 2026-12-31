@@ -11,7 +11,7 @@ import { DEFAULT_MENU_LABEL, type MenuProps } from "./menuTypes";
  * que Material 3 admite para una lista de acciones). Un submenú abre una segunda hoja con su nombre.
  * iOS tiene su archivo: el menú del sistema anclado al botón.
  */
-export function Menu({ items, onSelect, accessibilityLabel = DEFAULT_MENU_LABEL, title }: MenuProps) {
+export function Menu({ items, onSelect, "aria-label": accessibilityLabel = DEFAULT_MENU_LABEL, title }: MenuProps) {
   const open = useMenuSheet(onSelect);
   return (
     <VahoPressable

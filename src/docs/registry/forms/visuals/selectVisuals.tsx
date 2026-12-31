@@ -186,7 +186,7 @@ export const singleSelectVisual: DocVisual = {
       good: { note: "En palabras de la barbería: qué falta y para qué.", render: () => <Field label="Barbero" error="Elige quién atiende la cita" className={W}><Single /></Field> },
     },
   ],
-  history: [HISTORY_MOLD],
+  history: [{ date: "24 dic 2026", title: "Se traduce con la app", body: "Los textos que trae de fábrica salen de `useT`: en inglés ya no aparecen en español. Si pasas los tuyos, ganan igual que antes." }, HISTORY_MOLD],
 };
 
 /* ── SearchableSelect ──────────────────────────────────────────────────────────────────── */
@@ -283,7 +283,7 @@ export const searchableSelectVisual: DocVisual = {
       good: { note: "Field dice «Cliente» y el placeholder, por qué se puede buscar.", render: () => <Field label="Cliente" className={W}><Searchable placeholder="Nombre o celular" /></Field> },
     },
   ],
-  history: [HISTORY_MOLD],
+  history: [{ date: "30 dic 2026", title: "Crea lo que no está", body: "Con `onCreate` se elige entre los que ya hay o se crea el nuevo al escribirlo, sin salir del campo." }, { date: "24 dic 2026", title: "Se traduce con la app", body: "Los textos que trae de fábrica salen de `useT`: en inglés ya no aparecen en español. Si pasas los tuyos, ganan igual que antes." }, { date: "24 dic 2026", title: "Nombre propio", body: "Admite `id` y `aria-label`; sin ellos se anuncia con su `placeholder`." }, HISTORY_MOLD],
 };
 
 /* ── MultiSelect ───────────────────────────────────────────────────────────────────────── */
@@ -415,7 +415,7 @@ export const multiSelectVisual: DocVisual = {
       good: { note: "Dos casillas a la vista: se lee qué está puesto y qué no.", render: () => <NoticesChecks /> },
     },
   ],
-  history: [HISTORY_MOLD],
+  history: [{ date: "24 dic 2026", title: "Se traduce con la app", body: "Los textos que trae de fábrica salen de `useT`: en inglés ya no aparecen en español. Si pasas los tuyos, ganan igual que antes." }, HISTORY_MOLD],
 };
 
 /* ── PhoneInput ────────────────────────────────────────────────────────────────────────── */
@@ -579,5 +579,5 @@ export const inputOtpVisual: DocVisual = {
       good: { note: "Qué revisar y, al lado, cómo pedir otro código.", render: () => <div className="flex max-w-xs flex-col items-start gap-1"><Field error="Ese código no es. Revisa el SMS."><Otp value="111111" groups={[3, 3]} /></Field><Button variant="link" size="sm" className="px-0">Reenviar código en 0:42</Button></div> },
     },
   ],
-  history: [{ date: "22 dic 2026", title: "Cabe en un teléfono de 320", body: "En la app las casillas se encogen un poco para que entren las seis." }, HISTORY_MOLD],
+  history: [{ date: "24 dic 2026", title: "Se traduce con la app", body: "Los textos que trae de fábrica salen de `useT`: en inglés ya no aparecen en español. Si pasas los tuyos, ganan igual que antes." }, { date: "22 dic 2026", title: "Cabe en un teléfono de 320", body: "En la app las casillas se encogen un poco para que entren las seis." }, HISTORY_MOLD],
 };

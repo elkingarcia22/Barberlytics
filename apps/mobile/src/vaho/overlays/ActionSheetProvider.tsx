@@ -13,7 +13,7 @@ const ActionSheetContext = React.createContext<Show | null>(null);
 /** Va una vez, en la raíz. En iOS presenta el sistema; en Android y web la pinta este host. */
 export function ActionSheetProvider({ children }: { children: React.ReactNode }) {
   const [request, setRequest] = React.useState<ActionSheetRequest | null>(null);
-  const native = (useNativeActionSheet as undefined | (() => Show))?.();
+  const native = useNativeActionSheet();
   const show = React.useCallback<Show>((next) => (NATIVE_PRESENTS && native ? native(next) : setRequest(next)), [native]);
   const close = React.useCallback(() => setRequest(null), []);
   return (

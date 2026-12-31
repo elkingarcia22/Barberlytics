@@ -148,14 +148,14 @@ export function AttentionCenter({ label, topics, visible = DEFAULT_VISIBLE, calm
           <span className="truncate text-sm font-semibold text-text-primary">
             {calm ? calmTitle : (title ?? `${t("attention.title", { count: live.length })} · ${t("attention.cases", { count: total })}`)}
           </span>
-          <span className="truncate text-xs text-text-muted">
+          <span className="truncate text-ui text-text-muted">
             {calm ? calmDetail : t("attention.first", { topic: `${live[0].label} (${live[0].count})` })}
           </span>
         </span>
         {!calm && (
           <span className="flex shrink-0 items-center gap-1 text-xs font-medium text-text-secondary">
             <span className="max-sm:sr-only">{open ? t("attention.collapse") : t("attention.expand")}</span>
-            <ChevronDown className={cn("size-4 transition-transform duration-200 motion-reduce:transition-none", open && "rotate-180")} />
+            <ChevronDown className={cn("size-4 transition-transform duration-moderate motion-reduce:transition-none", open && "rotate-180")} />
           </span>
         )}
       </button>
@@ -198,10 +198,10 @@ function TopicRow({ topic, onOpen }: { topic: AttentionTopic; onOpen: () => void
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="truncate text-sm font-medium text-text-primary">{topic.label}</span>
-        <span className="line-clamp-1 text-xs text-text-muted">{topic.hint}</span>
+        <span className="line-clamp-1 text-ui text-text-muted">{topic.hint}</span>
       </span>
       <span className={cn("shrink-0 text-sm font-semibold tabular-nums", TONE_TEXT[tone])}>{topic.count.toLocaleString("es-CO")}</span>
-      <ChevronRight className="size-4 shrink-0 text-text-muted transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none" />
+      <ChevronRight className="size-4 shrink-0 text-text-muted transition-transform duration-moderate group-hover:translate-x-0.5 motion-reduce:transition-none" />
     </button>
   );
 }
@@ -301,9 +301,9 @@ function CaseList({ topic, onOpenCase, onLeave }: { topic: AttentionTopic; onOpe
               {item.leading}
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-sm font-medium text-text-primary">{item.title}</span>
-                {item.description && <span className="line-clamp-2 text-xs text-text-muted">{item.description}</span>}
+                {item.description && <span className="line-clamp-2 text-ui text-text-muted lg:line-clamp-1">{item.description}</span>}
               </span>
-              {item.meta && <span className="shrink-0 text-xs tabular-nums text-text-secondary">{item.meta}</span>}
+              {item.meta && <span className="shrink-0 text-ui tabular-nums text-text-secondary">{item.meta}</span>}
             </button>
             <CaseButtons item={item} onLeave={onLeave} compact indent={Boolean(item.leading)} />
           </li>

@@ -223,7 +223,7 @@ export function AgendaBoard({ onNeedSignIn, timeMissing = false, heldCount = 0 }
               {/* Le faltan franjas al barbero elegido: en esas, otros que sí tienen horas. */}
               <WindowAlternatives day={day} barberWindows={windows.map((group) => group.window)} isBlocked={(time) => isBlocked(parseStart(`${dayKey}T${time}`))} />
               {hidesBusy && (
-                <Text size="xs" tone="muted" className="flex items-start gap-2">
+                <Text size="ui" tone="muted" className="flex items-start gap-2">
                   <ThemaIcon name="info" size="sm" />
                   {t("booking.visit.busyHidden")}
                 </Text>

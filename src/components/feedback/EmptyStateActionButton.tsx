@@ -23,7 +23,7 @@ export function EmptyStateActionButton({
     <button
       type="button"
       className={cn(
-        "group flex h-11 items-center justify-center gap-2 rounded-xl border border-border px-4 text-[13px] font-semibold text-text-secondary transition-all hover:border-primary/40 hover:bg-primary/5 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50",
+        "group flex h-11 items-center justify-center gap-2 rounded-xl border border-border px-4 text-ui font-semibold text-text-secondary transition hover:border-primary/40 hover:bg-primary/5 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50",
         className
       )}
       {...props}

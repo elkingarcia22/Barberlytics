@@ -37,7 +37,7 @@ function PlaygroundDemo({ startHour, endHour, withNow, draggable }: { startHour:
         onEventResize={
           draggable
             ? (event, drop) => {
-                setEvents((current) => current.map((item) => (item.id === event.id ? { ...item, end: drop.end } : item)));
+                setEvents((current) => current.map((item) => (item.id === event.id ? { ...item, start: drop.start, end: drop.end } : item)));
                 setLast(`Estirada: ${event.title}`);
               }
             : undefined
@@ -90,7 +90,7 @@ function DragDemo() {
       height="30rem"
       onEventClick={() => undefined}
       onEventMove={(event, drop) => setEvents((current) => current.map((item) => (item.id === event.id ? { ...item, resourceId: drop.resourceId, start: drop.start, end: drop.end } : item)))}
-      onEventResize={(event, drop) => setEvents((current) => current.map((item) => (item.id === event.id ? { ...item, end: drop.end } : item)))}
+      onEventResize={(event, drop) => setEvents((current) => current.map((item) => (item.id === event.id ? { ...item, start: drop.start, end: drop.end } : item)))}
     />
   );
 }
@@ -98,7 +98,7 @@ function DragDemo() {
 /** La agenda del teléfono entera: el día, de quién y su columna. */
 function PhoneDemo() {
   const [day, setDay] = React.useState(DAY);
-  const [who, setWho] = React.useState(RESOURCES[0].id);
+  const [who, setWho] = React.useState<string | null>(null);
   const isToday = day.getTime() === DAY.getTime();
   const text = new Intl.DateTimeFormat("es-CO", isToday ? { day: "numeric", month: "short" } : { weekday: "short", day: "numeric", month: "short" }).format(day);
   return (
@@ -114,11 +114,12 @@ function PhoneDemo() {
         picker={{ selected: day, onSelect: setDay, ariaLabel: "Ir a una fecha" }}
       />
       <div role="group" aria-label="De quién es la agenda" className="flex shrink-0 gap-2 overflow-x-auto px-4 py-1.5">
+        <Chip className="shrink-0" label="Trabajando" selected={who === null} tone={who === null ? "primary" : "default"} onClick={() => setWho(null)} />
         {RESOURCES.map((resource) => (
           <Chip key={resource.id} className="shrink-0" label={resource.name.split(" ")[0]} selected={resource.id === who} tone={resource.id === who ? "primary" : "default"} onClick={() => setWho(resource.id)} />
         ))}
       </div>
-      <ResourceDayGrid date={day} resources={RESOURCES.filter((resource) => resource.id === who)} events={isToday ? EVENTS : []} now={NOW} startHour={8} endHour={20} edgeToEdge fill onEventClick={() => undefined} />
+      <ResourceDayGrid date={day} resources={who === null ? RESOURCES : RESOURCES.filter((resource) => resource.id === who)} events={isToday ? EVENTS : []} now={NOW} startHour={8} endHour={20} edgeToEdge minColumnWidth="9rem" fill onEventClick={() => undefined} />
     </div>
   );
 }
@@ -219,7 +220,7 @@ export const resourceDayGridEntry = defineEntry({
       id: "basic",
       title: "El día por barbero",
       description:
-        "Cada recurso trae sus franjas de trabajo; fuera de ellas la columna se oscurece y se raya. Tomás no tiene horario y su columna lo dice. Las citas cuentan el cliente, el servicio y el siguiente paso; el bloqueo del almuerzo va tachado y no se toca.",
+        "Cada recurso trae sus franjas de trabajo; fuera de ellas la columna se oscurece y se raya. Tomás no tiene horario y su columna lo dice. Las citas cuentan el cliente, el servicio y el siguiente paso; el bloqueo del almuerzo va tachado y, con `locked`, no se mueve.",
       layout: "stretch",
       frameClassName: FRAME,
       code: `<ResourceDayGrid
@@ -256,19 +257,20 @@ export const resourceDayGridEntry = defineEntry({
       id: "phone",
       title: "En un teléfono",
       description:
-        "Una sola persona y de borde a borde. Arriba, el día; debajo, de quién es la agenda. La vista, los filtros, el buscador y los ajustes van en el «⋯» de la cabecera.",
+        "De borde a borde. Arriba, el día; debajo, de quién es la agenda. «Trabajando» pone una columna por persona, angosta (`minColumnWidth`), y se recorren de lado; un nombre deja solo la suya.",
       layout: "stretch",
       frameClassName: FRAME,
       code: `<PeriodStepper variant="spread" size="touch" label="Hoy, 25 sep" picker={…} … />
+<Chip label="Trabajando" selected={quien === null} onClick={() => setQuien(null)} />
 {barberos.map((barbero) => <Chip label={barbero.name} selected={barbero.id === quien} onClick={() => setQuien(barbero.id)} />)}
-<ResourceDayGrid date={dia} resources={[barberoElegido]} events={susCitas} edgeToEdge fill />`,
+<ResourceDayGrid date={dia} resources={quien === null ? barberos : [barberoElegido]} events={citas} edgeToEdge minColumnWidth="9rem" fill />`,
       render: () => <PhoneDemo />,
     },
     {
       id: "drag",
       title: "Mover y estirar",
       description:
-        "Con `onEventMove` la tarjeta se arrastra a otra hora o a otra columna (la sombra punteada enseña dónde caerá) y con `onEventResize` se estira desde el tirador de abajo. La rejilla no guarda nada: avisa y quien la monta decide. Solo con ratón o lápiz; con el dedo la agenda se desplaza.",
+        "Con `onEventMove` la tarjeta se arrastra a otra hora o a otra columna; la sombra punteada enseña dónde caerá. Con `onEventResize` se estira desde los tiradores de arriba y de abajo. La rejilla no guarda nada: avisa y quien la monta decide. Se mueve de a 15 minutos aunque las líneas vayan cada media hora. Con el dedo, deja pulsada la tarjeta un momento y muévela. Si la sueltas sin mover salen sus dos asas; con `eventActions` se abren sus acciones, y «Cambiar duración» saca las asas. Un gesto corto sigue desplazando la agenda.",
       layout: "stretch",
       frameClassName: FRAME,
       code: `<ResourceDayGrid
@@ -276,7 +278,7 @@ export const resourceDayGridEntry = defineEntry({
   resources={barberos}
   events={citas}
   onEventMove={(cita, { resourceId, start, end }) => moverCita(cita.id, resourceId, start)}
-  onEventResize={(cita, { end }) => cambiarDuracion(cita.id, end)}
+  onEventResize={(cita, { start, end }) => cambiarDuracion(cita.id, start, end)}
 />`,
       render: () => <DragDemo />,
     },
@@ -300,9 +302,9 @@ export const resourceDayGridEntry = defineEntry({
   date={hoy}
   resources={barberos}
   events={[
-    { id: "g1", resourceId: "andres", start, end, title: "Laura Rincón", group: { id: "laura", index: 1, size: 3, color: 1, highlight: true } },
-    { id: "g2", resourceId: "andres", start, end, title: "Laura Rincón", group: { id: "laura", index: 2, size: 3, color: 1, highlight: true } },
-    { id: "g3", resourceId: "nicolas", start, end, title: "Sofía Rincón (hija)", group: { id: "laura", index: 3, size: 3, color: 1, highlight: true } },
+    { id: "g1", resourceId: "andres", start, end, title: "Carolina Rincón", group: { id: "carolina", index: 1, size: 3, color: 1, highlight: true } },
+    { id: "g2", resourceId: "andres", start, end, title: "Carolina Rincón", group: { id: "carolina", index: 2, size: 3, color: 1, highlight: true } },
+    { id: "g3", resourceId: "nicolas", start, end, title: "Martina Rincón (hija)", group: { id: "carolina", index: 3, size: 3, color: 1, highlight: true } },
     { id: "g4", resourceId: "nicolas", start, end, title: "Pedro Gil", group: { id: "pedro", index: 1, size: 2, color: 2, highlight: true } },
   ]}
 />`,
@@ -327,8 +329,8 @@ export const resourceDayGridEntry = defineEntry({
       ],
       meta: "$65.000",
     },
-    { id: "s2", resourceId: "nicolas", start, end, title: "Laura Rincón", group: { id: "laura", index: 1, size: 2, color: 3 } },
-    { id: "s3", resourceId: "nicolas", start, end, title: "Laura Rincón", group: { id: "laura", index: 2, size: 2, color: 3 } },
+    { id: "s2", resourceId: "nicolas", start, end, title: "Carolina Rincón", group: { id: "carolina", index: 1, size: 2, color: 3 } },
+    { id: "s3", resourceId: "nicolas", start, end, title: "Carolina Rincón", group: { id: "carolina", index: 2, size: 2, color: 3 } },
   ]}
 />`,
       render: () => <SegmentedDemo />,
@@ -376,25 +378,40 @@ export const resourceDayGridEntry = defineEntry({
   props: [
     { name: "date", type: "Date", description: "El día que se muestra." },
     { name: "resources", type: "ScheduleResource[]", description: "Una columna por elemento: id, nombre, avatar, subtítulo y sus franjas de trabajo («HH:mm»). `progress` (0 a 1) pinta una barra de ocupación bajo el nombre; `alert` ({ label, tone?, onClick? }) un chip de aviso debajo. Con `date`, la columna es ese día (la semana de una persona) y la cabecera pasa a ser el día." },
-    { name: "events", type: "ScheduleEvent[]", description: "Citas y bloqueos con `resourceId`, `start`, `end`, título, tono, badge, acción y aviso. `tone` es el color de la tarjeta y `status` ({ label, tone }) la píldora que dice en qué va. `kind: \"block\"` tacha la franja; `locked` impide arrastrar; `flexible` pone el borde discontinuo; `markers` ({ id, icon, label }[]) son iconos de detalle que salen junto al nombre desde dos líneas de alto; `hideTime` quita la línea de la hora; `ghost` dibuja una propuesta translúcida con su `note` y tocarla llama a `onEventClick`; `group` ({ id, index, size, color, highlight, joinTop, joinBottom }) marca las citas enlazadas con un icono de su color y, resaltadas, un borde discontinuo de ese color; `segments` ({ id, label, minutes }[]) parte por dentro una sola cita de varios servicios y `meta` pone su total en la fila de abajo. `urgent` («12 min tarde») sale como pastilla roja —un punto en las tarjetas cortas— y `faded` apaga la tarjeta cuando queda fuera de un filtro. `fill` decide el relleno: `neutral` (sobrio, el `color` solo en el punto), `category` (el pastel de `color`) o `tone` (el pastel de `tone`); los pasteles mezclan el color con la card del tema según `--schedule-pastel-strength` y `--schedule-chroma`, que da cada tema." },
+    { name: "events", type: "ScheduleEvent[]", description: "Citas y bloqueos con `resourceId`, `start`, `end`, título, tono, badge, acción y aviso. `tone` es el color de la tarjeta y `status` ({ label, tone }) la píldora que dice en qué va. `kind: \"block\"` tacha la franja; `locked` impide arrastrar; `flexible` pone el borde discontinuo; `markers` ({ id, icon, label }[]) son iconos de detalle que salen junto al nombre desde dos líneas de alto; `hideTime` quita la línea de la hora; `ghost` dibuja una propuesta translúcida con su `note` y tocarla llama a `onEventClick`; `group` ({ id, index, size, color, highlight, joinTop, joinBottom }) marca las citas enlazadas con un icono de su color y, resaltadas, un borde discontinuo de ese color; `segments` ({ id, label, minutes }[]) parte por dentro una sola cita de varios servicios y `meta` pone su total en la fila de abajo. `urgent` («12 min tarde») sale como pastilla roja —un punto en las tarjetas cortas— y `faded` apaga la tarjeta cuando queda fuera de un filtro. `fill` decide el relleno: `neutral` (sobrio, el `color` solo en el punto), `category` (el pastel de `color`, que es un índice de la paleta —1 a 12— o un color propio en `#RRGGBB`) o `tone` (el pastel de `tone`); los pasteles mezclan el color con la card del tema según `--schedule-pastel-strength` y `--schedule-chroma`, que da cada tema." },
     { name: "startHour / endHour", type: "number", default: "6 / 24", description: "Primera y última hora visibles (la última exclusiva)." },
-    { name: "slotMinutes", type: "number", default: "30", description: "Minutos por franja; también el paso al arrastrar." },
+    { name: "slotMinutes", type: "number", default: "30", description: "Minutos por franja: cada cuánto hay una línea y un hueco que se toca." },
+    { name: "dragMinutes", type: "number", default: "15", description: "De a cuántos minutos se mueve y se estira una tarjeta. No depende de las líneas." },
     { name: "slotHeight", type: "number", default: "56", description: "Alto de cada franja en píxeles: la densidad. `SCHEDULE_DENSITIES` trae compact, normal y wide." },
     { name: "now", type: "Date", description: "El «ahora» de la línea roja. Sin él, el reloj real. Hoy, lo que ya pasó se atenúa." },
     { name: "onSlotClick", type: "(slot: { resourceId; start; isWorking }) => void", description: "Clic en un hueco libre: dónde y a qué hora, y si el recurso trabaja ahí." },
     { name: "onEventClick", type: "(event: ScheduleEvent) => void", description: "Abrir una tarjeta, o aceptar una propuesta si es `ghost`. Sin él las tarjetas no son botones." },
     { name: "onEventMove", type: "(event, drop: { resourceId; start; end }) => void", description: "Se soltó la tarjeta en otra hora o columna. Sin él no se arrastra." },
-    { name: "onEventResize", type: "(event, drop) => void", description: "Se estiró la tarjeta desde abajo. Sin él no hay tirador." },
-    { name: "eventActions", type: "(event) => RowAction[]", description: "El clic derecho sobre una tarjeta: sus acciones (abrir, el siguiente paso, cancelar…), con `RowContextMenu`. Las propuestas (`ghost`) y la tarjeta que se arrastra no tienen menú." },
+    { name: "onEventResize", type: "(event, drop) => void", description: "Se estiró la tarjeta: desde abajo cambia `end`; desde arriba, `start`. Sin él no hay tiradores." },
+    { name: "onEventDropOut", type: "(event, zone: string) => void", description: "La tarjeta se soltó fuera de la rejilla, sobre un elemento con `data-schedule-dropzone=\"zona\"`: la lista de espera, por ejemplo." },
+    { name: "dropOutLabel", type: "string", description: "Qué pasará si se suelta ahí; se lee en la tarjeta mientras se lleva encima." },
+    { name: "onEventDropIn", type: "(event, drop: ScheduleDrop) => void", description: "Se soltó en un hueco algo que venía de fuera de la rejilla (alguien de la lista de espera), llevado con `useScheduleCarry`." },
+    { name: "dropInRef", type: "Ref<ScheduleDropIn>", description: "La `ref` que se le da a `useScheduleCarry(ref)` en la lista de al lado: con ella la rejilla enseña dónde caería lo que se lleva." },
+    { name: "eventActions", type: "(event) => RowAction[]", description: "El clic derecho sobre una tarjeta: sus acciones (abrir, el siguiente paso, cancelar…), con `RowContextMenu`. Con el dedo salen al dejarla pulsada, también en una con `locked`. Las propuestas (`ghost`) y la tarjeta que se arrastra no tienen menú." },
     { name: "validateDrop", type: "(event, drop) => string | null", description: "Si un destino vale. El motivo que devuelva se enseña mientras se arrastra y al soltar no se mueve nada." },
     { name: "onDropRejected", type: "(event, drop, reason) => void", description: "Se soltó donde `validateDrop` dijo que no." },
     { name: "columnWidths", type: "Record<string, number>", description: "El ancho en píxeles de cada columna que se ajustó, por id de recurso (entre `SCHEDULE_COLUMN_MIN_PX` y `SCHEDULE_COLUMN_MAX_PX`). Las que no salen miden 11rem y se reparten lo que sobra." },
     { name: "onColumnResize", type: "(resourceId, width: number | null) => void", description: "Con él, cada cabecera lleva un asa en su borde derecho, como en una tabla: se arrastra para ensanchar o estrechar la columna, se mueve con las flechas (Mayús, de 64 en 64) y con doble clic avisa `null`: volver al ancho de siempre. Durante el arrastre la rejilla pinta en vivo y solo avisa al soltar; guardar es de quien la monta. En una columna estrecha las tarjetas sueltan primero los iconos y luego la etiqueta, y el texto termina en «…»." },
     { name: "resourceActions", type: "(resource) => ScheduleResourceAction[]", description: "El menú al tocar el nombre de un recurso (ver perfil, bloquear…)." },
+    { name: "onResourceClick", type: "(resource) => void", description: "Tocar la cabecera de una columna sin menú. En la semana de una persona, donde cada columna es un día, abre ese día." },
     { name: "height", type: "string", default: '"max(28rem, calc(100dvh - 17rem))"', description: "Alto de la región con scroll." },
+    { name: "minColumnWidth", type: "string", description: "Lo mínimo que mide una columna sin ancho ajustado. En un teléfono, `9rem`: se ve a dos personas y el borde de la tercera." },
     { name: "edgeToEdge", type: "boolean", default: "false", description: "Para una pantalla chica: sin caja, con la columna de horas más estrecha y solo las horas en punto. Abajo deja el alto del botón redondo. El margen de la página lo deshace quien la monta." },
     { name: "fill", type: "boolean", default: "false", description: "Ocupa el alto que le deje su contenedor flex en vez de medir la ventana. La rejilla es lo único que se desplaza y la página no suma una segunda barra." },
   ],
+  choose: {
+    when: ["Se trabaja la agenda del día con una columna por barbero: crear, mover y ver huecos."],
+    instead: [
+      { need: "Es la semana o el mes", use: "event-calendar" },
+      { need: "Son los turnos del equipo", use: "shift-week-compact" },
+      { need: "Un cliente elige la hora de su cita", use: "time-slot-picker" },
+    ],
+  },
   guidelines: {
     do: [
       "Pasa `now` fijo en pruebas y en la doc; en producto déjalo vacío para que la línea siga al reloj.",

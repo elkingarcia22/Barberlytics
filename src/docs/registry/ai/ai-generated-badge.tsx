@@ -108,6 +108,13 @@ export const aiGeneratedBadgeEntry = defineEntry({
     },
   ],
   props: [{ name: "className", type: "string", description: "Clases extra para el contenedor inline. El icono mide 14px por defecto." }],
+  choose: {
+    when: ["Un texto o un dato lo escribió la IA y hay que decirlo."],
+    instead: [
+      { need: "La IA todavía está trabajando", use: "ai-loader" },
+      { need: "Es un estado del registro", use: "status-badge" },
+    ],
+  },
   guidelines: {
     do: ["Colócala junto al rótulo de la pieza, no junto al título.", "Úsala en todo contenido que redactó la IA y que aún se puede revisar.", "Deja que el tooltip diga la palabra: la chispa sola ya es la marca."],
     dont: ["No la conviertas en botón ni la uses como estado de carga.", "No la retires cuando el usuario edita el texto: sigue indicando su origen.", "No la uses en contenido escrito por personas: el degradado de IA marca procedencia."],

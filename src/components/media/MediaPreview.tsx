@@ -1,3 +1,4 @@
+import { useT } from '@/i18n';
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Image as ImageIcon } from "@/icons/glyphs/Image";
@@ -20,13 +21,14 @@ export function MediaPreview({
   emptyState,
   className,
 }: MediaPreviewProps) {
+  const t = useT();
   
   if (!item) {
     return emptyState || (
       <EmptyState 
         icon="image"
-        title="No hay elemento seleccionado"
-        description="Selecciona un recurso multimedia para ver su previsualización técnica."
+        title={t("media.noneSelected")}
+        description={t("media.noneSelectedHint")}
         className={cn("border-dashed", className)}
       />
     )
@@ -56,7 +58,7 @@ export function MediaPreview({
         ) : (
           <div className="flex flex-col items-center gap-4 text-muted-foreground/30">
             <Icon className="h-20 w-20" />
-            <span className="text-sm font-medium">Sin vista previa disponible</span>
+            <span className="text-sm font-medium">{t("media.noPreview")}</span>
           </div>
         )}
 

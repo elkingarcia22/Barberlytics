@@ -6,7 +6,7 @@ import { isOffline, onReconnect } from "./network";
 /**
  * La cola de lo que puede esperar sin conexión: se guarda en el teléfono, en orden, y se envía al volver.
  * Cada cosa lleva un `id` propio: si el envío llegó pero la respuesta no, el servidor puede reconocer la
- * repetición. Solo entra lo que se puede escribir en JSON.
+ * repetición. Solo entra lo que se puede escribir en JSON. Sin `send` todavía no hay a dónde enviar: todo espera.
  */
 export interface QueuedItem<T> {
   id: string;
@@ -22,12 +22,14 @@ export interface OfflineQueue<T> {
   flush: () => Promise<void>;
   /** Lee lo guardado y se engancha a la vuelta de la conexión. Una vez, al arrancar. */
   start: () => () => void;
+  /** Cuántas esperan, para `useSyncExternalStore`: así quien elige la cola al pintar también puede leerla. */
+  pending: { subscribe: (listener: () => void) => () => void; count: () => number };
   usePending: () => number;
 }
 
 const newId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 
-export function createOfflineQueue<T>(name: string, send: (item: QueuedItem<T>) => Promise<void>): OfflineQueue<T> {
+export function createOfflineQueue<T>(name: string, send: ((item: QueuedItem<T>) => Promise<void>) | null): OfflineQueue<T> {
   const key = `vaho.queue.${name}`;
   let items: readonly QueuedItem<T>[] = [];
   let loading: Promise<void> | null = null;
@@ -53,7 +55,7 @@ export function createOfflineQueue<T>(name: string, send: (item: QueuedItem<T>) 
 
   const drain = async () => {
     await load();
-    while (items.length > 0 && !(await isOffline())) {
+    while (send && items.length > 0 && !(await isOffline())) {
       const [first] = items;
       try {
         await send(first);
@@ -66,12 +68,28 @@ export function createOfflineQueue<T>(name: string, send: (item: QueuedItem<T>) 
 
   const flush = () => (flushing ??= drain().finally(() => (flushing = null)));
 
+  const pending: OfflineQueue<T>["pending"] = {
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => void listeners.delete(listener);
+    },
+    count: () => items.length,
+  };
+
   return {
+    pending,
     async submit(value) {
       await load();
       const item: QueuedItem<T> = { id: newId(), at: new Date().toISOString(), value };
-      if (await isOffline()) {
-        await replace([...items, item]);
+      if (!send || (await isOffline())) {
+        try {
+          await replace([...items, item]);
+        } catch (failure) {
+          // No quedó escrito: tampoco cuenta como guardado, y al reintentar no sale dos veces.
+          items = items.filter(({ id }) => id !== item.id);
+          listeners.forEach((notify) => notify());
+          throw failure;
+        }
         return "queued";
       }
       await send(item);
@@ -83,14 +101,7 @@ export function createOfflineQueue<T>(name: string, send: (item: QueuedItem<T>) 
       return onReconnect(() => void flush());
     },
     usePending() {
-      const subscribe = React.useCallback((listener: () => void) => {
-        listeners.add(listener);
-        return () => {
-          listeners.delete(listener);
-        };
-      }, []);
-      const count = React.useCallback(() => items.length, []);
-      return React.useSyncExternalStore(subscribe, count, count);
+      return React.useSyncExternalStore(pending.subscribe, pending.count, pending.count);
     },
   };
 }

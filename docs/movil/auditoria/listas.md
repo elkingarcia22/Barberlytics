@@ -3,6 +3,8 @@
 Regla 2 de `docs/movil/REGLAS.md`: un solo margen (16) y una sola forma de lista, el bloque. En la web cuenta bajo 1024 px;
 desde ahí hacia arriba no cambia nada.
 
+> Cambió el 29 dic 2026: los registros van en una tarjeta cada uno y solo las opciones siguen en un bloque. Manda la regla 2.
+
 Decisiones tomadas aquí, para no volver a discutirlas:
 
 - **El margen es un token.** `px-page` es el margen de la pantalla y `px-card` el relleno de un bloque. En la app valen 16 fijos;
@@ -38,11 +40,11 @@ Decisiones tomadas aquí, para no volver a discutirlas:
 | Buscar | Escribir | Lista a sangre | Un bloque por tipo | hecho |
 | `ModuleScreen` | El marco de la pantalla | Dos `px-4` (valen 16, pero no son el token) | «Cabecera y barra» los pasó a `px-page` | hecho |
 | `ActionSheetPanel` | Elegir una acción | `mx-3`: 12 en vez de 16 | Título, filas y «Cancelar» a 16 | hecho |
-| `ResourceDayGrid`, `ResourceStrip`, `WhenPicker`, `ShiftWeekCompact` | Tocar un hueco | `mx-4`, `-mx-4`, `px-4` y 8 sueltos | Anotado | pendiente: es de «Agenda» |
+| `ResourceDayGrid`, `ResourceStrip`, `WhenPicker`, `ShiftWeekCompact` | Tocar un hueco | `mx-4`, `-mx-4`, `px-4` y 8 sueltos | Anotado | hecho: ver `agenda.md` |
 | `SelectableRow` | Tocar la fila entera | `px-4` dentro de la fila | «Campos y selección» lo pasó a `px-card` | hecho |
 | Inicio, Mi pago | Tocar abre el detalle | Nada: ya nacen con `ListSection` | Revisado en el código | no hacía falta |
-| Caja | Cobrar y leer | Las listas ya son bloques. La tira de estados usa `-mx-4` con número y la carga pinta filas sin bloque | Anotado | pendiente: es de «Sistema de diseño» |
-| Ficha de la cita, «Vienen juntos» | Tocar abre la otra cita | Filas sueltas dentro de una tarjeta, sin grupo | Anotado | pendiente: es de «Agenda» |
+| Caja | Cobrar y leer | Las listas ya son bloques. La tira de estados usa `-mx-4` con número y la carga pinta filas sin bloque | Anotado | hecho: ver `pantallas-operacion.md` |
+| Ficha de la cita, «Vienen juntos» | Tocar abre la otra cita | Filas sueltas dentro de una tarjeta, sin grupo | Anotado | hecho: ver `agenda.md` |
 
 ## Web bajo 1024 px
 
@@ -58,10 +60,10 @@ Decisiones tomadas aquí, para no volver a discutirlas:
 | Configuración (sucursales, cupones, cierres, impuestos, datáfonos, pasarelas) | Tocar «Crear» o editar una fila | A 375 px el nombre desaparecía y los botones se salían del borde | Un bloque; la cifra y el estado bajan con el detalle | hecho |
 | Productos e invitados del cliente, recursos, equipo de un servicio | Leer y editar | Filas sueltas con esquinas rectas | `ListItemGroup plain`: bloque en pantalla chica, igual en escritorio | hecho |
 | Mi cartera, avisos y visitas del cliente, servicios de un barbero | Tocar abre el detalle | El estado iba como botón o como cifra y apretaba el nombre | Pasa a `badge` | hecho |
-| Cajones del calendario (lista de espera, ausencias, cobros, panel del día) | Tocar abre la cita | El estado va en `meta` y aprieta el nombre | Toman el bloque; falta pasar el estado a `badge` | pendiente: es de «Agenda» |
-| Transacciones | Tocar abre la cuenta | La insignia sigue en `actions` y hay varios filtros a la vista | Toma el bloque; falta pasar la insignia a `badge` | pendiente: `features/transactions` lo lleva «Sistema de diseño» |
+| Cajones del calendario (lista de espera, ausencias, cobros, panel del día) | Tocar abre la cita | El estado va en `meta` y aprieta el nombre | Toman el bloque; falta pasar el estado a `badge` | hecho: ver `agenda.md` |
+| Transacciones | Tocar abre la cuenta | La insignia sigue en `actions` y hay varios filtros a la vista | Toma el bloque; falta pasar la insignia a `badge` | hecho: ver `pantallas-operacion.md` |
 | Cajón de categorías | Arrastrar y editar | Son filas sueltas a propósito: cada una se mueve | Se deja | no hacía falta |
-| `AdminShell` | El marco | Entre 640 y 1024 px el margen es 24 | Anotado | pendiente: es de «Cabecera y barra» |
+| `AdminShell` | El marco | Entre 640 y 1024 px el margen es 24 | Anotado | pendiente: el marco lo aprueba ingeniería |
 
 ## Sin teléfono no se pudo probar
 

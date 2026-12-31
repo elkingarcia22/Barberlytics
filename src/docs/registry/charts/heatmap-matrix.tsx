@@ -169,6 +169,14 @@ export const heatmapMatrixEntry = defineEntry({
     { name: "onToggleRowHighlight", type: "(row) => void", description: "Pinta en cada fila el botón para resaltarla sola (aparece al pasar el ratón o con el foco)." },
     { name: "bordered", type: "boolean", default: "true", description: "Borde y esquinas propias. `false` dentro de un marco que ya los pone, como `HeatmapExplorer`." },
   ],
+  choose: {
+    when: ["Se comparan filas con jerarquía, como sucursal y barbero, contra varias columnas."],
+    instead: [
+      { need: "Son dos dimensiones sencillas", use: "heatmap-chart" },
+      { need: "Hacen falta controles alrededor", use: "heatmap-explorer" },
+      { need: "Los datos se leen y no se comparan por color", use: "table-shell" },
+    ],
+  },
   guidelines: {
     do: [
       "Nombra la primera columna con `rowHeaderLabel`: sin ella nadie sabe qué es cada fila.",

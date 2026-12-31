@@ -49,12 +49,12 @@ const CHANNELS = [
 
 function RadioCardsDemo() {
   const [channel, setChannel] = React.useState<string | null>("sms");
-  return <CardSelection aria-label="Por dónde avisar" value={channel} onChange={setChannel} options={CHANNELS} />;
+  return <CardSelection aria-label="Por dónde avisar" value={channel} onValueChange={setChannel} options={CHANNELS} />;
 }
 
 function CheckboxCardsDemo() {
   const [channels, setChannels] = React.useState<string[]>(["sms", "email"]);
-  return <CardSelection mode="multiple" aria-label="Por dónde avisar" value={channels} onChange={setChannels} options={CHANNELS} />;
+  return <CardSelection mode="multiple" aria-label="Por dónde avisar" value={channels} onValueChange={setChannels} options={CHANNELS} />;
 }
 
 function SeparatorDemo() {

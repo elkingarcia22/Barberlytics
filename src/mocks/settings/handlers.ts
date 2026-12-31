@@ -6,8 +6,12 @@ import { defaultWeekHours, parseWeekHours, type WeekHours } from "@/features/bra
 import { accountById, db } from "../db";
 import { forbidden, hasStepUp, isManager, sessionOf, stepUpRequired } from "../session";
 import { GATEWAY_SPECS, isGatewayProvider, keyLooksValid } from "@/features/settings/gatewayProviders";
+import { branchesWithOwn, canDifferByBranch, sectionOf, setOwnSection } from "./sections";
 import type { MockListItem, MockSettingsList, MockSettingsSection } from "./seed";
+import { planHandlers, withMethods } from "./plan";
 import { mockLatency } from "../latency";
+import { WALK_IN_CLIENT } from "../calendar/seed";
+import { deriveProfile } from "../customers/seed";
 
 /**
  * Los endpoints de configuración del backend simulado. Reproducen
@@ -21,6 +25,9 @@ const LATENCY_MS = mockLatency(200);
 const SECTIONS: readonly MockSettingsSection[] = ["business", "booking", "pricing", "tips", "cardFee", "commissions", "payrollCycle", "notifications", "company", "billing", "marketing"];
 const LISTS: readonly MockSettingsList[] = ["branches", "closures", "taxGroups", "devices", "gateways", "coupons"];
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
+/** Cuántas fotos caben en la ficha de una sucursal. */
+const MAX_BRANCH_PHOTOS = 5;
+const PHOTO = /^(data:image\/(png|jpeg|webp);base64,|https:\/\/|\/)/;
 const URL_LIKE = /^https?:\/\/\S+\.\S+/;
 
 type Fields = Record<string, string[]>;
@@ -115,6 +122,8 @@ const LIST_RULES: Record<MockSettingsList, (body: Body, currentId: string | null
     // La identificación fiscal con la forma de su país (NIT con dígito de verificación, RFC, EIN).
     const pack = packOf(text(body.country));
     if (pack && !isValidTaxId(pack.country, text(body.taxId))) fields.taxId = [TAX_ID_ERRORS[pack.taxIdKind]];
+    if (text(body.googleMaps) && !URL_LIKE.test(text(body.googleMaps))) fields.googleMaps = ["Pega el enlace completo, con https://."];
+    if (body.photos !== undefined && (!Array.isArray(body.photos) || body.photos.length > MAX_BRANCH_PHOTOS || body.photos.some((photo) => !PHOTO.test(text(photo))))) fields.photos = [`Hasta ${MAX_BRANCH_PHOTOS} fotos en PNG, JPG o WebP.`];
     const taxGroupId = body.taxGroupId ?? null;
     if (taxGroupId !== null && !db.settings.lists.taxGroups.some((item) => item.id === taxGroupId)) fields.taxGroupId = ["Ese impuesto no existe."];
     const gatewayId = body.gatewayId ?? null;
@@ -147,6 +156,8 @@ const LIST_RULES: Record<MockSettingsList, (body: Body, currentId: string | null
     if (serial.length < 4) fields.serial = ["Escribe el serial."];
     else if (db.settings.lists.devices.some((item) => item.id !== currentId && text(item.serial) === serial)) fields.serial = ["Ese serial ya está registrado."];
     if (text(body.tpn).length < 4) fields.tpn = ["Escribe el TPN."];
+    const branchId = body.branchId ?? null;
+    if (branchId !== null && !isBranch(text(branchId))) fields.branchId = ["Esa sucursal no existe."];
     return fields;
   },
   coupons: (body, currentId) => {
@@ -193,7 +204,8 @@ function listRow(list: MockSettingsList, body: Body, current?: MockListItem): Bo
   if (list === "branches") {
     const business = db.settings.sections.business as { openTime?: string; closeTime?: string };
     const hours = parseWeekHours(body.hours) ?? (current?.hours as WeekHours | undefined) ?? defaultWeekHours(business.openTime, business.closeTime);
-    return { ...body, taxGroupId: body.taxGroupId ?? null, gatewayId: body.gatewayId ?? null, hours };
+    // El estado se cambia aparte (`/status`): editar la ficha no apaga una sucursal.
+    return { ...Object.fromEntries(Object.entries(body).filter(([key]) => key !== "status")), googleMaps: text(body.googleMaps), photos: Array.isArray(body.photos) ? body.photos : (current?.photos ?? []), taxGroupId: body.taxGroupId ?? null, gatewayId: body.gatewayId ?? null, hours };
   }
   if (list === "gateways") {
     // La clave secreta no se guarda en la fila: vive aparte (storeGatewaySecret).
@@ -221,7 +233,7 @@ function listRow(list: MockSettingsList, body: Body, current?: MockListItem): Bo
   }
   if (list !== "devices") return body;
   const { authKey, ...rest } = body;
-  return { ...rest, hasAuthKey: text(authKey).length > 0 || body.hasAuthKey === true };
+  return { ...rest, branchId: text(body.branchId) || null, hasAuthKey: text(authKey).length > 0 || body.hasAuthKey === true };
 }
 
 /** Guarda la clave secreta aparte y marca la fila: conectada si las dos claves tienen la forma del proveedor. */
@@ -234,6 +246,16 @@ function storeGatewaySecret(item: MockListItem, secret: string): MockListItem {
   return { ...item, hasSecret: saved.length > 0, connected };
 }
 
+const branchIdOf = (request: Request): string => new URL(request.url).searchParams.get("branchId") ?? "";
+const isBranch = (id: string): boolean => db.settings.lists.branches.some((branch) => branch.id === id);
+
+/** Al borrar una sucursal se van sus ajustes propios, y sus datáfonos quedan sin sucursal. */
+function forgetBranch(id: string): void {
+  const branchSections = Object.fromEntries(Object.entries(db.settings.branchSections ?? {}).filter(([branchId]) => branchId !== id));
+  const devices = db.settings.lists.devices.map((device) => (device.branchId === id ? { ...device, branchId: null } : device));
+  db.settings = { ...db.settings, branchSections, lists: { ...db.settings.lists, devices } };
+}
+
 const listView = (list: MockSettingsList) => {
   const items = db.settings.lists[list];
   // Cuántas veces se usó cada cupón sale de lo canjeado, no se guarda.
@@ -244,6 +266,9 @@ const listView = (list: MockSettingsList) => {
 };
 
 export const settingsHandlers = [
+  // Antes que los de `/settings/:section`, que se los quedarían.
+  ...planHandlers,
+
   http.get(`${BASE}/settings/lists/:list`, async ({ request, params }) => {
     await delay(LATENCY_MS);
     if (!requireAuth(request)) return error(401, "unauthorized", "Tu sesión expiró.");
@@ -301,13 +326,44 @@ export const settingsHandlers = [
     }
     const guard = IN_USE[list];
     if (guard && db.settings.lists.branches.some((branch) => branch[guard.key] === params.id)) return error(409, "conflict", guard.message);
+    if (list === "taxGroups" && [...db.services.items, ...db.products.items].some((item) => item.taxGroupId === params.id)) {
+      return error(409, "conflict", "Hay servicios o productos con este impuesto. Cámbiaselo antes de borrarlo.");
+    }
     if (list === "gateways") {
       const secrets = Object.fromEntries(Object.entries(db.settings.gatewaySecrets).filter(([id]) => id !== String(params.id)));
       db.settings = { ...db.settings, gatewaySecrets: secrets };
     }
     db.settings = { ...db.settings, lists: { ...db.settings.lists, [list]: db.settings.lists[list].filter((item) => item.id !== params.id) } };
+    if (list === "branches") forgetBranch(String(params.id));
     db.persist();
     return HttpResponse.json(listView(list));
+  }),
+
+  /* La ficha de una sucursal: cuántos clientes y cuánta gente tiene, y hasta cuándo va la licencia del plan. */
+  http.get(`${BASE}/settings/branches/:id/summary`, async ({ request, params }) => {
+    await delay(LATENCY_MS);
+    if (!requireAuth(request)) return error(401, "unauthorized", "Tu sesión expiró.");
+    if (!isManager(sessionOf(request)!)) return forbidden("Las sucursales las ven el dueño y el administrador.");
+    const id = String(params.id);
+    if (!isBranch(id)) return error(404, "not_found", "Esa sucursal no existe.");
+    const customers = db.calendar.clients.filter((client) => client.id !== WALK_IN_CLIENT.id && (db.customers.profiles[client.id] ?? deriveProfile(client)).branchId === id).length;
+    const team = db.team.members.filter((member) => member.branchIds.includes(id) && member.status !== "inactive").length;
+    const { plan } = db.settings.sections.billing as { plan: { name: string; nextInvoiceAt: string } };
+    return HttpResponse.json({ customers, team, plan: plan.name, licenseUntil: plan.nextInvoiceAt });
+  }),
+
+  /* Activar o desactivar: apagada no sale en el selector ni en la reserva, y conserva todo lo suyo. */
+  http.post(`${BASE}/settings/branches/:id/status`, async ({ request, params }) => {
+    await delay(LATENCY_MS);
+    if (!requireAuth(request)) return error(401, "unauthorized", "Tu sesión expiró.");
+    if (sessionOf(request)?.teamRole !== "owner") return forbidden("Solo el dueño activa o desactiva una sucursal.");
+    const id = String(params.id);
+    if (!isBranch(id)) return error(404, "not_found", "Esa sucursal no existe.");
+    const status = asRecord(await request.json().catch(() => ({}))).status === "active" ? "active" : "inactive";
+    if (status === "inactive" && !db.settings.lists.branches.some((item) => item.id !== id && item.status === "active")) return error(409, "conflict", "El negocio necesita al menos una sucursal activa.");
+    db.settings = { ...db.settings, lists: { ...db.settings.lists, branches: db.settings.lists.branches.map((item) => (item.id === id ? { ...item, status } : item)) } };
+    db.persist();
+    return HttpResponse.json(listView("branches"));
   }),
 
   /* Probar la conexión con una pasarela: vale con que las dos claves tengan la forma de ese proveedor. */
@@ -342,11 +398,32 @@ export const settingsHandlers = [
     return new HttpResponse(null, { status: 204 });
   }),
 
+  /* Qué sedes tienen este ajuste distinto al del negocio. */
+  http.get(`${BASE}/settings/:section/branches`, async ({ request, params }) => {
+    await delay(LATENCY_MS);
+    if (!requireAuth(request)) return error(401, "unauthorized", "Tu sesión expiró.");
+    if (!isSection(params.section)) return error(404, "not_found", "Ese ajuste no existe.");
+    return HttpResponse.json({ branchIds: branchesWithOwn(params.section) });
+  }),
+
+  /* La sede vuelve a usar lo del negocio. */
+  http.delete(`${BASE}/settings/:section`, async ({ request, params }) => {
+    await delay(LATENCY_MS);
+    if (!requireAuth(request)) return error(401, "unauthorized", "Tu sesión expiró.");
+    if (!isManager(sessionOf(request)!)) return forbidden("Solo el dueño o el administrador cambian la configuración.");
+    const branchId = branchIdOf(request);
+    if (!isSection(params.section) || !canDifferByBranch(params.section) || !isBranch(branchId)) return error(404, "not_found", "Ese ajuste no existe.");
+    setOwnSection(params.section, branchId, null);
+    db.persist();
+    return HttpResponse.json(sectionOf(params.section, branchId));
+  }),
+
   http.get(`${BASE}/settings/:section`, async ({ request, params }) => {
     await delay(LATENCY_MS);
     if (!requireAuth(request)) return error(401, "unauthorized", "Tu sesión expiró.");
     if (!isSection(params.section)) return error(404, "not_found", "Ese ajuste no existe.");
-    return HttpResponse.json(db.settings.sections[params.section]);
+    const value = sectionOf(params.section, branchIdOf(request));
+    return HttpResponse.json(params.section === "billing" ? withMethods(value) : value);
   }),
 
   http.put(`${BASE}/settings/:section`, async ({ request, params }) => {
@@ -358,12 +435,21 @@ export const settingsHandlers = [
     const body = asRecord(await request.json().catch(() => ({})));
     const fields = SECTION_RULES[section]?.(body) ?? {};
     if (Object.keys(fields).length > 0) return error(422, "validation", "Revisa los campos marcados.", { fields });
+    // Con sede, se guarda solo lo suyo; lo general queda como estaba.
+    const branchId = branchIdOf(request);
+    if (branchId) {
+      if (!canDifferByBranch(section)) return error(422, "validation", "Este ajuste es de todo el negocio.");
+      if (!isBranch(branchId)) return error(404, "not_found", "Esa sucursal no existe.");
+      setOwnSection(section, branchId, body);
+      db.persist();
+      return HttpResponse.json(sectionOf(section, branchId));
+    }
     const current = db.settings.sections[section];
     let next: Body = { ...current, ...body };
     if (section === "booking") next = { ...next, links: current.links };
     if (section === "billing") next = { ...current, details: { ...asRecord(current.details), ...asRecord(body.details) } };
     db.settings = { ...db.settings, sections: { ...db.settings.sections, [section]: next } };
     db.persist();
-    return HttpResponse.json(next);
+    return HttpResponse.json(section === "billing" ? withMethods(next) : next);
   }),
 ];

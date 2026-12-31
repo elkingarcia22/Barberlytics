@@ -17,6 +17,7 @@ import { ColorPicker } from "@/components/forms"
 | `label` | `string` | `"Color"` | Nombre accesible; de él salen los del área, la barra de matiz y el campo HEX. |
 | `swatches` | `{ color: string; label?: string }[]` |  | Muestras sugeridas encima del espectro. |
 | `swatchesLabel` | `string` | `"Sugeridos"` | Título de la fila de muestras. |
+| `spectrum` | `boolean` | `true` | `false` deja solo las muestras: se elige uno de una lista cerrada y `value` puede ir vacío. |
 | `className` | `string` |  | Se aplica al contenedor externo. |
 
 ## Cuándo usarlo
@@ -25,7 +26,7 @@ import { ColorPicker } from "@/components/forms"
 
 Es otra pieza si:
 
-- Se elige entre unos pocos tonos fijos → `segmented-control`
+- Se elige entre dos o tres tonos fijos → `segmented-control`
 - Se elige el tema de la app → `settings`
 
 Trampas:
@@ -34,7 +35,8 @@ Trampas:
 
 ## Guías
 
-- Sí: Úsalo cuando el color es un dato que la persona decide (su marca, una categoría), no para elegir entre unos pocos tonos fijos.
+- Sí: Úsalo cuando el color es un dato que la persona decide (su marca, una categoría), no para elegir entre dos o tres tonos fijos.
+- Sí: Si los colores son una lista cerrada (los 30 de un servicio), pásalos en `swatches` y quita el resto con `spectrum={false}`.
 - Sí: Ofrece `swatches` cuando hay colores que probablemente quiere (los de su logo, los ya usados): casi nadie atina un color de marca a mano.
 - Sí: Si el color se usa como texto o fondo de interfaz, ajústalo después para que contraste (el tema «Personalizado» lo hace con `fitToMode`) y dilo.
 - No: No lo uses para elegir entre los colores del sistema: para eso están los presets y los tonos semánticos.
@@ -65,6 +67,20 @@ Con `Field` para la etiqueta y la ayuda; el selector ya trae sus propios nombres
 <Field label="Color de la categoría" description="Se ve en la agenda y en los reportes.">
   <ColorPicker value={color} onChange={setColor} label="Color de la categoría" />
 </Field>
+```
+
+### De una lista cerrada
+
+Con `spectrum={false}` quedan solo las muestras: es como se elige el color de un servicio para la agenda. Con `value` vacío no hay ninguno elegido.
+
+```tsx
+<ColorPicker
+  spectrum={false}
+  value={color ?? ""}
+  onChange={setColor}
+  swatches={SERVICE_COLORS.map(({ hex, label }) => ({ color: hex, label }))}
+  swatchesLabel="Elige un color"
+/>
 ```
 
 ### Detrás de un botón

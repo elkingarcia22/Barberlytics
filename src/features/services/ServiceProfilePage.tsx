@@ -2,13 +2,17 @@ import * as React from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router";
 import { ArrowLeft } from "@/icons/glyphs/ArrowLeft";
 import { CalendarClock } from "@/icons/glyphs/CalendarClock";
+import { CalendarOff } from "@/icons/glyphs/CalendarOff";
 import { Check } from "@/icons/glyphs/Check";
 import { FolderTree } from "@/icons/glyphs/FolderTree";
 import { Gift } from "@/icons/glyphs/Gift";
 import { Globe } from "@/icons/glyphs/Globe";
 import { Hourglass } from "@/icons/glyphs/Hourglass";
 import { Layers } from "@/icons/glyphs/Layers";
+import { Palette } from "@/icons/glyphs/Palette";
 import { Pencil } from "@/icons/glyphs/Pencil";
+import { Percent } from "@/icons/glyphs/Percent";
+import { Plus } from "@/icons/glyphs/Plus";
 import { Power } from "@/icons/glyphs/Power";
 import { PowerOff } from "@/icons/glyphs/PowerOff";
 import { SlidersHorizontal } from "@/icons/glyphs/SlidersHorizontal";
@@ -30,14 +34,22 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Text } from "@/components/typography";
-import { initialsOf } from "@/components/scheduling";
+import { initialsOf, ScheduleColorDot } from "@/components/scheduling";
+import { calendarLocale } from "@/components/date/calendarLocale";
 import { useAccess } from "@/features/access";
+import { BranchAvailabilityCard } from "@/features/catalog/BranchAvailability";
 import { catalogAccess } from "@/features/catalog/catalogAccess";
+import { useCatalogTax } from "@/features/catalog/useCatalogTax";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { InfoRow } from "@/features/team/teamShared";
+import { creatableRoles } from "@/features/team/teamAccess";
 import { useBranchId } from "@/features/team/teamUtils";
+import type { TeamRole } from "@/features/team/types";
+import { restrictionHours, restrictionsByDay } from "./bookingRestrictions";
+import { COLOR_FAMILY_KEYS, findServiceColor } from "./serviceColors";
 import { ServiceFormDrawer } from "./ServiceFormDrawer";
-import { useRemoveService, useServiceQuery, useServicesQuery, useSetServiceTeam, useSetServicesActive } from "./queries";
+import { ServiceStatusConfirm, type ServiceStatusChange } from "./ServiceStatusConfirm";
+import { useRemoveService, useServiceQuery, useServicesQuery, useSetServiceTeam } from "./queries";
 import { ActiveBadge, ServiceGlyph, VisibilityBadge } from "./servicesShared";
 import { categoryName, comboTotals, formatDuration, marginOf } from "./servicesUtils";
 import type { CatalogService, ServiceCategory, ServiceDetail } from "./types";
@@ -117,10 +129,10 @@ function ServiceProfile({ service, categories, items, branchId }: ServiceProfile
   const navigate = useNavigate();
   const formatMoney = useMoney();
   const [searchParams, setSearchParams] = useSearchParams();
-  const setActive = useSetServicesActive(branchId);
   const remove = useRemoveService();
   const [editing, setEditing] = React.useState(false);
   const [confirmRemove, setConfirmRemove] = React.useState(false);
+  const [statusChange, setStatusChange] = React.useState<ServiceStatusChange | null>(null);
   const can = catalogAccess(useAccess(), "services");
 
   const tabParam = searchParams.get("pestana");
@@ -136,16 +148,7 @@ function ServiceProfile({ service, categories, items, branchId }: ServiceProfile
       { replace: true }
     );
 
-  const toggleActive = React.useCallback(() => {
-    const turningOn = !service.active;
-    setActive.mutate(
-      { serviceIds: [service.id], active: turningOn },
-      {
-        onSuccess: () => toast.success(t(turningOn ? "services.activated" : "services.deactivated", { count: 1 }), { description: t(turningOn ? "services.activatedHint" : "services.deactivatedHint") }),
-        onError: (error) => toast.error(describeError(error).title, { description: describeError(error).description }),
-      }
-    );
-  }, [service.active, service.id, setActive, t]);
+  const toggleActive = React.useCallback(() => setStatusChange({ services: [service], active: !service.active }), [service]);
 
   const { canToggle, canDelete, canEdit } = can;
   const actions = React.useMemo<readonly RailActionSpec[]>(
@@ -174,20 +177,17 @@ function ServiceProfile({ service, categories, items, branchId }: ServiceProfile
         </span>
       }
       description={[t(service.kind === "combo" ? "services.kind.combo" : "services.kind.service"), categoryName(categories, service.categoryId), formatDuration(service.durationMin), formatMoney(service.branchPrice ?? service.price)].join(" · ")}
-      actions={
-        <Button variant="ghost" size="sm" className="max-lg:hidden" onClick={() => navigate("/servicios")}>
-          <ArrowLeft /> {t("services.profile.back")}
-        </Button>
-      }
       tabs={TABS.map((item) => ({ id: item, label: t(TAB_KEYS[item]), badge: item === "equipo" ? service.offeredBy : undefined }))}
       tab={tab}
       onTabChange={(next) => setTab(next as ProfileTab)}
     >
       {tab === "resumen" ? <ServiceOverview service={service} categories={categories} items={items} formatMoney={formatMoney} showMoney={can.seesMoney} /> : <ServiceTeam key={service.id} service={service} branchId={branchId} formatMoney={formatMoney} canEdit={can.canEdit} />}
 
-      <ScreenActions moreLabel={t("action.more")} actions={actions} selectedCount={0} onClearSelection={() => undefined} isBlocked={editing || confirmRemove} />
+      <ScreenActions moreLabel={t("action.more")} actions={actions} selectedCount={0} onClearSelection={() => undefined} isBlocked={editing || confirmRemove || statusChange !== null} />
 
       <ServiceFormDrawer open={editing} onOpenChange={setEditing} service={service} categories={categories} items={items} branchId={branchId} />
+
+      <ServiceStatusConfirm change={statusChange} branchId={branchId} onClose={() => setStatusChange(null)} />
 
       <ConfirmDialog
         open={confirmRemove}
@@ -225,7 +225,10 @@ interface OverviewProps {
 
 function ServiceOverview({ service, categories, items, formatMoney, showMoney }: OverviewProps) {
   const t = useAppT();
-  const { formatNumber, formatDate } = useLocale();
+  const { locale, current, formatNumber, formatDate } = useLocale();
+  const color = findServiceColor(service.color);
+  const restrictions = restrictionsByDay(service.bookingRestrictions ?? [], calendarLocale(locale));
+  const tax = useCatalogTax();
   const margin = marginOf(service);
   const included = service.includes.map((id) => items.find((item) => item.id === id)).filter((item): item is CatalogService => item !== undefined);
   const totals = comboTotals(service.includes, items);
@@ -237,7 +240,7 @@ function ServiceOverview({ service, categories, items, formatMoney, showMoney }:
       <MetricRow
         label={t("services.overview.numbersAria")}
         items={[
-          { label: t("services.column.price"), value: formatMoney(service.branchPrice ?? service.price), caption: service.taxRate === null ? t("services.overview.noTax") : t("services.overview.plusTax", { rate: percent(service.taxRate) }), tone: "brand", icon: "chart" },
+          { label: t("services.column.price"), value: formatMoney(service.branchPrice ?? service.price), caption: tax.captionOf(service), tone: "brand", icon: "chart" },
           { label: t("services.column.duration"), value: formatDuration(service.durationMin), caption: service.prep.enabled ? t(service.prep.position === "start" ? "services.overview.prepStart" : "services.overview.prepEnd", { minutes: service.prep.minutes }) : t("services.overview.noPrep"), tone: "positive", icon: "clock" },
           showMoney && { label: t("services.column.cost"), value: service.cost === null ? "—" : formatMoney(service.cost), caption: service.cost === null ? t("services.overview.costMissing") : t("services.overview.costCaption"), hint: t("services.overview.costHint"), tone: "warning", icon: "file" },
           showMoney && { label: t("services.column.margin"), value: margin === null ? "—" : percent(margin), caption: margin === null || service.cost === null ? t("services.overview.marginMissing") : t("services.overview.marginCaption", { amount: formatMoney(service.price - service.cost) }), hint: t("services.pulse.marginHint"), tone: "brand", icon: "award" },
@@ -264,11 +267,15 @@ function ServiceOverview({ service, categories, items, formatMoney, showMoney }:
               </dl>
             </InfoCard>
           )}
+          <BranchAvailabilityCard activeBranchIds={service.activeBranchIds ?? []} />
         </div>
 
         <InfoCard title={t("services.overview.booking")}>
           <InfoRow icon={<FolderTree />} label={t("services.column.category")}>
             {categoryName(categories, service.categoryId)}
+          </InfoRow>
+          <InfoRow icon={<Percent />} label={t("catalog.tax")}>
+            {tax.nameOf(service)}
           </InfoRow>
           <InfoRow icon={<Globe />} label={t("services.form.public")}>
             {t(service.visibility === "public" ? "services.overview.publicOn" : "services.overview.publicOff")}
@@ -278,6 +285,23 @@ function ServiceOverview({ service, categories, items, formatMoney, showMoney }:
           </InfoRow>
           <InfoRow icon={<Hourglass />} label={t("services.form.prep")}>
             {service.prep.enabled ? t(service.prep.position === "start" ? "services.overview.prepStart" : "services.overview.prepEnd", { minutes: service.prep.minutes }) : t("services.overview.noPrep")}
+          </InfoRow>
+          <InfoRow icon={<CalendarOff />} label={t("services.form.restrictions")}>
+            {restrictions.length === 0 ? (
+              t("services.overview.noRestrictions")
+            ) : (
+              <span className="flex flex-col gap-0.5" data-testid="service-restrictions-list">
+                {restrictions.map(({ day, label, items: hours }) => (
+                  <span key={day}>{`${label}, ${hours.map((item) => restrictionHours(item, current.intl)).join(" · ")}`}</span>
+                ))}
+              </span>
+            )}
+          </InfoRow>
+          <InfoRow icon={<Palette />} label={t("services.form.color")}>
+            <span className="inline-flex items-center gap-2" data-testid="service-color">
+              {color && <ScheduleColorDot color={color.hex} className="size-3" />}
+              {color ? t(COLOR_FAMILY_KEYS[color.family], { tone: color.tone }) : t("services.color.auto")}
+            </span>
           </InfoRow>
           {service.kind === "combo" && (
             <InfoRow icon={<Gift />} label={t("services.form.giftCards")}>
@@ -296,7 +320,7 @@ function ServiceOverview({ service, categories, items, formatMoney, showMoney }:
 function ComboFigure({ label, value, highlight = false }: { label: string; value: string; highlight?: boolean }) {
   return (
     <div className="rounded-lg bg-surface-subtle p-3">
-      <dt className="text-xs text-text-muted">{label}</dt>
+      <dt className="text-ui text-text-muted">{label}</dt>
       <dd className={highlight ? "text-sm font-semibold tabular-nums text-status-positive" : "text-sm font-semibold tabular-nums text-text-primary"}>{value}</dd>
     </div>
   );
@@ -310,6 +334,12 @@ interface TeamProps {
   canEdit: boolean;
 }
 
+/** Sin barberos en la sucursal se crea uno desde aquí: por comisión o por renta. */
+const BARBER_KINDS: readonly { role: TeamRole; label: AppMessageKey }[] = [
+  { role: "barbero-comision", label: "services.team.createCommission" },
+  { role: "barbero-renta", label: "services.team.createRent" },
+];
+
 /**
  * Quién ofrece el servicio en la sucursal. Se marca y se guarda de una vez;
  * los valores propios de cada barbero —su precio, su duración, su comisión—
@@ -318,6 +348,7 @@ interface TeamProps {
 function ServiceTeam({ service, branchId, formatMoney, canEdit }: TeamProps) {
   const t = useAppT();
   const navigate = useNavigate();
+  const access = useAccess();
   const save = useSetServiceTeam(branchId);
   const saved = React.useMemo(() => new Set(service.team.filter((row) => row.offered).map((row) => row.memberId)), [service.team]);
   const [draft, setDraft] = React.useState<ReadonlySet<string> | null>(null);
@@ -343,14 +374,33 @@ function ServiceTeam({ service, branchId, formatMoney, canEdit }: TeamProps) {
       }
     );
 
-  if (service.team.length === 0) return <EmptyState title={t("services.team.emptyTitle")} description={t("services.team.emptyHint")} />;
+  if (service.team.length === 0) {
+    const creatable = BARBER_KINDS.filter(({ role }) => creatableRoles(access).includes(role));
+    return (
+      <EmptyState
+        title={t("services.team.emptyTitle")}
+        description={t("services.team.emptyHint")}
+        action={
+          creatable.length > 0 ? (
+            <div className="flex flex-wrap justify-center gap-2">
+              {creatable.map(({ role, label }, index) => (
+                <Button key={role} variant={index === 0 ? "default" : "outline"} onClick={() => navigate(`/usuarios/nuevo?rol=${role}`)}>
+                  <Plus /> {t(label)}
+                </Button>
+              ))}
+            </div>
+          ) : undefined
+        }
+      />
+    );
+  }
 
   const allOn = offering.size === service.team.length;
 
   return (
     <div className="space-y-4" data-testid="service-team">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <p className="max-w-prose text-sm text-text-secondary">{t("services.team.hint")}</p>
+        <p className="min-w-0 text-sm text-text-secondary lg:flex-1 lg:basis-48 lg:line-clamp-1">{t("services.team.hint")}</p>
         <div className="flex items-center gap-2">
           <Badge variant="neutral">{t("services.team.count", { count: offering.size, total: service.team.length })}</Badge>
           {canEdit && (

@@ -23,10 +23,12 @@ interface FreeTimesInput {
   now: Date;
   /** La cita que se está moviendo: no se estorba a sí misma. */
   excludeId?: string;
+  /** Si a esa hora le falta algo que no es el barbero (un recurso especial ocupado). */
+  isTaken?: (barberId: string, minute: number) => boolean;
 }
 
 /** Por cada hora, quiénes pueden: apaga lo pasado, lo que cae fuera de la jornada y lo que pisa otra cita o un bloqueo. */
-export function freeTimes({ data, day, barbers, durationMin, now, excludeId }: FreeTimesInput): FreeTime[] {
+export function freeTimes({ data, day, barbers, durationMin, now, excludeId, isTaken }: FreeTimesInput): FreeTime[] {
   if (isBefore(startOfDay(day), startOfDay(now))) return [];
   const byMinute = new Map<number, string[]>();
   for (const barber of barbers) {
@@ -37,6 +39,7 @@ export function freeTimes({ data, day, barbers, durationMin, now, excludeId }: F
       if (isBefore(atMinutes(day, minute), now)) continue;
       if (clashingAppointments(data.appointments, barber.id, day, minute, to, excludeId).length > 0) continue;
       if (clashingBlocks(data.blocks, barber.id, minute, to).length > 0) continue;
+      if (isTaken?.(barber.id, minute)) continue;
       byMinute.set(minute, [...(byMinute.get(minute) ?? []), barber.id]);
     }
   }

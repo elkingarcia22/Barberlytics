@@ -286,7 +286,7 @@ function TeamPicker() {
             onClick={() => setPicked(person.name)}
             className={cn("flex flex-col items-center gap-2 rounded-2xl p-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", picked === person.name ? "bg-primary/10" : "hover:bg-muted")}
           >
-            <span className={cn("rounded-full ring-2 ring-offset-2 ring-offset-surface transition-all", picked === person.name ? "ring-primary" : "ring-transparent")}>
+            <span className={cn("rounded-full ring-2 ring-offset-2 ring-offset-surface transition", picked === person.name ? "ring-primary" : "ring-transparent")}>
               <Person name={person.name} photo={person.photo} size="lg" online={person.name !== "Julián Mora"} />
             </span>
             <span className="text-xs font-medium text-text-primary">{person.name.split(" ")[0]}</span>
@@ -441,6 +441,7 @@ export const tabsVisual: DocVisual = {
     { id: "contrast", title: "Contraste de 4,5:1 o más", detail: "La pestaña inactiva también se lee: mídela arriba.", code: "AA · texto normal" },
   ],
   history: [
+    { date: "28 dic 2026", title: "Se ve cuál está elegida", body: "La pestaña de vista lleva el tinte de marca con su borde. Antes, dentro de un panel, su fondo desaparecía." },
     MOLD_HISTORY,
     { date: "9 oct 2026", title: "Más contraste en claro", body: "Las pestañas inactivas se leen mejor sobre fondos claros." },
     { date: "20 sep 2026", title: "Nace Tabs", body: "Dos pesos, vista y página, con indicador deslizante." },
@@ -549,7 +550,7 @@ export const tooltipVisual: DocVisual = {
   ],
   history: [
     MOLD_HISTORY,
-    { date: "20 sep 2026", title: "Nace Tooltip", body: "Burbuja oscura con flecha, con el retardo compartido del proveedor." },
+    { date: "24 dic 2026", title: "Las capas, con nombre", body: "Usa `z-popover` en vez de un `z-50` corregido con `!important` desde la hoja global. Si le pasas tu propio `z-*` por `className`, ahora se respeta." }, { date: "20 sep 2026", title: "Nace Tooltip", body: "Burbuja oscura con flecha, con el retardo compartido del proveedor." },
   ],
   rules: [
     {

@@ -34,22 +34,24 @@ export const NOT_ON_PHONE: readonly { web: string; phone: string }[] = [
 /* ── La pantalla ───────────────────────────────────────────────────────────────────────── */
 
 export const HEADER_PATTERNS: PageMobileNotes = {
-  lead: "«Atrás» si toca, el título entero y un «⋯». Todo lo demás está a un toque.",
+  lead: "«Atrás» si toca y el título entero. En las pestañas, también la lupa, la campana y la foto. Las acciones van debajo.",
   items: [
-    { id: "principal", title: "La acción principal", web: "Un botón con texto, arriba a la derecha.", app: "Un botón redondo abajo a la derecha, donde llega el pulgar. Uno por pantalla.", piece: "action-fab", scene: "tipos.primary", webPiece: "page-header", webScene: "tipos.actions" },
-    { id: "secundarias", title: "Las demás acciones", web: "Botones al lado del principal o en la barra flotante.", app: "El «⋯» abre una hoja por grupos: ver, hacer, ajustes. Lo peligroso, al final.", piece: "module-shell", scene: "casos.actions", webPiece: "action-rail-shell" },
+    { id: "principal", title: "La acción principal", web: "Un botón con texto, arriba a la derecha.", app: "En su icono, con color, al final de la fila de acciones. Una por pantalla.", piece: "compact-actions-row", scene: "tipos.screen", webPiece: "page-header", webScene: "tipos.actions" },
+    { id: "secundarias", title: "Las demás acciones", web: "Botones al lado del principal o en la barra flotante.", app: "«⋮», al lado de la principal, abre una hoja por grupos: ver, hacer, ajustes. Si es una sola, va directa.", piece: "module-shell", scene: "casos.actions", webPiece: "action-rail-shell" },
     { id: "filtros", title: "Varios filtros", web: "Una fila de selectores.", app: "Un botón «Filtros» con su cifra, que abre una hoja con todos. Nunca apilados uno debajo de otro.", piece: "filter-panel", scene: "tipos.button", webPiece: "filter-bar" },
     { id: "buscar", title: "Buscar", web: "El campo siempre a la vista.", app: "Una lupa, o un campo que aparece con la lista.", piece: "search-field", scene: "estados.typed" },
+    { id: "buscar-todo", title: "Buscar en toda la app", web: "La lupa del menú, o ⌘K.", app: "Una lupa junto a la foto, en la primera pantalla de cada pestaña. Donde la lista ya tiene su buscador, no va.", piece: "global-search" },
     { id: "personas", title: "Elegir a quién ver", web: "Un selector con varias personas.", app: "Una tira que se desliza. Si son muchas, una línea que abre la hoja.", piece: "chip", scene: "ejemplos.selectable", webPiece: "multi-select" },
     { id: "volver", title: "Volver", web: "Las migas.", app: "«Atrás», arriba a la izquierda, o deslizar desde el borde.", webPiece: "breadcrumbs" },
   ],
 };
 
 export const SPACE_PATTERNS: PageMobileNotes = {
-  lead: "Un solo margen y una sola forma de lista en toda la app.",
+  lead: "Un solo margen, los registros en tarjetas y las opciones en un bloque.",
   items: [
     { id: "margen", title: "Un margen de 16", web: "24 o más, según el ancho de la página.", app: "16 a cada lado, siempre. Título, texto, tarjetas, campos y listas empiezan en la misma línea.", stage: "espacio.margen" },
-    { id: "lista", title: "Una sola forma de lista", web: "Tabla o filas dentro de una tarjeta.", app: "Un bloque con margen de 16, borde, esquinas `2xl` y una línea entre filas. Igual para tres filas que para trescientas.", piece: "list-item", scene: "tipos.group" },
+    { id: "lista", title: "Registros en tarjetas", web: "Una tabla.", app: "Cada cliente, cuenta o cita es una tarjeta: arriba quién es, a la derecha la cifra y al pie el estado.", piece: "data-list-block" },
+    { id: "opciones", title: "Opciones en un bloque", web: "Filas dentro de una tarjeta.", app: "Menús, ajustes y selectores van juntos, con borde y una línea entre filas.", piece: "list-item", scene: "tipos.group" },
     { id: "fila", title: "Dentro de la fila", web: "La altura la da la tabla.", app: "16 a los lados y 12 entre partes. La línea empieza donde empieza el texto.", stage: "espacio.filas" },
     { id: "sangre", title: "Lo que llega al borde", web: "Casi nada: la página tiene su marco.", app: "Solo lo que se desliza de lado, la rejilla de la agenda y las portadas. Empieza en 16 y sale por el borde.", piece: "day-strip", scene: "tipos.default" },
   ],
@@ -58,16 +60,16 @@ export const SPACE_PATTERNS: PageMobileNotes = {
 export const ACTION_PATTERNS: PageMobileNotes = {
   lead: "El sitio de la acción depende de lo que la persona está haciendo.",
   items: [
-    { id: "pantalla", title: "Mirando una pantalla", web: "El botón de la cabecera.", app: "El botón redondo. La última fila de la lista siempre se puede leer: el contenido le deja su alto.", piece: "action-fab", scene: "tipos.primary", webPiece: "page-header", webScene: "tipos.actions" },
+    { id: "pantalla", title: "Mirando una pantalla", web: "El botón de la cabecera.", app: "La última de la fila, a la derecha, encima de la lista. En la agenda, que llena la pantalla, un botón redondo abajo.", piece: "compact-actions-row", scene: "tipos.screen", webPiece: "page-header", webScene: "tipos.actions" },
     { id: "tarea", title: "Llenando algo", web: "Al final de la ventana, a la derecha.", app: "En el pie de la hoja, a lo ancho y con lo que va a pasar escrito. Sube con el teclado.", piece: "keyboard-footer", webPiece: "action-footer" },
-    { id: "seleccion", title: "Con filas elegidas", web: "La barra flotante cambia sus acciones.", app: "Una barra abajo con la cifra y hasta tres acciones. El botón redondo se esconde.", piece: "action-rail-shell", scene: "tipos.selection" },
+    { id: "seleccion", title: "Con filas elegidas", web: "La barra flotante cambia sus acciones.", app: "Una barra abajo con la cifra y hasta tres acciones. La fila de la pantalla se va.", piece: "action-rail-shell", scene: "tipos.selection" },
   ],
 };
 
 /** El caso completo: a dónde va cada control de la cabecera del calendario de la web. */
 export const AGENDA_SPLIT: readonly { id: string; title: string; note: string; items: readonly string[] }[] = [
   { id: "vista", title: "Se queda a la vista", note: "Lo que se usa entre un cliente y otro.", items: ["El día, que abre el calendario", "La tira de barberos", "Agendar, en el botón redondo"] },
-  { id: "hoja", title: "Va en el «⋯»", note: "Se usa alguna vez al día.", items: ["Día, lista del día, semana o mes", "Filtros y ausencias", "Buscar una cita", "Bloquear un rato", "Ajustes de la agenda"] },
+  { id: "hoja", title: "Va en «⋮»", note: "Se usa alguna vez al día.", items: ["Día, lista del día, semana o mes", "Filtros y ausencias", "El asistente del día", "Buscar una cita", "Bloquear un rato", "Ajustes de la agenda"] },
   { id: "gesto", title: "Se hace con el dedo", note: "Siempre hay también un botón.", items: ["Deslizar para cambiar de día", "Jalar para actualizar", "Mantener para mover una cita"] },
 ];
 
@@ -76,12 +78,22 @@ export const AGENDA_SPLIT: readonly { id: string; title: string; note: string; i
 export const SHEET_PATTERNS: PageMobileNotes = {
   lead: "Seis necesidades y qué se abre en cada una.",
   items: [
-    { id: "confirmar", title: "Confirmar algo que no se deshace", web: "Un diálogo en el centro.", app: "La alerta del sistema: una pregunta y dos botones.", piece: "confirm-dialog", scene: "casos.destructive" },
+    { id: "confirmar", title: "Confirmar algo que no se deshace", web: "Un diálogo en el centro.", app: "Desde una pantalla, la alerta del sistema. Desde una hoja, la pregunta sale en su pie.", piece: "confirm-dialog", scene: "casos.destructive" },
     { id: "accion", title: "Elegir una acción", web: "Un menú pegado a su botón.", app: "Una hoja de acciones.", piece: "action-sheet", webPiece: "dropdown-menu" },
     { id: "opcion", title: "Elegir de una lista", web: "Un desplegable, con buscador si es larga.", app: "Hasta siete opciones, una hoja corta. Desde ocho, una pantalla con buscador.", piece: "searchable-select", scene: "tipos.people" },
     { id: "dato", title: "Ver un dato rápido", web: "Un globo junto a lo que tocaste.", app: "Una hoja al alto de su contenido.", piece: "bottom-sheet", webPiece: "popover" },
     { id: "formulario", title: "Llenar un formulario", web: "Un cajón a la derecha.", app: "Una hoja completa: «Cancelar» arriba y un solo botón abajo.", piece: "form-drawer", scene: "tipos.drawer" },
     { id: "detalle", title: "Ver un detalle", web: "Un cajón sobre la lista.", app: "Una pantalla con «Atrás», no una hoja.", piece: "module-shell", scene: "tipos.record", webPiece: "detail-drawer" },
+  ],
+};
+
+/** Dos movimientos que dicen cosas distintas, y la pregunta que no abre otra ventana. */
+export const MOVE_PATTERNS: PageMobileNotes = {
+  lead: "La dirección dice qué pasó: lo que sube es una tarea aparte; lo que entra de lado es seguir más adentro.",
+  items: [
+    { id: "nivel", title: "Seguir adentro: de lado", web: "La página del panel cambia en su sitio.", app: "Una ficha, una página de una hoja o su paso siguiente entran desde la derecha. «Atrás» las devuelve por donde vinieron.", piece: "panel-subpage", stage: "movimiento.pantallas" },
+    { id: "tarea", title: "Una tarea aparte: desde abajo", web: "Un cajón o un modal.", app: "Crear, cobrar o editar sube desde abajo y se cierra hacia abajo, con «Cancelar» o deslizando.", piece: "form-drawer", scene: "tipos.drawer" },
+    { id: "pregunta", title: "Preguntar desde una hoja", web: "Una alerta en el centro.", app: "La misma hoja pregunta en su pie y lo demás se atenúa. Nunca una ventana encima de otra.", piece: "action-sheet", webPiece: "confirm-dialog" },
   ],
 };
 
@@ -101,15 +113,26 @@ export const DATA_PATTERNS: PageMobileNotes = {
 
 export const READY_CHECKS: readonly A11yCheck[] = [
   { id: "anchos", title: "Cabe en los tres anchos", detail: "Nada se sale, se corta ni se tapa. Con la letra al 130 % tampoco.", code: "320 · 375 · 430" },
-  { id: "cinco", title: "Cinco controles, como mucho, antes del contenido", detail: "Sin contar los chips de una tira. Lo que sobre va al «⋯».", code: "ModuleScreen" },
-  { id: "uno", title: "Un solo botón principal", detail: "El redondo en una pantalla; el del pie en una hoja. Nunca los dos.", code: "ActionFab" },
+  { id: "cinco", title: "Cinco controles, como mucho, antes del contenido", detail: "Sin contar los chips de una tira. Lo que sobre va en «⋮».", code: "ModuleScreen" },
+  { id: "uno", title: "Un solo botón principal", detail: "El de la fila en una pantalla; el del pie en una hoja. Nunca los dos.", code: "ScreenActionsRow" },
   { id: "dedo", title: "Todo se toca con 44", detail: "Y nada importante depende de un gesto escondido.", code: "hitSlop" },
   { id: "linea", title: "Todo empieza en la misma línea", detail: "Pasa una regla por el margen: título, tarjetas y listas la tocan.", code: "16" },
   { id: "modos", title: "Se vio en claro y en oscuro", detail: "Los dos, con datos de verdad y con la lista vacía.", code: "useVahoTheme" },
 ];
 
+/* ── Cómo se escribe una pieza ─────────────────────────────────────────────────────────── */
+
+export const PIECE_CONTRACT: readonly A11yCheck[] = [
+  { id: "cambio", title: "Avisa con el mismo nombre", detail: "Toda pieza con un valor avisa con `onValueChange`. Las que se encienden y se apagan, con `onCheckedChange`.", code: "onValueChange" },
+  { id: "vacio", title: "Vacío es `null`", detail: "En lo que se elige. Solo llega si la pieza se puede vaciar. Un campo de texto vacío sigue siendo «».", code: "null" },
+  { id: "nombre", title: "Un solo nombre para el lector", detail: "`aria-label`, igual que en la web. Un botón de solo icono no compila sin él.", code: "aria-label" },
+  { id: "detalle", title: "En una gráfica, tocar una parte la abre", detail: "Siempre con `onItemPress`: una fila, un tramo o una porción.", code: "onItemPress" },
+  { id: "lectura", title: "Solo lectura no es apagado", detail: "El dato se ve entero y el lector dice «Solo lectura». Se pone en el `Field` y el control lo hereda.", code: "readOnly" },
+  { id: "estados", title: "Los mismos estados en toda gráfica", detail: "Cargando, error con «Intentar de nuevo», vacío y cifras guardadas. La pantalla no los dibuja.", code: "loading · error · staleLabel" },
+];
+
 /** Todos los temas con pieza viva; la prueba comprueba que cada una exista. */
-export const MOVIL_NOTES: readonly PageMobileNotes[] = [FATES, HEADER_PATTERNS, SPACE_PATTERNS, ACTION_PATTERNS, SHEET_PATTERNS, DATA_PATTERNS];
+export const MOVIL_NOTES: readonly PageMobileNotes[] = [FATES, HEADER_PATTERNS, SPACE_PATTERNS, ACTION_PATTERNS, SHEET_PATTERNS, MOVE_PATTERNS, DATA_PATTERNS];
 
 const lines = (notes: PageMobileNotes) => notes.items.map((item) => `- ${item.title}. Web: ${item.web} Teléfono: ${item.app}`).join("\n");
 
@@ -129,11 +152,14 @@ ${lines(SPACE_PATTERNS)}
 Acción principal
 ${lines(ACTION_PATTERNS)}
 
-Clipper: pestaña del centro del menú de abajo, para todos los roles. No va en la cabecera ni flotando. Máximo cinco pestañas.
+Clipper: pestaña del centro del menú de abajo, para todos los roles. No va en la cabecera ni flotando. En la app instalada no sale hasta que esté conectado. Máximo cinco pestañas.
 
 Hojas y ventanas
 ${lines(SHEET_PATTERNS)}
-Un solo botón principal por hoja. Nunca una hoja sobre otra: el segundo paso reemplaza al primero. La hoja de acciones y la alerta sí salen encima.
+Un solo botón principal por hoja. Nunca una hoja sobre otra: el segundo paso reemplaza al primero. Solo la hoja de acciones sale encima.
+
+Cómo entra
+${lines(MOVE_PATTERNS)}
 Lo que se llena es una hoja; lo que se mira, una pantalla. Los avisos van en el cuerpo, no en el pie. En un formulario se ven todas las opciones y nada se arrastra con precisión.
 En una fila, el nombre ocupa hasta dos líneas y la insignia baja.
 El «atrás» del teléfono sube un paso cada vez, y no cierra nada mientras se guarda.

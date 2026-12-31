@@ -227,7 +227,7 @@ export const chartShellEntry = defineEntry({
               return (
                 <li key={barbero} className="grid grid-cols-[96px_1fr_40px] items-center gap-3 text-sm">
                   <span>{barbero}</span>
-                  <Progress value={percent} />
+                  <Progress value={percent} aria-hidden="true" />
                   <span className="text-right text-muted-foreground">{percent}%</span>
                 </li>
               );
@@ -251,6 +251,13 @@ export const chartShellEntry = defineEntry({
     { name: "onChartReady", type: "(instance: EChartsInstance) => void", description: "Se reenvía al EChart interno." },
     { name: "loadingShape", type: '"bar" | "line" | "donut"', default: '"bar"', description: "Silueta del skeleton mientras carga. Que coincida con la gráfica." },
   ],
+  choose: {
+    when: ["Se arma una tarjeta propia y el gráfico necesita sus estados y su resumen hablado."],
+    instead: [
+      { need: "También hacen falta el título y la tarjeta", use: "chart-card" },
+      { need: "Solo se pinta el gráfico, sin estados", use: "echart" },
+    ],
+  },
   guidelines: {
     do: [
       "Pasa siempre un ariaLabel descriptivo: es lo único que lee un lector de pantalla del canvas.",

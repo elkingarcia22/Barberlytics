@@ -2,6 +2,7 @@ import type { DocEntry } from "../types";
 import { actionRailShellEntry } from "./action-rail-shell";
 import { dataListActionRailEntry } from "./data-list-action-rail";
 import { actionFabEntry } from "./action-fab";
+import { compactActionsRowEntry } from "./compact-actions-row";
 import { railButtonEntry } from "./rail-button";
 import { confirmActionPopoverEntry } from "./confirm-action-popover";
 import { railOverflowMenuEntry } from "./rail-overflow-menu";
@@ -14,6 +15,7 @@ import { drawerActionRailEntry } from "./drawer-action-rail";
 export const actionRailEntries: readonly DocEntry[] = [
   actionRailShellEntry,
   dataListActionRailEntry,
+  compactActionsRowEntry,
   actionFabEntry,
   railButtonEntry,
   confirmActionPopoverEntry,

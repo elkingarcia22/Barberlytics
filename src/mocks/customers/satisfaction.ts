@@ -202,7 +202,7 @@ function sampleOf(client: MockClient, visits: readonly LedgerVisit[], now: Date,
   const sent: Sent[] = [];
   for (const visit of visits) {
     const at = Date.parse(visit.start);
-    if (visit.status !== "completed" || at < since || at > now.getTime()) continue;
+    if (visit.imported || visit.status !== "completed" || at < since || at > now.getTime()) continue;
     const seed = hashOf(visit.id, 211);
     if (!client.phone || seed % 100 >= 92) continue;
     const sentAt = at + 2 * HOUR_MS;

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { db } from "../db";
+import type { MockOutboxMessage } from "./state";
 import { appointmentsOn } from "../calendar/handlers";
 import { dateKey, type MockAppointment } from "../calendar/seed";
 import { openDayFrom } from "../calendar/openDay";
@@ -80,6 +81,21 @@ describe("mensajes de WhatsApp", () => {
     expect(await syncOutbox(now, queue)).toEqual({ sent: 1, simulated: 0, failed: 0, replies: 0 });
     expect(mine().find((item) => item.kind === "confirmation")).toMatchObject({ status: "sent", providerId: expect.stringMatching(/^wamid\./) });
     expect(mine().filter((item) => item.kind !== "confirmation").every((item) => item.status === "scheduled")).toBe(true);
+  });
+
+  test("lo que ya salió se marca entregado o no entregado cuando la operadora responde", async () => {
+    const now = new Date();
+    const sent = (id: string, sentAt = now.toISOString()): MockOutboxMessage => ({ id, appointmentId: "", clientId: "cli_001", to: "+573001112233", channel: "whatsapp", kind: "confirmation", sendAt: sentAt, sentAt, status: "sent", providerId: `wamid.${id}` });
+    db.booking.outbox = [sent("ok"), sent("bad"), sent("wait"), sent("old", new Date(now.getTime() - 10 * 86_400_000).toISOString())];
+    const { queue } = fakeQueue();
+    const view = (id: string, patch: Partial<QueueView>): QueueView => ({ id, status: "sent", providerId: `wamid.${id}`, error: null, sentAt: null, ...patch });
+    queue.status = vi.fn(async () => [view("ok", { delivery: "read" }), view("bad", { status: "failed", error: "Número inválido" }), view("wait", { delivery: null })]);
+    await syncOutbox(now, queue);
+    expect(queue.status).toHaveBeenCalledWith(["ok", "bad", "wait"]);
+    const byId = Object.fromEntries(db.booking.outbox.map((item) => [item.id, item]));
+    expect(byId.ok).toMatchObject({ status: "sent", delivery: "delivered" });
+    expect(byId.bad).toMatchObject({ status: "failed", delivery: "undelivered", error: "Número inválido" });
+    expect(byId.wait.delivery).toBeUndefined();
   });
 
   test("lo que se cancela en la app se anula en la cola", async () => {

@@ -61,7 +61,7 @@ function SavedCvcSheet({ label, brand, onOpenChange, onConfirm }: { label: strin
           aria-describedby="chat-saved-cvc-hint"
           className="h-10 w-24 shrink-0 text-center tabular-nums"
         />
-        <Text id="chat-saved-cvc-hint" as="span" size="xs" tone={invalid ? "negative" : "muted"} className="min-w-0">
+        <Text id="chat-saved-cvc-hint" as="span" size="ui" tone={invalid ? "negative" : "muted"} className="min-w-0">
           {invalid ? t("booking.payment.cvcMissing") : t(kind === "amex" ? "booking.payment.cvcHintAmex" : "booking.payment.cvcHint")}
         </Text>
       </div>

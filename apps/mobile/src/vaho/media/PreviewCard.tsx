@@ -94,7 +94,7 @@ export function PreviewCard({ title, meta, src, onPress, onSelectedChange, selec
       {/* Al lado y no dentro: un botón dentro de otro no se alcanza con el lector. */}
       {actions && !disabled ? (
         <View className="absolute bottom-3 right-2">
-          <Menu items={actions.items} onSelect={actions.onSelect} accessibilityLabel={`Más acciones de ${title}`} />
+          <Menu items={actions.items} onSelect={actions.onSelect} aria-label={`Más acciones de ${title}`} />
         </View>
       ) : null}
     </View>

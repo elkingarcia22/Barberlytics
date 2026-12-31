@@ -13,9 +13,11 @@ import { useCopy } from "../../hooks/useCopy";
 /**
  * La librería entera de Hugeicons (el set gratuito), para elegir un icono que aún no está en el
  * registro. Cada icono dice si ya tiene nombre en Thema; si no, da las dos líneas que lo suman al
- * registro. Se carga aparte, al abrir esta sección: son miles de iconos.
+ * registro. Son miles de iconos: llegan como archivo (`scripts/lib/iconLibrary.mjs`) al abrir esta sección,
+ * nunca con un `import` del paquete entero, que los metería en el código de todas las pantallas.
  */
 
+const LIBRARY_URL = `${import.meta.env.BASE_URL}vaho/iconos.json`;
 const PAGE = 120;
 const STROKE = 1.5;
 const START_CONCEPT: IconName = "scissors";
@@ -38,26 +40,30 @@ const SCOPES = [
   { value: "outside", label: "Fuera" },
 ] as const;
 
-/** Qué nombre del registro usa cada icono del proveedor. */
-function conceptsByIcon(): Map<unknown, IconName[]> {
-  const map = new Map<unknown, IconName[]>();
+/** Qué nombre del registro usa cada icono del proveedor. La clave es el dibujo: el archivo no trae el mismo objeto. */
+function conceptsByIcon(): Map<string, IconName[]> {
+  const map = new Map<string, IconName[]>();
   for (const [name, data] of Object.entries(iconRegistry) as [IconName, unknown][]) {
-    map.set(data, [...(map.get(data) ?? []), name]);
+    const drawing = JSON.stringify(data);
+    map.set(drawing, [...(map.get(drawing) ?? []), name]);
   }
   return map;
 }
 
-/** Los iconos únicos: el set exporta alias que apuntan al mismo dibujo; se queda el primero. */
-function buildLibrary(module: Record<string, unknown>): LibraryIcon[] {
+function buildLibrary(icons: [exportName: string, data: IconSvgElement][]): LibraryIcon[] {
   const concepts = conceptsByIcon();
-  const seen = new Set<unknown>();
-  const icons: LibraryIcon[] = [];
-  for (const [exportName, data] of Object.entries(module)) {
-    if (!exportName.endsWith("Icon") || !Array.isArray(data) || seen.has(data)) continue;
-    seen.add(data);
-    icons.push({ exportName, search: exportName.slice(0, -4).toLowerCase(), data: data as IconSvgElement, concepts: concepts.get(data) ?? [] });
-  }
-  return icons;
+  return icons.map(([exportName, data]) => ({
+    exportName,
+    search: exportName.slice(0, -4).toLowerCase(),
+    data,
+    concepts: concepts.get(JSON.stringify(data)) ?? [],
+  }));
+}
+
+async function fetchLibrary(signal: AbortSignal): Promise<LibraryIcon[]> {
+  const response = await fetch(LIBRARY_URL, { signal });
+  if (!response.ok) throw new Error(`La librería de iconos respondió ${response.status}`);
+  return buildLibrary(await response.json());
 }
 
 /** De `Rocket01Icon` a `rocket`: un nombre de concepto para empezar, que luego se ajusta. */
@@ -70,13 +76,11 @@ function useLibrary() {
   const [icons, setIcons] = React.useState<LibraryIcon[] | null>(null);
   const [failed, setFailed] = React.useState(false);
   React.useEffect(() => {
-    let alive = true;
-    import("@hugeicons/core-free-icons")
-      .then((module) => alive && setIcons(buildLibrary(module as Record<string, unknown>)))
-      .catch(() => alive && setFailed(true));
-    return () => {
-      alive = false;
-    };
+    const controller = new AbortController();
+    fetchLibrary(controller.signal)
+      .then(setIcons)
+      .catch(() => !controller.signal.aborted && setFailed(true));
+    return () => controller.abort();
   }, []);
   return { icons, failed };
 }

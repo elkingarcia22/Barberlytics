@@ -195,6 +195,13 @@ export const themaCarouselEntry = defineEntry({
     { name: "ariaLabel", type: "string", description: "Etiqueta accesible; por defecto usa `title`." },
     { name: "className", type: "string", description: "Clases del contenedor raíz." },
   ],
+  choose: {
+    when: ["Una sección recorre tarjetas en horizontal y necesita título, flechas y puntos."],
+    instead: [
+      { need: "El carrusel va sin cabecera o con controles propios", use: "carousel" },
+      { need: "Son muchas y se buscan", use: "gallery" },
+    ],
+  },
   guidelines: {
     do: [
       "Define siempre `itemClassName` con `basis-*` responsivo; sin él cada slide ocupa el 100%.",

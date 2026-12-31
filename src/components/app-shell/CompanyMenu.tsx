@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useT } from "@/i18n";
 import { ArrowLeftRight } from "@/icons/glyphs/ArrowLeftRight";
 import { Check } from "@/icons/glyphs/Check";
 import { ChevronDown } from "@/icons/glyphs/ChevronDown";
@@ -31,7 +32,7 @@ const GoogleMark: React.FC<{ className?: string }> = ({ className }) => (
 export const CompanyMark: React.FC<{ company: Company; size?: "sm" | "md" }> = ({ company, size = "md" }) => (
   <span
     className={cn(
-      "flex shrink-0 items-center justify-center overflow-hidden rounded-lg text-[11px] font-extrabold text-white",
+      "flex shrink-0 items-center justify-center overflow-hidden rounded-lg text-caption font-extrabold text-white",
       size === "md" ? "h-8 w-8" : "h-6 w-6",
       // Sin color propio, la marca es la del tema: una sucursal no trae su
       // propia identidad de color, una empresa sí.
@@ -79,6 +80,7 @@ export function CompanyMenu({
   labels = DEFAULT_WORKSPACE_LABELS,
   showUsage = true,
 }: CompanyMenuProps) {
+  const t = useT();
   const [open, setOpen] = React.useState(false);
   const activeMeta = companyMeta(activeCompany);
 
@@ -96,7 +98,7 @@ export function CompanyMenu({
         ) : (
           <button
             type="button"
-            aria-label={`${labels.entity}: ${activeCompany.name}. Abrir menú`}
+            aria-label={t("shell.openCompany", { entity: labels.entity, name: activeCompany.name })}
             data-testid="company-trigger"
             className={cn(
               "mb-4 flex h-11 w-full items-center gap-2 rounded-xl px-1.5 text-left transition-colors",
@@ -105,11 +107,11 @@ export function CompanyMenu({
             )}
           >
             <CompanyMark company={activeCompany} />
-            <span className="min-w-0 flex-1 truncate text-[15px] font-bold tracking-tight text-text-primary">
+            <span className="min-w-0 flex-1 truncate text-sm font-bold tracking-tight text-text-primary">
               {activeCompany.name}
             </span>
             <ChevronDown
-              className={cn("size-4 shrink-0 text-text-muted transition-transform duration-200", open && "rotate-180")}
+              className={cn("size-4 shrink-0 text-text-muted transition-transform duration-moderate", open && "rotate-180")}
               strokeWidth={2}
             />
           </button>
@@ -120,11 +122,11 @@ export function CompanyMenu({
         <div className="flex items-center gap-2.5 px-1.5 pb-2 pt-1">
           <CompanyMark company={activeCompany} />
           <span className="min-w-0">
-            <span className="block truncate text-[11px] font-bold uppercase tracking-wide text-text-muted">
+            <span className="block truncate text-caption font-bold uppercase tracking-wide text-text-muted">
               {labels.entity}
             </span>
             <span className="block truncate text-sm font-bold text-text-primary">{activeCompany.name}</span>
-            {activeMeta && <span className="block truncate text-[11px] tabular-nums text-text-muted">{activeMeta}</span>}
+            {activeMeta && <span className="block truncate text-caption tabular-nums text-text-muted">{activeMeta}</span>}
           </span>
         </div>
 
@@ -157,7 +159,7 @@ export function CompanyMenu({
           <DropdownMenuSubContent className="min-w-[272px]">
             <DropdownMenuLabel className="flex items-center justify-between gap-2">
               {labels.list}
-              <span className="text-[11px] font-semibold tabular-nums text-text-muted">{companies.length}</span>
+              <span className="text-caption font-semibold tabular-nums text-text-muted">{companies.length}</span>
             </DropdownMenuLabel>
             {companies.map((company) => {
               const isActive = company.id === activeCompany.id;
@@ -172,10 +174,10 @@ export function CompanyMenu({
                 >
                   <CompanyMark company={company} />
                   <span className="min-w-0 flex-1">
-                    <span className={cn("block truncate text-[13px]", isActive ? "font-semibold text-text-primary" : "font-medium")}>
+                    <span className={cn("block truncate text-ui", isActive ? "font-semibold text-text-primary" : "font-medium")}>
                       {company.name}
                     </span>
-                    <span className="block truncate text-[11px] tabular-nums text-text-muted">
+                    <span className="block truncate text-caption tabular-nums text-text-muted">
                       {company.plan ? `${company.plan} · ` : ""}
                       {companyMeta(company)}
                     </span>

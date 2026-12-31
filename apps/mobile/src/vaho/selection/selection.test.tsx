@@ -21,7 +21,7 @@ describe("qué forma toma un Select", () => {
 describe("SelectionScreen", () => {
   test("en la simple, elegir guarda y vuelve", async () => {
     const onChange = jest.fn();
-    await renderVaho(<SelectionScreen request={{ title: "Barbero", mode: "single", options: make(3), value: null, onChange }} />);
+    await renderVaho(<SelectionScreen request={{ title: "Barbero", mode: "single", options: make(3), value: null, onValueChange: onChange }} />);
     await fireEvent.press(screen.getByLabelText("Opción 1"));
     expect(onChange).toHaveBeenCalledWith("1");
     expect(router.back).toHaveBeenCalled();
@@ -29,7 +29,7 @@ describe("SelectionScreen", () => {
 
   test("en la múltiple, cada toque guarda y se puede quitar", async () => {
     const onChange = jest.fn();
-    await renderVaho(<SelectionScreen request={{ title: "Servicios", mode: "multiple", options: make(3), value: ["0"], onChange }} />);
+    await renderVaho(<SelectionScreen request={{ title: "Servicios", mode: "multiple", options: make(3), value: ["0"], onValueChange: onChange }} />);
     await fireEvent.press(screen.getByLabelText("Opción 2"));
     expect(onChange).toHaveBeenLastCalledWith(["0", "2"]);
     expect(screen.getByText("Listo (2)")).toBeTruthy();
@@ -39,7 +39,7 @@ describe("SelectionScreen", () => {
 
   test("busca sin tildes", async () => {
     const options = [...make(11), { value: "x", label: "Andrés Gómez" }];
-    await renderVaho(<SelectionScreen request={{ title: "Barbero", mode: "single", options, value: null, onChange: jest.fn() }} />);
+    await renderVaho(<SelectionScreen request={{ title: "Barbero", mode: "single", options, value: null, onValueChange: jest.fn() }} />);
     await fireEvent.changeText(screen.getByLabelText("Buscar"), "andres gomez");
     expect(screen.getByLabelText("Andrés Gómez")).toBeTruthy();
     expect(screen.queryByLabelText("Opción 1")).toBeNull();

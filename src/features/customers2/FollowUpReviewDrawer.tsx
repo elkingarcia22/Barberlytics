@@ -126,7 +126,7 @@ export function FollowUpReviewDrawer({ items, data, nameOf, onClose, onApproved 
           {/* En el teléfono el botón va en su propia línea: al lado del título aplasta el texto. */}
           {compact && <div className="mb-3">{draftActions}</div>}
           {hasDrafts && (
-            <p className="mb-3 flex items-start gap-1.5 text-xs text-text-muted" data-testid="follow-up-draft-badge">
+            <p className="mb-3 flex items-start gap-1.5 text-ui text-text-muted" data-testid="follow-up-draft-badge">
               <AiGeneratedBadge className="mt-0.5" /> {t("book.fu.draft.badge")}
             </p>
           )}

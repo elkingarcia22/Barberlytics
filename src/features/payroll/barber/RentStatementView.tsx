@@ -115,7 +115,7 @@ export function RentStatementView({ branchId, memberId = null, formatMoney }: { 
             </Table>
           </div>
           )}
-          <Text size="xs" tone="muted">
+          <Text size="ui" tone="muted">
             {t("payroll.statement.note")}
           </Text>
         </div>

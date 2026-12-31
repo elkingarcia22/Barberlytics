@@ -217,7 +217,7 @@ export const confirmDialogVisual: DocVisual = {
     { id: "typed", title: "Escribir solo para lo irreversible", detail: "confirmationText para borrar una sucursal, no para cancelar una cita.", code: 'confirmationText="Sucursal Norte"' },
     { id: "undo", title: "Si se puede deshacer, no preguntes", detail: "Para lo reversible, hazlo y ofrece Deshacer en un toast.", code: 'toast("Cita cancelada", { action: "Deshacer" })' },
   ],
-  history: [{ date: "22 dic 2026", title: "Los dos botones, en una línea", body: "En pantalla chica miden lo mismo y van lado a lado. Solo se apilan si el texto no cabe." }, HISTORY_MOLD],
+  history: [{ date: "30 dic 2026", title: "Desde una hoja, pregunta la misma hoja", body: "Bajo 1024 px ya no sale una alerta encima de otra ventana. La pregunta sube en el pie de la hoja y lo demás se atenúa." }, { date: "24 dic 2026", title: "Se traduce con la app", body: "Los textos que trae de fábrica salen de `useT`: en inglés ya no aparecen en español. Si pasas los tuyos, ganan igual que antes." }, { date: "22 dic 2026", title: "Los dos botones, en una línea", body: "En pantalla chica miden lo mismo y van lado a lado. Solo se apilan si el texto no cabe." }, HISTORY_MOLD],
 };
 
 /* ── DrawerShell ───────────────────────────────────────────────────────────────────────── */
@@ -322,7 +322,7 @@ export const drawerShellVisual: DocVisual = {
     { id: "forms", title: "Formularios como páginas del panel", detail: "Reagendar o enviar un recibo es una página dentro, no un modal encima.", code: "<DrawerShell>{page === 'reagendar' && …}</DrawerShell>" },
     { id: "mobile", title: "Abajo en el celular", detail: "Revísalo a 375 px: side=bottom o SidePanelShell lo hacen solo.", code: 'side="bottom"' },
   ],
-  history: [{ date: "23 dic 2026", title: "El «atrás» del teléfono la cierra", body: "En la web, cierra la ventana de encima, una por vez, y pregunta si hay algo escrito. El historial no cambia." }, { date: "22 dic 2026", title: "En pantalla chica: hoja, formulario o pantalla", body: "`compactAs` elige hoja al alto de su contenido, formulario completo o pantalla con «Volver». El pie es una línea con un solo principal y sube con el teclado." }, HISTORY_MOLD, { date: "21 dic 2026", title: "Hoja de abajo en pantalla chica", body: "Por debajo de 1024 px el cajón sube desde abajo, pegado al borde, con un asa que se arrastra para cerrar. Al abrir no levanta el teclado: el foco va a la hoja. Con `onOpenAutoFocus` se sigue eligiendo." }],
+  history: [{ date: "30 dic 2026", title: "Lo de adentro entra de lado", body: "En pantalla chica, una hoja sube desde abajo. La pantalla de detalle, el segundo paso y las páginas de `compactBack` entran desde la derecha y vuelven por ahí." }, { date: "30 dic 2026", title: "Pestañas fijas bajo el título", body: "Con `tabs`, las pestañas quedan fuera del scroll: al bajar por el contenido siguen a la vista." }, { date: "23 dic 2026", title: "El «atrás» del teléfono la cierra", body: "En la web, cierra la ventana de encima, una por vez, y pregunta si hay algo escrito. El historial no cambia." }, { date: "22 dic 2026", title: "En pantalla chica: hoja, formulario o pantalla", body: "`compactAs` elige hoja al alto de su contenido, formulario completo o pantalla con «Volver». El pie es una línea con un solo principal y sube con el teclado." }, HISTORY_MOLD, { date: "21 dic 2026", title: "Hoja de abajo en pantalla chica", body: "Por debajo de 1024 px el cajón sube desde abajo, pegado al borde, con un asa que se arrastra para cerrar. Al abrir no levanta el teclado: el foco va a la hoja. Con `onOpenAutoFocus` se sigue eligiendo." }],
 };
 
 /* ── DrawerSection ─────────────────────────────────────────────────────────────────────── */
@@ -738,12 +738,13 @@ export const sidePanelShellVisual: DocVisual = {
     { key: "Tab", does: "al abrir, el foco entra al panel; la página sigue alcanzable" },
   ],
   checks: [
-    { id: "one", title: "Un panel a la vez", detail: "Abrir otro cierra el anterior: no se apilan.", code: "open={panel === 'cita'}" },
+    { id: "one", title: "Un panel a la vez", detail: "Abrir otro cierra el anterior, venga de donde venga.", code: "open={panel === 'cita'}" },
     { id: "title", title: "Con título", detail: "Nombra el panel (aria-label de la región).", code: 'title="Cita de Julián Torres"' },
     { id: "pages", title: "Formularios como páginas", detail: "Reagendar o enviar recibo es una página dentro del panel, nunca un modal.", code: "{page === 'reagendar' && <Reagendar />}" },
     { id: "mobile", title: "Revísalo a 375 px", detail: "Abajo, la hoja no debe tapar la acción principal.", code: 'maxHeight: "calc(100dvh - 4rem)"' },
   ],
-  history: [{ date: "22 dic 2026", title: "Las mismas opciones que DrawerShell en pantalla chica", body: "Acepta `compactAs`, `compactCancelLabel`, `confirmDiscard` y `compactBack`." }, HISTORY_MOLD],
+  history: [
+    { date: "30 dic 2026", title: "Pestañas fijas bajo el título", body: "Con `tabs`, las pestañas quedan fuera del scroll: al bajar por el contenido siguen a la vista." }, { date: "29 dic 2026", title: "El foco solo al abrirse", body: "Con la columna abierta, la página puede repintarse sin que el panel recupere el foco: un filtro abierto al lado ya no se cierra al marcar una opción." },{ date: "24 dic 2026", title: "Un solo panel en toda la app", body: "Al abrirse cierra el que hubiera: otro panel, el chat o Clipper. Un `DrawerShell` abierto encima lo tapa y lo devuelve al cerrarse, con lo escrito." }, { date: "22 dic 2026", title: "Las mismas opciones que DrawerShell en pantalla chica", body: "Acepta `compactAs`, `compactCancelLabel`, `confirmDiscard` y `compactBack`." }, HISTORY_MOLD],
 };
 
 /* ── TemplateCatalogDrawer ─────────────────────────────────────────────────────────────── */

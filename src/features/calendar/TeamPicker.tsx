@@ -5,6 +5,7 @@ import { useAppT } from "@/app/i18n";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ThemaIcon } from "@/icons/ThemaIcon";
 import { PersonAvatar } from "./calendarShared";
@@ -21,9 +22,11 @@ export interface TeamPickerProps {
   team: TeamFilter;
   barbers: readonly Barber[];
   onTeamChange: (team: TeamFilter) => void;
+  /** Solo el icono, con a quién se ve en el tooltip: cuando la barra no tiene sitio. */
+  iconOnly?: boolean;
 }
 
-export function TeamPicker({ team, barbers, onTeamChange }: TeamPickerProps) {
+export function TeamPicker({ team, barbers, onTeamChange, iconOnly = false }: TeamPickerProps) {
   const t = useAppT();
   const ids = teamIds(team);
   const picked = barbers.filter((barber) => ids.includes(barber.id));
@@ -37,6 +40,18 @@ export function TeamPicker({ team, barbers, onTeamChange }: TeamPickerProps) {
 
   return (
     <Popover>
+      {iconOnly ? (
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <PopoverTrigger asChild>
+              <Button variant="outline" size="icon" aria-label={`${t("calendar.team")}: ${label}`} data-testid="calendar-team">
+                <ThemaIcon name="users" size="sm" decorative />
+              </Button>
+            </PopoverTrigger>
+          </TooltipTrigger>
+          <TooltipContent>{label}</TooltipContent>
+        </Tooltip>
+      ) : (
       <PopoverTrigger asChild>
         <Button variant="outline" className="w-44 justify-between" aria-label={t("calendar.team")} data-testid="calendar-team">
           <span className="flex min-w-0 items-center gap-2">
@@ -46,6 +61,7 @@ export function TeamPicker({ team, barbers, onTeamChange }: TeamPickerProps) {
           <ChevronDown className="text-text-muted" />
         </Button>
       </PopoverTrigger>
+      )}
       <PopoverContent align="start" className="w-64 p-2" data-testid="calendar-team-panel">
         <ul>
           <PresetRow label={t("calendar.team.working")} selected={team === "working"} onSelect={() => onTeamChange("working")} />

@@ -38,7 +38,7 @@ export function RentProfitCard({ member, formatMoney }: { member: PayrollMember;
           <div key={row.label} className="flex items-baseline justify-between gap-3">
             <dt className="text-text-secondary">
               {row.label}
-              {row.hint && <span className="block text-xs text-text-muted">{row.hint}</span>}
+              {row.hint && <span className="block text-ui text-text-muted">{row.hint}</span>}
             </dt>
             <dd className={row.sign < 0 ? "tabular-nums text-status-warning" : "tabular-nums text-text-primary"}>
               {row.sign < 0 ? "−" : "+"}

@@ -438,7 +438,7 @@ export const filterBarVisual: DocVisual = {
       good: { note: "variant=\"inset\": la barra se apoya en la tarjeta que ya hay.", render: () => <PanelWithBar inset /> },
     },
   ],
-  history: [HISTORY_MOLD],
+  history: [{ date: "24 dic 2026", title: "Se traduce con la app", body: "Los textos que trae de fábrica salen de `useT`: en inglés ya no aparecen en español. Si pasas los tuyos, ganan igual que antes." }, HISTORY_MOLD],
 };
 
 /* ── ColorPicker ───────────────────────────────────────────────────────────────────────── */
@@ -537,7 +537,7 @@ export const colorPickerVisual: DocVisual = {
       good: { note: "Al lado, la pieza real pintada: se ve que el texto se lee.", render: () => <ContrastPicker initial="#0B3D91" /> },
     },
   ],
-  history: [HISTORY_MOLD],
+  history: [{ date: "30 dic 2026", title: "Solo la lista", body: "Con `spectrum={false}` se elige entre las muestras y nada más: así se pone el color de un servicio." }, HISTORY_MOLD],
 };
 
 /* ── Rating ────────────────────────────────────────────────────────────────────────────── */

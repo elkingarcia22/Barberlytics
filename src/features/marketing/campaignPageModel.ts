@@ -1,5 +1,5 @@
 import type { AppMessageKey } from "@/app/i18n/types";
-import type { CampaignDetail, CampaignRecipient } from "./campaigns";
+import type { CampaignDetail, CampaignRecipient } from "./campaignTypes";
 import { pct, personResultOf, type FunnelStep, type PersonResult } from "./campaignsModel";
 
 /**

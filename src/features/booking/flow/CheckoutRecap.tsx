@@ -86,7 +86,7 @@ export function CheckoutSummary({ showMethod = true }: { /** La forma de pago so
       <section aria-labelledby="cart-method" className="flex items-center gap-3 rounded-xl border border-border px-3 py-2.5">
         <ThemaIcon name={method?.icon ?? "lock"} size="sm" tone={method ? "primary" : "muted"} />
         <div className="flex min-w-0 flex-1 flex-col">
-          <Text id="cart-method" size="xs" tone="muted">
+          <Text id="cart-method" size="ui" tone="muted">
             {t("booking.payment.method")}
           </Text>
           <Text size="sm" weight={method ? "medium" : undefined} tone={method ? "default" : "muted"} truncate>

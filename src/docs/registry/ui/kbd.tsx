@@ -168,6 +168,13 @@ export const kbdEntry = defineEntry({
     { name: "...props", type: 'React.ComponentProps<"kbd">', description: "Atributos nativos del elemento kbd." },
     { name: "KbdGroup.separator", type: "React.ReactNode | null", default: '"+"', description: "Se intercala entre teclas y queda oculto para lectores de pantalla. `null` las pega sin separador." },
   ],
+  choose: {
+    when: ["Se enseña un atajo de teclado junto a su acción o en la ayuda."],
+    instead: [
+      { need: "Es una etiqueta y no una tecla", use: "tag" },
+      { need: "El atajo se explica al pasar por encima", use: "tooltip" },
+    ],
+  },
   guidelines: {
     do: [
       "Usa el símbolo del sistema de quien lo ve (⌘ en macOS, Ctrl en el resto) y resuélvelo en tiempo de ejecución.",

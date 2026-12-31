@@ -1,3 +1,4 @@
+import * as React from "react";
 import { format } from "date-fns";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
@@ -10,7 +11,7 @@ import { useOpenKey } from "./calendarFormat";
 import { appointmentEnd, appointmentStart, durationLabel, type ModelContext } from "./calendarModel";
 import type { CreateAppointmentInitial } from "./CreateAppointmentDrawer";
 import type { AppointmentLinkProps } from "./appointmentTabs/AppointmentLinkSection";
-import type { Appointment, AppointmentPatch, AppointmentStatus } from "./types";
+import type { Appointment, AppointmentPatch, AppointmentStatus, PrepaidDecision } from "./types";
 import { useAppointmentModel } from "./appointmentPanel/useAppointmentModel";
 import { AppointmentPanelBody, type PanelPage } from "./appointmentPanel/PanelBody";
 import { usePanelPages } from "./appointmentPanel/panelHooks";
@@ -36,7 +37,7 @@ export interface AppointmentDrawerProps extends AppointmentLinkProps {
   onPatch: (appointment: Appointment, patch: AppointmentPatch) => void;
   /** Agendar la siguiente visita con lo de esta ya puesto. */
   onRebook: (initial: CreateAppointmentInitial) => void;
-  onCancel: (appointment: Appointment) => void;
+  onCancel: (appointment: Appointment, prepaid?: PrepaidDecision) => void;
   onNoShow: (appointment: Appointment) => void;
   onOpenClient: (clientId: string) => void;
   /** Abrir ya en una página del panel (el recibo, justo después de cobrar). */
@@ -57,6 +58,9 @@ function AppointmentPanel(props: AppointmentDrawerProps & { appointment: Appoint
   const { locale } = useLocale();
   const model = useAppointmentModel(appointment, ctx, props);
   const pages = usePanelPages<PanelPage>(props.initialPage ?? null);
+  // Recién cobrada, el recibo se cierra solo, salvo que se pida dejarlo.
+  const [keptOpen, setKeptOpen] = React.useState(false);
+  const autoClose = open && props.initialPage === "receipt" && !keptOpen ? { onClose: () => onOpenChange(false), onKeep: () => setKeptOpen(true) } : undefined;
   const start = appointmentStart(appointment);
   const day = capitalize(format(start, "EEEE d 'de' MMMM", { locale: calendarLocale(locale) }));
   const time = t("calendar.panel.header.time", { from: formatClock(start, ctx.intl), to: formatClock(appointmentEnd(appointment), ctx.intl), duration: durationLabel(appointment.durationMin) });
@@ -66,7 +70,7 @@ function AppointmentPanel(props: AppointmentDrawerProps & { appointment: Appoint
       headerActions={<PanelHeaderActions model={model} ctx={ctx} historyOpen={pages.page === "history"} onOpenHistory={() => (pages.page === "history" ? pages.back() : pages.open("history"))} />}
     >
       <div className="space-y-5" data-testid="appointment-drawer">
-        <AppointmentPanelBody pages={pages} model={model} ctx={ctx} onPatch={onPatch} onOpenClient={onOpenClient} linked={props.linked} linkCandidates={props.linkCandidates} onSelectAppointment={props.onSelectAppointment} onUnlink={props.onUnlink} onLink={props.onLink} onShowLinked={props.onShowLinked} />
+        <AppointmentPanelBody autoClose={autoClose} pages={pages} model={model} ctx={ctx} onPatch={onPatch} onOpenClient={onOpenClient} linked={props.linked} linkCandidates={props.linkCandidates} onSelectAppointment={props.onSelectAppointment} onUnlink={props.onUnlink} onLink={props.onLink} onShowLinked={props.onShowLinked} />
       </div>
     </AgendaWindow>
   );

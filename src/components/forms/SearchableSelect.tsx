@@ -1,5 +1,7 @@
 import * as React from "react"
+import { useT } from "@/i18n";
 import { Check } from "@/icons/glyphs/Check";
+import { Plus } from "@/icons/glyphs/Plus";
 import { ChevronsUpDown } from "@/icons/glyphs/ChevronsUpDown";
 import { cn } from "@/lib/utils"
 import { matchesSearchText } from "@/lib/search/personSearch"
@@ -41,27 +43,56 @@ export type SearchableSelectProps = {
   defaultOpen?: boolean
   /** Avisa al abrirse y al cerrarse (también al elegir). */
   onOpenChange?: (open: boolean) => void
+  /**
+   * Deja crear lo que no está: al escribir algo nuevo aparece «Crear «texto»».
+   * Recibe el texto y devuelve el valor que queda elegido (o `null` si no se
+   * puede). Quien lo usa suma ese valor a `options`.
+   */
+  onCreate?: (text: string) => string | null
+  /** El texto de la fila para crear. Por defecto «Crear «texto»». */
+  createLabel?: (text: string) => string
   className?: string
+  /** Para enlazarlo con su `<label htmlFor>`. */
+  id?: string
+  /** El nombre del campo cuando no hay etiqueta visible; sin él ni `id`, el `placeholder`. */
+  "aria-label"?: string
 }
 
 export function SearchableSelect({
   options,
   value,
   onValueChange,
-  placeholder = "Selecciona una opción",
-  searchPlaceholder = "Buscar...",
-  emptyMessage = "No se encontraron resultados.",
+  placeholder: placeholderProp,
+  searchPlaceholder: searchPlaceholderProp,
+  emptyMessage: emptyMessageProp,
   disabled = false,
   defaultOpen = false,
   onOpenChange,
+  onCreate,
+  createLabel,
   className,
+  id,
+  "aria-label": ariaLabel,
 }: SearchableSelectProps) {
+  const t = useT();
+  const placeholder = placeholderProp ?? t("forms.selectOption");
+  const searchPlaceholder = searchPlaceholderProp ?? t("common.searchPlaceholder");
+  const emptyMessage = emptyMessageProp ?? t("forms.noResults");
   const [open, setOpenState] = React.useState(defaultOpen)
+  const [search, setSearch] = React.useState("")
   const setOpen = (next: boolean) => {
     setOpenState(next)
+    if (!next) setSearch("")
     onOpenChange?.(next)
   }
   const selected = value ? options.find((option) => option.value === value) : undefined
+  const typed = search.trim()
+  const canCreate = !!onCreate && typed.length > 0 && !options.some((option) => option.label.toLocaleLowerCase() === typed.toLocaleLowerCase())
+  const handleCreate = () => {
+    const created = onCreate?.(typed)
+    if (created) onValueChange?.(created)
+    setOpen(false)
+  }
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -69,10 +100,12 @@ export function SearchableSelect({
         <Button
           variant="outline"
           role="combobox"
+          id={id}
+          aria-label={ariaLabel ?? (id ? undefined : placeholder)}
           aria-expanded={open}
           disabled={disabled}
           className={cn(
-            "h-10 w-full justify-between font-normal rounded-md border-input bg-surface dark:bg-muted px-4 py-2 text-sm text-foreground ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary disabled:cursor-not-allowed disabled:opacity-50 transition-all",
+            "h-10 w-full justify-between font-normal rounded-md border-input bg-surface dark:bg-muted px-4 py-2 text-sm text-foreground ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary disabled:cursor-not-allowed disabled:opacity-50 transition",
             !value && "text-muted-foreground",
             className
           )}
@@ -87,9 +120,9 @@ export function SearchableSelect({
       <PopoverContent className="w-max min-w-[var(--radix-popover-trigger-width)] max-w-[min(24rem,var(--radix-popover-content-available-width))] p-0 rounded-xl border shadow-drawer">
         {/* La regla de todos los buscadores: todas las palabras, sin tildes, y un celular escrito como sea. */}
         <Command filter={(_value, search, keywords) => (matchesSearchText((keywords ?? []).join(" "), search) ? 1 : 0)}>
-          <CommandInput placeholder={searchPlaceholder} />
+          <CommandInput placeholder={searchPlaceholder} value={search} onValueChange={setSearch} />
           <CommandList className="max-h-[300px] overflow-y-auto">
-            <CommandEmpty>{emptyMessage}</CommandEmpty>
+            {!canCreate && <CommandEmpty>{emptyMessage}</CommandEmpty>}
             <CommandGroup>
               {options.map((option) => (
                 <CommandItem
@@ -112,7 +145,7 @@ export function SearchableSelect({
                       )}
                     </div>
                     {option.description && (
-                      <span className="text-[11px] text-muted-foreground leading-tight mt-0.5">
+                      <span className="text-caption text-muted-foreground leading-tight mt-0.5 lg:line-clamp-1">
                         {option.description}
                       </span>
                     )}
@@ -120,6 +153,15 @@ export function SearchableSelect({
                 </CommandItem>
               ))}
             </CommandGroup>
+            {/* Va después de las que coinciden: con Enter se elige la que ya existe antes que crear otra. */}
+            {canCreate && (
+              <CommandGroup forceMount>
+                <CommandItem forceMount value={`__create__${typed}`} onSelect={handleCreate} className="flex items-center gap-2.5" data-testid="searchable-select-create">
+                  <Plus className="size-4 shrink-0 text-primary" />
+                  <span className="min-w-0 flex-1 truncate text-sm font-semibold">{createLabel ? createLabel(typed) : t("forms.createOption", { text: typed })}</span>
+                </CommandItem>
+              </CommandGroup>
+            )}
           </CommandList>
         </Command>
       </PopoverContent>

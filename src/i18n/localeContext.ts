@@ -16,6 +16,9 @@ export interface MessageLoader {
   load: (locale: LocaleId) => Promise<unknown>;
 }
 
+/** 0, domingo; 1, lunes. */
+export type WeekStartsOn = 0 | 1;
+
 export interface LocaleContextValue {
   /** Idioma activo. */
   locale: LocaleId;
@@ -35,6 +38,8 @@ export interface LocaleContextValue {
   formatDate: (value: Date | number, options?: Intl.DateTimeFormatOptions) => string;
   /** "hace 3 días" / "3 days ago", sin tabla de traducciones propia. */
   formatRelativeTime: (value: number, unit: Intl.RelativeTimeFormatUnit) => string;
+  /** Por qué día empieza la semana, si el negocio lo eligió (`FormatProvider`). Sin él, cada pieza usa el suyo. */
+  weekStartsOn?: WeekStartsOn;
 }
 
 export const LocaleContext = React.createContext<LocaleContextValue | null>(null);

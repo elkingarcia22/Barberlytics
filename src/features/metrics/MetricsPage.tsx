@@ -3,6 +3,7 @@ import { PageHeader } from "@/components/utility";
 import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
 import { ShellHeaderSlot } from "@/components/app-shell";
 import { QueryBoundary } from "@/lib/query";
+import { cn } from "@/lib/utils";
 import { useCompactViewport } from "@/lib/viewport";
 import { DashboardParts } from "@/components/blocks";
 import { useAppT } from "@/app/i18n";
@@ -35,10 +36,10 @@ const TAB_LABELS: Readonly<Record<MetricsTab, AppMessageKey>> = {
   insights: "metrics.tab.insights",
 };
 
-/** Mientras se recarga con otro periodo, el tablero anterior se queda a media luz. */
+/** Mientras se recarga con otro periodo, el tablero anterior se queda a media luz y el puntero avisa que se puede seguir. */
 function Fading({ stale, children }: { stale: boolean; children: React.ReactNode }) {
   return (
-    <div className={stale ? "opacity-70 transition-opacity duration-fast" : "transition-opacity duration-fast"} data-testid="metrics-dashboard">
+    <div aria-busy={stale} className={cn("transition-opacity duration-fast", stale && "cursor-progress opacity-70")} data-testid="metrics-dashboard">
       {children}
     </div>
   );

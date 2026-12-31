@@ -136,3 +136,23 @@ export function readableForeground(background: string): string {
     ? "#ffffff"
     : "#111827";
 }
+
+/** Cuánto se acerca a plena luz un color saturado en `luminous`. */
+const GLOW_LIFT = 0.8;
+
+/**
+ * El mismo color, encendido: sube la luz sin tocar el matiz ni la saturación. Es para lo que brilla sobre un
+ * fondo claro (halo, humo), donde el primario —oscuro, hecho para texto— se lee como una mancha. Un gris apenas
+ * cambia. Hace la misma cuenta que `luminous()` en `components/atmosphere/vapor/shaders.ts`.
+ */
+export function luminous(hex: string): string {
+  const channels = hexToRgb(hex);
+  const high = Math.max(...channels) / 255;
+  if (high === 0) return hex;
+  const saturation = (high - Math.min(...channels) / 255) / high;
+  const t = Math.min(Math.max((saturation - 0.1) / 0.4, 0), 1);
+  const lift = GLOW_LIFT * t * t * (3 - 2 * t);
+  const scale = (high + (1 - high) * lift) / high;
+  const [r, g, b] = channels.map((channel) => channel * scale);
+  return rgbToHex(r, g, b);
+}

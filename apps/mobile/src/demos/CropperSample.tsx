@@ -12,7 +12,7 @@ export function CropperSample(props: Omit<ImageCropperProps, "onChange">) {
   const [value, setValue] = React.useState<ImageCropValue | null>(null);
   return (
     <View className="w-full gap-2">
-      <ImageCropper {...props} onChange={setValue} />
+      <ImageCropper {...props} onValueChange={setValue} />
       <Text size="xs" tone="muted" tabular className="text-center">
         {value ? `${value.area.width} × ${value.area.height} px · ${value.rotation}°` : "Arrastra la foto para encuadrarla"}
       </Text>
@@ -39,7 +39,7 @@ export function ProfileCrop({ uri, name }: { uri: string; name: string }) {
   };
   return (
     <View className="w-full gap-4">
-      <ImageCropper uri={uri} cropShape="round" onChange={setValue} accessibilityLabel="Encuadre de tu foto de perfil" />
+      <ImageCropper uri={uri} cropShape="round" onValueChange={setValue} aria-label="Encuadre de tu foto de perfil" />
       <View className="flex-row items-center gap-3">
         <Avatar size="lg" name={name} src={result} />
         <Text tone="secondary" className="flex-1">

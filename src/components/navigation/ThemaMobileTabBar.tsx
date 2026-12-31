@@ -37,11 +37,11 @@ export const ThemaMobileTabBar: React.FC<NavigationComponentProps<NavigationItem
             disabled={isDisabled}
             onClick={() => !isDisabled && onItemSelect?.(item.id)}
             className={cn(
-              "relative flex flex-col items-center justify-center flex-1 h-full gap-1 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg",
+              "relative flex flex-col items-center justify-center flex-1 h-full gap-1 transition duration-moderate focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg",
               isActive ? "text-primary" : "text-text-muted hover:text-text-primary",
               isDisabled && "opacity-40 cursor-not-allowed"
             )}
-            aria-label={item.label}
+            aria-label={item.badge && !item.badge.dot && item.badge.count ? `${item.label}, ${item.badge.count}` : item.label}
             aria-current={isActive ? "page" : undefined}
           >
             <div className="relative">
@@ -54,15 +54,15 @@ export const ThemaMobileTabBar: React.FC<NavigationComponentProps<NavigationItem
                 />
               )}
               {item.badge && (
-                <span className={cn(
-                  "absolute -top-1 -right-1 flex items-center justify-center min-w-[14px] h-[14px] px-1 text-[10px] font-bold rounded-full bg-destructive text-text-inverse border-2 border-surface",
+                <span aria-hidden className={cn(
+                  "absolute -top-1 -right-1 flex items-center justify-center min-w-[14px] h-[14px] px-1 text-micro font-bold rounded-full bg-destructive text-text-inverse border-2 border-surface",
                   item.badge.dot && "w-2 h-2 p-0 -top-0.5 -right-0.5"
                 )}>
                   {!item.badge.dot && item.badge.count}
                 </span>
               )}
             </div>
-            <span className="text-[11px] font-medium leading-none">{item.label}</span>
+            <span className="text-caption font-medium leading-none">{item.label}</span>
           </button>
         );
       })}

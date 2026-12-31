@@ -48,7 +48,7 @@ export const vaporEntry = defineEntry({
     {
       id: "header",
       title: "Cabecera con bruma lateral",
-      description: "El humo sube por la derecha, detrás de la pieza, y se deshace antes del borde: no se ve la caja y el título queda en la zona limpia.",
+      description: "El humo sube por la derecha, detrás de la pieza, y se deshace antes del borde. No se ve la caja y el título queda en la zona limpia.",
       layout: "stretch",
       code: `<section className="relative isolate">
   <Vapor shape="side" className="-z-10" />
@@ -93,6 +93,13 @@ export const vaporEntry = defineEntry({
     { name: "fps", type: "number", default: "30", description: "Cuadros por segundo. El humo se mueve despacio: el fondo de la app va a 24." },
     { name: "className", type: "string", description: "Normalmente `-z-10`, dentro de un contenedor `relative isolate`." },
   ],
+  choose: {
+    when: ["Una portada pide el ambiente de la toalla caliente, con humo de la marca."],
+    instead: [
+      { need: "Basta con una luz quieta", use: "halo" },
+      { need: "Basta con textura", use: "grain" },
+    ],
+  },
   guidelines: {
     do: [
       "Una sola vez por pantalla: en la cabecera o como fondo, no las dos.",
@@ -100,7 +107,7 @@ export const vaporEntry = defineEntry({
       "La app usa `hair` en todas las pantallas (lo fija `AppLayout`): un rayo de luz que sigue al cursor y, al moverlo, suelta cabello corto como en el acceso. El vapor (`halo`, `ceiling`) y los fondos de módulo (`silk`, `aurora`, `showcase`, `brushed`, `threads`, `neon`, `edge`, `moire`, `grid`) quedan guardados aquí para volver a usarlos; si se usan, que sean premium y sutiles, nunca puntos ni piezas grandes.",
       "Con vapor detrás, deja que las piezas usen sus fondos de siempre (`bg-card`, `bg-surface`, `bg-popover`, `bg-muted`): el vidrio se aplica solo. No pintes fondos sólidos a mano encima.",
       "Deja el título en la zona limpia: `side` ya deja libre la izquierda.",
-      "Pon el humo sobre la página, en un contenedor sin borde ni fondo: se dispersa hacia las esquinas y se mezcla con lo que haya detrás.",
+      "Pon el humo sobre la página, en un contenedor sin borde ni fondo. Se dispersa hacia las esquinas y se mezcla con lo que haya detrás.",
     ],
     dont: [
       "No le pongas marco ni lo recortes con `overflow-hidden`: el humo se leería como un recuadro.",

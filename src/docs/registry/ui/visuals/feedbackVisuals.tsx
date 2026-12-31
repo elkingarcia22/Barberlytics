@@ -137,7 +137,7 @@ export const progressVisual: DocVisual = {
   ],
   history: [
     MOLD_HISTORY,
-    { date: "20 sep 2026", title: "Nace Progress", body: "Carril e indicador de Radix, con cuatro colores de estado." },
+    { date: "24 dic 2026", title: "El nombre es obligatorio", body: "TypeScript pide `aria-label`, `aria-labelledby` o, si la cifra ya está al lado, `aria-hidden`.", breaking: "Agrega `aria-label` con lo que mide la barra, o `aria-hidden` si el número ya está escrito junto a ella." }, { date: "20 sep 2026", title: "Nace Progress", body: "Carril e indicador de Radix, con cuatro colores de estado." },
   ],
   rules: [
     {

@@ -481,7 +481,7 @@ export const chatPanelVisual: DocVisual = {
     layout: "wide",
     lead: "El mismo panel con dos cabeceras. Toca una.",
     items: [
-      { id: "agent", label: "Agente IA", note: "Por defecto: Clipper sobre toda la plataforma.", code: "<ChatPanel open={open} onOpenChange={setOpen} />", render: () => <Thumb width={820} height={560} scale={0.25}><Panel /></Thumb> },
+      { id: "agent", label: "Clipper", note: "Por defecto: Clipper sobre toda la plataforma.", code: "<ChatPanel open={open} onOpenChange={setOpen} />", render: () => <Thumb width={820} height={560} scale={0.25}><Panel /></Thumb> },
       { id: "help", label: "Ayuda", note: "«Pregúntame» del menú Ayuda: responde con el centro de ayuda.", code: '<ChatPanel title="Ayuda" subtitle="Centro de ayuda" … />', render: () => <Thumb width={820} height={560} scale={0.25}><Panel title="Ayuda" subtitle="Centro de ayuda de Barberlytics" /></Thumb> },
     ],
   },

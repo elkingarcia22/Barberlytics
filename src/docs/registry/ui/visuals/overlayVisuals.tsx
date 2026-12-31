@@ -193,7 +193,7 @@ export const dialogVisual: DocVisual = {
       good: { note: "Uno o dos campos en el diálogo; lo largo va a un drawer o a su pantalla.", render: () => <MiniPanel><MiniTitle>Nuevo cliente</MiniTitle><span className="h-7 rounded-md border border-border bg-background px-2 text-xs leading-7 text-text-muted">Nombre</span><span className="h-7 rounded-md border border-border bg-background px-2 text-xs leading-7 text-text-muted">Celular</span><MiniFooter><Button size="sm">Crear</Button></MiniFooter></MiniPanel> },
     },
   ],
-  history: [{ date: "23 dic 2026", title: "El velo ya no se come el siguiente toque", body: "Al cerrar, el velo tarda un poco más que el panel en irse. Mientras se va, lo que tocas llega a la pantalla." }, { date: "22 dic 2026", title: "Llega `compactAs`", body: "Bajo 1024 px un diálogo hecho a mano puede ser hoja o pantalla entera." }],
+  history: [{ date: "24 dic 2026", title: "Las capas, con nombre", body: "Usa `z-dialog` en vez de un `z-50` corregido con `!important` desde la hoja global. Si le pasas tu propio `z-*` por `className`, ahora se respeta." }, { date: "23 dic 2026", title: "El velo ya no se come el siguiente toque", body: "Al cerrar, el velo tarda un poco más que el panel en irse. Mientras se va, lo que tocas llega a la pantalla." }, { date: "22 dic 2026", title: "Llega `compactAs`", body: "Bajo 1024 px un diálogo hecho a mano puede ser hoja o pantalla entera." }],
 };
 
 /* ── AlertDialog ───────────────────────────────────────────────────────────────────────── */
@@ -233,6 +233,7 @@ function CancelAppointment() {
 }
 
 export const alertDialogVisual: DocVisual = {
+  history: [{ date: "24 dic 2026", title: "Las capas, con nombre", body: "Usa `z-dialog` en vez de un `z-50` corregido con `!important` desde la hoja global. Si le pasas tu propio `z-*` por `className`, ahora se respeta." }],
   ...alertDialogExtras,
   inAction: {
     lead: "Antes de algo que avisa a otra persona o no se deshace solo: cancelar una cita confirmada.",
@@ -332,7 +333,7 @@ export const sheetVisual: DocVisual = {
       good: { note: "La acción siguiente, sola y abajo; lo demás, en el menú «Más».", render: () => <MiniSheetFrame><MiniTitle>Andrés Gómez</MiniTitle><MiniText>10:30 · Corte y barba</MiniText><span className="mt-auto flex gap-1"><Button size="xs" className="flex-1">Cobrar</Button><Button size="icon-xs" variant="outline" aria-label="Más"><ThemaIcon name="more" /></Button></span></MiniSheetFrame> },
     },
   ],
-  history: [{ date: "23 dic 2026", title: "El velo ya no se come el siguiente toque", body: "Al cerrar, el velo tarda un poco más que el panel en irse. Mientras se va, lo que tocas llega a la pantalla." }, { date: "22 dic 2026", title: "Nunca una hoja sobre otra", body: "Bajo 1024 px el segundo paso reemplaza al primero y trae «Volver». La cabecera entera se arrastra para cerrar." }],
+  history: [{ date: "24 dic 2026", title: "Las capas, con nombre", body: "Usa `z-dialog` en vez de un `z-50` corregido con `!important` desde la hoja global. Si le pasas tu propio `z-*` por `className`, ahora se respeta." }, { date: "23 dic 2026", title: "El velo ya no se come el siguiente toque", body: "Al cerrar, el velo tarda un poco más que el panel en irse. Mientras se va, lo que tocas llega a la pantalla." }, { date: "22 dic 2026", title: "Nunca una hoja sobre otra", body: "Bajo 1024 px el segundo paso reemplaza al primero y trae «Volver». La cabecera entera se arrastra para cerrar." }],
 };
 
 /* ── Popover ───────────────────────────────────────────────────────────────────────────── */
@@ -402,7 +403,7 @@ export const popoverVisual: DocVisual = {
       good: { note: "Pegado al disparador y alineado con él.", render: () => <div className="flex w-[260px] flex-col items-end gap-1"><Button size="sm" variant="outline"><ThemaIcon name="clock" />45 min</Button><MiniPanel className="w-[150px]"><MiniTitle>Duración</MiniTitle></MiniPanel></div> },
     },
   ],
-  history: [{ date: "22 dic 2026", title: "Bajo 1024 px se abre como hoja", body: "Con título, cierre y todo el ancho. `anchored` lo deja como globo." }],
+  history: [{ date: "24 dic 2026", title: "Las capas, con nombre", body: "Usa `z-popover` en vez de un `z-50` corregido con `!important` desde la hoja global. Si le pasas tu propio `z-*` por `className`, ahora se respeta." }, { date: "22 dic 2026", title: "Bajo 1024 px se abre como hoja", body: "Con título, cierre y todo el ancho. `anchored` lo deja como globo." }],
 };
 
 /* ── HoverCard ─────────────────────────────────────────────────────────────────────────── */
@@ -437,6 +438,7 @@ function BarberMention() {
 }
 
 export const hoverCardVisual: DocVisual = {
+  history: [{ date: "24 dic 2026", title: "Las capas, con nombre", body: "Usa `z-popover` en vez de un `z-50` corregido con `!important` desde la hoja global. Si le pasas tu propio `z-*` por `className`, ahora se respeta." }],
   ...hoverCardExtras,
   inAction: {
     lead: "Un vistazo sin salir del texto: quién es el barbero y cómo va su día.",
@@ -513,7 +515,7 @@ export const dropdownMenuVisual: DocVisual = {
       good: { note: "La principal a la vista; el menú, para lo de vez en cuando.", render: () => <MiniRow name="Andrés Gómez" time="10:30"><span className="flex items-center gap-1"><Button size="sm">Cobrar</Button><Button variant="ghost" size="icon-sm" aria-label="Más"><ThemaIcon name="more" /></Button></span></MiniRow> },
     },
   ],
-  history: [{ date: "22 dic 2026", title: "Bajo 1024 px es la hoja de acciones", body: "Filas de 48 px y «Cancelar», como en la app." }],
+  history: [{ date: "24 dic 2026", title: "Las capas, con nombre", body: "Usa `z-popover` en vez de un `z-50` corregido con `!important` desde la hoja global. Si le pasas tu propio `z-*` por `className`, ahora se respeta." }, { date: "22 dic 2026", title: "Bajo 1024 px es la hoja de acciones", body: "Filas de 48 px y «Cancelar», como en la app." }],
 };
 
 /* ── ContextMenu ───────────────────────────────────────────────────────────────────────── */
@@ -556,6 +558,7 @@ function AgendaSlot() {
 }
 
 export const contextMenuVisual: DocVisual = {
+  history: [{ date: "24 dic 2026", title: "Las capas, con nombre", body: "Usa `z-popover` en vez de un `z-50` corregido con `!important` desde la hoja global. Si le pasas tu propio `z-*` por `className`, ahora se respeta." }],
   ...contextMenuExtras,
   inAction: {
     lead: "Atajos sobre la agenda para quien la usa todo el día: clic derecho en un hueco libre.",

@@ -19,6 +19,7 @@ import { ListItem, ListItemGroup } from "@/components/data-display/ListItem"
 | `description` | `React.ReactNode` |  | Línea secundaria, 4px bajo el título. |
 | `meta` | `React.ReactNode` |  | Un dato corto a la derecha, como la cifra o la hora, con dígitos tabulares. El estado va en `badge`. |
 | `badge` | `React.ReactNode` |  | El estado de la fila. En escritorio va antes de `meta`; por debajo de 1024 px baja a la línea del detalle, para que el nombre se lea entero. |
+| `footer` | `React.ReactNode` |  | Un dato corto al pie de la tarjeta, frente al estado: la sucursal o la ocupación. Solo sale en el teléfono y con `records`. |
 | `actions` | `React.ReactNode` |  | Botones a la derecha. Quedan fuera del área clicable. |
 | `href` | `string` |  | Convierte la fila en un `<a>` estirado. |
 | `onClick` | `React.MouseEventHandler` |  | Convierte la fila en un `<button>` (o se añade al `<a>` si hay `href`). |
@@ -30,7 +31,8 @@ import { ListItem, ListItemGroup } from "@/components/data-display/ListItem"
 
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
-| `plain` | `boolean` | `false` | En escritorio, filas sin borde, para una lista dentro de una tarjeta o un panel. Por debajo de 1024 px no cambia nada: sigue siendo un bloque. |
+| `records` | `boolean` | `false` | Por debajo de 1024 px, una tarjeta por fila con el estado al pie. Para lo que se abre, como un cliente o una cuenta; no para opciones ni menús. |
+| `plain` | `boolean` | `false` | En escritorio, filas sin borde, para una lista dentro de una tarjeta o un panel. Por debajo de 1024 px no cambia nada. |
 
 ## Cuándo usarlo
 
@@ -48,6 +50,7 @@ Es otra pieza si:
 - Sí: Elige una convención de `leading` por lista: todos avatares o todos IconTile.
 - Sí: Usa `meta` para un dato corto, `badge` para el estado y `actions` para dos iconos como máximo.
 - Sí: Da a los botones de `actions` un `aria-label` que incluya el nombre de la fila.
+- No: No uses `records` en un menú, un selector o unos ajustes: juntos en un bloque se comparan mejor.
 - No: No pongas una insignia en `meta` ni en `actions`: en el teléfono no baja y aprieta el nombre.
 - No: No metas un enlace dentro de `title` si la fila ya es clicable.
 - No: No combines `selected` con `href` salvo para marcar la ruta actual.

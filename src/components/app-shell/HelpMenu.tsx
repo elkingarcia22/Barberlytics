@@ -80,7 +80,7 @@ export function HelpMenu({ actions, label, className }: HelpMenuProps) {
               </span>
               <span className="flex min-w-0 flex-col gap-0.5">
                 <span className="text-sm font-medium text-text-primary">{action.label}</span>
-                {action.description && <span className="text-xs leading-snug text-text-muted">{action.description}</span>}
+                {action.description && <span className="text-xs leading-snug text-text-muted lg:line-clamp-1">{action.description}</span>}
               </span>
             </DropdownMenuItem>
           );

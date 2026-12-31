@@ -15,6 +15,15 @@ import { Tilt } from "@/components/atmosphere"
 | `maxDegrees` | `number` | `6` | Grados máximos de inclinación en cada eje. |
 | `...props` | `React.ComponentProps<"div">` |  | Atributos del div envoltorio. |
 
+## Cuándo usarlo
+
+- Una imagen o un panel de portada responde al ratón con profundidad.
+
+Es otra pieza si:
+
+- La tarjeta se elige → `magic-card`
+- Basta con que aparezca al llegar → `reveal`
+
 ## Guías
 
 - Sí: Envuelve la card o el panel completo; el hijo no debe tener `transform` propio.

@@ -56,7 +56,7 @@ export const inlineListEntry = defineEntry({
   id: "inline-list",
   name: "InlineList",
   group: "selection",
-  description: "La lista que se abre en su sitio, bajo su campo (PanelField) o su fila. Trae cabecera con título y cierre, la lista con su propio scroll y un pie con la acción que confirma. Reemplaza al modal o al drawer cuando lo que se elige es parte de lo que se está viendo.",
+  description: "La lista que se abre en su sitio, dentro de su campo (PanelField) o bajo su fila. En un campo sigue la misma tarjeta, sin otra cabecera. Suelta, trae título y cierre. El pie, con la acción que confirma, queda siempre a la vista. Reemplaza al modal o al drawer cuando lo que se elige es parte de lo que se está viendo.",
   importPath: 'import { InlineList } from "@/components/panel"',
   sourcePath: "src/components/panel/InlineList.tsx",
   status: "beta",
@@ -97,8 +97,9 @@ export const inlineListEntry = defineEntry({
   ],
   props: [
     { name: "title", type: "string", description: "Qué se elige, como pregunta o nombre." },
-    { name: "description", type: "string", description: "Una línea de ayuda." },
-    { name: "onClose", type: "() => void", description: "La cruz de la cabecera." },
+    { name: "description", type: "string", description: "Una línea de ayuda. Dentro de un PanelField no se pinta: la lee el lector de pantalla." },
+    { name: "note", type: "string", description: "Lo que hay que saber antes de elegir. Se ve siempre, también dentro de un campo." },
+    { name: "onClose", type: "() => void", description: "La cruz de la cabecera. Dentro de un campo, se cierra tocando el campo." },
     { name: "footer", type: "ReactNode", description: "La acción que confirma, con el verbo y lo elegido." },
   ],
   choose: {
@@ -109,7 +110,7 @@ export const inlineListEntry = defineEntry({
       { need: "Son acciones, no valores", use: "dropdown-menu" },
     ],
   },
-  guidelines: { do: ["Ábrela bajo lo que la abrió: se lleva a la vista sola."], dont: ["No anides una dentro de otra."] },
+  guidelines: { do: ["Ábrela bajo lo que la abrió: se lleva a la vista sola."], dont: ["No anides una dentro de otra.", "No le pongas un scroll propio: con el del panel basta."] },
   visual: inlineListVisual,
   related: ["panel-field", "selectable-row"],
 });

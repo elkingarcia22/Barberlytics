@@ -18,7 +18,7 @@ export function SourceLine({ appointment }: { appointment: Appointment }) {
         ? t("calendar.panel.source.online", { when })
         : t("calendar.panel.source.internal", { when });
   return (
-    <Text size="xs" tone="muted" className="flex items-center gap-1.5 truncate max-lg:whitespace-normal">
+    <Text size="ui" tone="muted" className="flex items-center gap-1.5 truncate max-lg:whitespace-normal">
       <ThemaIcon name={appointment.source === "online" ? "globe" : "building"} size="xs" decorative />
       {text}
     </Text>

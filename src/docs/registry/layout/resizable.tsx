@@ -8,7 +8,7 @@ const CLIENTS = ["Andrés Gómez", "Julián Torres", "Santiago Pérez", "Felipe 
 
 function ClientList() {
   return (
-    <ul className="flex h-full flex-col gap-1 overflow-auto p-3 text-sm">
+    <ul tabIndex={0} className="flex h-full flex-col gap-1 overflow-auto p-3 text-sm">
       {CLIENTS.map((name) => (
         <li
           key={name}
@@ -23,7 +23,7 @@ function ClientList() {
 
 function ClientDetail() {
   return (
-    <div className="flex h-full flex-col gap-2 overflow-auto p-4">
+    <div tabIndex={0} className="flex h-full flex-col gap-2 overflow-auto p-4">
       <p className="text-sm font-medium text-text-primary">Andrés Gómez</p>
       <p className="text-sm text-text-secondary">Cada 3 semanas · con Mateo · Chapinero</p>
       <p className="text-sm text-text-secondary">
@@ -59,14 +59,14 @@ function EditorPreview() {
   return (
     <ResizableGroup direction="vertical" className="h-full rounded-xl border border-border">
       <ResizablePanel defaultSize={55} minSize={20}>
-        <div className="h-full overflow-auto p-4 font-mono text-xs text-text-secondary">
+        <div tabIndex={0} className="h-full overflow-auto p-4 font-mono text-xs text-text-secondary">
           Te esperamos el sábado{"\n\n"}
           Hola, Andrés. Ya pasaron 3 semanas: tienes hueco con Mateo a las 9:00.
         </div>
       </ResizablePanel>
       <ResizableHandle withGrip />
       <ResizablePanel defaultSize={45} minSize={20}>
-        <div className="h-full overflow-auto p-4">
+        <div tabIndex={0} className="h-full overflow-auto p-4">
           <h3 className="text-base font-semibold text-text-primary">Te esperamos el sábado</h3>
           <p className="mt-2 text-sm text-text-secondary">
             Hola, Andrés. Ya pasaron 3 semanas: tienes hueco con Mateo a las 9:00.
@@ -255,6 +255,13 @@ export const resizableEntry = defineEntry({
       description: 'Atributos nativos del asa. Es un `role="separator"` enfocable: el grupo le inyecta los `aria-value*`, `aria-orientation` y los manejadores de puntero y teclado.',
     },
   ],
+  choose: {
+    when: ["La persona necesita repartir el espacio entre dos zonas, como lista y detalle."],
+    instead: [
+      { need: "El reparto es fijo", use: "page-shell" },
+      { need: "Solo hay que desplazarse por una zona", use: "scroll-area" },
+    ],
+  },
   guidelines: {
     do: [
       "Fija un `minSize` en cada panel para que ninguno desaparezca por accidente al arrastrar.",

@@ -18,6 +18,15 @@ import { BarberlyticsLogo } from "@/components/ui/BarberlyticsLogo"
 | `title` | `string` | `"Barberlytics"` | Nombre accesible del `role="img"`. |
 | `...props` | `React.SVGAttributes<SVGSVGElement>` |  | Atributos del `<svg>`, incluido `className` para el layout de afuera. |
 
+## Cuándo usarlo
+
+- Se firma el producto: inicio de sesión, menú, recibos.
+
+Es otra pieza si:
+
+- El logo se mueve mientras carga o saluda → `logo-motion`
+- Es la cabecera de un producto con la marca del cliente → `thema-product-header`
+
 ## Guías
 
 - Sí: Colócalo en un contenedor con `text-text-primary`; sobre el cromo oscuro, `text-nav-foreground`.

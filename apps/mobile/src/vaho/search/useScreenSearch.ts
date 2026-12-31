@@ -2,6 +2,8 @@ import { useNavigation } from "expo-router";
 import * as React from "react";
 import { Platform } from "react-native";
 
+import { useLatest } from "~/vaho/useLatest";
+
 /**
  * useScreenSearch: la búsqueda de la pantalla en la cabecera del sistema (UISearchController en iOS,
  * la barra de búsqueda de Android). Devuelve `isNative`: si es `false` (la web de Expo), la pantalla
@@ -24,8 +26,7 @@ export const SCREEN_SEARCH_IS_NATIVE = Platform.OS !== "web";
 export function useScreenSearch({ onChangeText, placeholder, hideWhenScrolling = false, onCancel, onSubmit, enabled = true }: ScreenSearchOptions): { isNative: boolean } {
   const navigation = useNavigation();
   // Las funciones van por ref: así las opciones de la cabecera no cambian en cada tecla.
-  const handlers = React.useRef({ onChangeText, onCancel, onSubmit });
-  handlers.current = { onChangeText, onCancel, onSubmit };
+  const handlersRef = useLatest({ onChangeText, onCancel, onSubmit });
 
   React.useLayoutEffect(() => {
     if (!SCREEN_SEARCH_IS_NATIVE) return;
@@ -36,16 +37,16 @@ export function useScreenSearch({ onChangeText, placeholder, hideWhenScrolling =
             hideWhenScrolling,
             // En iOS el valor por defecto es «frases»: un nombre o un celular no empiezan en mayúscula.
             autoCapitalize: "none",
-            onChangeText: (event: { nativeEvent: { text: string } }) => handlers.current.onChangeText(event.nativeEvent.text),
+            onChangeText: (event: { nativeEvent: { text: string } }) => handlersRef.current.onChangeText(event.nativeEvent.text),
             onCancelButtonPress: () => {
-              handlers.current.onChangeText("");
-              handlers.current.onCancel?.();
+              handlersRef.current.onChangeText("");
+              handlersRef.current.onCancel?.();
             },
-            onSearchButtonPress: (event: { nativeEvent: { text: string } }) => handlers.current.onSubmit?.(event.nativeEvent.text),
+            onSearchButtonPress: (event: { nativeEvent: { text: string } }) => handlersRef.current.onSubmit?.(event.nativeEvent.text),
           }
         : undefined,
     });
-  }, [navigation, placeholder, hideWhenScrolling, enabled]);
+  }, [navigation, placeholder, hideWhenScrolling, enabled, handlersRef]);
 
   return { isNative: SCREEN_SEARCH_IS_NATIVE };
 }

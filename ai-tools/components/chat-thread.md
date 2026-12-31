@@ -15,6 +15,15 @@ import { ChatThread, ChatProvider } from "@/components/chat"
 | `conversation` | `Conversation` |  | La conversación a mostrar (del almacén del ChatProvider). |
 | `onMore` | `(messageId, action) => void` |  | El menú «Más» de cada respuesta: compartir, crear tarea, reportar. |
 
+## Cuándo usarlo
+
+- Se pintan las preguntas y las respuestas dentro de un chat propio.
+
+Es otra pieza si:
+
+- Falta también donde escribir y el marco → `chat-panel`
+- Son comentarios entre personas → `comments-panel`
+
 ## Guías
 
 - Sí: Deja que el hilo siga el final solo mientras la persona lo mira; si subió a releer, no la muevas.

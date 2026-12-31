@@ -57,6 +57,13 @@ export const aiSparkGlyphEntry = defineEntry({
     { name: "size", type: "number", default: "42", description: "Lado del glifo en píxeles." },
     { name: "className", type: "string", description: "Clases extra. Es `aria-hidden`: acompáñalo de texto." },
   ],
+  choose: {
+    when: ["Se señala que la IA está trabajando, junto a su texto."],
+    instead: [
+      { need: "La espera necesita texto o avance", use: "ai-analyzing-state" },
+      { need: "Es el símbolo de la IA, quieto o con otros gestos", use: "clipper-orb" },
+    ],
+  },
   guidelines: {
     do: ["Úsala como marca de «la IA está trabajando» junto a un texto que lo diga.", "Prefiere AiAnalyzingState o AiGeneratedBadge; usa el glifo suelto solo para composiciones nuevas de IA."],
     dont: ["No la uses como icono decorativo en superficies que no son de IA: el degradado está reservado.", "No dibujes otra chispa: usa este glifo o `ClipperOrb`."],

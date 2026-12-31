@@ -164,7 +164,7 @@ export function UploadZone({
           inputRef.current?.click()
         }}
         className={cn(
-          'relative flex flex-col items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 min-h-[160px] p-6 border-2 border-dashed rounded-xl transition-all cursor-pointer',
+          'relative flex flex-col items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 min-h-[160px] p-6 border-2 border-dashed rounded-xl transition cursor-pointer',
           // Same hover wash as the mode cards. No `magic-card-lift`: the
           // zone already scales on drag, and stacking a rise on top of
           // that reads as a jitter.
@@ -208,7 +208,7 @@ isDragActive && !isAI ? 'bg-primary/5 border-primary scale-[1.01] shadow-card' :
                 : (compact ? (tapText ?? t('upload.dropOrTap')) : (idleText ?? t('upload.dropzone')))}
             </p>
             {description && !displayError && (
-              <p className="text-xs text-muted-foreground">{description}</p>
+              <p className="text-ui text-muted-foreground">{description}</p>
             )}
             {displayError && (
               <p className="text-xs text-destructive font-medium">{displayError}</p>

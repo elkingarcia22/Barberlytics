@@ -1,4 +1,5 @@
 import * as React from "react"
+import { useT } from "@/i18n"
 import { Card } from "@/components/ui/card"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { ThemaIcon } from "@/icons"
@@ -120,6 +121,7 @@ export function MetricCard({
   half = false,
   "data-testid": testId,
 }: MetricCardProps) {
+  const t = useT()
   const bleeds = chartPlacement === "bottom" && Boolean(chart)
   const tint = toneText(tone)
   const opens = Boolean(onOpen) && !loading
@@ -127,7 +129,7 @@ export function MetricCard({
     ? {
         role: "button",
         tabIndex: 0,
-        "aria-label": openLabel ?? `Ver detalle: ${label}`,
+        "aria-label": openLabel ?? t("charts.openDetail", { name: label }),
         onClick: (event: React.MouseEvent<HTMLDivElement>) => {
           if ((event.target as HTMLElement).closest("button,a,input")) return
           onOpen?.()
@@ -156,7 +158,7 @@ export function MetricCard({
       <div className={cn("flex flex-col gap-stack", bleeds ? "px-card pt-card" : "p-card", half && (bleeds ? "max-lg:gap-2 max-lg:px-3 max-lg:pt-3" : "max-lg:gap-2 max-lg:p-3"))}>
         <div className="flex min-w-0 items-center gap-inline">
           <span aria-hidden className="h-4 w-[3px] shrink-0 rounded-full" style={toneBar(tone)} />
-          <span className={cn("line-clamp-2 min-w-0 text-sm font-semibold leading-tight text-text-primary lg:block lg:truncate", half && "max-lg:hyphens-auto max-lg:text-[13px] max-lg:[overflow-wrap:anywhere]")}>{label}</span>
+          <span className={cn("line-clamp-2 min-w-0 text-sm font-semibold leading-tight text-text-primary lg:block lg:truncate", half && "max-lg:line-clamp-3 max-lg:hyphens-auto max-lg:text-ui max-lg:[overflow-wrap:anywhere]")}>{label}</span>
           {hint && <MetricHint label={label} hint={hint} />}
           {icon && (
             <span
@@ -170,14 +172,14 @@ export function MetricCard({
         </div>
 
         {loading ? (
-          <div role="status" aria-busy="true" aria-label={`Cargando ${label}`}>
+          <div role="status" aria-busy="true" aria-label={t("chart.loadingNamed", { name: label })}>
             <SkeletonMetricBody half={half} />
           </div>
         ) : (
         <div className="flex items-end justify-between gap-inline">
           <div className="flex min-w-0 flex-col gap-1">
             <div className={cn("flex flex-wrap items-center gap-x-2 gap-y-1", half && "max-lg:flex-col max-lg:items-start max-lg:gap-1.5")}>
-              <span className={cn("text-[26px] font-extrabold leading-none tracking-tight tabular-nums text-text-primary", half && HALF_VALUE)}>
+              <span className={cn("text-figure font-extrabold leading-none tracking-tight tabular-nums text-text-primary", half && HALF_VALUE)}>
                 {typeof value === "number" ? valueFormatter.format(value) : value}
               </span>
               {delta !== undefined && (
@@ -190,7 +192,7 @@ export function MetricCard({
                 />
               )}
             </div>
-            {caption && <span className="line-clamp-2 text-xs font-medium text-text-muted">{caption}</span>}
+            {caption && <span className={cn("line-clamp-2 text-ui font-medium text-text-muted", half && "max-lg:line-clamp-3")}>{caption}</span>}
           </div>
           {chart && !bleeds && (
             <span className={cn("flex shrink-0 items-end", half && "max-lg:hidden")} style={tint}>
@@ -212,6 +214,7 @@ export function MetricCard({
 
 /** El icono de información del título y su tooltip. */
 function MetricHint({ label, hint }: { label: string; hint: string }) {
+  const t = useT()
   const tap = useTapTooltip()
   return (
     <TooltipProvider>
@@ -219,8 +222,8 @@ function MetricHint({ label, hint }: { label: string; hint: string }) {
         <TooltipTrigger asChild {...tap.triggerProps}>
           <button
             type="button"
-            aria-label={`Qué mide ${label}`}
-            className="tap-target shrink-0 rounded-sm text-text-muted transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+            aria-label={t("chart.whatIs", { name: label })}
+            className="tap-target shrink-0 cursor-help rounded-sm text-text-muted transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
           >
             <ThemaIcon name="info" size="xs" className="size-3.5 text-current" />
           </button>

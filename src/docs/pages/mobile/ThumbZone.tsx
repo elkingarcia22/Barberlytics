@@ -27,7 +27,7 @@ export function ThumbZone() {
               <span
                 key={index}
                 onPointerEnter={() => setActive(reach)}
-                className={cn("aspect-square rounded-md transition-all duration-normal motion-reduce:transition-none", TONE[reach], reach === active ? "opacity-100" : "opacity-30")}
+                className={cn("aspect-square rounded-md transition duration-normal motion-reduce:transition-none", TONE[reach], reach === active ? "opacity-100" : "opacity-30")}
               />
             );
           })}

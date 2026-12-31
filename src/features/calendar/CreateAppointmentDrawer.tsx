@@ -1,3 +1,4 @@
+import * as React from "react";
 import { useAppT } from "@/app/i18n";
 import { AgendaWindow } from "./compact/AgendaWindow";
 import { useOpenKey } from "./calendarFormat";
@@ -5,6 +6,9 @@ import type { Appointment, CalendarDay } from "./types";
 import type { ModelContext } from "./calendarModel";
 import type { SlotSuggestion } from "./slotSuggestions";
 import type { AgendaResource } from "./resourceModel";
+import { useCustomerPermissions } from "@/features/customers/customerAccess";
+import { NewGuestPage } from "./createAppointment/NewGuestPage";
+import { NewClientPage } from "./createAppointment/NewClientPage";
 import { useCreateDraft, type CreateAppointmentDraft, type CreateAppointmentInitial, type CreatePreview } from "./createAppointment/useCreateDraft";
 import { CreateCardsBody } from "./createAppointment/CreateCardsBody";
 
@@ -15,6 +19,8 @@ export type { CreateAppointmentDraft, CreateAppointmentInitial, CreatePreview };
  * (`createAppointment/CreateCardsBody`). Tocar una franja vacía lo abre con el
  * barbero y la hora puestos. El motor (`useCreateDraft`) guarda lo elegido,
  * pinta en la agenda los huecos que propone y comprueba antes de crear.
+ * Aquí solo se crean citas: un bloqueo se agrega desde el menú de la columna del
+ * barbero o en «Ausencias y bloqueos».
  */
 
 export interface CreateAppointmentDrawerProps {
@@ -40,8 +46,11 @@ export interface CreateAppointmentDrawerProps {
   enforceRules?: boolean;
   /** Los recursos especiales (sillón de lavado…): se avisa si a esa hora ya están completos. */
   resources?: readonly AgendaResource[];
-  onCreated: (appointment: Appointment) => void;
-  onCreateClient: () => void;
+  onCreated: (appointment: Appointment, options: { charge: boolean }) => void;
+  /** Puede cobrar: sale «Agendar y cobrar», que al crear abre el cobro. */
+  canCharge?: boolean;
+  /** Puede crear clientes: sale «Crear cliente» al elegir quién viene. */
+  canCreateClient?: boolean;
 }
 
 /** Cada apertura arranca del hueco que se tocó (o en blanco): el panel se remonta con una llave nueva. */
@@ -53,11 +62,38 @@ function CreateAppointmentPanel(props: CreateAppointmentDrawerProps) {
   const t = useAppT();
   const { open, onOpenChange, onBack } = props;
   const draft = useCreateDraft({ ...props, onClose: () => onOpenChange(false) });
+  // Crear un cliente es una página de este panel: la cita que se arma se queda como estaba.
+  const [newClient, setNewClient] = React.useState<{ query: string } | null>(null);
+  const perms = useCustomerPermissions();
+  const [newGuest, setNewGuest] = React.useState(false);
   return (
-    <AgendaWindow as="form" confirmDiscard={draft.dirty} pending={draft.pending} open={open} onOpenChange={(next) => (!next && onBack ? onBack() : onOpenChange(next))} size="lg" title={t("calendar.create.title")}>
-      <div data-testid="create-appointment">
-        <CreateCardsBody draft={draft} branchId={props.branchId} onCreateClient={props.onCreateClient} />
+    <AgendaWindow as="form" pageBack confirmDiscard={draft.dirty || newClient !== null || newGuest} pending={draft.pending} open={open} onOpenChange={(next) => (!next && onBack ? onBack() : onOpenChange(next))} size="lg" title={t("calendar.create.title")}>
+      {newClient ? (
+        <NewClientPage
+          query={newClient.query}
+          branchId={props.branchId}
+          clients={props.ctx.catalog.clients}
+          onBack={() => setNewClient(null)}
+          onPick={(clientId) => {
+            draft.setClientId(clientId);
+            setNewClient(null);
+          }}
+        />
+      ) : newGuest && draft.client ? (
+        <NewGuestPage
+          client={draft.client}
+          branchId={props.branchId}
+          onBack={() => setNewGuest(false)}
+          onPick={(guestId) => {
+            draft.setGuestId(guestId);
+            setNewGuest(false);
+          }}
+        />
+      ) : (
+      <div data-testid="create-appointment" className="flex flex-col gap-4">
+        <CreateCardsBody draft={draft} branchId={props.branchId} onCreateClient={props.canCreateClient ? (query) => setNewClient({ query }) : undefined} onCreateGuest={perms.canCreateGuests ? () => setNewGuest(true) : undefined} canCharge={props.canCharge} />
       </div>
+      )}
     </AgendaWindow>
   );
 }

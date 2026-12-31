@@ -30,6 +30,15 @@ import { DrawerActionRail, DrawerRailButton } from "@/components/action-rail"
 | `variant` | `"ghost" \| "primary" \| "warning" \| "danger"` | `"ghost"` | Intención del botón; una sola `primary` por barra. |
 | `iconOnly` | `boolean` | `false` | Cuadrado de 36px con el rótulo en tooltip. |
 
+## Cuándo usarlo
+
+- Un panel por pasos tiene herramientas además de avanzar y cerrar.
+
+Es otra pieza si:
+
+- Solo hay que guardar o cancelar → `action-footer`
+- Es una pantalla, no un panel → `data-list-action-rail`
+
 ## Guías
 
 - Sí: Colócala en la franja del pie del drawer, no sobre el contenido: así nada queda tapado y la lista no salta al recogerse.

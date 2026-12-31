@@ -61,6 +61,7 @@ import { DataListBlock } from "@/components/blocks"
 | `recordActions` | `RailActionSpec[]` |  | Lo que se puede hacer con los registros, con el mismo modelo declarativo que la barra flotante. Cada acción dice su `scope` (`single`, `bulk`) y se pintan las que apliquen. Dónde se pintan lo decide quien mira desde el panel. |
 | `onActionsPlacementChange` | `(placement: "rail" \| "inline") => void` |  | Avisa de dónde quiere las acciones quien mira. La pantalla lo usa para decidir también las suyas: con `rail` monta la barra flotante y deja su cabecera sin botones; con `inline` los devuelve arriba y no monta la barra. |
 | `actions` | `ReactNode` |  | Acciones propias de la lista (agrupar, exportar, información): después de los filtros y antes de «Columnas». `size="sm"`. |
+| `hostsScreenActions` | `boolean` | `false` | En pantalla chica, las acciones que publica la pantalla salen aquí, en iconos junto al título, con buscar y los filtros. Es para la lista principal de la pantalla: solo una. |
 
 ### Servidor y estados
 
@@ -70,7 +71,7 @@ import { DataListBlock } from "@/components/blocks"
 | `pageSize` | `number` | `10` | Filas por página, y también el tamaño del salto al cargar bajando. |
 | `loading` | `boolean` | `false` | Mientras llegan las filas: la cabecera se queda y el cuerpo muestra filas de skeleton. Pásale `query.isPending`. |
 | `emptyState` | `ReactNode` |  | Reemplaza el texto de lista vacía. |
-| `noMatch` | `{ title, description?, onClear?, clearLabel?, testId? }` |  | Hay datos, pero el buscador o los filtros no dejan ninguno: qué decir y «Quitar filtros». Gana a `emptyState`; pásalo solo si hay datos detrás. |
+| `noMatch` | `{ title, description?, onClear?, clearLabel?, testId?, action?: (query) => ReactNode }` |  | Hay datos, pero el buscador o los filtros no dejan ninguno: qué decir y «Quitar filtros». `action` suma otra salida con lo buscado, como crear a quien no apareció. Gana a `emptyState`; pásalo solo si hay datos detrás. |
 
 ## Cuándo usarlo
 

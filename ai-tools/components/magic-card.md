@@ -18,6 +18,16 @@ import { MagicCard } from "@/components/ui/magic-card"
 | `contentClassName` | `string` |  | Clases del contenedor interno (`flex w-full`). Útil para apilar en columna. |
 | `...props` | `React.HTMLAttributes<HTMLButtonElement>` |  | Se renderiza como <button type="button">; acepta onClick, aria-*, etc. |
 
+## Cuándo usarlo
+
+- Se elige entre pocas tarjetas y la elección merece destacarse.
+
+Es otra pieza si:
+
+- Son opciones de un formulario normal → `radio-card-group`
+- La tarjeta solo informa → `card`
+- Son filas de una lista → `selectable-row`
+
 ## Guías
 
 - Sí: Usa `tone` cuando cada opción ya tiene su propio color en el producto.

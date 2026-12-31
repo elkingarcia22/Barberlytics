@@ -21,7 +21,7 @@ module.exports = {
         "border-strong": rgb("--color-border-strong"),
         input: rgb("--input"),
         ring: rgb("--ring"),
-        primary: { DEFAULT: rgb("--primary"), foreground: rgb("--primary-foreground") },
+        primary: { DEFAULT: rgb("--primary"), foreground: rgb("--primary-foreground"), text: rgb("--primary-text") },
         secondary: { DEFAULT: rgb("--secondary"), foreground: rgb("--secondary-foreground") },
         destructive: { DEFAULT: rgb("--destructive"), foreground: rgb("--destructive-foreground"), text: rgb("--destructive-text") },
         success: { DEFAULT: rgb("--success"), foreground: rgb("--success-foreground"), text: rgb("--success-text") },

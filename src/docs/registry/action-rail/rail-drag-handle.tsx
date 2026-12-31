@@ -131,6 +131,13 @@ setPosition(null); // de vuelta al dock`,
     { name: "useDraggableRail()", type: "{ barRef; position; isDragging; resetPosition; gripHandlers }", description: "`barRef` va en la caja que se recoloca; `position` es null hasta el primer arrastre." },
     { name: "useRailPosition()", type: "readonly [RailPosition | null, (value) => void]", description: "El store compartido, sin persistencia. `x` es el centro de la barra, no su borde izquierdo." },
   ],
+  choose: {
+    when: ["Una barra flotante propia se tiene que poder mover."],
+    instead: [
+      { need: "La barra es la de siempre, que ya trae su asa", use: "action-rail-shell" },
+      { need: "Se reordenan elementos de una lista", use: "sortable" },
+    ],
+  },
   guidelines: {
     do: [
       "Mantén la barra abierta mientras `isDragging` sea true: el shell suspende su temporizador de auto-ocultar durante el gesto.",

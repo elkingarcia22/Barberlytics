@@ -15,7 +15,18 @@ const open = async (phone: string) => {
   await fireEvent.changeText(screen.getByPlaceholderText("300 123 4567"), phone);
   await fireEvent.press(screen.getByText("Enviarme el código"));
 };
+/**
+ * Pasa el tiempo como con la app en el fondo: el reloj salta y corre un solo tic de la cuenta atrás. Avanzar los
+ * temporizadores segundo a segundo pintaba además cada cuadro del fondo animado: casi medio millón en 90 s.
+ */
+const TICK_MS = 500;
+const pass = (ms: number) =>
+  act(() => {
+    jest.setSystemTime(Date.now() + ms - TICK_MS);
+    jest.advanceTimersByTime(TICK_MS);
+  });
 beforeEach(() => request.mockReset());
+afterEach(() => jest.useRealTimers());
 
 test("un número incompleto se dice en el campo y no gasta un mensaje", async () => {
   await open("300");
@@ -37,7 +48,8 @@ test("bloqueado: lo explica, dice cuánto falta y al cumplirse deja seguir", asy
   await open("3001234567");
   expect(await screen.findByText("Acceso bloqueado por un rato")).toBeOnTheScreen();
   expect(screen.getByText("Espera 1:30")).toBeOnTheScreen();
-  await act(() => jest.advanceTimersByTime(91_000));
+  await pass(88_000);
+  expect(screen.getByText(/^Espera 0:0[12]$/)).toBeOnTheScreen();
+  await pass(3_000);
   expect(screen.getByText("Enviarme el código")).toBeOnTheScreen();
-  jest.useRealTimers();
 });

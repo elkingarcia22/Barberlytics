@@ -42,7 +42,7 @@ function IdentifiedPayment() {
       footer={
         <div className="flex flex-col gap-2">
           <PayButton payment={payment} />
-          <Text size="xs" tone="muted" className="text-center">
+          <Text size="ui" tone="muted" className="text-center">
             {t("booking.payment.policyAccept")}
           </Text>
         </div>

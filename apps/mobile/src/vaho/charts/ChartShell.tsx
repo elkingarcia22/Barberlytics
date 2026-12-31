@@ -27,6 +27,9 @@ export interface ChartShellProps {
   children?: React.ReactNode;
 }
 
+/** Los estados que tiene toda gráfica, con los mismos nombres. */
+export type ChartStates = Pick<ChartShellProps, "loading" | "error" | "onRetry" | "staleLabel">;
+
 export const CHART_HEIGHT = 200;
 const GRID_ROWS = [0, 1, 2, 3, 4];
 const GRID_COLUMNS = [0, 1, 2, 3, 4, 5];

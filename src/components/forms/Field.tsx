@@ -10,6 +10,9 @@ interface FieldProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode
 }
 
+/** Lo que el campo le pasa a su control, si no lo trae. */
+type InjectedProps = Pick<React.InputHTMLAttributes<HTMLInputElement>, "id" | "disabled" | "aria-invalid" | "aria-describedby">
+
 export function Field({
   label,
   description,
@@ -49,14 +52,14 @@ export function Field({
       <div className="relative">
         {/* We inject the id into the child if it's a valid element and doesn't have one */}
         {React.Children.map(children, (child) => {
-          if (React.isValidElement(child)) {
-            return React.cloneElement(child as React.ReactElement<any>, {
-              id: (child.props as any).id || id,
-              disabled: (child.props as any).disabled || disabled,
+          if (React.isValidElement<InjectedProps>(child)) {
+            return React.cloneElement(child, {
+              id: child.props.id || id,
+              disabled: child.props.disabled || disabled,
               // Con error, el control se pinta en su estado de error (borde y anillo destructivos).
-              "aria-invalid": error ? true : (child.props as any)["aria-invalid"],
+              "aria-invalid": error ? true : child.props["aria-invalid"],
               "aria-describedby": cn(
-                (child.props as any)["aria-describedby"],
+                child.props["aria-describedby"],
                 description && descriptionId,
                 error && errorId
               ) || undefined,
@@ -69,7 +72,7 @@ export function Field({
       {description && !error && (
         <p
           id={descriptionId}
-          className="text-[13px] text-text-secondary leading-relaxed"
+          className="text-ui text-text-secondary leading-relaxed"
         >
           {description}
         </p>
@@ -78,7 +81,7 @@ export function Field({
       {error && (
         <p
           id={errorId}
-          className="text-[13px] font-medium text-status-negative animate-in fade-in slide-in-from-top-1 duration-200"
+          className="text-ui font-medium text-status-negative animate-in fade-in slide-in-from-top-1 duration-moderate"
         >
           {error}
         </p>
@@ -97,7 +100,7 @@ export function FieldLabel({ children, className, ...props }: React.LabelHTMLAtt
 
 export function FieldDescription({ children, className, ...props }: React.HTMLAttributes<HTMLParagraphElement>) {
   return (
-    <p className={cn("text-[13px] text-text-secondary", className)} {...props}>
+    <p className={cn("text-ui text-text-secondary", className)} {...props}>
       {children}
     </p>
   )
@@ -105,7 +108,7 @@ export function FieldDescription({ children, className, ...props }: React.HTMLAt
 
 export function FieldError({ children, className, ...props }: React.HTMLAttributes<HTMLParagraphElement>) {
   return (
-    <p className={cn("text-[13px] font-medium text-status-negative", className)} {...props}>
+    <p className={cn("text-ui font-medium text-status-negative", className)} {...props}>
       {children}
     </p>
   )

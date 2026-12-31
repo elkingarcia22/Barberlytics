@@ -60,7 +60,7 @@ export function PieceMap() {
                         disabled={!isShown}
                         onClick={() => setOpenId(info.id)}
                         className={cn(
-                          "size-5 rounded-md transition-all duration-fast hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
+                          "size-5 rounded-md transition duration-fast hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
                           TONE.get(info.clase),
                           !isShown && "opacity-10",
                           info.id === openId && "ring-2 ring-foreground ring-offset-2 ring-offset-background"

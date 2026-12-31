@@ -84,7 +84,7 @@ function collectIds(rows: readonly HeatmapRow[]): string[] {
 }
 
 const defaultFormat = (value: number) => `${Math.round(value)} %`
-const FIXED = "sticky left-0 z-10 w-[124px] min-w-[124px] max-w-[124px] sm:w-[240px] sm:min-w-[240px] sm:max-w-[240px]"
+const FIXED = "sticky left-0 z-raised w-[124px] min-w-[124px] max-w-[124px] sm:w-[240px] sm:min-w-[240px] sm:max-w-[240px]"
 
 /**
  * HeatmapMatrix
@@ -159,7 +159,7 @@ export function HeatmapMatrix({
             {caption ? <caption className="sr-only">{caption}</caption> : null}
             <TableHeader>
               <TableRow className="hover:bg-transparent">
-                <TableHead scope="col" className={cn(FIXED, "z-20 bg-surface-muted text-text-secondary")} style={{ paddingLeft: inset }}>
+                <TableHead scope="col" className={cn(FIXED, "z-sticky bg-surface-muted text-text-secondary")} style={{ paddingLeft: inset }}>
                   {rowHeaderLabel}
                 </TableHead>
                 {totalColumn ? (
@@ -316,7 +316,7 @@ function HeatCell({ row, column, bands, formatValue, onCellClick, dimmed, highli
               muted && "bg-surface-muted font-medium text-text-secondary",
               interactive &&
                 // Un contorno y no un zoom: escalar la celda la saca de la tabla y hace aparecer la barra de desplazamiento.
-              "cursor-pointer hover:relative hover:z-10 hover:outline hover:outline-2 hover:-outline-offset-2 hover:outline-ring focus-visible:relative focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+              "cursor-pointer hover:relative hover:z-raised hover:outline hover:outline-2 hover:-outline-offset-2 hover:outline-ring focus-visible:relative focus-visible:z-raised focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
             )}
             style={
               muted

@@ -23,6 +23,15 @@ import { formatDate, formatDateRange, isDateInRange } from "@/components/date"
 | `formatQuarter` | `(year: number, quarter: 1 \| 2 \| 3 \| 4, locale?: string) => string` |  | Devuelve `Q<n> <año>`; el locale se reserva para futuro. |
 | `getQuarterFromDate` | `(date: Date) => 1 \| 2 \| 3 \| 4` |  | Trimestre natural de la fecha. |
 
+## Cuándo usarlo
+
+- Se calcula, se compara o se escribe una fecha en código sin pintar nada.
+
+Es otra pieza si:
+
+- La persona tiene que elegir la fecha → `date-picker`
+- Se necesita la cuadrícula del mes → `calendar`
+
 ## Guías
 
 - Sí: Formatea siempre con estas funciones para que pickers y tablas coincidan.

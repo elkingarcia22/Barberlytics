@@ -21,6 +21,15 @@ import { BorderBeam } from "@/components/ui/border-beam"
 | `delay` | `number` | `0` | Desfase de la animación en segundos (útil con varios haces). |
 | `className` | `string` |  | Clases extra para el contenedor absoluto. |
 
+## Cuándo usarlo
+
+- Una tarjeta o un plan recomendado tiene que destacar en la pantalla.
+
+Es otra pieza si:
+
+- Lo que destaca es de la IA → `moving-border-beam`
+- Se marca la opción elegida → `selectable-card`
+
 ## Guías
 
 - Sí: Asegúrate de que el padre sea `relative` y tenga `rounded-*`; el haz hereda el radio.

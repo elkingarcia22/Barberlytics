@@ -69,7 +69,7 @@ export function PayablesView({ branchId, month, ownerMemberId, onMonthChange }: 
                         <li key={`${item.expenseId}-${item.dueDate}`} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
                           <span className="flex min-w-0 flex-1 flex-col max-lg:basis-40">
                             <span className="truncate font-medium text-text-primary max-lg:whitespace-normal">{item.name}</span>
-                            <span className="text-xs text-text-muted">
+                            <span className="text-ui text-text-muted">
                               {[formatDate(new Date(`${item.dueDate}T12:00:00`), DAY), item.supplier, item.payment ? t("expenses.payables.paidBy", { name: item.payment.by }) : null].filter(Boolean).join(" · ")}
                             </span>
                           </span>

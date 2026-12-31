@@ -80,6 +80,14 @@ export const actionTileEntry = defineEntry({
     { name: "href", type: "string", description: "Si se pasa, es un enlace en vez de un botón." },
     { name: "type", type: '"button" | "submit" | "reset"', default: '"button"', description: "Tipo del botón cuando no lleva `href`." },
   ],
+  choose: {
+    when: ["Una acción secundaria merece su propio sitio y una frase que la explique."],
+    instead: [
+      { need: "Es una acción corriente", use: "button" },
+      { need: "Se elige entre opciones", use: "selectable-row" },
+      { need: "Lleva a otra página", use: "nav-row" },
+    ],
+  },
   guidelines: {
     do: ["Úsala para acciones secundarias que no deben competir con el botón principal.", "Mantén el título en un verbo («Agregar», «Enviar») y la pista en una línea."],
     dont: ["No la uses para elegir entre opciones: para eso, SelectableRow o MagicCard con SelectMark.", "No pongas dos tonos de marca juntos: pierde su lugar."],

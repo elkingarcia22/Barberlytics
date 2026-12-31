@@ -23,6 +23,15 @@ import { SparklineChart } from "@/components/charts"
 | `rolling` | `number` | `0` | Media móvil centrada de N puntos. Úsala en series diarias con días en cero (cerrado): sin ella la línea se parte en dientes. |
 | `className` | `string` |  | Clases para el contenedor flex externo. |
 
+## Cuándo usarlo
+
+- Un número necesita su tendencia al lado, en pequeño.
+
+Es otra pieza si:
+
+- Hay que leer valores o fechas → `line-chart`
+- Falta la tarjeta con el número → `kpi-card`
+
 ## Guías
 
 - Sí: Acompáñalo siempre de un número o etiqueta visible: la línea sola no informa.

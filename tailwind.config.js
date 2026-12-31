@@ -1,14 +1,30 @@
 import tailwindAnimate from "tailwindcss-animate"
 
+/** Sin `/60` detrás, Tailwind pasa su propia variable de opacidad (o nada). */
+const isPlain = (opacityValue) => opacityValue === undefined || String(opacityValue).startsWith("var(")
+
 /**
  * Un token que es un color completo (hex), con soporte de opacidad: `bg-surface` sigue dando la variable
  * tal cual y `bg-surface/60` la mezcla con transparente. Con la cadena `var(--x)` suelta, Tailwind no
  * generaba nada para `/60` y el fondo quedaba transparente sin avisar.
  */
 const token = (name) => ({ opacityValue } = {}) =>
-  opacityValue === undefined || String(opacityValue).startsWith("var(")
+  isPlain(opacityValue)
     ? `var(${name})`
     : `color-mix(in srgb, var(${name}) calc(${opacityValue} * 100%), transparent)`
+
+/**
+ * El texto tenue. Quien lo tiene encima del vidrio dice cuánto conserva de su tono (`--text-muted-keep` y
+ * `--muted-foreground-mix`, en atmosphere.css) y el resto lo pone el secundario, para que se lea.
+ */
+const mutedText = ({ opacityValue } = {}) =>
+  isPlain(opacityValue)
+    ? "color-mix(in srgb, var(--color-text-muted) var(--text-muted-keep, 100%), var(--color-text-secondary))"
+    : token("--color-text-muted")({ opacityValue })
+const mutedForeground = ({ opacityValue } = {}) =>
+  isPlain(opacityValue)
+    ? "color-mix(in srgb, var(--color-text-muted) var(--muted-foreground-mix, 0%), hsl(var(--muted-foreground)))"
+    : `hsl(var(--muted-foreground) / ${opacityValue})`
 
 /** @type {import('tailwindcss').Config} */
 export default {
@@ -105,6 +121,28 @@ export default {
        * `rounded-lg` resolved to 20px while `rounded-2xl` stayed at 16px, so
        * a card came out rounder than the panel containing it.
        */
+      /* Un estado como texto o icono usa su tono legible (`--*-text`, AA en claro y oscuro), no el color puro:
+         `text-warning` se lee y `bg-warning` sigue siendo el naranja de siempre. Igual con la marca: `text-primary`
+         usa `--primary-text`, que calcula cada tema. */
+      textColor: {
+        primary: {
+          DEFAULT: "hsl(var(--primary-text) / <alpha-value>)",
+          foreground: "hsl(var(--primary-foreground) / <alpha-value>)",
+        },
+        text: { muted: mutedText },
+        muted: { foreground: mutedForeground },
+        success: { DEFAULT: "var(--success-text)" },
+        warning: { DEFAULT: "var(--warning-text)" },
+        destructive: { DEFAULT: "var(--destructive-text)" },
+        info: { DEFAULT: "var(--info-text)" },
+        status: {
+          positive: "var(--success-text)",
+          warning: "var(--warning-text)",
+          caution: "var(--caution-text)",
+          negative: "var(--destructive-text)",
+          info: "var(--info-text)",
+        },
+      },
       borderRadius: {
         DEFAULT: "var(--radius-xs)",
         xs: "var(--radius-xs)",
@@ -130,9 +168,21 @@ export default {
 
       /* Motion, capas y anchos: los tokens de tokens.css como utilidades
          (`duration-fast`, `ease-out-expo`, `z-popover`, `max-w-normal`). */
+      /* Las letras de interfaz por debajo de `text-sm`. No fijan interlineado: hereda el del bloque.
+         `field` son 16px: por debajo, iOS acerca la pantalla al tocar un campo. */
+      fontSize: {
+        micro: "var(--text-micro)",
+        caption: "var(--text-caption)",
+        label: "var(--text-label)",
+        ui: "var(--text-ui)",
+        field: "var(--text-field)",
+        figure: "var(--text-figure)",
+        hero: "var(--text-hero)",
+      },
       transitionDuration: {
         instant: "var(--duration-instant)",
         fast: "var(--duration-fast)",
+        moderate: "var(--duration-moderate)",
         normal: "var(--duration-normal)",
         slow: "var(--duration-slow)",
       },
@@ -154,11 +204,10 @@ export default {
         popover: "var(--z-popover)",
         toast: "var(--z-toast)",
       },
-      /* Las tijeras de la agenda (`cursor-book`); los del sistema son los de Tailwind.
+      /* Los punteros son los de Tailwind, que pinta cada sistema.
          `inherit` es para el botón que cubre una tarjeta: deja ver el puntero de la tarjeta. */
       cursor: {
         inherit: "inherit",
-        book: "var(--cursor-book)",
       },
       maxWidth: {
         narrow: "var(--container-narrow)",

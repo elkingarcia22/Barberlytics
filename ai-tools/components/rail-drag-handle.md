@@ -18,6 +18,15 @@ import { RailDragHandle, useDraggableRail, useRailPosition } from "@/components/
 | `useDraggableRail()` | `{ barRef; position; isDragging; resetPosition; gripHandlers }` |  | `barRef` va en la caja que se recoloca; `position` es null hasta el primer arrastre. |
 | `useRailPosition()` | `readonly [RailPosition \| null, (value) => void]` |  | El store compartido, sin persistencia. `x` es el centro de la barra, no su borde izquierdo. |
 
+## Cuándo usarlo
+
+- Una barra flotante propia se tiene que poder mover.
+
+Es otra pieza si:
+
+- La barra es la de siempre, que ya trae su asa → `action-rail-shell`
+- Se reordenan elementos de una lista → `sortable`
+
 ## Guías
 
 - Sí: Mantén la barra abierta mientras `isDragging` sea true: el shell suspende su temporizador de auto-ocultar durante el gesto.

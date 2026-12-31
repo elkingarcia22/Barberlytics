@@ -1,4 +1,5 @@
 import * as React from "react"
+import { useT } from "@/i18n";
 import { X } from "@/icons/glyphs/X";
 import { RotateCcw } from "@/icons/glyphs/RotateCcw";
 import { cn } from "@/lib/utils"
@@ -46,13 +47,13 @@ export function FilterBar({
   title,
   searchValue = "",
   onSearchChange,
-  searchPlaceholder = "Buscar...",
+  searchPlaceholder: searchPlaceholderProp,
   filters,
   actions,
   activeFilters = [],
   summary,
   onClearFilters,
-  clearLabel = "Limpiar filtros",
+  clearLabel: clearLabelProp,
   removeLabel = (filter) => `Quitar filtro ${filter.label}`,
   variant = "card",
   className,
@@ -60,6 +61,9 @@ export function FilterBar({
   "data-testid": testId,
   clearTestId,
 }: FilterBarProps) {
+  const t = useT();
+  const searchPlaceholder = searchPlaceholderProp ?? t("common.searchPlaceholder");
+  const clearLabel = clearLabelProp ?? t("filters.clear");
   const inset = variant === "inset"
   const card = variant === "card"
   const hasFooter = activeFilters.length > 0 || Boolean(summary)
@@ -114,7 +118,7 @@ export function FilterBar({
                 aria-label={removeLabel(filter)}
                 title={removeLabel(filter)}
                 onClick={filter.onRemove}
-                className="tap-target ml-1 rounded-full outline-none hover:bg-muted p-0.5"
+                className="tap-target ml-1 rounded-full outline-none hover:bg-muted p-1.5 -my-1"
               >
                 <X className="h-3 w-3" />
               </button>

@@ -76,7 +76,7 @@ function OpinionHero({ items, previous, lead = "rating", children }: { items: re
       trend={
         lead === "rating" && trend && trend.trend !== "single" ? (
           <span className="flex flex-col items-end gap-1">
-            <Text as="span" size="xs" tone="muted">
+            <Text as="span" size="ui" tone="muted">
               {previous ? t("loyalty.detail.vsPrevious") : t("book.sat.clients.column.trend")}
             </Text>
             <TrendBadge {...trend} level={weighted} />

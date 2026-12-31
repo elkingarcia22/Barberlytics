@@ -104,11 +104,16 @@ export const PRODUCT_PHOTOS: Readonly<Record<string, string>> = {
   prd_pomada: square("photo-1542818279-04aa19d54f06"),
   prd_polvo: square("photo-1750780536033-483faf4d28b2"),
   prd_aceite: square("photo-1655394009794-df4f7cd8582a"),
-  prd_shampoo: square("photo-1701992678972-d5a053ad0fb0"),
+  prd_shampoo: square("photo-1535585209827-a15fcdbc4c2d"),
   prd_acond: square("photo-1766142167641-507c80e35eb9"),
   prd_toalla: square("photo-1638232928539-6e91c47ddec5"),
   prd_locion: square("photo-1615527061659-a864d22aa5ec"),
   prd_peine: square("photo-1773078280369-e9d39ac03209"),
+};
+
+/** Más fotos de la pomada, para que la demo enseñe una ficha con galería: el mismo tarro, más cerca y de lado. */
+export const PRODUCT_GALLERIES: Readonly<Record<string, string[]>> = {
+  prd_pomada: ["fp-z=1.5", "fp-z=1.8&fp-x=0.35", "fp-z=1.8&fp-x=0.65"].map((view) => `${UNSPLASH}/photo-1542818279-04aa19d54f06?w=900&h=900&fit=crop&crop=focalpoint&${view}&auto=format&q=75`),
 };
 
 /** Los nombres de pila femeninos de las semillas, para elegir el retrato. */

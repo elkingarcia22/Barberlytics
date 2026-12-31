@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { AppMessageKey } from "@/app/i18n/types";
+import { productCommissionTypeSchema, scaleModeSchema, scaleTierSchema } from "@/features/payroll/scale";
 
 /**
  * El contrato del equipo (docs/API_CONTRACT.md, «Equipo»): la ficha completa
@@ -29,6 +30,7 @@ export const serviceOverrideSchema = z.object({
   loyaltyPrice: z.number().nullable(),
   durationMin: z.number().nullable(),
   splitCommission: z.number().nullable(),
+  /** Dinero que se suma a la comisión cada vez que hace el servicio. */
   extraCommission: z.number().nullable(),
 });
 export type ServiceOverride = z.infer<typeof serviceOverrideSchema>;
@@ -47,7 +49,13 @@ export const compensationSchema = z.object({
   newToBarber: z.number().nullable().default(null),
   productPercent: z.number().nullable(),
   salary: z.number().nullable(),
-  scale: z.array(z.object({ from: z.number(), percent: z.number() })),
+  scale: z.array(scaleTierSchema),
+  scaleMode: scaleModeSchema.default("zero"),
+  productType: productCommissionTypeSchema.default("percent"),
+  /** Con valor fijo: lo que gana por cada unidad vendida. */
+  productAmount: z.number().nullable().default(null),
+  productScale: z.array(scaleTierSchema).default([]),
+  productScaleMode: scaleModeSchema.default("zero"),
 });
 export type Compensation = z.infer<typeof compensationSchema>;
 
@@ -58,8 +66,21 @@ export const paymentsSchema = z.object({
   noPreferenceDeduction: z.number(),
   bankName: z.string(),
   accountNumber: z.string(),
+  /** Colombia: tipo y número de documento del titular (el número sale enmascarado, como la cuenta). */
+  documentType: z.string().default(""),
+  documentNumber: z.string().default(""),
+  /** Los demás países: el número de ruta del banco. */
+  routingNumber: z.string().default(""),
 });
 export type Payments = z.infer<typeof paymentsSchema>;
+
+/** Lo que se elige de una lista del servidor al llenar el banco: depende del país de la sucursal. */
+export const bankOptionsSchema = z.object({ country: z.string(), banks: z.array(z.string()), documentTypes: z.array(z.object({ code: z.string(), name: z.string() })) });
+export type BankOptions = z.infer<typeof bankOptionsSchema>;
+
+/** Las habilidades que se pueden elegir. En la ficha se guarda `name`; `nameEn` es solo cómo se lee en inglés. */
+export const skillsResponseSchema = z.object({ items: z.array(z.object({ name: z.string(), nameEn: z.string() })) });
+export type SkillOption = z.infer<typeof skillsResponseSchema>["items"][number];
 
 export const permissionColumnSchema = z.enum(["view", "create", "edit", "delete", "active"]);
 export type PermissionColumn = z.infer<typeof permissionColumnSchema>;
@@ -129,6 +150,10 @@ export const branchOrderSchema = z.object({
   calendar: z.array(z.string()),
   walkIn: z.array(lineupEntrySchema),
   noPreference: z.array(lineupEntrySchema),
+  /** El orden de los niveles en esa sucursal; vacío, el del catálogo. */
+  levels: z.array(z.string()).default([]),
+  /** El orden de los barberos dentro de su nivel; vacío, el de las columnas del calendario. */
+  byLevel: z.array(z.string()).default([]),
 });
 export type BranchOrder = z.infer<typeof branchOrderSchema>;
 
@@ -175,6 +200,7 @@ export const closuresResponseSchema = z.object({
   closures: z.array(z.object({ id: z.string(), branchId: z.string(), date: z.string(), name: z.string(), open: z.object({ start: z.string(), end: z.string() }).nullable() })),
 });
 export type ClosuresResponse = z.infer<typeof closuresResponseSchema>;
+export type OwnClosure = ClosuresResponse["closures"][number];
 
 export const scheduleChangeKindSchema = z.enum(["day", "following", "plan", "template", "copy", "closure"]);
 export const scheduleLogSchema = z.object({
@@ -227,7 +253,9 @@ export interface ProfileInput {
 
 export interface MemberDraft {
   role: TeamRole;
+  /** Su sucursal principal: siempre una de `branchIds`. */
   branchId: string;
+  branchIds: string[];
   profile: ProfileInput;
   services: ServiceOverride[];
   compensation: Compensation | null;
@@ -306,6 +334,9 @@ export function memberTabs(role: TeamRole, isAlsoBarber = false): MemberTab[] {
   }
   return ["profile", "permissions"];
 }
+
+/** Los pasos del alta: las pestañas de la ficha más «Sucursales», que solo existe al crear. */
+export type WizardStep = MemberTab | "branches";
 
 export const MEMBER_TAB_KEYS: Record<MemberTab, AppMessageKey> = {
   profile: "teamMember.tab.profile",

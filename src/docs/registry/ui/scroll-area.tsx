@@ -166,6 +166,13 @@ export const scrollAreaEntry = defineEntry({
     { name: "type", type: '"auto" | "always" | "scroll" | "hover"', default: '"hover"', description: "Cuándo se muestra la barra (prop de Radix)." },
     { name: "ScrollBar.orientation", type: '"vertical" | "horizontal"', default: '"vertical"', description: "La vertical ya viene incluida; añade una horizontal cuando el contenido desborde en ancho." },
   ],
+  choose: {
+    when: ["Una zona de alto fijo se desplaza por dentro, como una lista o un panel."],
+    instead: [
+      { need: "La persona ajusta el tamaño de la zona", use: "resizable" },
+      { need: "El contenido va en un panel lateral", use: "drawer-shell" },
+    ],
+  },
   guidelines: {
     do: ["Fija la altura en el ScrollArea, no en el contenido.", "Usa `w-max` en el contenido cuando el scroll es horizontal.", "Redondea el ScrollArea y el viewport heredará el radio."],
     dont: ["No anides ScrollAreas: confunde el scroll con la rueda.", "No lo uses para la página entera; es para regiones."],

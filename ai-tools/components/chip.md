@@ -25,6 +25,16 @@ import { Chip } from "@/components/ai-interaction"
 | `variant` | `"solid" \| "outline" \| "ghost"` |  | Reservado en los tipos; hoy no altera el estilo. |
 | `className` | `string` |  | Clases extra para el contenedor. |
 
+## Cuándo usarlo
+
+- Se toca para filtrar o para usar una sugerencia.
+
+Es otra pieza si:
+
+- Es un dato que acompaña y no se toca → `tag`
+- Es el estado de un registro → `status-badge`
+- Se elige una sola vista entre varias → `segmented-control`
+
 ## Guías
 
 - Sí: Usa `selected` + `onClick` para filtros de selección múltiple.

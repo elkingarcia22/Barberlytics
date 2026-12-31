@@ -11,18 +11,18 @@ import { cn } from "@/lib/utils"
  * la misma barra.
  */
 const toggleVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-transparent text-sm font-medium whitespace-nowrap transition-all outline-none select-none hover:bg-muted hover:text-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 active:bg-muted/70 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[state=on]:bg-primary/10 data-[state=on]:text-primary [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-transparent text-sm font-medium whitespace-nowrap transition outline-none select-none hover:bg-muted hover:text-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 active:bg-muted/70 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[state=on]:bg-primary/10 data-[state=on]:text-primary [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         default: "bg-transparent",
         outline: "border-border bg-background hover:bg-muted data-[state=on]:border-primary/30",
         /*
-         * La ficha del `SegmentedControl` sólido: sin fondo hasta que se elige; elegida, la superficie
-         * con su sombra y el texto en primario. Va dentro de un `ToggleGroup` del mismo nombre, que pone la pista.
+         * La ficha del `SegmentedControl` sólido: sin fondo hasta que se elige; elegida, el tinte
+         * de marca con su borde (`SELECTED_SEGMENT`) y el texto en primario. Va dentro de un `ToggleGroup` del mismo nombre, que pone la pista.
          */
         segmented:
-          "rounded-md text-text-secondary hover:bg-transparent hover:text-text-primary active:bg-transparent data-[state=on]:bg-surface data-[state=on]:font-semibold data-[state=on]:text-primary data-[state=on]:shadow-card data-[state=on]:ring-1 data-[state=on]:ring-border",
+          "rounded-md text-text-secondary hover:bg-transparent hover:text-text-primary active:bg-transparent data-[state=on]:bg-primary/[0.12] data-[state=on]:font-semibold data-[state=on]:text-primary data-[state=on]:ring-1 data-[state=on]:ring-primary/50",
       },
       size: {
         default: "h-8 min-w-8 px-2.5",

@@ -45,7 +45,9 @@ export function CommentPin({ author, x, y, selected, unread, resolved, pending, 
       )}
       style={{ left: `${x}%`, top: `${y}%`, transformOrigin: "bottom left" }}
     >
-      <CommentAvatar author={author} size="sm" />
+      <span aria-hidden className="contents">
+        <CommentAvatar author={author} size="sm" />
+      </span>
       {pending && <span aria-hidden className="absolute inset-0 -z-10 animate-ping rounded-full bg-primary/30 motion-reduce:hidden" />}
       {unread && !resolved && <span aria-hidden className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full border-2 border-surface bg-primary" />}
     </button>

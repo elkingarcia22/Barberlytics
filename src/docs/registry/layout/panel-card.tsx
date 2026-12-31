@@ -77,6 +77,14 @@ export const panelCardEntry = defineEntry({
     { name: "PanelCardHead.lead", type: "ReactNode", description: "Una línea de contexto." },
     { name: "PanelCardHead.aside", type: "ReactNode", description: "Una insignia o acción a la derecha." },
   ],
+  choose: {
+    when: ["Un panel lateral agrupa un tema, como el cliente o la venta, con sus preguntas dentro."],
+    instead: [
+      { need: "Es una caja sencilla dentro del panel", use: "panel-box" },
+      { need: "Es una tarjeta en una página", use: "card" },
+    ],
+    pitfalls: ["En un panel lateral o en un cajón no se ve caja ni tinte propio: el color de `tone` lo toma el contenedor entero."],
+  },
   guidelines: { do: ["Una por pantalla o panel: es lo principal.", "Cambia el tinte con `tone`, no con clases de degradado a mano."], dont: ["No la metas dentro de otra tarjeta."] },
   visual: panelCardVisual,
   related: ["panel-box", "panel-question", "panel-field"],

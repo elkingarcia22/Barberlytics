@@ -118,5 +118,5 @@ export const frontDeskEn: Record<keyof typeof frontDeskEs, string> = {
   "notifications.clientArrived.title": "{client} is here",
   "notifications.clientArrived.body": "Checked in at the kiosk for their {time} appointment.",
   "notifications.waitlistJoined.title": "{client} joined the waitlist",
-  "notifications.waitlistJoined.body": "Wants {service} on {day} at {time}: offer it if a slot opens up.",
+  "notifications.waitlistJoined.body": "Wants {service} on {day}, {window}: offer it if a slot opens up.",
 };

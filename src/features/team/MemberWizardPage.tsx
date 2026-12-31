@@ -15,10 +15,14 @@ import { Text } from "@/components/typography";
 import { useAccess } from "@/features/access";
 import { useCatalogQuery } from "@/features/calendar/queries";
 import { useMoney } from "@/features/calendar/calendarFormat";
+import { useBranches } from "@/features/branches";
+import { BranchesForm } from "./forms/BranchesForm";
 import { MemberTabForm } from "./MemberTabEditor";
-import { draftFromRole, serverFieldErrors, validateTab } from "./memberDraft";
+import { ROLE_DEFAULT_PERMISSIONS } from "./permissionsCatalog";
+import { permissionsOfRole, useRolePermissions } from "./rolePermissions";
+import { draftFromRole, serverFieldErrors, toggleBranch, validateTab } from "./memberDraft";
 import { useCreateMember, useLevelsQuery } from "./queries";
-import { MEMBER_TAB_KEYS, TEAM_ROLE_KEYS, teamRoleSchema, memberName, memberTabs, type MemberDraft, type TeamRole } from "./types";
+import { MEMBER_TAB_KEYS, TEAM_ROLE_KEYS, teamRoleSchema, memberName, memberTabs, type MemberDraft, type TeamRole, type WizardStep } from "./types";
 import { useBranchId } from "./teamUtils";
 import { creatableRoles, seesBarberMoney } from "./teamAccess";
 import { ModuleShell } from "@/components/blocks";
@@ -46,16 +50,20 @@ function MemberWizard({ allowed, withMoney }: { allowed: readonly TeamRole[]; wi
   const fallback: TeamRole = allowed.includes("barbero-comision") ? "barbero-comision" : allowed[0];
   const role: TeamRole = parsed.success && allowed.includes(parsed.data) ? parsed.data : fallback;
   const branchId = useBranchId();
+  const branches = useBranches();
   const levels = useLevelsQuery();
   const catalog = useCatalogQuery(branchId);
   const formatMoney = useMoney();
   const create = useCreateMember();
+  const roleMatrix = useRolePermissions().data;
   const [draft, setDraft] = React.useState<MemberDraft>(() => draftFromRole(role, branchId));
   const [step, setStep] = React.useState(0);
   const [errors, setErrors] = React.useState<Record<string, string>>({});
   const [leaving, setLeaving] = React.useState(false);
   // Sin «Sección de pagos de barberos» el dinero nace con los valores de fábrica y lo fija el dueño.
-  const steps = memberTabs(role, draft.profile.isAlsoBarber).filter((item) => withMoney || (item !== "compensation" && item !== "payments"));
+  const tabs = memberTabs(role, draft.profile.isAlsoBarber).filter((item) => withMoney || (item !== "compensation" && item !== "payments"));
+  // «Sucursales» va tras el perfil. Un dueño entra en todas, y con una sola no hay qué elegir.
+  const steps: WizardStep[] = role === "owner" || branches.length < 2 ? tabs : ["profile", "branches", ...tabs.slice(1)];
   const tab = steps[Math.min(step, steps.length - 1)];
   const isLast = step >= steps.length - 1;
 
@@ -67,7 +75,9 @@ function MemberWizard({ allowed, withMoney }: { allowed: readonly TeamRole[]; wi
       setStep((current) => current + 1);
       return;
     }
-    create.mutate(draft, {
+    // Si no se tocaron, nace con los de su rol en esta barbería (Configuración › Permisos).
+    const permissions = draft.permissions === ROLE_DEFAULT_PERMISSIONS[role] ? permissionsOfRole(roleMatrix, role) : draft.permissions;
+    create.mutate({ ...draft, permissions }, {
       onSuccess: (member) => {
         toast.success(t("teamCreate.created"), { description: t("teamCreate.createdHint", { name: memberName(member), role: t(TEAM_ROLE_KEYS[member.role]) }) });
         navigate(`/usuarios/miembros/${member.id}`);
@@ -93,7 +103,7 @@ function MemberWizard({ allowed, withMoney }: { allowed: readonly TeamRole[]; wi
         </Button>
       }
     >
-      <Stepper steps={steps.map((item) => ({ id: item, label: t(MEMBER_TAB_KEYS[item]) }))} current={step} onStepClick={(index) => index < step && setStep(index)} />
+      <Stepper steps={steps.map((item) => ({ id: item, label: t(item === "branches" ? "teamCreate.branches" : MEMBER_TAB_KEYS[item]) }))} current={step} onStepClick={(index) => index < step && setStep(index)} />
 
       <div data-testid="wizard-step">
         {/* El perfil necesita los niveles y los servicios el catálogo: sin ellos el paso saldría vacío. */}
@@ -101,6 +111,8 @@ function MemberWizard({ allowed, withMoney }: { allowed: readonly TeamRole[]; wi
           <LoadingRegion>
             <SkeletonForm fields={tab === "services" ? 6 : 5} />
           </LoadingRegion>
+        ) : tab === "branches" ? (
+          <BranchesForm branches={branches} value={draft.branchIds} onToggle={(id, on) => setDraft((current) => toggleBranch(current, id, on, branchId))} error={errors.branchIds} />
         ) : (
           <MemberTabForm tab={tab} draft={draft} onChange={setDraft} levels={levels.data?.items ?? []} services={catalog.data?.services ?? []} errors={errors} formatMoney={formatMoney} />
         )}

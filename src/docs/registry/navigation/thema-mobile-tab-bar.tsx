@@ -129,6 +129,14 @@ export const themaMobileTabBarEntry = defineEntry({
     { name: "onItemSelect", type: "(id: string) => void", description: "Se llama al tocar un destino habilitado." },
     { name: "className", type: "string", description: "Clases para el <nav>; trae `h-16 bg-surface border-t`." },
   ],
+  choose: {
+    when: ["La app del celular tiene de dos a cinco destinos principales."],
+    instead: [
+      { need: "Es escritorio", use: "app-sidebar" },
+      { need: "Se cambia de vista dentro de una pantalla", use: "tabs-nav" },
+      { need: "Es la acción principal, no un destino", use: "action-fab" },
+    ],
+  },
   guidelines: {
     do: ["Entre tres y cinco destinos, siempre con etiqueta.", "Usa `badge.dot` para «hay novedades» y `badge.count` solo cuando el número importa.", "Ánclala al fondo de la pantalla con `fixed bottom-0` en la app real."],
     dont: ["No la muestres en escritorio: ahí la navegación es el rail lateral.", "No pongas acciones (crear, subir) como destinos; son navegación, no comandos."],

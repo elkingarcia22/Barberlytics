@@ -37,9 +37,9 @@ describe("recepción: sede de la cita, walk-in que llega y aviso de lista de esp
 
   test("quien se apunta a la lista de espera avisa a recepción", async () => {
     const service = db.services.items.find((item) => item.kind === "service")!.id;
-    const created = await call("/waitlist", post({ branchId: "ma", clientId: client(), serviceId: service, barberId: null, slots: [{ date: "2026-10-21", time: "10:00" }] }));
+    const created = await call("/waitlist", post({ branchId: "ma", clientId: client(), serviceId: service, barberId: null, slots: [{ date: "2026-10-21", window: "morning" }] }));
     expect(created.ok).toBe(true);
     const inbox = await (await call("/notifications?branchId=ma&role=recepcion")).json();
-    expect(inbox.items).toContainEqual(expect.objectContaining({ kind: "waitlistJoined", params: expect.objectContaining({ day: "2026-10-21", time: "10:00" }) }));
+    expect(inbox.items).toContainEqual(expect.objectContaining({ kind: "waitlistJoined", params: expect.objectContaining({ day: "2026-10-21", window: "morning" }) }));
   });
 });

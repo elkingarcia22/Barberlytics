@@ -52,7 +52,7 @@ export function BookingSummaryAside({
               <Text weight="semibold" truncate>
                 {branch.name}
               </Text>
-              <Text size="xs" tone="muted" truncate>
+              <Text size="ui" tone="muted" truncate>
                 {branch.address}, {branch.city}
               </Text>
             </div>
@@ -73,7 +73,7 @@ export function BookingSummaryAside({
                       {line.label}
                     </Text>
                     {line.detail && (
-                      <Text size="xs" tone="muted" className="line-clamp-2">
+                      <Text size="ui" tone="muted" className="line-clamp-2">
                         {line.detail}
                       </Text>
                     )}
@@ -193,7 +193,7 @@ function AsideProducts() {
                 <Text size="sm" weight="medium" truncate>
                   {product.name}
                 </Text>
-                <Text size="xs" tone="secondary" tabular>
+                <Text size="ui" tone="secondary" tabular>
                   {fmt.money(product.price * qty)}
                 </Text>
               </div>

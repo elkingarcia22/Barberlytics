@@ -1,6 +1,6 @@
 import type { AppMessageKey } from "@/app/i18n/types";
 import type { MomentGoalId, MomentImpact } from "@/features/customers2/touches";
-import { pct } from "@/features/marketing/campaignsModel";
+import { pct } from "@/lib/number/percent";
 
 /**
  * Lo que la vista Momentos de Fidelización hace con lo que dejó cada momento (docs/FIDELIZACION.md): el veredicto

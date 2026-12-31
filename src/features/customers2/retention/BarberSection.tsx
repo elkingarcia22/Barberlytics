@@ -47,6 +47,20 @@ const RATING: Intl.NumberFormatOptions = { minimumFractionDigits: 1, maximumFrac
 
 type ColumnFilterKey = "earned" | "active" | "atRisk" | "firstTimers" | "keep";
 
+type ShortColumn = "earned" | "active" | "atRisk" | "firstTimers" | "kept" | "left" | "came" | "shopServed";
+
+/** Cada columna de cifras: su nombre completo y el de una palabra, que es el que va en el encabezado. */
+const COLUMN_KEYS: Readonly<Record<ShortColumn, { full: AppMessageKey; short: AppMessageKey }>> = {
+  earned: { full: "book.ret.barbers.earned", short: "book.ret.barbers.col.earned" },
+  active: { full: "book.ret.barbers.active", short: "book.ret.barbers.col.active" },
+  atRisk: { full: "book.ret.barbers.atRisk", short: "book.ret.barbers.col.atRisk" },
+  firstTimers: { full: "book.ret.barbers.firstTimers", short: "book.ret.barbers.col.firstTimers" },
+  kept: { full: "book.ret.barbers.kept", short: "book.ret.barbers.col.kept" },
+  left: { full: "book.ret.barbers.left", short: "book.ret.barbers.col.left" },
+  came: { full: "book.ret.barbers.came", short: "book.ret.barbers.col.came" },
+  shopServed: { full: "book.ret.barbers.shopServed", short: "book.ret.barbers.col.shopServed" },
+};
+
 /** El nombre de cada tramo, por columna. */
 const OPTION_KEYS: Readonly<Record<ColumnFilterKey, Readonly<Record<string, AppMessageKey>>>> = {
   earned: { none: "book.ret.barbers.f.earned.none", few: "book.ret.barbers.f.earned.few", many: "book.ret.barbers.f.earned.many" },
@@ -103,23 +117,28 @@ export function BarberSection({ report, onBarber }: { report: RetentionReport; o
   };
 
   const sortProps = (key: BarberSortKey, align?: "right") => ({ sortActive: sort.key === key, sortDirection: sort.key === key ? sort.dir : undefined, onSort: () => onSort(key), labelStyle: "inherit" as const, align });
+  /** El encabezado va en una palabra para que la tabla quepa entera; el nombre completo sale al pasar por él. */
+  const withFullName = (column: ShortColumn, head: React.ReactNode) => <div title={t(COLUMN_KEYS[column].full)}>{head}</div>;
   /** El encabezado que ordena y filtra por un tramo a la vez, con cuántos barberos hay en cada uno. */
-  const filterHead = (key: ColumnFilterKey, label: string, options: readonly string[], valueOf: (row: BarberRow) => string, sortKey: BarberSortKey) => {
+  const filterHead = (key: ColumnFilterKey, column: ShortColumn, options: readonly string[], valueOf: (row: BarberRow) => string, sortKey: BarberSortKey) => {
     const counts = countBarbers(all, valueOf);
     const current = filters[key];
-    return (
+    return withFullName(
+      column,
       <FilterSortHeader
         single
-        label={label}
+        label={t(COLUMN_KEYS[column].short)}
+        filterLabel={t(COLUMN_KEYS[column].full)}
         options={options.filter((option) => (counts.get(option) ?? 0) > 0 || option === current)}
         selected={new Set(current === null ? [] : [current])}
         optionLabel={(value) => <CountedOption label={t(OPTION_KEYS[key][value])} count={formatNumber(counts.get(value) ?? 0)} />}
         onToggleFilter={(value) => setFilter(key, (current === value ? null : value) as BarberFilters[typeof key])}
         onClearFilter={() => setFilter(key, null)}
         {...sortProps(sortKey, "right")}
-      />
+      />,
     );
   };
+  const sortHead = (column: ShortColumn & BarberSortKey) => withFullName(column, <SortOnlyHeader label={t(COLUMN_KEYS[column].short)} {...sortProps(column, "right")} />);
   const number = "text-right tabular-nums";
 
   const columns: TableColumnSpec[] = [
@@ -149,10 +168,10 @@ export function BarberSection({ report, onBarber }: { report: RetentionReport; o
         </button>
       ),
     },
-    earned: { head: filterHead("earned", t("book.ret.barbers.earned"), EARNED_BUCKETS, earnedBucketOf, "earned"), cell: (row) => formatNumber(row.earned.length), cellClassName: number },
-    active: { head: filterHead("active", t("book.ret.barbers.active"), ACTIVE_BUCKETS, activeBucketOf, "active"), cell: (row) => percent(row.activeShare), cellClassName: number },
+    earned: { head: filterHead("earned", "earned", EARNED_BUCKETS, earnedBucketOf, "earned"), cell: (row) => formatNumber(row.earned.length), cellClassName: number },
+    active: { head: filterHead("active", "active", ACTIVE_BUCKETS, activeBucketOf, "active"), cell: (row) => percent(row.activeShare), cellClassName: number },
     atRisk: {
-      head: filterHead("atRisk", t("book.ret.barbers.atRisk"), YES_NO, atRiskOf, "atRisk"),
+      head: filterHead("atRisk", "atRisk", YES_NO, atRiskOf, "atRisk"),
       cell: (row) =>
         row.atRisk.length === 0 ? (
           "—"
@@ -163,9 +182,9 @@ export function BarberSection({ report, onBarber }: { report: RetentionReport; o
         ),
       cellClassName: number,
     },
-    firstTimers: { head: filterHead("firstTimers", t("book.ret.barbers.firstTimers"), YES_NO, firstTimersOf, "firstTimers"), cell: (row) => formatNumber(row.firstTimers), cellClassName: number },
+    firstTimers: { head: filterHead("firstTimers", "firstTimers", YES_NO, firstTimersOf, "firstTimers"), cell: (row) => formatNumber(row.firstTimers), cellClassName: number },
     keepRate: {
-      head: filterHead("keep", t("book.ret.barbers.kept"), KEEP_BUCKETS, (row) => keepBucketOf(row, shopKeep), "keepRate"),
+      head: filterHead("keep", "kept", KEEP_BUCKETS, (row) => keepBucketOf(row, shopKeep), "keepRate"),
       cell: (row) => <KeepRate value={row.keepRate} shop={shopKeep} label={percent(row.keepRate)} />,
       cellClassName: number,
     },
@@ -185,7 +204,7 @@ export function BarberSection({ report, onBarber }: { report: RetentionReport; o
       cellClassName: number,
     },
     left: {
-      head: <SortOnlyHeader label={t("book.ret.barbers.left")} {...sortProps("left", "right")} />,
+      head: sortHead("left"),
       cell: (row) =>
         row.left === 0 ? (
           "—"
@@ -196,8 +215,8 @@ export function BarberSection({ report, onBarber }: { report: RetentionReport; o
         ),
       cellClassName: number,
     },
-    came: { head: <SortOnlyHeader label={t("book.ret.barbers.came")} {...sortProps("came", "right")} />, cell: (row) => (row.came === 0 ? "—" : formatNumber(row.came)), cellClassName: number },
-    shopServed: { head: <SortOnlyHeader label={t("book.ret.barbers.shopServed")} {...sortProps("shopServed", "right")} />, cell: (row) => formatNumber(row.shopServed), cellClassName: number },
+    came: { head: sortHead("came"), cell: (row) => (row.came === 0 ? "—" : formatNumber(row.came)), cellClassName: number },
+    shopServed: { head: sortHead("shopServed"), cell: (row) => formatNumber(row.shopServed), cellClassName: number },
   };
 
   const branches = [...new Set(all.flatMap((row) => row.branchIds))].sort((a, b) => branchName(a).localeCompare(branchName(b), "es"));
@@ -209,8 +228,9 @@ export function BarberSection({ report, onBarber }: { report: RetentionReport; o
       <BarberOverview rows={all} shopKeep={shopKeep} onBarber={onBarber} onFilter={(filter) => update({ [BARBER_PARAM[filter]]: filter === "keep" ? "below" : "yes" })} />
       <DataListBlock
         tableId="clientes-retencion-barberos"
+        hostsScreenActions
         title={t("book.ret.barbers.title")}
-        noun={t("book.ret.barbers.barber").toLowerCase()}
+        noun={t("book.ret.barbers.noun")}
         rows={rows}
         columns={columns}
         cells={cells}
@@ -248,7 +268,7 @@ export function BarberSection({ report, onBarber }: { report: RetentionReport; o
         }
         noMatch={{ title: t("book.ret.barbers.empty"), description: anyFilter ? t("book.ret.barbers.emptyHint") : undefined, onClear: anyFilter ? clearAll : undefined, clearLabel: t("book.clearFilters") }}
       />
-      <p className="text-xs text-text-muted">{t("book.ret.barbers.description", { shop: percent(shopKeep) })}</p>
+      <p className="text-ui text-text-muted lg:line-clamp-1">{t("book.ret.barbers.description", { shop: percent(shopKeep) })}</p>
     </div>
   );
 }
@@ -304,11 +324,12 @@ function KeepRate({ value, shop, label }: { value: number | null; shop: number |
   const below = shop !== null && value < shop;
   return (
     <span className="inline-flex items-center justify-end gap-2">
-      <span aria-hidden className="relative hidden h-1.5 w-16 overflow-hidden rounded-full bg-border-strong/50 sm:block">
+      <span aria-hidden className="relative hidden h-1.5 w-12 overflow-hidden rounded-full bg-border-strong/50 sm:block">
         <span className={cn("absolute inset-y-0 left-0 rounded-full", below ? "bg-status-warning" : "bg-primary")} style={{ width: `${value}%` }} />
         {shop !== null && <span className="absolute inset-y-[-2px] w-px bg-text-primary/70" style={{ left: `${shop}%` }} />}
       </span>
-      <span className={cn(below && "text-status-warning")}>{label}</span>
+      {/* Ancho fijo: así todas las barras empiezan en el mismo sitio. */}
+      <span className={cn("min-w-[6ch]", below && "text-status-warning")}>{label}</span>
     </span>
   );
 }

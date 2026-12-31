@@ -3,6 +3,7 @@ import { appointmentAccount } from "./calendar/account";
 import { barberServicePrice, productPriceIn } from "./catalogPrices";
 import { appointmentsOn, barbersIn } from "./calendar/handlers";
 import { dateKey, type MockAppointment } from "./calendar/seed";
+import { CARD_FEE_RATE } from "./transactions/cardMoney";
 import { fromIsoDate, periodRange, previousPeriodRange, toIsoDate, type PeriodGranularity, type PeriodRange } from "@/components/date/periodRange";
 import type { AppointmentStatus, BookingMethod, Daypart, IncomeLine, MetricsBusiness, PaymentMethod } from "@/features/metrics/types";
 
@@ -74,6 +75,8 @@ export interface DayRecord {
   date: Date;
   appointments: Appointment[];
   products: { product: CatalogItem; units: number }[];
+  /** Lo que valían las tarjetas de regalo vendidas al cobrar. No suman a «Ventas»: cuentan cuando se usan. */
+  giftCards: number[];
   /** El impuesto de las ventas de mostrador del día. */
   salesTax: number;
   refunds: number;
@@ -86,6 +89,7 @@ const STATUS: Record<MockAppointment["status"], AppointmentStatus> = {
   seated: "pendingCollection",
   cancelled: "cancelled",
   no_show: "noShow",
+  missed: "noShow",
 };
 const METHOD: Record<MockAppointment["source"], BookingMethod> = { internal: "internal", online: "online", walkin: "walkIn" };
 const PAYMENT: Record<string, PaymentMethod> = { cash: "cash", card: "card", link: "transfer", mixed: "card" };
@@ -96,7 +100,7 @@ const productOf = (id: string, branchId: string): CatalogItem => ({ id, name: db
 export function dayRecord(date: Date, barberId: string, branchId: string): DayRecord {
   if (branchId === ALL_BRANCHES) {
     const records = branchesOf(branchId).map((id) => dayRecord(date, barberId, id));
-    return { date, appointments: records.flatMap((item) => item.appointments), products: records.flatMap((item) => item.products), salesTax: sum(records.map((item) => item.salesTax)), refunds: sum(records.map((item) => item.refunds)) };
+    return { date, appointments: records.flatMap((item) => item.appointments), products: records.flatMap((item) => item.products), giftCards: records.flatMap((item) => item.giftCards), salesTax: sum(records.map((item) => item.salesTax)), refunds: sum(records.map((item) => item.refunds)) };
   }
   const key = dateKey(date);
   const mine = appointmentsOn(branchId, key).filter((item) => barberId === "all" || item.barberId === barberId);
@@ -125,8 +129,9 @@ export function dayRecord(date: Date, barberId: string, branchId: string): DayRe
     ...mine.filter((item) => item.status === "paid").flatMap((item) => item.products.map((row) => ({ product: productOf(row.productId, branchId), units: row.qty }))),
     ...sales.flatMap((sale) => sale.items.map((row) => ({ product: productOf(row.productId, branchId), units: row.qty }))),
   ];
+  const giftCards = mine.flatMap((item) => (item.status === "paid" && item.payment?.giftSale ? [item.payment.giftSale.amount] : []));
   const refunds = sum(mine.flatMap((item) => (item.refunds ?? []).map((refund) => refund.amount)));
-  return { date, appointments, products, salesTax: sum(sales.map((sale) => sale.tax ?? 0)), refunds };
+  return { date, appointments, products, giftCards, salesTax: sum(sales.map((sale) => sale.tax ?? 0)), refunds };
 }
 
 export interface PeriodTotals {
@@ -155,7 +160,7 @@ export function totalsOf(days: readonly DayRecord[]): PeriodTotals {
   const discounts = sum(completed.map((item) => item.discount));
   const gross = services + products + noShowFees - discounts;
   // La tarifa de la pasarela, estimada sobre lo que se pagó con tarjeta; no entra en ventas.
-  const fees = round2(sum(completed.filter((item) => item.payment === "card").map((item) => item.service.price - item.discount + item.tip)) * 0.029);
+  const fees = round2(sum(completed.filter((item) => item.payment === "card").map((item) => item.service.price - item.discount + item.tip)) * CARD_FEE_RATE);
   const taxes = round2(sum(completed.map((item) => item.tax)) + sum(days.map((day) => day.salesTax)));
   const sales = round2(gross + tips + taxes);
   const lost = appointments.filter((item) => item.status === "cancelled" || item.status === "noShow").length;
@@ -303,5 +308,9 @@ export function buildBusinessMetrics(query: MetricsQuery): MetricsBusiness {
     payments,
     services: catalogOf(completed.map((item) => ({ item: item.service, units: 1 }))),
     products: catalogOf(days.flatMap((day) => day.products.map((row) => ({ item: row.product, units: row.units })))),
+    inPerson: {
+      products: { units: sum(days.flatMap((day) => day.products.map((row) => row.units))), amount: round2(now.products) },
+      giftCards: { units: sum(days.map((day) => day.giftCards.length)), amount: round2(sum(days.flatMap((day) => day.giftCards))) },
+    },
   };
 }

@@ -16,6 +16,15 @@ import { BarberScene } from "@/components/atmosphere"
 | `animated` | `boolean` | `true` | Con `false` la escena se queda quieta. |
 | `className` | `string` |  | Posición y márgenes. |
 
+## Cuándo usarlo
+
+- Se ilustra una acción, como guardar u ordenar, en una guía o una portada.
+
+Es otra pieza si:
+
+- Basta con el objeto → `barber-piece`
+- Hay que decir cuánto falta → `progress`
+
 ## Guías
 
 - Sí: Úsala para explicar una función: una bienvenida, una novedad, una presentación.

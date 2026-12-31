@@ -1,4 +1,5 @@
 import * as React from "react"
+import { useT } from "@/i18n"
 import { useCompactViewport } from "@/lib/viewport"
 import { ChartCard } from "./ChartCard"
 import type { EChartsOption, EChartsInstance } from "./types"
@@ -75,7 +76,7 @@ export function DonutChart({
   title,
   description,
   data,
-  seriesName = "Value",
+  seriesName: seriesNameProp,
   height = 300,
   variant = "donut",
   loading = false,
@@ -89,6 +90,8 @@ export function DonutChart({
   className,
   onChartReady,
 }: DonutChartProps) {
+  const t = useT()
+  const seriesName = seriesNameProp ?? t("chart.value")
   const isCompact = useCompactViewport()
 
   // Build ECharts option

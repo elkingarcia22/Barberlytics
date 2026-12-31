@@ -8,6 +8,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { SELECTED_SEGMENT } from "@/components/ui/selectedSegment"
 import { cn } from "@/lib/utils"
 
 /** Una vista de la lista: «Por hacer», «Fijos», «Pendientes». */
@@ -49,7 +50,7 @@ export function DataListViews({ views, value, onChange, label, variant = "tabs",
 function ViewCount({ count, active }: { count?: number; active: boolean }) {
   if (count === undefined || count <= 0) return null
   return (
-    <span className={cn("min-w-[1.25rem] rounded-full px-1.5 text-center text-[10px] font-semibold leading-4 tabular-nums", active ? "bg-primary text-primary-foreground" : "bg-muted text-text-secondary")}>
+    <span className={cn("min-w-[1.25rem] rounded-full px-1.5 text-center text-micro font-semibold leading-4 tabular-nums", active ? "bg-primary text-primary-foreground" : "bg-muted text-text-secondary")}>
       {count}
     </span>
   )
@@ -116,7 +117,7 @@ function DataListViewTabs({ views, value, onChange, label, className }: Omit<Dat
             }}
             className={cn(
               "flex h-7 items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 text-xs transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 [&>svg]:size-3.5",
-              active ? "bg-surface font-semibold text-primary shadow-card ring-1 ring-border" : "font-medium text-text-secondary hover:text-text-primary"
+              active ? cn("font-semibold text-primary", SELECTED_SEGMENT) : "font-medium text-text-secondary hover:text-text-primary"
             )}
           >
             {view.icon}

@@ -16,9 +16,10 @@ import { useBranchId } from "@/features/team/teamUtils";
 import { useLineupTurn } from "@/features/team/workforce";
 import { type Appointment, type CalendarDay } from "./types";
 import { InlineList, PanelQuestion } from "./appointmentPanel/bookingStyle";
+import { NewClientPage } from "./createAppointment/NewClientPage";
 import { ClientPicker } from "./createAppointment/ClientPicker";
 import { useWhenLabel } from "./createAppointment/createModel";
-import { barberPrice } from "./createAppointment/useCreateDraft";
+import { barberPrice } from "./createAppointment/barberPrice";
 import { toastError } from "@/lib/query";
 
 /**
@@ -37,6 +38,8 @@ export interface WalkInSaleDrawerProps {
   /** La agenda del día: con ella se sabe quién está libre para atender ya. */
   day?: CalendarDay;
   onCreated: (appointment: Appointment) => void;
+  /** Puede crear clientes: sale «Crear cliente» al elegir quién vino. */
+  canCreateClient?: boolean;
 }
 
 type SaleField = "client" | "services" | "barber" | "start";
@@ -52,7 +55,7 @@ export function WalkInSaleDrawer(props: WalkInSaleDrawerProps) {
   return <WalkInSalePanel key={useOpenKey(props.open)} {...props} />;
 }
 
-function WalkInSalePanel({ open, onOpenChange, ctx, date, now, day: agenda, onCreated }: WalkInSaleDrawerProps) {
+function WalkInSalePanel({ open, onOpenChange, ctx, date, now, day: agenda, onCreated, canCreateClient }: WalkInSaleDrawerProps) {
   const t = useAppT();
   const when = useWhenLabel();
   const create = useCreateAppointment();
@@ -69,7 +72,9 @@ function WalkInSalePanel({ open, onOpenChange, ctx, date, now, day: agenda, onCr
   // Quien llega sin cita va a quien le toca en la fila de Equipo (el que menos lleva hoy y está
   // libre); sin fila, al primero que quede libre.
   const today = isSameDay(date, nowDate);
-  const turn = useLineupTurn(useBranchId(), "walkIn", open && today);
+  const branchId = useBranchId();
+  const [newClient, setNewClient] = React.useState<{ query: string } | null>(null);
+  const turn = useLineupTurn(branchId, "walkIn", open && today);
   const turnOrder = turn.data?.items.map((item) => item.memberId) ?? [];
   const turnIndex = (id: string) => (turnOrder.indexOf(id) === -1 ? Number.MAX_SAFE_INTEGER : turnOrder.indexOf(id));
   const ranked = ctx.catalog.barbers
@@ -110,10 +115,25 @@ function WalkInSalePanel({ open, onOpenChange, ctx, date, now, day: agenda, onCr
       compactAs="full"
       compactCancelLabel={t("common.cancel")}
       closeDisabled={create.isPending}
-      confirmDiscard={(serviceIds.length > 0 || picked !== null || clientId !== (walkInClient?.id ?? "")) && !create.isPending}
+      confirmDiscard={(newClient !== null || serviceIds.length > 0 || picked !== null || clientId !== (walkInClient?.id ?? "")) && !create.isPending}
       open={open}
       onOpenChange={onOpenChange}
       title={t("calendar.walkInSale.title")}
+      subpage={
+        newClient && (
+          <NewClientPage
+            query={newClient.query}
+            branchId={branchId}
+            clients={ctx.catalog.clients}
+            onBack={() => setNewClient(null)}
+            onPick={(id) => {
+              setClientId(id);
+              setNewClient(null);
+              setOpenField(services.length === 0 ? "services" : null);
+            }}
+          />
+        )
+      }
       testId="walk-in-sale-drawer"
       cardTestId="walk-in-sale-cards"
       head={{
@@ -149,6 +169,7 @@ function WalkInSalePanel({ open, onOpenChange, ctx, date, now, day: agenda, onCr
             clients={ctx.catalog.clients}
             selectedId={clientId}
             pinned={walkInClient}
+            onCreateClient={canCreateClient ? (query) => setNewClient({ query }) : undefined}
             onPick={(id) => {
               setClientId(id);
               setOpenField(services.length === 0 ? "services" : null);
@@ -178,7 +199,6 @@ function WalkInSalePanel({ open, onOpenChange, ctx, date, now, day: agenda, onCr
               options: serviceOptions(ctx.catalog.services, (service) => ctx.formatMoney(barberPrice(barber, [service]))),
               value: serviceIds,
               onPick: (id) => setServiceIds((current) => (current.includes(id) ? current.filter((item) => item !== id) : [...current, id])),
-              summary: services.length > 0 ? { label: t("calendar.panel.fields.servicesCount", { count: services.length, minutes }), value: ctx.formatMoney(price) } : undefined,
               done: { label: t("calendar.createV.done"), onClick: () => setOpenField(null), disabled: services.length === 0, testId: "walk-in-sale-services-done" },
             }}
           />

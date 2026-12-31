@@ -10,7 +10,7 @@ import { goBack } from "~/vaho/navigation";
 import { confirm } from "~/vaho/overlays";
 
 import { callCustomer, writeCustomer } from "./contactCustomer";
-import { editCustomer, noteCustomer } from "./customerRoutes";
+import { blockCustomer, editCustomer, noteCustomer } from "./customerRoutes";
 
 /** Lo que se puede hacer con un cliente desde su ficha, según el rol. La primera es la que se ve a lo ancho. */
 export function useCustomerActions(row: BookRow | undefined): { actions: readonly FooterAction[]; busy: boolean } {
@@ -24,13 +24,12 @@ export function useCustomerActions(row: BookRow | undefined): { actions: readonl
   const { id, name, phone } = row;
   const isBlocked = row.restrictions.includes("blocked");
 
-  const toggleBlocked = async () => {
-    const key = isBlocked ? "unblock" : "block";
-    const accepted = await confirm({ title: t(`customers.${key}.title`, { name }), message: t(`customers.${key}.hint`), confirmLabel: t(`customers.action.${key}`), destructive: !isBlocked });
+  const unblock = async () => {
+    const accepted = await confirm({ title: t("customers.unblock.title", { name }), message: t("customers.unblock.hint"), confirmLabel: t("customers.action.unblock") });
     if (!accepted) return;
     try {
-      await block.mutateAsync({ id, blocked: !isBlocked });
-      toast.success(t(`customers.${key}.done`), { description: name });
+      await block.mutateAsync({ id, change: { blocked: false } });
+      toast.success(t("customers.unblock.done"), { description: name });
     } catch (error) {
       toastError(error);
     }
@@ -61,7 +60,7 @@ export function useCustomerActions(row: BookRow | undefined): { actions: readonl
     ...(canEdit
       ? [
           { id: "edit", label: "Editar datos", onSelect: () => editCustomer(id) },
-          { id: "block", label: t(isBlocked ? "customers.action.unblock" : "customers.action.block"), menuOnly: true, tone: isBlocked ? undefined : ("danger" as const), onSelect: () => void toggleBlocked() },
+          { id: "block", label: t(isBlocked ? "customers.action.unblock" : "customers.action.block"), menuOnly: true, tone: isBlocked ? undefined : ("danger" as const), onSelect: () => (isBlocked ? void unblock() : blockCustomer(id)) },
         ]
       : []),
     ...(canDelete ? [{ id: "delete", label: t("customers.action.delete"), tone: "danger" as const, onSelect: () => void deleteForGood() }] : []),

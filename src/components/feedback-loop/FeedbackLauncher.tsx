@@ -1,4 +1,5 @@
 import * as React from "react"
+import { useT } from "@/i18n"
 import { ThemaIcon } from "@/icons"
 import { cn } from "@/lib/utils"
 
@@ -30,10 +31,12 @@ export function FeedbackLauncher({
   collapsed = false,
   highlight = false,
   expanded,
-  label = "Comentarios",
+  label: labelProp,
   className,
   ...props
 }: FeedbackLauncherProps) {
+  const t = useT()
+  const label = labelProp ?? t("common.comments")
   return (
     <button
       type="button"

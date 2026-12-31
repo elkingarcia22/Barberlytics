@@ -63,7 +63,7 @@ export function UploadProgress({
           )}
           {(description || (isError && error)) && (
             <span className={cn(
-              'text-xs text-muted-foreground',
+              'text-ui text-muted-foreground',
               // Lo que falló se lee entero: cortado no dice qué arreglar.
               isError ? '[overflow-wrap:anywhere]' : 'truncate',
               isError && 'text-destructive font-medium'
@@ -87,6 +87,7 @@ export function UploadProgress({
 
       <Progress 
         value={value} 
+        aria-hidden="true"
         className={cn(
           'h-2',
           isError && '[&>div]:bg-destructive',

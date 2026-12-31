@@ -34,7 +34,7 @@ export function PanelHeading({ title, count, description, actions, className }: 
             </Badge>
           )}
         </div>
-        {description && <p className="text-xs font-medium text-text-muted">{description}</p>}
+        {description && <p className="text-xs font-medium text-text-muted lg:line-clamp-1">{description}</p>}
       </div>
       {actions && <div className="flex shrink-0 items-center gap-inline">{actions}</div>}
     </div>

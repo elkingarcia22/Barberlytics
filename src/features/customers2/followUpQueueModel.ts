@@ -1,4 +1,4 @@
-import type { AppMessageKey } from "@/app/i18n";
+import type { AppMessageKey } from "@/app/i18n/types";
 import { crossesOn, type EscalationRules } from "@/features/customers/engine";
 import { QUEUE_REASONS, STAGES, type TodayReason } from "./bookModel";
 import type { BookStage } from "./types";

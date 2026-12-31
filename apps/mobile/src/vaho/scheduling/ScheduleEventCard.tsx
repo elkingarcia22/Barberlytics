@@ -5,7 +5,7 @@ import Svg, { Defs, Path, Pattern, Rect } from "react-native-svg";
 import type { IconName } from "@/icons/iconTypes";
 import { scheduleColorHex } from "@/components/scheduling/scheduleColors";
 import type { ScheduleEvent, ScheduleMarkerIcon, ScheduleTone } from "@/components/scheduling/scheduleTypes";
-import { formatClockRange } from "@/components/scheduling/scheduleUtils";
+import { formatClock, formatClockRange } from "@/components/scheduling/scheduleUtils";
 import { mix } from "@/themes/color";
 import { APP_LOCALE } from "~/l10n/locale";
 import { DATE_LOCALE } from "~/vaho/date/dateText";
@@ -30,6 +30,9 @@ const MARKER_ICON: Record<ScheduleMarkerIcon, IconName> = {
   risk: "warning",
   reschedule: "calendar",
   declined: "error",
+  anyBarber: "users",
+  conduct: "flag",
+  blocked: "lock",
 };
 
 /** Desde qué alto caben la segunda línea, la tercera y la fila del estado. */
@@ -76,25 +79,27 @@ export interface ScheduleEventCardProps {
   height: number;
   /** Mientras se arrastra: levantada, con la hora a la que caería y, si no cabe, por qué. */
   dragging?: { invalid: string | null };
+  /** Columna angosta: el nombre entero y la hora de inicio; los iconos y el tipo de cliente se ven al abrirla. */
+  narrow?: boolean;
 }
 
-export function ScheduleEventCard({ event, height, dragging }: ScheduleEventCardProps) {
+export function ScheduleEventCard({ event, height, dragging, narrow = false }: ScheduleEventCardProps) {
   const { theme } = useVahoTheme();
   const { colors } = theme;
   const tint = eventColor(event, theme);
-  const time = formatClockRange(event.start, event.end, DATE_LOCALE);
+  const time = narrow ? formatClock(event.start, DATE_LOCALE) : formatClockRange(event.start, event.end, DATE_LOCALE);
   const subtitle = event.subtitle ?? event.segments?.map((segment) => segment.label).join(" + ");
 
   if (event.kind === "block" && !event.ghost) {
     return (
-      <View className="flex-1 overflow-hidden rounded-lg border border-border/60 bg-muted px-2.5 py-1.5">
+      <View style={dragging ? LIFTED : null} className={cn("flex-1 overflow-hidden rounded-lg border bg-muted px-2.5 py-1.5", dragging?.invalid ? "border-destructive" : dragging ? "border-primary" : "border-border/60")}>
         <Hatch />
         <Text size="xs" weight="medium" tone="secondary" maxScale={MAX_SCALE.chrome} numberOfLines={1}>
           {event.title}
         </Text>
         {height >= FITS.time ? (
-          <Text size="xs" tone="muted" tabular maxScale={MAX_SCALE.chrome} numberOfLines={1}>
-            {time}
+          <Text key={dragging?.invalid ? "no-cabe" : "hora"} size="xs" tabular maxScale={MAX_SCALE.chrome} numberOfLines={1} className={dragging?.invalid ? "text-destructive-text" : "text-text-muted"}>
+            {dragging?.invalid ?? time}
           </Text>
         ) : null}
       </View>
@@ -118,16 +123,16 @@ export function ScheduleEventCard({ event, height, dragging }: ScheduleEventCard
           <Text size="sm" weight="semibold" maxScale={MAX_SCALE.chrome} numberOfLines={1} className={cn("shrink", event.muted && "line-through")}>
             {event.title}
           </Text>
-          {event.badge ? (
+          {event.badge && !narrow ? (
             <Text size="xs" tone="secondary" maxScale={MAX_SCALE.chrome} numberOfLines={1}>
               {event.badge.label}
             </Text>
           ) : null}
-          {height < FITS.time && second ? (
+          {height < FITS.time && second && (!narrow || dragging) ? (
             <Text size="xs" tone="secondary" tabular maxScale={MAX_SCALE.chrome} numberOfLines={1} className="ml-auto">
               {second}
             </Text>
-          ) : (
+          ) : narrow ? null : (
             <Corner event={event} />
           )}
         </View>

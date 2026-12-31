@@ -217,6 +217,13 @@ const activeBranch = BRANCHES.find((b) => b.id === activeId) ?? BRANCHES[0];
     { name: "showUsage", type: "boolean", default: "true", description: "Los anillos de licencias y créditos. Apagado (o sin esos datos en la empresa), el menú es identidad y cambio." },
     { name: "CompanyMark", type: "{ company: Company; size?: \"sm\" | \"md\" }", description: "Export secundario: la marca cuadrada de un espacio, reutilizada por el rail plegado." },
   ],
+  choose: {
+    when: ["La persona trabaja en varias empresas o sucursales y cambia entre ellas."],
+    instead: [
+      { need: "También se muestran la cuenta y el rol", use: "account-menu" },
+      { need: "Son los ajustes del producto", use: "workspace-menu" },
+    ],
+  },
   guidelines: {
     do: [
       "Deja que AppHeader lo monte con `companies` y `companyMenuLinks` de ShellConfig; los enlaces y los rótulos se personalizan ahí.",

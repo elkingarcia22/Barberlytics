@@ -143,6 +143,14 @@ export const compositionDonutEntry = defineEntry({
     { name: "onSliceClick", type: "(id: string) => void", description: "Tocar una porción —en el anillo o en la leyenda— para ver qué hay detrás (un drawer con su lista). Con él, cada fila de la leyenda es un botón." },
     { name: "variant", type: '"card" | "inset"', default: '"card"', description: "`card` trae su propia tarjeta; `inset` la quita para poner varios repartos dentro de un mismo panel." },
   ],
+  choose: {
+    when: ["Un total se reparte en pocas partes y las cifras tienen que leerse."],
+    instead: [
+      { need: "Cabe mejor como barra", use: "distribution-bar" },
+      { need: "Las etiquetas van sobre el gráfico", use: "donut-chart" },
+      { need: "Son cosas que no suman un total", use: "bar-list" },
+    ],
+  },
   guidelines: {
     do: [
       "Úsalo para un reparto de dos a cinco partes; a partir de seis, la leyenda deja de caber al lado y el anillo deja de leerse.",

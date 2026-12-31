@@ -65,6 +65,12 @@ export const cutLineEntry = defineEntry({
     },
   ],
   props: [{ name: "className", type: "string", description: "Márgenes verticales o ancho; el alto es fijo (2.5rem) para que la línea no salte." }],
+  choose: {
+    when: ["Una portada pasa de una sección a otra con un gesto de marca."],
+    instead: [
+      { need: "Es una pantalla de trabajo o una tarjeta", use: "separator" },
+    ],
+  },
   guidelines: {
     do: ["Úsalo como regla entre secciones grandes, una vez entre cada par.", "Déjale aire: el corte se lee cuando hay espacio arriba y abajo."],
     dont: ["No lo uses dentro de cards ni de listas: para eso está Separator.", "No lo pongas encima del pliegue: espera al scroll y ahí nadie lo ve moverse."],

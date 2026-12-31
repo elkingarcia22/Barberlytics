@@ -34,6 +34,8 @@ export interface FeedbackProviderProps {
   onSubmit: (values: FeedbackValues, context: string | undefined) => Promise<FeedbackOutcome | void>;
   /** Cómo se llama la pantalla de ahora: «Agenda». */
   context?: string;
+  /** Falso mientras no haya a dónde enviarlo: el comentario se guarda en el teléfono y se dice así. */
+  canSend?: boolean;
   /** Tras una captura del teléfono, ofrece contar algo: una vez al día como máximo. */
   offerOnScreenshot?: boolean;
   children: React.ReactNode;
@@ -42,12 +44,12 @@ export interface FeedbackProviderProps {
 const SCREENSHOT_KEY = "vaho.comentarios.captura";
 const today = () => new Date().toDateString();
 
-export function FeedbackProvider({ sections, onSubmit, context, offerOnScreenshot = true, children }: FeedbackProviderProps) {
+export function FeedbackProvider({ sections, onSubmit, context, canSend = true, offerOnScreenshot = true, children }: FeedbackProviderProps) {
   // Lo último en una referencia: `open` no cambia y quien la use no se repinta al cambiar de pantalla.
-  const latest = React.useRef({ sections, onSubmit, context });
+  const latest = React.useRef({ sections, onSubmit, context, canSend });
   React.useEffect(() => {
-    latest.current = { sections, onSubmit, context };
-  }, [sections, onSubmit, context]);
+    latest.current = { sections, onSubmit, context, canSend };
+  }, [sections, onSubmit, context, canSend]);
 
   const open = React.useCallback<OpenFeedback>(async (options = {}) => {
     const now = latest.current;
@@ -57,6 +59,7 @@ export function FeedbackProvider({ sections, onSubmit, context, offerOnScreensho
       sections: options.sections ?? now.sections,
       context: where,
       capture,
+      canSend: now.canSend,
       onSubmit: async (values) => {
         const outcome = await latest.current.onSubmit(values, where);
         options.onSent?.();

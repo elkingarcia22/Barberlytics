@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import { docsHomeSearch } from "./helpers";
 import { FOUNDATION_PAGES } from "../src/docs/foundationPages";
 
 const CATALOG: { components: { id: string }[] } = JSON.parse(readFileSync("ai-tools/catalog.json", "utf8"));
@@ -173,7 +174,7 @@ for (let part = 0; part < PARTS; part += 1) test(`ningún contenido queda pegado
   await page.goto("/docs#/");
 
   // La doc se compila a demanda: la primera pantalla tarda bastante más que las siguientes.
-  await expect(page.getByRole("button", { name: /Buscar en el sistema/i })).toBeVisible({ timeout: 30_000 });
+  await expect(docsHomeSearch(page)).toBeVisible({ timeout: 30_000 });
 
   const report: Record<string, unknown[]> = {};
   for (const route of routes) {

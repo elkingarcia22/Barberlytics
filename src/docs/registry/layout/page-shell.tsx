@@ -88,6 +88,13 @@ export const pageShellEntry = defineEntry({
     { name: "className", type: "string", description: "Se mezcla con el `<main>` (`flex-1 overflow-y-auto bg-background p-8`)." },
     { name: "...props", type: 'React.HTMLAttributes<HTMLDivElement>', description: "Atributos nativos del `<main>`. Reenvía `ref`." },
   ],
+  choose: {
+    when: ["Se escribe el contenido de una página y hay que darle ancho y márgenes."],
+    instead: [
+      { need: "Falta el marco de la aplicación, con menú y cabecera", use: "admin-shell" },
+      { need: "La pantalla es de un módulo con pestañas y permisos", use: "module-shell" },
+    ],
+  },
   guidelines: {
     do: [
       "Usa `enterprise` para tablas anchas y dashboards; `constrained` cuando el contenido se lee de arriba abajo.",

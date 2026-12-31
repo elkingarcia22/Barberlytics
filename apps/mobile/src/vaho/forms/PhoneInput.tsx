@@ -23,6 +23,7 @@ export interface PhoneInputProps {
   countries?: readonly Country[];
   placeholder?: string;
   disabled?: boolean;
+  readOnly?: boolean;
   /** «tel» cuando es el teléfono de quien escribe (login, reserva); «off» si es el de otro. */
   autoComplete?: "tel" | "off";
   inSheet?: boolean;
@@ -35,10 +36,12 @@ export function PhoneInput({
   countries = PHONE_COUNTRIES,
   placeholder,
   disabled,
+  readOnly: readOnlyProp,
   autoComplete = "off",
   inSheet,
 }: PhoneInputProps) {
   const field = useField();
+  const readOnly = readOnlyProp ?? field?.readOnly ?? false;
   // Lo elegido a mano; con un número puesto manda su prefijo, aunque llegue después de abrir.
   const [chosen, setChosen] = React.useState<CountryCode>(defaultCountry);
   const parsed = parseE164(value, countries, chosen);
@@ -62,7 +65,7 @@ export function PhoneInput({
         searchPlaceholder: "Buscar país",
         options: countries.map((c) => ({ value: c.code, label: `${c.flag}  ${c.name}`, detail: c.dialCode })),
         value: country.code,
-        onChange: (code) => {
+        onValueChange: (code) => {
           const next = findCountry(code as CountryCode, countries);
           haptic("selection");
           setChosen(next.code);
@@ -75,10 +78,10 @@ export function PhoneInput({
   return (
     <View className="flex-row gap-2">
       <VahoPressable
-        onPress={chooseCountry}
+        onPress={readOnly ? undefined : chooseCountry}
         disabled={disabled ?? field?.disabled}
         accessibilityRole="button"
-        accessibilityLabel={`País: ${country.name}, ${country.dialCode}. Cambiar`}
+        accessibilityLabel={readOnly ? `País: ${country.name}, ${country.dialCode}` : `País: ${country.name}, ${country.dialCode}. Cambiar`}
         pressedClassName="active:bg-muted"
         className="min-h-11 flex-row items-center gap-1.5 rounded-xl border border-input bg-surface px-3"
       >
@@ -96,6 +99,7 @@ export function PhoneInput({
           textContentType={autoComplete === "tel" ? "telephoneNumber" : "none"}
           placeholder={placeholder ?? formatNational("3001234567".slice(0, country.length).padEnd(country.length, "0"), country.groups)}
           disabled={disabled}
+          readOnly={readOnly}
         />
       </View>
     </View>

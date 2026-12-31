@@ -180,6 +180,13 @@ export const sparklineChartEntry = defineEntry({
     { name: "rolling", type: "number", default: "0", description: "Media móvil centrada de N puntos. Úsala en series diarias con días en cero (cerrado): sin ella la línea se parte en dientes." },
     { name: "className", type: "string", description: "Clases para el contenedor flex externo." },
   ],
+  choose: {
+    when: ["Un número necesita su tendencia al lado, en pequeño."],
+    instead: [
+      { need: "Hay que leer valores o fechas", use: "line-chart" },
+      { need: "Falta la tarjeta con el número", use: "kpi-card" },
+    ],
+  },
   guidelines: {
     do: [
       "Acompáñalo siempre de un número o etiqueta visible: la línea sola no informa.",

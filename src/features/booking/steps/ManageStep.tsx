@@ -9,6 +9,7 @@ import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { IconTile } from "@/components/utility/IconTile";
 import { ThemaIcon } from "@/icons";
 import { parseStart } from "../bookingFormat";
+import { shopAt } from "../useBookingTotals";
 import { cancellationTerms } from "../pricing";
 import { AppointmentCard } from "../flow/AppointmentCard";
 import { AppointmentCardsSkeleton } from "../flow/BookingSkeletons";
@@ -73,7 +74,7 @@ export function ManageStep() {
   const data = mine.data;
 
   const upcoming = (data?.upcoming ?? []).map((item) => {
-    const locked = !cancellationTerms({ start: parseStart(item.start), now: new Date(), cancelHours: shop.cancelHours, lateFeePercent: 0, price: 0, paid: 0 }).isFree;
+    const locked = !cancellationTerms({ start: parseStart(item.start), now: new Date(), cancelHours: shopAt(shop, item.branchId).cancelHours, lateFeePercent: 0, price: 0, paid: 0 }).isFree;
     return (
       <div key={item.id} className="flex flex-col gap-1.5">
         <AppointmentCard
@@ -93,8 +94,8 @@ export function ManageStep() {
           }
         />
         {locked && (
-          <Text size="xs" tone="muted" className="px-1">
-            {t("booking.manage.locked", { hours: shop.cancelHours })}
+          <Text size="ui" tone="muted" className="px-1">
+            {t("booking.manage.locked", { hours: shopAt(shop, item.branchId).cancelHours })}
           </Text>
         )}
       </div>

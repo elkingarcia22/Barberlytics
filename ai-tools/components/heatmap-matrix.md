@@ -27,6 +27,16 @@ import { HeatmapMatrix } from "@/components/charts"
 | `onToggleRowHighlight` | `(row) => void` |  | Pinta en cada fila el botón para resaltarla sola (aparece al pasar el ratón o con el foco). |
 | `bordered` | `boolean` | `true` | Borde y esquinas propias. `false` dentro de un marco que ya los pone, como `HeatmapExplorer`. |
 
+## Cuándo usarlo
+
+- Se comparan filas con jerarquía, como sucursal y barbero, contra varias columnas.
+
+Es otra pieza si:
+
+- Son dos dimensiones sencillas → `heatmap-chart`
+- Hacen falta controles alrededor → `heatmap-explorer`
+- Los datos se leen y no se comparan por color → `table-shell`
+
 ## Guías
 
 - Sí: Nombra la primera columna con `rowHeaderLabel`: sin ella nadie sabe qué es cada fila.

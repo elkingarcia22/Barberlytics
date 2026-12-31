@@ -22,6 +22,7 @@ import { FilterPanel, FilterPanelSelect, FilterPanelSwitch, AppliedFilter } from
 | `AppliedFilter` | `{ label, value, onRemove, removeLabel? }` |  | El chip de un criterio puesto. |
 | `FilterPanelAction` | `Button` |  | Un botón que lleva a otro sitio (el cajón de condiciones): cierra el panel al tocarlo. |
 | `ariaLabel` | `string` |  | Nombre accesible del botón cuando el texto solo no basta («Filtros de la lista»). |
+| `iconOnly` | `boolean` | `false` | El botón sin su texto, que pasa al tooltip; cuántos hay puestos sale en la esquina. Para una fila sin sitio. |
 | `triggerClassName` | `string` |  | Clases del botón que abre el panel. |
 | `testId` | `string` |  | Prefijo de los identificadores de prueba: `{testId}-button`, `{testId}` (el panel), `-count` y `-clear`. |
 | `triggerTestId / contentTestId` | `string` |  | Sustituyen el identificador del botón o del panel cuando no siguen el prefijo. |

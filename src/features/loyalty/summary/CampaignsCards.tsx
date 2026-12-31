@@ -60,7 +60,7 @@ export function CampaignRanking({ items, onCampaign, className }: { items: reado
                       <Text as="span" size="sm" weight="medium" className="truncate">
                         {item.name}
                       </Text>
-                      <Text as="span" size="xs" tone="muted" className="truncate">
+                      <Text as="span" size="ui" tone="muted" className="truncate">
                         {`${phaseDetail(item)} · ${t("loyalty.dash.campaignRowMeta", { booked: formatNumber(item.results.bookedClients), sent: formatNumber(item.results.sent) })}`}
                       </Text>
                     </span>
@@ -174,7 +174,7 @@ function Pair({ title, verdict, rows, testId }: { title: string; verdict: string
           <Progress value={bookedRate(row)} aria-label={`${label}: ${bookedRate(row)} %`} />
         </div>
       ))}
-      <Text as="p" size="xs" tone="muted">
+      <Text as="p" size="ui" tone="muted">
         {verdict}
       </Text>
     </div>

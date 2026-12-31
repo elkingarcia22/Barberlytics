@@ -107,8 +107,21 @@ float steam(vec2 p, float t, out vec2 r) {
   return fbm(p * 1.2 + r * 2.0);
 }
 
+/**
+ * En claro los colores de marca son oscuros (están hechos para texto y botones) y, aguados sobre un fondo
+ * casi blanco, dan un beige sucio. Se les sube la luz sin tocar el matiz ni la saturación; un gris se queda gris.
+ */
+vec3 luminous(vec3 color) {
+  float high = max(color.r, max(color.g, color.b));
+  float low = min(color.r, min(color.g, color.b));
+  float saturation = (high - low) / max(high, 0.001);
+  return color * mix(high, 1.0, 0.8 * smoothstep(0.1, 0.5, saturation)) / max(high, 0.001);
+}
+
 vec3 steamColor(float f, vec2 r) {
   vec3 color = brand(f * 1.6 - 0.25 + r.x * 0.3);
+  // Sobre blanco no se ve un brillo blanco: en claro el volumen lo dan los pliegues, que cargan el color.
+  if (dark < 0.5) return luminous(color) * (1.0 - 0.14 * smoothstep(0.4, 0.75, r.y));
   return color + pow(max(r.y - 0.45, 0.0) * 2.0, 3.0) * mix(vec3(1.0), colorC, 0.5) * 0.5;
 }
 `;
@@ -121,7 +134,8 @@ export const STEAM = `${STEAM_CORE}
 void main() {
   vec2 r;
   float f = steam(stir(centered(), 1.4), time * 0.12, r);
-  float body = smoothstep(0.15, 0.75, f + 0.3 * r.y);
+  // En claro el humo deja huecos de luz entre los jirones: lleno de lado a lado se lee como una mancha.
+  float body = dark > 0.5 ? smoothstep(0.15, 0.75, f + 0.3 * r.y) : smoothstep(0.36, 0.86, f + 0.3 * r.y);
   finish(mix(colorBase, steamColor(f, r), body));
 }`;
 

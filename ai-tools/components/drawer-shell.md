@@ -1,6 +1,6 @@
 # DrawerShell
 
-El panel lateral del producto sobre `Sheet`: cabecera con título, cuerpo con scroll propio y pie con acciones, en once tamaños y desde cualquier lado. Admite modo no modal y recorte del velo para convivir con paneles externos como el del Agente IA.
+El panel lateral del producto sobre `Sheet`: cabecera con título, cuerpo con scroll propio y pie con acciones, en once tamaños y desde cualquier lado. Admite modo no modal y recorte del velo para convivir con paneles externos como el de Clipper.
 
 Familia: Overlays · Doc: `/docs#/components/drawer-shell` · Fuente: `src/components/overlays/DrawerShell.tsx`
 
@@ -27,6 +27,7 @@ import { DrawerShell } from "@/components/overlays"
 | `title / description` | `string` |  | Cabecera con borde inferior; si ambos faltan, no se pinta. |
 | `leading` | `React.ReactNode` |  | Avatar o icono a la izquierda del título: quién o qué se abrió (el cliente de una cita, por ejemplo). |
 | `headerActions` | `React.ReactNode` |  | Botones de icono en la cabecera, antes del cierre: solo navegación o vistas del propio panel (anterior / siguiente, la actividad de una cita). Son terciarios (`ghost`, `icon-sm`) y llevan su tooltip. Las acciones sobre lo abierto van en el pie. |
+| `tabs` | `React.ReactNode` |  | Pestañas fijas bajo el título. No bajan con el contenido: siempre se puede cambiar. |
 | `children` | `React.ReactNode` |  | Cuerpo con scroll propio y `scrollbar-gutter: stable`. |
 | `actions` | `React.ReactNode` |  | Botones del pie, en un `SheetFooter` con borde superior. |
 | `footer` | `React.ReactNode` |  | Pie completamente personalizado; reemplaza a `actions`. |
@@ -67,8 +68,8 @@ Es otra pieza si:
 
 Trampas:
 
-- Bajo 1024 px es una hoja. Di con `compactAs` qué es: `full` si se llena, `page` si solo se mira.
-- Bajo 1024 px, otro cajón abierto desde este lo reemplaza y trae «Volver». La alerta y el menú sí salen encima: duran un toque.
+- Bajo 1024 px es una hoja. Di con `compactAs` qué es: `full` si se llena, `page` si solo se mira. Las dos primeras suben; `page` y las páginas de `compactBack` entran de lado.
+- Bajo 1024 px, otro cajón abierto desde este lo reemplaza, entra de lado y trae «Volver». Solo el menú sale encima: dura un toque.
 - El «atrás» del teléfono cierra la ventana de encima, con la pregunta de `confirmDiscard` si hay algo escrito. Con `compactBack` vuelve un paso; con `closeDisabled` no cierra. Ya viene puesto: no agregues entradas al historial.
 - Al abrir, el foco va a lo primero enfocable: si es un buscador, en el celular sube el teclado. Se cambia con `onOpenAutoFocus`.
 - Dentro de un marco (la reserva, un widget) se abre en la ventana si no lo envuelves en `PortalContainerProvider`.

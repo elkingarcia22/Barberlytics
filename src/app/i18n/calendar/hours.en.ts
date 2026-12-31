@@ -119,6 +119,8 @@ export const calendarHoursEn: Record<keyof typeof calendarHoursEs, string> = {
   "hours.closures.save": "Save closure",
   "hours.closures.saved": "Closure saved",
   "hours.closures.removed": "Closure removed",
+  "hours.closures.edit": "Edit the closure on {date}",
+  "hours.closures.editTitle": "Edit closure",
   "hours.closures.remove": "Remove the closure on {date}",
   "hours.closures.removeTitle": "Remove the closure on {date}?",
   "hours.closures.removeHint": "That day opens again with the usual hours.",

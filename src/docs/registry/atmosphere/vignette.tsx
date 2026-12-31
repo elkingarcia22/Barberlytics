@@ -67,6 +67,13 @@ export const vignetteEntry = defineEntry({
     { name: "scope", type: '"page" | "container"', default: '"container"', description: "`page` lo fija al viewport; `container`, al padre relative." },
     { name: "className", type: "string", description: "Clases extra." },
   ],
+  choose: {
+    when: ["El centro de una portada tiene que ganar atención sobre los bordes."],
+    instead: [
+      { need: "Hace falta luz en un punto", use: "halo" },
+      { need: "Falta textura", use: "grain" },
+    ],
+  },
   guidelines: {
     do: ["Combínala con Grain y con la atmósfera del tema: las tres juntas son el fondo de una landing.", "Ponla antes del contenido en el árbol y deja el contenido `relative`."],
     dont: ["No la uses en el shell de producto: el sidebar y las tablas no quieren bordes hundidos.", "No apiles dos viñetas (página y sección)."],

@@ -16,11 +16,12 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
   const field = useField();
   const { selected, choose, openScreen, asMenu } = useSelectModel(props);
   const disabled = props.disabled ?? field?.disabled ?? false;
+  const readOnly = props.readOnly ?? field?.readOnly ?? false;
   const placeholder = props.placeholder ?? DEFAULT_SELECT_PLACEHOLDER;
 
-  if (!asMenu || disabled) {
+  if (!asMenu || disabled || readOnly) {
     return (
-      <SelectTrigger valueLabel={selected?.label} placeholder={placeholder} onPress={openScreen} disabled={disabled} invalid={props["aria-invalid"]} accessibilityLabel={props["aria-label"]} className={props.className} />
+      <SelectTrigger valueLabel={selected?.label} placeholder={placeholder} onPress={openScreen} disabled={disabled} readOnly={readOnly} invalid={props["aria-invalid"]} aria-label={props["aria-label"]} className={props.className} />
     );
   }
   const name = props["aria-label"] ?? field?.label ?? placeholder;

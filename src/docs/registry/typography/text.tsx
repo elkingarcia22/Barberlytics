@@ -3,13 +3,14 @@ import { Text, type TextSize, type TextTone, type TextVariant, type TextWeight }
 import { defineEntry, definePlayground } from "../types";
 import { textVisual } from "./visuals";
 
-const SIZES = ["xs", "sm", "base", "lg", "xl"] as const;
+const SIZES = ["xs", "ui", "sm", "base", "lg", "xl"] as const;
 const WEIGHTS = ["normal", "medium", "semibold", "bold"] as const;
 const TONES = ["default", "secondary", "muted", "inverse", "primary", "positive", "negative", "warning"] as const;
 const VARIANTS = ["body", "lead", "muted", "small", "label", "caption", "code"] as const;
 
 const SIZE_SPECS: { size: TextSize; px: string; use: string }[] = [
-  { size: "xs", px: "12 / 16", use: "Badges, hints, tablas densas" },
+  { size: "xs", px: "12 / 16", use: "Badges, ejes, celdas del calendario" },
+  { size: "ui", px: "13 / 20", use: "Descripciones de listas y paneles" },
   { size: "sm", px: "14 / 20", use: "Cuerpo de interfaz (por defecto)" },
   { size: "base", px: "16 / 24", use: "Párrafos largos, lead" },
   { size: "lg", px: "18 / 28", use: "Destacados" },
@@ -84,6 +85,7 @@ export const textEntry = defineEntry({
       description: "Cinco pasos. `sm` es el cuerpo de la interfaz y el valor por defecto; `base` solo para lectura larga.",
       layout: "stretch",
       code: `<Text size="xs">12px</Text>
+<Text size="ui">13px</Text>
 <Text>14px (sm, por defecto)</Text>
 <Text size="base">16px</Text>
 <Text size="lg">18px</Text>
@@ -246,6 +248,13 @@ export const textEntry = defineEntry({
     { name: "tabular", type: "boolean", default: "false", description: "`tabular-nums`: dígitos de ancho fijo para cifras alineadas." },
     { name: "...props", type: "React.HTMLAttributes<HTMLElement>", description: "Atributos nativos, incluido `className`." },
   ],
+  choose: {
+    when: ["Es cualquier texto que no sea un título: cuerpo, ayudas y cifras."],
+    instead: [
+      { need: "Titula lo que viene debajo", use: "heading" },
+      { need: "Es el nombre de un campo", use: "label" },
+    ],
+  },
   guidelines: {
     do: [
       "Deja el tamaño por defecto (`sm`) para la interfaz; sube a `base` solo en lectura larga.",

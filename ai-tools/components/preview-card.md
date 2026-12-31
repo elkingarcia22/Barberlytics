@@ -19,6 +19,15 @@ import { PreviewCard } from "@/components/media"
 | `actions` | `ReactNode` |  | Botones en el pie; no propagan el click a la tarjeta. |
 | `className` | `string` |  | Clases extra (p. ej. un ancho fijo). |
 
+## Cuándo usarlo
+
+- Un recurso va como tarjeta dentro de un carrusel o de una cuadrícula propia.
+
+Es otra pieza si:
+
+- La cuadrícula es la de siempre → `image-grid`
+- No es una imagen ni un archivo → `card`
+
 ## Guías
 
 - Sí: Usa botones `size="xs"` en `actions` para respetar la densidad de la tarjeta.

@@ -15,7 +15,7 @@ import { Separator } from "@/components/ui/separator"
  * no delega en el hijo y fija los radios él mismo.
  */
 const buttonGroupVariants = cva(
-  "flex w-fit items-stretch [&>*]:relative [&>*]:focus-visible:z-10 [&>*]:hover:z-10 [&>*:not(:first-child):not(:last-child)]:rounded-none",
+  "flex w-fit items-stretch [&>*]:relative [&>*]:focus-visible:z-raised [&>*]:hover:z-raised [&>*:not(:first-child):not(:last-child)]:rounded-none",
   {
     variants: {
       orientation: {

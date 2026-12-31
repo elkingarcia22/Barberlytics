@@ -41,6 +41,16 @@ import { DateRangePicker } from "@/components/date"
 | `locale` | `string` | `"en-US"` | Código Intl para formatear `from - to` en el campo. |
 | `className` | `string` |  | Clases extra para el contenedor. |
 
+## Cuándo usarlo
+
+- Se elige un rango libre, con su inicio y su fin.
+
+Es otra pieza si:
+
+- Se compara con otro periodo → `dual-date-range-picker`
+- Bastan periodos ya hechos, como «este mes» → `period-selector`
+- Es un solo día → `date-picker`
+
 ## Guías
 
 - Sí: Úsalo en filtros donde el rango cabe en un solo campo compacto.

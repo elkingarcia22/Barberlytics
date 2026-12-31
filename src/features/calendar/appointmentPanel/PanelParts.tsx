@@ -74,7 +74,7 @@ export function LoyaltyStrip({ model }: { model: AppointmentModel }) {
         <Text as="span" size="sm" weight="medium" truncate>
           {t("calendar.panel.loyalty.count", { count: model.loyaltyProgress, total: LOYALTY_EVERY })}
         </Text>
-        <Text as="span" size="xs" tone="muted" truncate>
+        <Text as="span" size="ui" tone="muted" truncate>
           {left === 0 ? t("calendar.panel.loyalty.earns", { reward }) : t("calendar.panel.loyalty.left", { count: left, reward })}
         </Text>
       </span>
@@ -161,6 +161,8 @@ export interface MenuExtra {
   id: string;
   label: string;
   icon: React.ComponentType<{ className?: string }>;
+  /** En rojo: lo que borra o quita algo. */
+  tone?: "danger";
   onSelect: () => void;
 }
 
@@ -169,7 +171,7 @@ export function MoreActionsMenu({ model, actions, extra = [], onConfirm, classNa
   const t = useAppT();
   const alone = actions.length + extra.length === 1;
   const items: FooterAction[] = [
-    ...extra.map((item) => ({ id: item.id, label: item.label, icon: <item.icon />, onSelect: item.onSelect, testId: `appointment-menu-${item.id}` })),
+    ...extra.map((item) => ({ id: item.id, label: item.label, icon: <item.icon />, tone: item.tone, onSelect: item.onSelect, testId: `appointment-menu-${item.id}` })),
     ...actions.map((action) => {
       const Icon = ACTION_ICON[action];
       const risky = action === "cancel" || action === "noShow";

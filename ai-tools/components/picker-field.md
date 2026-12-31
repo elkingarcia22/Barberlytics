@@ -1,6 +1,6 @@
 # PickerField (beta)
 
-Elegir dentro de un panel sin abrir otra ventana: un campo con foto que dice qué hay elegido y, al tocarlo, su lista justo debajo. Una o varias opciones, con buscador y con lo que va sumando. PickerList es la lista sola.
+Elegir dentro de un panel sin abrir otra ventana: un campo con foto que dice qué hay elegido y, al tocarlo, su lista en la misma tarjeta. Una o varias opciones, con buscador y con lo que va sumando. PickerList es la lista sola.
 
 Familia: Bloques · Doc: `/docs#/components/picker-field` · Fuente: `src/components/blocks/PickerField.tsx`
 
@@ -14,7 +14,7 @@ import { PickerField, PickerList } from "@/components/blocks"
 
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
-| `field` | `Omit<PanelFieldProps, "open" \| "onOpen">` |  | El campo cerrado: `eyebrow`, `value`, `placeholder`, `detail`, `leading` o `icon`, `round`, `locked` y `lockedHint`. |
+| `field` | `Omit<PanelFieldProps, "open" \| "onOpen" \| "children">` |  | El campo cerrado: `eyebrow`, `value`, `placeholder`, `detail`, `leading` o `icon`, `round`, `locked` y `lockedHint`. |
 | `open` | `boolean` |  | Si la lista está abierta. Con varios campos, deja abierto uno solo. |
 | `onOpenChange` | `(open: boolean) => void` |  | Al tocar el campo o cerrar la lista. |
 | `children` | `ReactNode` |  | Lo que se abre cuando no es una lista de opciones. Sustituye a `list`. |
@@ -36,9 +36,10 @@ import { PickerField, PickerList } from "@/components/blocks"
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `title` | `string` |  | De PickerList: la pregunta. |
-| `description` | `string` |  | De PickerList: una línea bajo la pregunta. |
+| `description` | `string` |  | De PickerList: una línea bajo la pregunta. Dentro del campo solo la lee el lector de pantalla. |
+| `note` | `string` |  | De PickerList: lo que hay que saber antes de elegir. Se ve siempre. |
 | `done` | `{ label, onClick, disabled?, testId? }` |  | De PickerList: el botón que termina cuando se eligen varias. |
-| `footer` | `ReactNode` |  | De PickerList: algo propio en el pie, como «Crear cliente». |
+| `footer` | `ReactNode \| (query: string) => ReactNode` |  | De PickerList: algo propio en el pie, como «Crear cliente». Como función recibe lo buscado, para crearlo con eso ya puesto. |
 | `onClose` | `() => void` |  | De PickerList, cuando se usa sola: cerrar sin cambiar nada. |
 
 ## Cuándo usarlo

@@ -38,7 +38,7 @@ function SimulatedUpload() {
         <span className="font-medium text-text-primary">Subiendo clientes.csv</span>
         <span className="tabular-nums text-text-secondary">{value}%</span>
       </div>
-      <Progress value={value} color={value === 100 ? "success" : "primary"} />
+      <Progress aria-label="Subiendo clientes.csv" value={value} color={value === 100 ? "success" : "primary"} />
       <Button size="sm" variant="outline" onClick={start} disabled={isRunning} className="self-start">
         {isRunning ? "Subiendo…" : value === 100 ? "Repetir" : "Iniciar"}
       </Button>
@@ -64,27 +64,27 @@ export const progressEntry = defineEntry({
     layout: "stretch",
     render: ({ value, color }) => (
       <div className="mx-auto w-full max-w-sm self-center">
-        <Progress value={value} color={color as ProgressColor} />
+        <Progress aria-label="Avance" value={value} color={color as ProgressColor} />
       </div>
     ),
-    code: ({ value, color }) => `<Progress value={${value}}${color !== "primary" ? ` color="${color}"` : ""} />`,
+    code: ({ value, color }) => `<Progress aria-label="Avance" value={${value}}${color !== "primary" ? ` color="${color}"` : ""} />`,
   }),
   examples: [
     {
       id: "colors",
       title: "Colores semánticos",
       description: "El color dice algo del estado: verde al completar, ámbar cerca del límite, rojo al superarlo.",
-      code: `<Progress value={45} />
-<Progress value={100} color="success" />
-<Progress value={85} color="warning" />
-<Progress value={100} color="destructive" />`,
+      code: `<Progress aria-label="Reservas del mes" value={45} />
+<Progress aria-label="Ficha completa" value={100} color="success" />
+<Progress aria-label="Cupo de mensajes" value={85} color="warning" />
+<Progress aria-label="Cupo agotado" value={100} color="destructive" />`,
       layout: "stretch",
       render: () => (
         <div className="mx-auto flex w-full max-w-sm flex-col gap-4 self-center">
-          <Progress value={45} />
-          <Progress value={100} color="success" />
-          <Progress value={85} color="warning" />
-          <Progress value={100} color="destructive" />
+          <Progress aria-label="Reservas del mes" value={45} />
+          <Progress aria-label="Ficha completa" value={100} color="success" />
+          <Progress aria-label="Cupo de mensajes" value={85} color="warning" />
+          <Progress aria-label="Cupo agotado" value={100} color="destructive" />
         </div>
       ),
     },
@@ -99,7 +99,7 @@ export const progressEntry = defineEntry({
   <span>Subiendo clientes.csv</span>
   <span className="tabular-nums">{value}%</span>
 </div>
-<Progress value={value} color={value === 100 ? "success" : "primary"} />`,
+<Progress aria-label="Subiendo clientes.csv" value={value} color={value === 100 ? "success" : "primary"} />`,
       render: () => <SimulatedUpload />,
     },
     {

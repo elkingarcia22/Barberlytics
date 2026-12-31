@@ -1,8 +1,10 @@
 import * as React from "react";
+import { useNavigate } from "react-router";
 import { useAppT } from "@/app/i18n";
 import { CategoriesDrawer as CatalogCategoriesDrawer, type CategoriesDrawerMessages } from "@/features/catalog/CategoriesDrawer";
 import { useRemoveCategory, useSaveCategory } from "./queries";
-import { VisibilityBadge } from "./servicesShared";
+import { ServiceGlyph, VisibilityBadge } from "./servicesShared";
+import { formatDuration } from "./servicesUtils";
 import { UNCATEGORIZED_ID, type CatalogService, type ServiceCategory } from "./types";
 
 export interface CategoriesDrawerProps {
@@ -19,6 +21,7 @@ export interface CategoriesDrawerProps {
 /** Las categorías de servicios: el panel compartido del catálogo, con sus textos y sus mutaciones. */
 export function CategoriesDrawer({ open, onOpenChange, categories, items, canCreate, canEdit, canDelete }: CategoriesDrawerProps) {
   const t = useAppT();
+  const navigate = useNavigate();
   const save = useSaveCategory();
   const remove = useRemoveCategory();
 
@@ -43,6 +46,7 @@ export function CategoriesDrawer({ open, onOpenChange, categories, items, canCre
       remove: t("action.delete"),
       publicLabel: t("services.category.public"),
       publicHint: t("services.category.publicHint"),
+      empty: t("services.category.empty"),
       count: (count) => t("services.category.count", { count }),
       editAria: (name) => t("services.category.editAria", { name }),
       removeAria: (name) => t("services.category.removeAria", { name }),
@@ -57,13 +61,14 @@ export function CategoriesDrawer({ open, onOpenChange, categories, items, canCre
       open={open}
       onOpenChange={onOpenChange}
       categories={categories}
-      countOf={(id) => items.filter((item) => item.categoryId === id).length}
+      items={items.map((item) => ({ id: item.id, name: item.name, categoryId: item.categoryId, detail: formatDuration(item.durationMin), leading: <ServiceGlyph kind={item.kind} imageUrl={item.imageUrl} />, active: item.active }))}
+      onOpenItem={(id) => navigate(`/servicios/${id}`)}
       fixedId={UNCATEGORIZED_ID}
       withVisibility
       messages={messages}
       saving={save.isPending}
       removing={remove.isPending}
-      onSave={(id, input) => save.mutateAsync({ id, input })}
+      onSave={(id, input) => save.mutateAsync({ id, input: { name: input.name, description: input.description, visibility: input.visibility } })}
       onRemove={(id) => remove.mutateAsync(id)}
       renderBadge={(category) => <VisibilityBadge visibility={category.visibility ?? "public"} />}
       canCreate={canCreate}

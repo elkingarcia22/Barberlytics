@@ -12,7 +12,7 @@ import { Text } from "~/vaho/typography";
 import { AttachmentList, FilePreview, FileUpload, UploadProgress, type FileItem } from "~/vaho/upload";
 
 import { Live } from "../Live";
-import { BEARD_PHOTO, CLASSIC_PHOTO, COMBO_PHOTO, CROP_PHOTO, CUT_AND_BEARD_PHOTO, FADE_PHOTO, MATEO_PHOTO, OIL_PHOTO, POMADE_PHOTO, SHARP_FADE_PHOTO, SHOP_PHOTO, SIDE_PART_PHOTO, TAPER_PHOTO, WAX_PHOTO } from "../photos";
+import { BEARD_PHOTO, CLASSIC_PHOTO, COMBO_PHOTO, CROP_PHOTO, CUT_AND_BEARD_PHOTO, FADE_PHOTO, OIL_PHOTO, POMADE_PHOTO, SHARP_FADE_PHOTO, SHOP_PHOTO, SIDE_PART_PHOTO, TAPER_PHOTO, WAX_PHOTO } from "../photos";
 import { defineScenes } from "./types";
 
 const noop = () => undefined;
@@ -204,24 +204,6 @@ function FilesWithError() {
   const [files, setFiles] = React.useState<readonly FileItem[]>([PRICES, CUT_OFF]);
   const retry = (file: FileItem) => setFiles(files.map((item) => (item.id === file.id ? { ...item, status: "ready", error: undefined } : item)));
   return <FileUpload accept="document" files={files} onFilesChange={setFiles} label="Agregar documentos" multiple onRetry={retry} />;
-}
-
-function ProfilePhoto() {
-  const [files, setFiles] = React.useState<readonly FileItem[]>([]);
-  return <FileUpload files={files} onFilesChange={setFiles} label="Elegir tu foto de perfil" hint="La encuadras al elegirla." crop="circle" allowCamera maxSizeMB={2} />;
-}
-
-/** La foto ya encuadrada y el botón para elegir otra. */
-function CroppedPhoto({ src, name, label, crop }: { src: string; name: string; label: string; crop: "square" | "circle" }) {
-  const [files, setFiles] = React.useState<readonly FileItem[]>([]);
-  return (
-    <View className="gap-4">
-      <View className="items-center">
-        <Avatar size="xl" name={name} src={files[0]?.uri ?? src} className={crop === "square" ? "rounded-2xl" : undefined} />
-      </View>
-      <FileUpload files={files} onFilesChange={setFiles} label={label} hint="La encuadras al elegirla." crop={crop} allowCamera={crop === "circle"} />
-    </View>
-  );
 }
 
 function RemovableFiles() {

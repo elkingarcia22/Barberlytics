@@ -45,7 +45,7 @@ export const agentViewEntry = defineEntry({
   name: "AgentView",
   group: "layout",
   description:
-    "La pantalla inicial del Agente IA que AdminShell muestra en modo «agent». Trae un saludo con el nombre de la persona y la tarjeta de prompt con el borde animado de IA. Debajo, cuatro sugerencias que rellenan el campo. No tiene props: lee `user`, `agentSuggestions` y `onAgentPrompt` de ShellConfig, y de momento es solo la portada, sin hilo de conversación.",
+    "La pantalla inicial de Clipper que AdminShell muestra en modo «agent». Trae un saludo con el nombre de la persona y la tarjeta de prompt con el borde animado de IA. Debajo, cuatro sugerencias que rellenan el campo. No tiene props: lee `user`, `agentSuggestions` y `onAgentPrompt` de ShellConfig, y de momento es solo la portada, sin hilo de conversación.",
   importPath: 'import { AgentView } from "@/components/app-shell/AgentView"',
   sourcePath: "src/components/app-shell/AgentView.tsx",
   status: "beta",
@@ -137,6 +137,13 @@ ${fields.join("\n")}
     { name: "config.agentSuggestions", type: "readonly string[]", description: "Vía ShellConfig. Las tarjetas de sugerencia; al pulsarlas rellenan el prompt y enfocan el campo." },
     { name: "config.onAgentPrompt", type: "(prompt: string) => void", description: "Vía ShellConfig. Se llama con el texto recortado al pulsar «Enviar»; un prompt vacío no dispara nada." },
   ],
+  choose: {
+    when: ["El modo «Clipper» necesita su pantalla de bienvenida, con el saludo y las sugerencias."],
+    instead: [
+      { need: "Ya hay conversación e historial", use: "chat-screen" },
+      { need: "La IA acompaña a la pantalla desde un lado", use: "chat-panel" },
+    ],
+  },
   guidelines: {
     do: [
       "Conecta `onAgentPrompt` en el `config` de AdminShell; la vista se encarga de vaciar el campo.",

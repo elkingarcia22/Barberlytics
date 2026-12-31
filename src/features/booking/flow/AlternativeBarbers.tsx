@@ -69,7 +69,7 @@ export function AlternativeBarbers({ day, onDayChange }: { day: Date; onDayChang
                     <Text size="sm" weight="semibold" truncate>
                       {barber.name}
                     </Text>
-                    <Text size="xs" tone="muted" className="flex items-center gap-1" tabular>
+                    <Text size="ui" tone="muted" className="flex items-center gap-1" tabular>
                       {barber.level && <span>{barber.level}{barber.reviews > 0 && " ·"}</span>}
                       {barber.reviews > 0 && (
                         <>
@@ -93,7 +93,7 @@ export function AlternativeBarbers({ day, onDayChange }: { day: Date; onDayChang
 
                 {item.skills.length > 0 && (
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <Text size="xs" tone="muted">
+                    <Text size="ui" tone="muted">
                       {t("booking.alt.skills")}
                     </Text>
                     {item.skills.map((skill) => (

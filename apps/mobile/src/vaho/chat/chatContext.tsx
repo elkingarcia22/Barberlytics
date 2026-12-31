@@ -47,7 +47,11 @@ const NO_IDEAS: readonly ChatIdea[] = [];
 export function ChatProvider({ store, backend, userName, lang = FORMAT_LOCALE, ideas = NO_IDEAS, from, onNavigate, onAction, onFeedback, voice = deviceVoice, children }: ChatProviderProps) {
   const [draft, setDraft] = React.useState("");
   // Otro almacén es otra persona: lo que se quedó escribiendo la anterior no es suyo.
-  React.useEffect(() => setDraft(""), [store]);
+  const [draftStore, setDraftStore] = React.useState(store);
+  if (draftStore !== store) {
+    setDraftStore(store);
+    setDraft("");
+  }
   const actions = React.useMemo(() => createChatActions({ store, backend, onAction, onFeedback }), [store, backend, onAction, onFeedback]);
   const value = React.useMemo(
     () => ({ store, backend, userName, lang, ideas, from, onNavigate, onAction, onFeedback, voice, actions }),

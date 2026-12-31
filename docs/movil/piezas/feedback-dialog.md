@@ -60,6 +60,7 @@ Esto manda sobre la decisión de arriba.
 
 - «Enviar» va en el pie en los dos sistemas, como el resto de hojas de la app.
 - La captura se puede quitar, y el texto pide hacerlo si se ven datos de un cliente.
+- Con `canSend={false}` no hay a dónde enviarlo: el botón dice «Guardar» y el aviso, que queda en el teléfono. Así está hoy.
 - Sin conexión queda en una cola guardada en el teléfono y se envía al volver.
 - `FeedbackProvider` toma la captura y abre la ruta `/comentario/[id]`. Hoy el envío es de demo.
 

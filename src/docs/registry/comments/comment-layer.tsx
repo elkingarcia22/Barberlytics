@@ -91,6 +91,13 @@ export const commentLayerEntry = defineEntry({
     },
     { name: "className", type: "string", description: "Clases para el contenedor relativo envolvente." },
   ],
+  choose: {
+    when: ["El equipo comenta puntos concretos de una pantalla con marcadores encima."],
+    instead: [
+      { need: "Se leen y se contestan los comentarios en una lista", use: "comments-panel" },
+      { need: "Es una opinión para quienes hacen el producto", use: "feedback-dialog" },
+    ],
+  },
   guidelines: {
     do: [
       "Envuelve el contenedor principal de la vista o marco de trabajo que se desea revisar.",

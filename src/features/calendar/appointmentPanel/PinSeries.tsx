@@ -13,7 +13,7 @@ import { ThemaIcon } from "@/icons";
 import { describeError, isApiError } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { calendarApi } from "../api";
-import { appointmentStart, toLocalIso, type ModelContext } from "../calendarModel";
+import { appointmentStart, guestToRepeat, toLocalIso, type ModelContext } from "../calendarModel";
 import { calendarKeys, useCreateAppointment } from "../queries";
 import { InlineList } from "./bookingStyle";
 import { bookableStops, pinDates, planStop, type PinStop } from "./pinPlan";
@@ -55,7 +55,7 @@ function Choice<T extends number>({ label, values, value, onChange, render, hint
         ))}
       </div>
       {hint && (
-        <Text size="xs" tone="muted">
+        <Text size="ui" tone="muted">
           {hint}
         </Text>
       )}
@@ -92,7 +92,7 @@ export function PinSeries({ model, ctx, onClose, onPinned }: { model: Appointmen
     const skipped: Date[] = [];
     for (const date of bookable) {
       try {
-        await create.mutateAsync({ clientId: model.appointment.clientId, barberId: model.appointment.barberId, serviceIds: model.appointment.serviceIds, start: toLocalIso(date), walkIn: false, repeat: "none", requestedBarberId: model.appointment.barberId, notes: null });
+        await create.mutateAsync({ clientId: model.appointment.clientId, guestId: guestToRepeat(model.client, model.appointment), barberId: model.appointment.barberId, serviceIds: model.appointment.serviceIds, start: toLocalIso(date), walkIn: false, repeat: "none", requestedBarberId: model.appointment.barberId, notes: null });
         created.push(date);
       } catch (error) {
         // Sin hueco ese día (otra cita o un bloqueo): se dice cuál y se sigue con las demás.
@@ -175,7 +175,7 @@ export function PinSeries({ model, ctx, onClose, onPinned }: { model: Appointmen
             ))}
           </ol>
         </section>
-        <Text size="xs" tone="muted" className="flex items-start gap-2">
+        <Text size="ui" tone="muted" className="flex items-start gap-2">
           <ThemaIcon name="info" size="sm" />
           {t("calendar.panel.pin.note")}
         </Text>

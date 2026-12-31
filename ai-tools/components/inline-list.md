@@ -1,6 +1,6 @@
 # InlineList (beta)
 
-La lista que se abre en su sitio, bajo su campo (PanelField) o su fila. Trae cabecera con título y cierre, la lista con su propio scroll y un pie con la acción que confirma. Reemplaza al modal o al drawer cuando lo que se elige es parte de lo que se está viendo.
+La lista que se abre en su sitio, dentro de su campo (PanelField) o bajo su fila. En un campo sigue la misma tarjeta, sin otra cabecera. Suelta, trae título y cierre. El pie, con la acción que confirma, queda siempre a la vista. Reemplaza al modal o al drawer cuando lo que se elige es parte de lo que se está viendo.
 
 Familia: Selección · Doc: `/docs#/components/inline-list` · Fuente: `src/components/panel/InlineList.tsx`
 
@@ -13,8 +13,9 @@ import { InlineList } from "@/components/panel"
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `title` | `string` |  | Qué se elige, como pregunta o nombre. |
-| `description` | `string` |  | Una línea de ayuda. |
-| `onClose` | `() => void` |  | La cruz de la cabecera. |
+| `description` | `string` |  | Una línea de ayuda. Dentro de un PanelField no se pinta: la lee el lector de pantalla. |
+| `note` | `string` |  | Lo que hay que saber antes de elegir. Se ve siempre, también dentro de un campo. |
+| `onClose` | `() => void` |  | La cruz de la cabecera. Dentro de un campo, se cierra tocando el campo. |
 | `footer` | `ReactNode` |  | La acción que confirma, con el verbo y lo elegido. |
 
 ## Cuándo usarlo
@@ -31,6 +32,7 @@ Es otra pieza si:
 
 - Sí: Ábrela bajo lo que la abrió: se lleva a la vista sola.
 - No: No anides una dentro de otra.
+- No: No le pongas un scroll propio: con el del panel basta.
 
 Relacionados: panel-field, selectable-row
 

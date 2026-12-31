@@ -9,6 +9,7 @@ import { SwitchRow } from "@/features/settings/SettingsFormParts";
 import type { FollowUpPlayInput, FollowUpRulesInput, OfferStepInput } from "./followUpTypes";
 import { FollowUpMessageSection } from "./FollowUpMessageCard";
 import { ActionPicker, OfferStepField, SenderField } from "./FollowUpRuleFields";
+import { nextStepOf } from "./followUpRulesText";
 import { SettingsBlock, SettingsRow } from "@/components/forms";
 
 type PlayPatch = (patch: Partial<FollowUpPlayInput>) => void;
@@ -93,13 +94,6 @@ export function MotiveSendSections({ rules, reason, play, onPlay, actions, greet
       </SettingsBlock>
     </>
   );
-}
-
-/** El escalón que se propone al sumar uno: un paso más fuerte que lo último que lleva, entre lo que el motivo permite. */
-function nextStepOf(last: OfferStepInput, actions: readonly FollowUpAction[]): OfferStepInput {
-  if (last.action === "discount") return { ...last, discountPct: Math.min(100, last.discountPct + 5) };
-  if ((last.action === "reminder" || last.action === "askWhy") && actions.includes("discount")) return { ...last, action: "discount", discountPct: 10 };
-  return { ...last, action: actions.includes("gift") ? "gift" : last.action };
 }
 
 /**

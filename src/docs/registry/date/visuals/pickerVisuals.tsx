@@ -142,7 +142,8 @@ export const datePickerVisual: DocVisual = {
   ],
   history: [
     MOLD_HISTORY,
-    { date: "22 dic 2026", title: "Año a mano y fecha opcional", body: "pickYear elige mes y año de una lista, clearable quita la fecha y Field ya lo puede envolver. Abre en el mes de la fecha guardada." },
+    { date: "30 dic 2026", title: "La etiqueta pesa igual que en Field", body: "Junto a otros campos, la etiqueta de la fecha se ve del mismo grosor." },
+    { date: "24 dic 2026", title: "Se lee la fecha elegida", body: "El botón se anuncia con la etiqueta y el valor; antes solo con la etiqueta." }, { date: "22 dic 2026", title: "Año a mano y fecha opcional", body: "pickYear elige mes y año de una lista, clearable quita la fecha y Field ya lo puede envolver. Abre en el mes de la fecha guardada." },
     { date: "25 nov 2026", title: "La altura de un campo", body: "Los selectores de fecha miden lo mismo que un Input y encajan en las filas de filtros." },
     { date: "20 sep 2026", title: "Nace DatePicker", body: "Popover + Calendar en un campo con etiqueta, ayuda y error, sobre Date nativo." },
   ],
@@ -261,7 +262,8 @@ export const dateRangePickerVisual: DocVisual = {
   ],
   history: [
     MOLD_HISTORY,
-    { date: "8 dic 2026", title: "Atajos dentro del selector", body: "presets, preset y onPresetChange: el periodo rápido y el personalizado en un solo filtro." },
+    { date: "30 dic 2026", title: "El calendario habla tu idioma", body: "Los meses y los días salen en el idioma de la app; antes, siempre en inglés." },
+    { date: "24 dic 2026", title: "Se lee la fecha elegida", body: "El botón se anuncia con la etiqueta y el valor; antes solo con la etiqueta." }, { date: "8 dic 2026", title: "Atajos dentro del selector", body: "presets, preset y onPresetChange: el periodo rápido y el personalizado en un solo filtro." },
     { date: "27 nov 2026", title: "Tamaño sm", body: "Para la cabecera única de las tablas, a 32 px junto al buscador." },
     { date: "20 sep 2026", title: "Nace DateRangePicker", body: "Rango en un campo con calendario de dos meses." },
   ],
@@ -347,7 +349,7 @@ export const dualDateRangePickerVisual: DocVisual = {
     { id: "labels", title: "Etiquetas del dominio", detail: "«Empieza» y «Termina» dicen más que «Fecha de inicio».", code: 'startLabel="Empieza" endLabel="Termina"' },
     { id: "open", title: "No lo cierres por fuera", detail: "Si controlas open, deja que se confirme con Aplicar.", code: "open={open} onOpenChange={setOpen}" },
   ],
-  history: [MOLD_HISTORY, { date: "20 sep 2026", title: "Nace DualDateRangePicker", body: "Dos campos, un calendario con pasos guiados y confirmación con Aplicar." }],
+  history: [MOLD_HISTORY, { date: "24 dic 2026", title: "Cada fecha es su botón", body: "El lector oye la fecha elegida junto a su etiqueta y qué panel está abierto." }, { date: "20 sep 2026", title: "Nace DualDateRangePicker", body: "Dos campos, un calendario con pasos guiados y confirmación con Aplicar." }],
 };
 
 /* ── MonthPicker ───────────────────────────────────────────────────────────────────────── */
@@ -428,7 +430,7 @@ export const monthPickerVisual: DocVisual = {
     { id: "arrows", title: "Flechas del año con nombre", detail: "Las flechas de solo icono dicen «Año anterior» y «Año siguiente» al lector.", code: 'aria-label="Año anterior"' },
     { id: "label", title: "Tiene etiqueta", detail: "label visible sobre el campo.", code: 'label="Mes de cierre"' },
   ],
-  history: [MOLD_HISTORY, { date: "20 sep 2026", title: "Nace MonthPicker", body: "Mes y año en un popover con rejilla de doce meses." }],
+  history: [MOLD_HISTORY, { date: "24 dic 2026", title: "La etiqueta nombra el campo", body: "El botón se anuncia con su etiqueta o, si no hay, con su `placeholder`." }, { date: "20 sep 2026", title: "Nace MonthPicker", body: "Mes y año en un popover con rejilla de doce meses." }],
 };
 
 /* ── QuarterSelector ───────────────────────────────────────────────────────────────────── */
@@ -504,7 +506,7 @@ export const quarterSelectorVisual: DocVisual = {
     { id: "arrows", title: "Flechas del año con nombre", detail: "Las flechas de solo icono dicen «Año anterior» y «Año siguiente» al lector.", code: 'aria-label="Año siguiente"' },
     { id: "label", title: "Tiene etiqueta", detail: "label visible sobre el campo.", code: 'label="Trimestre"' },
   ],
-  history: [MOLD_HISTORY, { date: "20 sep 2026", title: "Nace QuarterSelector", body: "Trimestre y año en un popover." }],
+  history: [MOLD_HISTORY, { date: "24 dic 2026", title: "La etiqueta nombra el campo", body: "El botón se anuncia con su etiqueta o, si no hay, con su `placeholder`." }, { date: "20 sep 2026", title: "Nace QuarterSelector", body: "Trimestre y año en un popover." }],
 };
 
 /* ── PeriodSelector ────────────────────────────────────────────────────────────────────── */
@@ -583,7 +585,7 @@ export const periodSelectorVisual: DocVisual = {
     { id: "resolve", title: "Un solo traductor a fechas", detail: "Resuelve cada value a fechas en un helper; todos los informes coinciden.", code: "rangoDe(value)" },
     { id: "label", title: "Tiene etiqueta", detail: "label visible o un nombre en la fila que lo contiene.", code: 'label="Periodo"' },
   ],
-  history: [MOLD_HISTORY, { date: "20 sep 2026", title: "Nace PeriodSelector", body: "Periodos con nombre sobre el Select del sistema." }],
+  history: [MOLD_HISTORY, { date: "24 dic 2026", title: "Etiqueta de fuera", body: "`aria-labelledby` lo enlaza con una etiqueta que no pinta él." }, { date: "20 sep 2026", title: "Nace PeriodSelector", body: "Periodos con nombre sobre el Select del sistema." }],
 };
 
 /* ── DateFilterBar ─────────────────────────────────────────────────────────────────────── */

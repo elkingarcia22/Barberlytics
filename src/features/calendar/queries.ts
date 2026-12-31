@@ -1,19 +1,24 @@
 import { useBranchId } from "@/features/team/teamUtils";
+import { alignPrices } from "./checkoutMath";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { agendaLive, keepStale, waitlistLive } from "./agendaLive";
 import { calendarApi } from "./api";
 import type {
   Appointment,
   AppointmentInput,
   AppointmentPatch,
   BlockInput,
+  BlockOccurrence,
   CalendarCatalog,
   CalendarDay,
   Client,
   CheckoutInput,
+  SplitBillInput,
   ClientRestriction,
   ConductInput,
   NoteInput,
   SaleInput,
+  SeriesPreviewInput,
   WaitlistInput,
 } from "./types";
 
@@ -33,6 +38,7 @@ export const calendarKeys = {
   waitlist: (branchId: string, date: string | null) => [...calendarKeys.all, "waitlist", branchId, date] as const,
   blocks: (branchId: string) => [...calendarKeys.all, "blocks", branchId] as const,
   rhythm: (branchId: string) => [...calendarKeys.all, "rhythm", branchId] as const,
+  series: (branchId: string, input: SeriesPreviewInput | null) => [...calendarKeys.all, "series", branchId, input] as const,
 };
 
 export function useCatalogQuery(branchId: string) {
@@ -44,12 +50,13 @@ export function useCatalogQuery(branchId: string) {
 }
 
 export function useDayQuery(branchId: string, date: string) {
-  return useQuery({
+  return keepStale(useQuery({
+    ...agendaLive,
     queryKey: calendarKeys.day(branchId, date),
     queryFn: ({ signal }) => calendarApi.day(branchId, date, signal),
     // Al cambiar de día se conserva el anterior en pantalla mientras llega el nuevo.
     placeholderData: keepPreviousData,
-  });
+  }));
 }
 
 /** Las citas de un rango, para el buscador: solo se piden cuando se abre. */
@@ -63,12 +70,13 @@ export function useRangeQuery(branchId: string, from: string, to: string, enable
 }
 
 export function useMonthQuery(branchId: string, month: string, barberId: string | null, enabled = true) {
-  return useQuery({
+  return keepStale(useQuery({
+    ...agendaLive,
     queryKey: calendarKeys.month(branchId, month, barberId),
     queryFn: ({ signal }) => calendarApi.month(branchId, month, barberId, signal),
     placeholderData: keepPreviousData,
     enabled,
-  });
+  }));
 }
 
 /** El ritmo de la barbería por día de la semana: cambia poco, se pide una vez. */
@@ -81,11 +89,13 @@ export function useRhythmQuery(branchId: string) {
 }
 
 export function useWaitlistQuery(branchId: string, date: string | null, enabled = true) {
-  return useQuery({
+  return keepStale(useQuery({
+    ...agendaLive,
+    ...waitlistLive,
     queryKey: calendarKeys.waitlist(branchId, date),
     queryFn: ({ signal }) => calendarApi.waitlist(branchId, date, signal),
     enabled,
-  });
+  }));
 }
 
 /** Tras cualquier cambio de una cita, los días, los meses y las búsquedas abiertos se vuelven a pedir. */
@@ -96,6 +106,8 @@ function useInvalidateAgenda() {
     void queryClient.invalidateQueries({ queryKey: calendarKeys.months() });
     void queryClient.invalidateQueries({ queryKey: calendarKeys.ranges() });
     void queryClient.invalidateQueries({ queryKey: [...calendarKeys.all, "blocks"] });
+    // Quien pasa de esperar a tener cita (o al revés) cambia las dos listas.
+    void queryClient.invalidateQueries({ queryKey: [...calendarKeys.all, "waitlist"] });
   };
 }
 
@@ -131,6 +143,16 @@ export function useVoidPayment() {
   return useMutation({ mutationFn: ({ id, reason }: { id: string; reason: string }) => calendarApi.voidPayment(id, reason), onSuccess: invalidate });
 }
 
+/** Revisa una cita que se repite antes de guardarla; sin datos completos (`null`) no pregunta. */
+export function useSeriesPreview(branchId: string, input: SeriesPreviewInput | null) {
+  return useQuery({
+    queryKey: calendarKeys.series(branchId, input),
+    queryFn: ({ signal }) => calendarApi.previewSeries(input!, branchId, signal),
+    enabled: input !== null,
+    staleTime: 0,
+  });
+}
+
 export function useCreateAppointment() {
   const invalidate = useInvalidateAgenda();
   // La cita va a la sede de la cabecera (no a la primera del barbero, que puede trabajar en varias).
@@ -138,6 +160,23 @@ export function useCreateAppointment() {
   return useMutation({
     mutationFn: (input: AppointmentInput) => calendarApi.createAppointment(input, branchId),
     onSuccess: invalidate,
+  });
+}
+
+/** Agenda a varias personas de una vez: si una no cabe, no se guarda ninguna. */
+export function useCreateAppointmentGroup() {
+  const queryClient = useQueryClient();
+  const invalidate = useInvalidateAgenda();
+  const branchId = useBranchId();
+  return useMutation({
+    mutationFn: (appointments: AppointmentInput[]) => calendarApi.createAppointmentGroup(appointments, branchId),
+    onSuccess: ({ items }) => {
+      // Entran ya en su día: «Agendar y cobrar» abre la caja enseguida y tiene que encontrarlas juntas.
+      for (const item of items) {
+        queryClient.setQueryData<CalendarDay>(calendarKeys.day(item.branchId, item.start.slice(0, 10)), (day) => (day ? { ...day, appointments: [...day.appointments, item] } : day));
+      }
+      invalidate();
+    },
   });
 }
 
@@ -158,21 +197,41 @@ export function useUpdateAppointment() {
     onError: (_error, _variables, context) => {
       for (const [key, data] of context?.previous ?? []) queryClient.setQueryData(key, data);
     },
-    onSettled: invalidate,
+    onSettled: (_data, _error, { patch }) => {
+      invalidate();
+      // Devolver (o no) lo pagado por adelantado cambia también las cuentas.
+      if (patch.prepaid) void queryClient.invalidateQueries({ queryKey: ["transactions"] });
+    },
   });
 }
 
 function applyPatch(item: Appointment, patch: AppointmentPatch): Appointment {
-  const { notes, confirmation, ...rest } = patch;
+  // Lo pagado por adelantado lo resuelve el servidor: cuánto y a dónde vuelve.
+  const { notes, confirmation, ...changes } = patch;
+  const rest: Omit<AppointmentPatch, "notes" | "confirmation"> = { ...changes };
+  delete rest.prepaid;
+  // Cambian los servicios: cada precio acordado sigue al suyo, igual que en el servidor.
+  const prices = patch.serviceIds && !patch.servicePrices ? { servicePrices: alignPrices(item.serviceIds, item.servicePrices, patch.serviceIds) } : {};
   // La confirmación que marca recepción se ve al instante; la fecha la pone el servidor.
   const confirmed = confirmation === undefined ? {} : { confirmation: confirmation === "confirmed" ? { status: "confirmed" as const, at: new Date().toISOString(), via: "reception" as const } : null };
-  return { ...item, ...rest, ...confirmed, ...(notes !== undefined ? { notes } : {}) };
+  // Otro cliente: el invitado era del anterior. El nombre del nuevo lo trae la respuesta.
+  const guest = patch.clientId !== undefined || patch.guestId !== undefined ? { guestId: patch.guestId ?? null, guestName: null } : {};
+  return { ...item, ...rest, ...prices, ...confirmed, ...guest, ...(notes !== undefined ? { notes } : {}) };
 }
 
 export function useCheckoutAppointment() {
   const invalidate = useInvalidateAgenda();
   return useMutation({
     mutationFn: ({ id, input }: { id: string; input: CheckoutInput }) => calendarApi.checkout(id, input),
+    onSuccess: invalidate,
+  });
+}
+
+/** Separar la cuenta de una cita en dos (o pasar un servicio a otro barbero). */
+export function useSplitBill() {
+  const invalidate = useInvalidateAgenda();
+  return useMutation({
+    mutationFn: ({ id, input }: { id: string; input: SplitBillInput }) => calendarApi.splitBill(id, input),
     onSuccess: invalidate,
   });
 }
@@ -247,7 +306,7 @@ export function useRemoveConduct() {
 
 export function useUpdateBlock() {
   const invalidate = useInvalidateAgenda();
-  return useMutation({ mutationFn: ({ id, input }: { id: string; input: BlockInput }) => calendarApi.updateBlock(id, input), onSuccess: invalidate });
+  return useMutation({ mutationFn: ({ id, input, occurrence }: { id: string; input: BlockInput; occurrence?: BlockOccurrence }) => calendarApi.updateBlock(id, input, occurrence), onSuccess: invalidate });
 }
 
 export function useCreateBlock() {
@@ -267,7 +326,7 @@ export function useApproveBlock() {
 
 export function useRemoveBlock() {
   const invalidate = useInvalidateAgenda();
-  return useMutation({ mutationFn: (id: string) => calendarApi.removeBlock(id), onSuccess: invalidate });
+  return useMutation({ mutationFn: ({ id, occurrence }: { id: string; occurrence?: BlockOccurrence }) => calendarApi.removeBlock(id, occurrence), onSuccess: invalidate });
 }
 
 export function useAddToWaitlist() {
@@ -276,6 +335,11 @@ export function useAddToWaitlist() {
     mutationFn: (input: WaitlistInput) => calendarApi.addToWaitlist(input),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: [...calendarKeys.all, "waitlist"] }),
   });
+}
+
+export function useReturnToWaitlist() {
+  const invalidate = useInvalidateAgenda();
+  return useMutation({ mutationFn: (appointmentId: string) => calendarApi.returnToWaitlist(appointmentId), onSuccess: invalidate });
 }
 
 export function useRemoveFromWaitlist() {

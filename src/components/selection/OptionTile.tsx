@@ -44,7 +44,7 @@ export function OptionTile({
       disabled={isDisabled}
       onClick={() => onSelect?.(option.value)}
       className={cn(
-        'group flex items-center gap-3 w-full p-3 rounded-xl border text-left outline-none transition-all duration-200 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
+        'group flex items-center gap-3 w-full p-3 rounded-xl border text-left outline-none transition duration-moderate focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
         selected 
           ? 'border-primary bg-primary/[0.03] ring-2 ring-primary/25' 
           : 'border-border/60 bg-surface hover:border-primary/30',
@@ -79,20 +79,20 @@ export function OptionTile({
             {option.label}
           </span>
           {option.badge && (
-            <Badge variant={selected ? "default" : "outline"} className="text-[10px] h-3.5 px-1 font-bold  tracking-tighter">
+            <Badge variant={selected ? "default" : "outline"} className="text-micro h-3.5 px-1 font-bold  tracking-tighter">
               {option.badge}
             </Badge>
           )}
         </div>
         {!compact && option.description && (
-          <p className="text-xs text-muted-foreground truncate leading-tight mt-0.5">
+          <p className="text-ui text-muted-foreground truncate leading-tight mt-0.5">
             {option.description}
           </p>
         )}
       </div>
 
       <div className={cn(
-        'shrink-0 flex items-center justify-center h-4 w-4 rounded-full border-2 transition-all',
+        'shrink-0 flex items-center justify-center h-4 w-4 rounded-full border-2 transition',
         isStacked && 'absolute right-3 top-3',
         selected 
           ? 'bg-primary border-primary' 

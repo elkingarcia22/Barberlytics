@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { productsApi } from "./api";
-import type { ProductCategoryInput, ProductInput } from "./types";
+import type { ProductCategoryChange, ProductCategoryInput, ProductInput } from "./types";
 
 export const productKeys = {
   all: ["products"] as const,
@@ -48,6 +48,19 @@ export function useSetProductsActive(branchId: string) {
 export function useSaveProductCategory() {
   const invalidate = useInvalidateCatalog();
   return useMutation({ mutationFn: ({ id, input }: { id: string | null; input: ProductCategoryInput }) => (id ? productsApi.updateCategory(id, input) : productsApi.createCategory(input)), onSuccess: invalidate });
+}
+
+/** Espera a que el catálogo vuelva: al terminar se enseña lo que quedó en la categoría. */
+export function useAssignProductCategory() {
+  const queryClient = useQueryClient();
+  const invalidate = useInvalidateCatalog();
+  return useMutation({
+    mutationFn: ({ id, change }: { id: string; change: ProductCategoryChange }) => productsApi.assignCategory(id, change),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: productKeys.all });
+      invalidate();
+    },
+  });
 }
 
 export function useRemoveProductCategory() {

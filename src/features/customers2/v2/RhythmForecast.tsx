@@ -327,10 +327,10 @@ export function RhythmForecast({
               style={{ left: "0%" }}
             >
               <span aria-hidden className="mb-1 h-2 w-px bg-border-strong" />
-              <span className="text-xs text-text-secondary">
+              <span className="text-ui text-text-secondary">
                 {t("book.v2.rhythmForecast.lastVisit")}
               </span>
-              <span className="text-xs tabular-nums text-text-muted">
+              <span className="text-ui tabular-nums text-text-muted">
                 {dateOf(0)}
               </span>
             </li>
@@ -387,7 +387,7 @@ export function RhythmForecast({
         )}
       </div>
 
-      <p className="text-xs text-text-muted">
+      <p className="text-ui text-text-muted">
         {[
           t(CONDITION_HINT_KEYS[state.condition.kind]),
           next

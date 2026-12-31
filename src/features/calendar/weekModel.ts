@@ -6,8 +6,8 @@ import type { Barber, CalendarDay } from "./types";
 
 export const WEEK_DAYS = 7;
 
-/** Lunes de la semana que contiene la fecha. */
-export const weekStartOf = (date: Date): Date => startOfWeek(date, { weekStartsOn: 1 });
+/** El primer día de la semana que contiene la fecha: lunes, o el que eligió el negocio. */
+export const weekStartOf = (date: Date, weekStartsOn: 0 | 1 = 1): Date => startOfWeek(date, { weekStartsOn });
 
 export interface WeekCell {
   /** `null`: ese día no trabaja. */

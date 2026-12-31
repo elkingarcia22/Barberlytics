@@ -96,7 +96,7 @@ export function useResultsTable({ items, filters, setFilter, sort, onSort, showM
             <button type="button" onClick={() => onOpen(item)} className="truncate text-left font-semibold text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
               {item.name}
             </button>
-            <span className="text-xs text-text-muted">{item.reason ? t(REASON_KEYS[item.reason]) : "—"}</span>
+            <span className="text-ui text-text-muted">{item.reason ? t(REASON_KEYS[item.reason]) : "—"}</span>
           </span>
         </span>
       ),
@@ -106,7 +106,7 @@ export function useResultsTable({ items, filters, setFilter, sort, onSort, showM
       cell: (item) => (
         <span className="flex flex-col">
           <span className="whitespace-nowrap">{formatDate(new Date(item.startedAt), SHORT)}</span>
-          <span className="text-xs text-text-muted">{item.heldOut ? t("book.res.contact.heldOut") : t(item.channel === "call" ? "book.res.contact.call" : "book.res.contact.message", { by: item.by })}</span>
+          <span className="text-ui text-text-muted">{item.heldOut ? t("book.res.contact.heldOut") : t(item.channel === "call" ? "book.res.contact.call" : "book.res.contact.message", { by: item.by })}</span>
         </span>
       ),
       cellClassName: "text-text-secondary",
@@ -123,7 +123,7 @@ export function useResultsTable({ items, filters, setFilter, sort, onSort, showM
         return (
           <span className="flex flex-col items-start gap-0.5">
             <StatusBadge vocabulary={STATUS_VARIANT} status={status} label={t(STATUS_KEYS[status])} />
-            <span className="text-xs text-text-muted">{statusDetail(item)}</span>
+            <span className="text-ui text-text-muted">{statusDetail(item)}</span>
           </span>
         );
       },

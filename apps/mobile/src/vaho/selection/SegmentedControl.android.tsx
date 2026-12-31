@@ -7,7 +7,7 @@ import { useVahoTheme } from "~/vaho/theme";
 import { segmentText, type SegmentedControlProps } from "./segmentedTypes";
 
 /** Android: los botones segmentados de Material 3 (Compose), con los colores del tema. */
-export function SegmentedControl({ options, value, onChange, disabled = false }: SegmentedControlProps) {
+export function SegmentedControl({ options, value, onValueChange, disabled = false }: SegmentedControlProps) {
   const { theme } = useVahoTheme();
   const colors = {
     activeContainerColor: theme.colors.primary,
@@ -29,7 +29,7 @@ export function SegmentedControl({ options, value, onChange, disabled = false }:
             onClick={() => {
               if (option.value === value) return;
               haptic("selection");
-              onChange(option.value);
+              onValueChange(option.value);
             }}
           >
             <SegmentedButton.Label>

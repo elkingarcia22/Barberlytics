@@ -45,6 +45,16 @@ export function useLevelsQuery() {
   return useQuery({ queryKey: teamKeys.levels(), queryFn: ({ signal }) => teamApi.levels(signal) });
 }
 
+/** Las habilidades que se pueden elegir. */
+export function useSkillsQuery() {
+  return useQuery({ queryKey: [...teamKeys.all, "skills"], queryFn: ({ signal }) => teamApi.skills(signal), staleTime: Infinity });
+}
+
+/** Los bancos y documentos que se ofrecen en esa sucursal, según su país. */
+export function useBankOptionsQuery(branchId: string) {
+  return useQuery({ queryKey: [...teamKeys.all, "bank-options", branchId], queryFn: ({ signal }) => teamApi.bankOptions(branchId, signal) });
+}
+
 export function useOrderQuery(branchId: string) {
   return useQuery({ queryKey: teamKeys.order(branchId), queryFn: ({ signal }) => teamApi.order(branchId, signal) });
 }
@@ -173,9 +183,10 @@ export function useSetHoliday() {
   return useMutation({ mutationFn: ({ branchId, date, closed }: { branchId: string; date: string; closed: boolean }) => teamApi.setHoliday(branchId, date, closed), onSuccess: invalidate });
 }
 
-export function useAddClosure() {
+/** Guarda un cierre: con `id` cambia el que ya estaba; sin él, crea uno. */
+export function useSaveClosure() {
   const invalidate = useInvalidateTeam();
-  return useMutation({ mutationFn: (input: ClosureInput) => teamApi.addClosure(input), onSuccess: invalidate });
+  return useMutation({ mutationFn: ({ id, input }: { id?: string; input: ClosureInput }) => (id ? teamApi.updateClosure(id, input) : teamApi.addClosure(input)), onSuccess: invalidate });
 }
 
 export function useRemoveClosure() {

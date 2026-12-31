@@ -28,12 +28,12 @@ export function InfoCard({ title, description, actions, accent = false, classNam
     return (
       <section className={cn("flex min-w-0 flex-col gap-4", CARD_CLASS, className)} aria-labelledby={id} data-testid={testId}>
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex min-w-0 flex-col gap-1">
+          <div className="flex min-w-0 flex-col gap-1 lg:flex-1 lg:basis-48">
             <h3 id={id} className="flex items-center gap-inline text-sm font-semibold text-text-primary">
               <span aria-hidden className="h-4 w-[3px] shrink-0 rounded-full bg-primary" />
               {title}
             </h3>
-            {description && <p className="text-xs text-text-muted">{description}</p>}
+            {description && <p className="text-ui text-text-muted lg:line-clamp-1">{description}</p>}
           </div>
           {actions}
         </div>
@@ -104,7 +104,7 @@ export function Stat({ label, icon, hint, tone, children }: StatProps) {
         {label}
       </p>
       <p className={cn("text-sm font-semibold tabular-nums text-text-primary", tone && STAT_TONE[tone])}>{children}</p>
-      {hint && <p className="text-xs text-text-muted">{hint}</p>}
+      {hint && <p className="text-ui text-text-muted lg:line-clamp-1">{hint}</p>}
     </div>
   );
 }

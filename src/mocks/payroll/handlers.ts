@@ -4,10 +4,13 @@ import { forbidden, isBarber, isManager, sessionOf } from "../session";
 import { appointmentsOn, hoursOn, peekAppointmentsOn } from "../calendar/handlers";
 import { dateKey } from "../calendar/seed";
 import { barbersOf } from "../team/seed";
-import { applyTipPool, cycleWindow, payrollOf, tipPoolSettings } from "./compute";
+import { applyTipPool, cycleSettings, cycleWindow, payrollOf, tipPoolSettings } from "./compute";
 import { chairExpensesIn } from "../expenses/chair";
 import { memberAt } from "../team/payoutSchedule";
 import type { MockAdjustmentKind, MockLoan, MockPayrollRun } from "./state";
+import { ALL_BRANCHES, branchesOf } from "../metrics";
+import { mergeBranches } from "./allBranches";
+import { outlookOf } from "./outlook";
 import { mockLatency } from "../latency";
 import { idempotent } from "../idempotency";
 
@@ -50,31 +53,42 @@ const round = (value: number) => Math.round(value * 100) / 100;
 const clockMinutes = (clock: string) => Number(clock.slice(0, 2)) * 60 + Number(clock.slice(3, 5));
 
 /** El periodo pedido, o el error que lo explica. */
-function periodOf(branchId: string, from: string, to: string): { days: number; weeks: number } | Response {
+function periodOf(branchId: string, from: string, to: string, options: { allowAll?: boolean } = {}): { days: number; weeks: number } | Response {
   if (!DAY_KEY.test(from) || !DAY_KEY.test(to) || to < from) return error(422, "validation", "El rango de fechas no es válido.", { fields: { from: ["Elige un rango de fechas válido."] } });
   const days = Math.round((new Date(`${to}T00:00:00`).getTime() - new Date(`${from}T00:00:00`).getTime()) / DAY_MS) + 1;
   if (days > MAX_RANGE_DAYS) return error(422, "validation", `El rango no puede pasar de ${MAX_RANGE_DAYS} días.`, { fields: { to: [`Elige un rango de hasta ${MAX_RANGE_DAYS} días.`] } });
   if (!branchId) return error(422, "validation", "Falta la sucursal.");
+  // Todas juntas se consultan; aprobar, pagar y ajustar van por sucursal.
+  if (branchId === ALL_BRANCHES && !options.allowAll) return error(422, "validation", "Elige una sola sucursal.", { fields: { branchId: ["Elige una sola sucursal."] } });
   /* La renta y el salario son por semana: un mes de 30 días son 30/7 semanas. */
   return { days, weeks: round(days / DAYS_PER_WEEK) };
 }
 
 const runOf = (branchId: string, from: string, to: string) => db.payroll.runs.find((run) => run.branchId === branchId && run.from === from && run.to === to);
 const adjustmentsOf = (branchId: string, from: string, to: string) => db.payroll.adjustments.filter((item) => item.branchId === branchId && item.from === from && item.to === to);
+/** Con fechas libres: los ajustes de los periodos que caben enteros en ellas. */
+const adjustmentsWithin = (branchId: string, from: string, to: string) => db.payroll.adjustments.filter((item) => item.branchId === branchId && item.from >= from && item.to <= to);
 
-/** La nómina calculada hoy del periodo, con sus ajustes. Con `peek`, sin guardar los días que nadie abrió (rangos largos). */
-function computeMembers(branchId: string, from: string, days: number, weeks: number, peek = false) {
+interface ReadOptions {
+  /** Sin guardar los días que nadie abrió (rangos largos). */
+  peek?: boolean;
+  /** Dos fechas libres, no un periodo de pago. */
+  free?: boolean;
+}
+
+/** La nómina calculada hoy del periodo, con sus ajustes. */
+function computeMembers(branchId: string, from: string, days: number, weeks: number, { peek = false, free = false }: ReadOptions = {}) {
   const start = new Date(`${from}T00:00:00`);
   const to = dateKey(new Date(start.getTime() + (days - 1) * DAY_MS));
   const dayOf = peek ? peekAppointmentsOn : appointmentsOn;
   const appointments = Array.from({ length: days }, (_, index) => dayOf(branchId, dateKey(new Date(start.getTime() + index * DAY_MS)))).flat();
-  const adjustments = adjustmentsOf(branchId, from, to);
+  const adjustments = (free ? adjustmentsWithin : adjustmentsOf)(branchId, from, to);
   const extras = { sales: salesIn(branchId, from, to), loans: loansOf(branchId), from, to };
   // Cada quien con su forma de pago de entonces: un cambio de comisión a renta no reescribe los periodos anteriores.
   const team = barbersOf(db.team.members, db.team.orders, branchId);
   const members = team.map((member) => payrollOf(memberAt(member, from), appointments, weeks, branchId, adjustments, extras));
   // La bolsa de propinas, si está encendida: se reparte por los minutos de turno de cada uno en el periodo.
-  const pool = tipPoolSettings();
+  const pool = tipPoolSettings(branchId);
   if (!pool) return members;
   const dayKeys = Array.from({ length: days }, (_, index) => dateKey(new Date(start.getTime() + index * DAY_MS)));
   const weights = Object.fromEntries(team.map((member) => [member.id, dayKeys.reduce((sum, day) => sum + hoursOn(member, day).reduce((total, range) => total + clockMinutes(range.end) - clockMinutes(range.start), 0), 0)]));
@@ -99,11 +113,11 @@ function withRentPayments(member: PayrollMemberRow, branchId: string, from: stri
  * La nómina de un periodo tal como la ve la pantalla: la foto fija si se aprobó, si no lo calculado hoy, con los pagos
  * de renta. La usan el estado de cuenta, el certificado, las metas y los avisos. `null` si el rango no es válido.
  */
-export function periodPayroll(branchId: string, from: string, to: string, options: { peek?: boolean } = {}) {
+export function periodPayroll(branchId: string, from: string, to: string, options: ReadOptions = {}) {
   const period = periodOf(branchId, from, to);
   if (period instanceof Response) return null;
   const run = runOf(branchId, from, to);
-  const all = (run ? run.members : computeMembers(branchId, from, period.days, period.weeks, options.peek)) as PayrollMemberRow[];
+  const all = (run ? run.members : computeMembers(branchId, from, period.days, period.weeks, options)) as PayrollMemberRow[];
   return { run: run ?? null, weeks: run?.weeks ?? period.weeks, members: all.map((member) => withRentPayments(member, branchId, from, to)) as (PayrollMemberRow & Record<string, unknown>)[] };
 }
 
@@ -129,11 +143,21 @@ export const payrollHandlers = [
     const branchId = params.get("branchId") ?? "ma";
     const from = params.get("from") ?? "";
     const to = params.get("to") ?? "";
-    const period = periodOf(branchId, from, to);
+    const free = params.get("range") === "free";
+    const period = periodOf(branchId, from, to, { allowAll: true });
     if (period instanceof Response) return period;
+    if (branchId === ALL_BRANCHES) {
+      if (sessionOf(request)?.teamRole !== "owner") return forbidden("«Todas las sucursales» es del dueño.");
+      const ids = branchesOf(ALL_BRANCHES);
+      const currencies = new Set(ids.map((id) => db.settings.lists.branches.find((item) => item.id === id)?.currency ?? "USD"));
+      if (currencies.size > 1) return error(409, "mixed_currency", "Las sucursales cobran en monedas distintas: mira cada una por separado.");
+      const wanted = params.get("memberId");
+      const members = mergeBranches(ids.map((id) => ({ branchId: id, members: periodPayroll(id, from, to, { peek: true, free })?.members ?? [] }))).filter((member) => !wanted || member.memberId === wanted);
+      return HttpResponse.json({ from, to, weeks: period.weeks, run: null, history: [], members });
+    }
     const run = runOf(branchId, from, to);
     // Aprobado o pagado: la foto fija. Abierto: lo calculado hoy, con sus ajustes.
-    const all = (run ? run.members : computeMembers(branchId, from, period.days, period.weeks)) as { memberId: string }[];
+    const all = (run ? run.members : computeMembers(branchId, from, period.days, period.weeks, { free, peek: free })) as { memberId: string }[];
     /* `memberId`: la nómina de una sola persona («Lo que llevo» / «Mi negocio» del barbero). */
     // Un barbero solo recibe su propia nómina, la pida como la pida.
     const session = sessionOf(request);
@@ -143,7 +167,9 @@ export const payrollHandlers = [
     // Los pagos de renta no se congelan al aprobar: se cuentan siempre, con la fecha en que se hicieron.
     const members = all.filter((member) => !memberId || member.memberId === memberId).map((member) => withRentPayments(member as PayrollMemberRow, branchId, from, to));
     const history = db.payroll.history.filter((item) => item.branchId === branchId && item.from === from && item.to === to).map(({ at, actor, event, reason }) => ({ at, actor, event, reason }));
-    return HttpResponse.json({ from, to, weeks: run?.weeks ?? period.weeks, run: runView(run), history, members });
+    const person = memberId && !run ? db.team.members.find((item) => item.id === memberId) : undefined;
+    const outlook = person && members[0] ? outlookOf(memberAt(person, from), branchId, { from, to }, members[0].net) : null;
+    return HttpResponse.json({ from, to, weeks: run?.weeks ?? period.weeks, run: runView(run), history, outlook, members });
   }),
 
   http.post(`${BASE}/payroll/adjustments`, idempotent(async ({ request }) => {
@@ -206,7 +232,7 @@ export const payrollHandlers = [
     if (note.length < 3) fields.note = ["Explica en pocas palabras por qué."];
     if (Object.keys(fields).length > 0) return error(422, "validation", "Revisa los campos marcados.", { fields });
     // Una cuota no cae en un ciclo ya aprobado: el préstamo arranca en el ciclo de `startDate` y ese no puede estar cerrado.
-    const first = cycleWindow(new Date(`${startDate}T00:00:00`));
+    const first = cycleWindow(new Date(`${startDate}T00:00:00`), cycleSettings(branchId));
     if (runOf(branchId, dateKey(first.from), dateKey(first.to))) return error(409, "conflict", "El ciclo de la primera cuota ya está aprobado: empieza el préstamo en el siguiente.");
     const loan: MockLoan = { id: `loan_${Date.now().toString(36)}`, branchId, memberId, amount: round(amount), installments, startDate, note, createdAt: new Date().toISOString(), createdBy: account.user.name, cancelledAt: null };
     db.payroll = { ...db.payroll, loans: [...(db.payroll.loans ?? []), loan] };

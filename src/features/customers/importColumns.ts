@@ -4,14 +4,16 @@
  * separadas se juntan.
  */
 
-export const IMPORT_FIELDS = ["name", "firstName", "lastName", "phone", "email", "birthDate", "note"] as const;
+export const IMPORT_FIELDS = ["name", "firstName", "secondName", "lastName", "secondLastName", "phone", "email", "birthDate", "note"] as const;
 export type ImportField = (typeof IMPORT_FIELDS)[number];
 export type ColumnMap = Partial<Record<ImportField, number>>;
 
 const SYNONYMS: Readonly<Record<ImportField, readonly string[]>> = {
   name: ["nombre completo", "nombre", "cliente", "full name", "name", "customer"],
   firstName: ["nombres", "primer nombre", "first name", "firstname"],
-  lastName: ["apellido", "apellidos", "last name", "lastname", "surname"],
+  secondName: ["segundo nombre", "middle name", "second name", "secondname"],
+  lastName: ["apellido", "apellidos", "primer apellido", "last name", "lastname", "surname"],
+  secondLastName: ["segundo apellido", "second last name", "secondlastname", "second surname"],
   phone: ["celular", "telefono", "teléfono", "movil", "móvil", "whatsapp", "phone", "mobile", "cell"],
   email: ["correo", "correo electronico", "email", "e-mail", "mail"],
   birthDate: ["cumpleaños", "cumpleanos", "fecha de nacimiento", "nacimiento", "birthday", "birth date", "birthdate", "dob"],
@@ -32,19 +34,20 @@ export function guessColumns(header: readonly string[]): ColumnMap {
   const taken = new Set<number>();
   const map: ColumnMap = {};
   const cells = header.map(normalize);
-  for (const field of ["firstName", "lastName", "phone", "email", "birthDate", "note", "name"] as const) {
+  for (const field of ["firstName", "secondName", "lastName", "secondLastName", "phone", "email", "birthDate", "note", "name"] as const) {
     const index = cells.findIndex((cell, position) => !taken.has(position) && SYNONYMS[field].some((synonym) => cell === normalize(synonym)));
     if (index >= 0) {
       map[field] = index;
       taken.add(index);
     }
   }
-  // Con nombre completo no hacen falta nombre y apellido sueltos.
-  if (map.name !== undefined) {
-    delete map.firstName;
-    delete map.lastName;
+  if (map.name === undefined) return map;
+  // «Nombre» junto a «Apellido» es solo el nombre; con las dos partes ya puestas, el nombre completo sobra.
+  if (map.lastName !== undefined) {
+    const { name, ...rest } = map;
+    return { ...rest, firstName: map.firstName ?? name };
   }
-  return map;
+  return { ...map, firstName: undefined, secondName: undefined, secondLastName: undefined };
 }
 
 /** «15/03/1990», «1990-03-15» o «03/15/1990» (si el mes no cabe como día) → AAAA-MM-DD; vacío si no se entiende. */
@@ -69,14 +72,15 @@ export interface ImportRow {
   note: string;
 }
 
-/** Las filas del archivo (sin la cabecera) con los datos que pide el backend. */
-export function rowsFrom(body: readonly (readonly string[])[], map: ColumnMap): ImportRow[] {
-  const at = (row: readonly string[], field: ImportField) => (map[field] === undefined ? "" : (row[map[field] as number] ?? "").trim());
-  return body.map((row) => ({
-    name: at(row, "name") || `${at(row, "firstName")} ${at(row, "lastName")}`.trim(),
-    phone: at(row, "phone"),
-    email: at(row, "email"),
-    birthDate: toIsoDate(at(row, "birthDate")),
-    note: at(row, "note"),
-  }));
+/** Una fila del archivo (sin la cabecera) con los datos del cliente. Un cumpleaños que no se entiende se deja como vino. */
+export function rowFrom(row: readonly string[], map: ColumnMap): ImportRow {
+  const at = (field: ImportField): string => (map[field] === undefined ? "" : (row[map[field] as number] ?? "").trim());
+  const parts = [at("firstName"), at("secondName"), at("lastName"), at("secondLastName")];
+  return {
+    name: (at("name") || parts.filter(Boolean).join(" ")).replace(/\s+/g, " "),
+    phone: at("phone"),
+    email: at("email").toLowerCase(),
+    birthDate: toIsoDate(at("birthDate")) || at("birthDate"),
+    note: at("note"),
+  };
 }

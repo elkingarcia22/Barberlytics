@@ -14,4 +14,4 @@
 - **Cero Gradientes:** No se permite el uso de gradientes en ningún componente de la interfaz.
 - **Cero Glassmorphism:** No se utilizarán efectos de desenfoque de fondo.
 - **Tablas Densas:** El enfoque para tablas es maximizar la información visible sin sacrificar la legibilidad.
-- **Acción Primaria:** El uso del azul brand (`#0C5BEF`) debe ser intencional para guiar al usuario.
+- **Acción Primaria:** El uso del azul brand (`#0C57E4`) debe ser intencional para guiar al usuario.

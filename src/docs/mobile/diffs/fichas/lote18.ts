@@ -140,7 +140,7 @@ export const SPECS_LOTE18: PieceSpecs = {
       },
       disposicion: {
         web: "Rejilla con scroll en los dos ejes, cabecera de barberos y columna de horas fijas.",
-        app: "Pantalla propia: tira de caras arriba, columna de horas y la del barbero a lo ancho.",
+        app: "Pantalla propia: tira de caras arriba, columna de horas y todos lado a lado (`presets`) o un barbero a lo ancho.",
       },
       lector: {
         web: "`section` con nombre y cada hueco como botón «agendar a las 4 con Emilio».",
@@ -295,7 +295,7 @@ export const SPECS_LOTE18: PieceSpecs = {
         app: "Elegida, apagada, error, pulsada y letra grande. No hay «encima».",
       },
       disposicion: {
-        web: "Rejilla de una columna, dos desde `sm` y tres o cuatro desde `lg`, con 16 px de aire.",
+        web: "Rejilla de una columna, dos desde `sm` y tres o cuatro desde `lg`. En una columna, la tarjeta va en fila.",
         app: "Una columna con 8 pt entre filas; `columns` se ignora bajo 600 pt de ancho.",
       },
       lector: {

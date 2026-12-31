@@ -40,18 +40,25 @@ nueva se arma con lo que ya existe. Estas reglas valen para cualquier IA y para 
    menú: esa acción va como botón.
    El texto de un botón (y el del disparador de un filtro: `placeholder` de un selector de fecha
    o de opciones) es una etiqueta de **24 caracteres como máximo**: «Fecha de contacto», no
-   «Contactados: cualquier fecha» (`boton-largo`). La descripción de una tabla va en una línea y
-   se corta con «…» (`TableShell` ya lo hace): escríbela corta.
+   «Contactados: cualquier fecha» (`boton-largo`). **Una descripción, una línea** (`descripcion-larga`):
+   la que va bajo un título —página, sección, tabla, tarjeta, cajón, modal, gráfica, opción— se corta con «…» y se lee
+   entera en el tooltip, que sale solo. Las piezas ya lo hacen; a mano es `lg:line-clamp-1`. En el teléfono, sin puntero que
+   la descubra, se lee entera. No se cortan confirmaciones, avisos, vacíos ni la ayuda de un campo. Escríbela corta.
+   **Un solo panel abierto en toda la app**: `SidePanelShell`, el chat y Clipper cierran el que hubiera, y un
+   `DrawerShell` tapa el de debajo y lo devuelve al cerrarse. Lo hace `useExclusivePanel`; un panel nuevo se apunta ahí.
    Las acciones de una pantalla se montan con `<ScreenActions>` (`@/components/app-shell`): van en la
    barra flotante o en la cabecera según la preferencia de quien mira, y son **las mismas en los dos
    sitios**. Montar la barra a mano (`<ShellRailSlot><DataListActionRail>`) falla con `barra-sin-pantalla`.
+   **En la cabecera caben tres:** Clipper (lo pone el marco), la principal y una sola secundaria; lo demás va en
+   «⋮». Lo reparten `ScreenActions` y `PageActions` (`headerTiers`): no pongas botones sueltos ni un «Volver» que
+   repita las migas. El degradado de un cajón o panel va en su contenedor, nunca en una caja de adentro.
    Con filas marcadas, la cabecera de la tabla (`DataListBlock`) **conserva título y descripción**: suma
    las acciones de lo marcado en iconos y «Ver seleccionados (N)». Con varios marcados
    solo se ofrece lo que comparten todos (`sharedBy`). Toda tabla con acciones de registro tiene la
    columna «Acciones» fija a la derecha: «⋮» si son varias, la acción si es una.
-   El **puntero** dice qué va a pasar: `cursor-grab` solo en lo que se arrastra, `cursor-not-allowed` con el
-   motivo al lado, y las tijeras (`cursor-book`) solo
-   donde un clic agenda una cita (`/docs#/foundations/cursors`).
+   El **puntero** dice qué va a pasar y es siempre el del sistema, nunca un dibujo propio: `cursor-grab` solo en lo
+   que se arrastra, `cursor-not-allowed` con el motivo al lado, `cursor-help` en el icono que solo explica y
+   `cursor-progress` sobre cifras que se actualizan y siguen a la vista (`/docs#/foundations/cursors`).
    Espaciado con la escala (`gap-2`, `gap-4`, `p-card`, `gap-inline`, `space-y-stack`).
    El **ancho de la página lo pone el marco**: `AdminShell config={{ contentWidth }}` con
    `narrow` 720px, `normal` 1140px (por defecto), `wide` 1600px o `full`. Una pantalla nunca

@@ -19,6 +19,15 @@ import { HairBurst } from "@/components/atmosphere"
 | `onDone` | `() => void` |  | Al terminar la caída; con «reducir movimiento», enseguida. |
 | `className` | `string` |  | Clases extra para el <canvas>, que ya es absolute inset-0 y no intercepta el puntero. |
 
+## Cuándo usarlo
+
+- Se celebra algo una sola vez, como una reserva confirmada.
+
+Es otra pieza si:
+
+- El pelo cae de fondo todo el tiempo → `hair-canvas`
+- Basta con avisar de que salió bien → `thema-toaster`
+
 ## Guías
 
 - Sí: Úsala para un logro de verdad: la cita creada, no cada paso del recorrido.

@@ -32,7 +32,7 @@ export function ConditionDonut({ report, total, onSelect }: { report: RetentionR
       <SegmentDonut segments={slices.map((slice) => ({ id: slice.kind, value: slice.count, color: CONDITION_COLOR[slice.kind] }))} focusId={focus} onFocusChange={(id) => setFocus(id as BookConditionKind | null)} onSelect={(id) => onSelect(id as BookConditionKind)}>
         {/* El centro: el total o, con una condición destacada, sus cifras. */}
         <span className="text-3xl font-semibold tabular-nums text-text-primary">{formatNumber(focused ?? total)}</span>
-        <span className="max-w-28 text-xs text-text-muted">{focus ? `${t(CONDITION_KEYS[focus])} · ${percent(share(focused ?? 0))}` : t("book.ret.pulse.donutCenter")}</span>
+        <span className="max-w-28 text-ui text-text-muted">{focus ? `${t(CONDITION_KEYS[focus])} · ${percent(share(focused ?? 0))}` : t("book.ret.pulse.donutCenter")}</span>
       </SegmentDonut>
 
       <ul className="grid w-full min-w-0 gap-x-4 sm:grid-cols-1 lg:grid-cols-2 xl:grid-cols-1" aria-label={t("book.ret.pulse.barAria")}>
@@ -58,7 +58,7 @@ export function ConditionDonut({ report, total, onSelect }: { report: RetentionR
                 <span aria-hidden className="size-2.5 rounded-full" style={{ backgroundColor: CONDITION_COLOR[kind] }} />
                 <span className="flex min-w-0 flex-col">
                   <span className="truncate text-text-secondary">{t(CONDITION_KEYS[kind])}</span>
-                  <span className="truncate text-xs tabular-nums text-text-muted">
+                  <span className="truncate text-ui tabular-nums text-text-muted">
                     {percent(share(ids.length))} · {t("book.ret.pulse.perYear", { money: formatMoney(valueOf(ids, report.people)) })}
                   </span>
                 </span>

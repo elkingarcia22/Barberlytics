@@ -27,6 +27,35 @@ export const FALLBACK_TIPS: readonly TipChoice[] = [
   { id: "fallback_20", type: "percent", value: 20 },
 ];
 
+export type TipKind = TipChoice["type"];
+
+/** Qué ve el cajero al preguntar la propina (Configuración › Propinas). */
+export interface TipRules {
+  defaultId: string | null;
+  checkout: "unset" | TipKind | "both";
+  /** Con las dos pestañas, la que abre primero; sin elegir, la del tipo de la opción marcada. */
+  firstTab?: TipKind | null;
+}
+
+export interface TipView {
+  /** Las pestañas a la vista; con una sola no hay nada que elegir. */
+  tabs: readonly TipKind[];
+  firstTab: TipKind;
+  /** La opción que sale marcada: solo si se ve en su pestaña, para no cobrar una propina que no está en pantalla. */
+  selected: string | null;
+}
+
+/** Qué pestañas se enseñan, cuál abre y qué sale marcado. Una pestaña sin opciones no se enseña. */
+export function tipView(options: readonly TipChoice[], rules: TipRules | undefined): TipView {
+  const checkout = rules?.checkout ?? "unset";
+  const wanted: readonly TipKind[] = checkout === "percent" || checkout === "amount" ? [checkout] : ["percent", "amount"];
+  const tabs = wanted.filter((kind) => options.some((option) => option.type === kind));
+  const marked = options.find((option) => option.id === rules?.defaultId && tabs.includes(option.type));
+  const preferred = checkout === "both" ? rules?.firstTab : null;
+  const firstTab = preferred && tabs.includes(preferred) ? preferred : (marked?.type ?? tabs[0] ?? wanted[0]);
+  return { tabs, firstTab, selected: marked && marked.type === firstTab ? marked.id : null };
+}
+
 const cents = (value: number): number => Math.round(value * 100) / 100;
 
 export const tipAmount = (choice: TipChoice, subtotal: number): number => cents(choice.type === "percent" ? subtotal * (choice.value / 100) : choice.value);
@@ -81,6 +110,17 @@ export function equalParts(total: number, count: number): number[] {
   return Array.from({ length: count }, (_, index) => (index === count - 1 ? cents(total - each * (count - 1)) : each));
 }
 
+/** Los precios acordados cuando cambian los servicios: cada uno sigue al suyo; los nuevos van a precio de lista. */
+export function alignPrices(from: readonly string[], prices: readonly (number | null)[] | undefined, to: readonly string[]): (number | null)[] | undefined {
+  if (!prices?.some((price) => price != null)) return undefined;
+  const left = from.map((id, index) => ({ id, price: prices[index] ?? null }));
+  const next = to.map((id) => {
+    const index = left.findIndex((item) => item.id === id);
+    return index < 0 ? null : left.splice(index, 1)[0].price;
+  });
+  return next.some((price) => price !== null) ? next : undefined;
+}
+
 export function appointmentBill(catalog: Pick<CalendarCatalog, "barbers" | "services" | "products" | "taxInclusive">, serviceIds: readonly string[], products: readonly ProductLine[], online?: OnlineSettlement | null, barberId?: string, prices: PriceOverrides = {}): AppointmentBill {
   const lines = [
     ...serviceIds.flatMap((id, index) => {
@@ -118,3 +158,19 @@ export function splitAcross(cash: number, dues: readonly number[]): { cash: numb
     return { cash: part, card: cents(due - part) };
   });
 }
+
+/** Lo pagado por adelantado que sigue sin decidirse: ni devuelto ni dejado en la barbería. En una cita cobrada, nada. */
+export function pendingPrepaid(appointment: PrepaidCarrier): number {
+  if (appointment.status === "paid" || appointment.prepaidKept || (appointment.refunds ?? []).length > 0) return 0;
+  return Math.round(((appointment.online?.paid ?? 0) + (appointment.online?.tip ?? 0)) * 100) / 100;
+}
+
+interface PrepaidCarrier {
+  status: string;
+  online?: { paid: number; tip: number } | null;
+  refunds?: readonly unknown[];
+  prepaidKept?: unknown;
+}
+
+/** A dónde vuelve lo pagado en línea: el saldo y la tarjeta de regalo, al saldo; lo demás, a su medio de pago. */
+export const prepaidRefundTo = (method: string | undefined): "credit" | "card" => (method === "credit" || method === "gift" ? "credit" : "card");

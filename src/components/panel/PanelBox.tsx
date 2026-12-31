@@ -26,13 +26,22 @@ export interface PanelBoxProps extends React.HTMLAttributes<HTMLElement> {
   divided?: boolean;
 }
 
-export function PanelBox({ as = "div", tone = "default", divided = false, className, ...props }: PanelBoxProps) {
-  return React.createElement(as, {
-    "data-slot": "panel-box",
-    "data-tone": tone,
-    className: cn("flex flex-col rounded-xl border max-lg:rounded-2xl", TONE[tone], divided ? "divide-y divide-border [&>*]:px-3 [&>*]:py-2.5 max-lg:[&>*]:px-4" : "gap-3 p-3 max-lg:p-4", className),
-    ...props,
-  });
+export function PanelBox({ as: Tag = "div", tone = "default", divided = false, className, ...props }: PanelBoxProps) {
+  // Las cinco etiquetas comparten los atributos de `HTMLElement`; el tipo de cada una pide los suyos.
+  const Box = Tag as "div";
+  return (
+    <Box
+      data-slot="panel-box"
+      data-tone={tone}
+      className={cn(
+        "flex flex-col rounded-xl border max-lg:rounded-2xl",
+        TONE[tone],
+        divided ? "divide-y divide-border [&>*]:px-3 [&>*]:py-2.5 max-lg:[&>*]:px-4" : "gap-3 p-3 max-lg:p-4",
+        className
+      )}
+      {...props}
+    />
+  );
 }
 
 export interface PanelBoxHeadProps {
@@ -54,7 +63,7 @@ export function PanelBoxHead({ leading, title, description, action }: PanelBoxHe
           {title}
         </Text>
         {description && (
-          <Text as="span" size="xs" tone="muted" tabular>
+          <Text as="span" size="ui" tone="muted" tabular className="lg:line-clamp-1">
             {description}
           </Text>
         )}

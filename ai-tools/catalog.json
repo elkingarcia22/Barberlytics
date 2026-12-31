@@ -1,5 +1,5 @@
 {
-  "sourceHash": "9de31d8e2c76e085",
+  "sourceHash": "949a3e940abed141",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -6954,7 +6954,7 @@
       "id": "task-panel",
       "name": "TaskPanel",
       "group": "blocks",
-      "description": "Hacer una cosa al lado de la página. Una tarjeta que va diciendo cómo queda, unas preguntas y un solo botón fijo al pie. Ese botón dice lo que va a pasar. TaskCard es lo mismo sin el panel.",
+      "description": "Hacer una cosa al lado de la página. La cabecera va diciendo en grande cómo queda, debajo unas preguntas y un solo botón fijo al pie. Ese botón dice lo que va a pasar. TaskCard es lo mismo sin el panel.",
       "import": "import { TaskCard, TaskPanel } from \"@/components/blocks\"",
       "source": "src/components/blocks/TaskPanel.tsx",
       "status": "beta",
@@ -6985,9 +6985,9 @@
         },
         {
           "name": "head",
-          "type": "{ eyebrow, title, lead?, aside? }",
+          "type": "{ title, lead? }",
           "default": null,
-          "description": "Qué se hace, cómo va quedando y qué falta."
+          "description": "Cómo va quedando y qué falta, en la cabecera: `title` en grande y `lead` debajo. El nombre del panel queda de rótulo. En TaskCard sube a la cabecera del panel que la lleva."
         },
         {
           "name": "tone",
@@ -7104,9 +7104,11 @@
       },
       "guidelines": {
         "do": [
-          "Cambia `head` con cada elección: es la confirmación de lo que se va armando."
+          "Cambia `head` con cada elección: es la confirmación de lo que se va armando.",
+          "Deja `lead` en pocas palabras: va en una sola línea bajo `title`."
         ],
         "dont": [
+          "No repitas en `head` el nombre del panel: ya está en su título.",
           "No pongas un botón principal dentro del cuerpo."
         ]
       },
@@ -7120,8 +7122,8 @@
         {
           "id": "sale",
           "title": "Una venta sin cita",
-          "description": "Ábrelo y marca un servicio: cambian la línea de arriba y el botón.",
-          "code": "<TaskPanel\n  open={open}\n  onOpenChange={setOpen}\n  title=\"Venta sin cita\"\n  head={{ eyebrow: \"Venta sin cita\", title: cuando, lead: falta ? \"Elige qué se hizo\" : `Con ${barbero}` }}\n  summary={total > 0 ? { label: \"2 servicios\", value: formatMoney(total) } : null}\n  action={{ label: falta ? \"Elige un servicio\" : \"Registrar y cobrar\", disabled: falta, onClick: registrar }}\n>\n  <PanelQuestion title=\"¿Qué se hizo?\">\n    <PickerField … />\n  </PanelQuestion>\n</TaskPanel>"
+          "description": "Ábrelo y marca un servicio: cambian la cabecera y el botón.",
+          "code": "<TaskPanel\n  open={open}\n  onOpenChange={setOpen}\n  title=\"Venta sin cita\"\n  head={{ title: cuando, lead: falta ? \"Elige qué se hizo\" : `Con ${barbero}` }}\n  summary={total > 0 ? { label: \"2 servicios\", value: formatMoney(total) } : null}\n  action={{ label: falta ? \"Elige un servicio\" : \"Registrar y cobrar\", disabled: falta, onClick: registrar }}\n>\n  <PanelQuestion title=\"¿Qué se hizo?\">\n    <PickerField … />\n  </PanelQuestion>\n</TaskPanel>"
         }
       ],
       "recipes": [],
@@ -17978,7 +17980,7 @@
           "Reacciona en `onSelectCompany` y `onSelectRole`: el menú solo mueve la marca, la navegación y los permisos son de la app."
         ],
         "dont": [
-          "No metas aquí el tema ni el idioma: son de la plataforma, no de la cuenta, y viven en «Personalización» (menú de la marca).",
+          "No metas aquí el tema ni el idioma: son de la plataforma, no de la cuenta, y viven en «Personalización» (menú lateral).",
           "No añadas los ajustes del negocio: esos están en `WorkspaceMenu` y en su propia pantalla.",
           "No uses el cambio de rol como cambio de cuenta: la sesión no cambia, solo la vista."
         ]
@@ -18348,7 +18350,7 @@
         {
           "id": "menus",
           "title": "Novedades, notificaciones y cuenta",
-          "description": "Abre cada popover: las filas entran escalonadas y la máscara se abre desde el centro del botón (`liquid`). El chip de la cuenta abre un solo menú: la persona y su correo, la sucursal, los roles y el cierre de sesión. El tema y el idioma ya no están en esta cabecera. Están en «Personalización», dentro de `WorkspaceMenu` (ver el componente en `layout`), que cuelga de la marca del sidebar.",
+          "description": "Abre cada popover: las filas entran escalonadas y la máscara se abre desde el centro del botón (`liquid`). El chip de la cuenta abre un solo menú: la persona y su correo, la sucursal, los roles y el cierre de sesión. El tema y el idioma ya no están en esta cabecera. Están en «Personalización», que se abre tocando la marca o desde su fila en el menú lateral.",
           "code": "<AppHeader\n  onSlotRef={setHeaderSlot}\n/>"
         }
       ],
@@ -19223,7 +19225,7 @@
       "id": "panel-card",
       "name": "PanelCard",
       "group": "layout",
-      "description": "La tarjeta teñida del panel: la de «Crear cita», las ventas y la ficha del cliente. Arriba va PanelCardHead: rótulo, lo importante en grande, una línea de contexto y algo a la derecha. Debajo, sus preguntas (PanelQuestion) con sus campos (PanelField).",
+      "description": "La tarjeta teñida del panel: la de «Crear cita», las ventas y la ficha del cliente. Lleva sus preguntas (PanelQuestion) con sus campos (PanelField). Si cuenta algo que la cabecera del panel no dice, abre con PanelCardHead.",
       "import": "import { PanelCard, PanelCardHead } from \"@/components/panel\"",
       "source": "src/components/panel/PanelCard.tsx",
       "status": "beta",
@@ -19248,7 +19250,7 @@
           "name": "PanelCardHead.eyebrow",
           "type": "string",
           "default": null,
-          "description": "Qué es, en mayúsculas pequeñas."
+          "description": "Qué es, en mayúsculas pequeñas. Solo si no repite el título del panel."
         },
         {
           "name": "PanelCardHead.title",
@@ -33055,6 +33057,29 @@
       "iso": "2026-12-31",
       "changes": [
         {
+          "kind": "breaking",
+          "title": "Una sola cabecera",
+          "body": "Se quita el rótulo que repetía el título. El nombre del panel queda pequeño, lo que va quedando manda en grande en la misma cabecera, y el cuerpo empieza por la primera pregunta.",
+          "action": "Quita `eyebrow` y `aside` de `head`. Deja `lead` en pocas palabras.",
+          "pieces": [
+            {
+              "id": "task-panel",
+              "name": "TaskPanel"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "La marca puede hacer una sola cosa",
+          "body": "Con `config.brandAction`, tocar la marca hace eso y no despliega el menú de ajustes. En la app abre Personalización, y la configuración va en el árbol. Una entrada raíz admite `onSelect` (abre algo encima en vez de navegar) y `trailing` (un detalle al final de la fila).",
+          "pieces": [
+            {
+              "id": "app-sidebar",
+              "name": "AppSidebar"
+            }
+          ]
+        },
+        {
           "kind": "change",
           "title": "Se cierra deslizando",
           "body": "En pantalla chica, el menú se cierra al empujarlo hacia la izquierda, además de tocar fuera.",
@@ -33073,6 +33098,28 @@
             {
               "id": "app-header",
               "name": "AppHeader"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "La app ya no lo usa",
+          "body": "Los ajustes pasaron al menú lateral y la marca abre Personalización (`config.brandAction`). El menú sigue en el sistema para quien prefiera colgar los ajustes de la marca.",
+          "pieces": [
+            {
+              "id": "workspace-menu",
+              "name": "WorkspaceMenu"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Una cabecera más baja",
+          "body": "El título de PanelCardHead baja de 30 a 24 px. El rótulo es opcional: va solo si no repite el título del panel.",
+          "pieces": [
+            {
+              "id": "panel-card",
+              "name": "PanelCard"
             }
           ]
         }

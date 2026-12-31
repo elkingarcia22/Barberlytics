@@ -137,7 +137,6 @@ function WalkInSalePanel({ open, onOpenChange, ctx, date, now, day: agenda, onCr
       testId="walk-in-sale-drawer"
       cardTestId="walk-in-sale-cards"
       head={{
-        eyebrow: t("calendar.walkInSale.title"),
         title: start ? when(start, nowDate, ctx.intl) : t("calendar.createV.noTimeYet"),
         lead: barber && services.length > 0 ? t("calendar.createV.withBarber", { name: barber.name, duration: durationLabel(minutes) }) : t("calendar.walkInSale.lead"),
       }}

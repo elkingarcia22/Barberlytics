@@ -1,6 +1,6 @@
 import * as React from "react";
 import { addDays, differenceInMinutes, eachDayOfInterval, format, isSameDay, parseISO } from "date-fns";
-import { useLocation, useNavigate, useSearchParams } from "react-router";
+import { useLocation, useNavigationType, useNavigate, useSearchParams } from "react-router";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
@@ -35,7 +35,6 @@ import { CalendarMonthView } from "./CalendarMonthView";
 import { AppointmentDrawer } from "./AppointmentDrawer";
 import { heldAppointments } from "./createAppointment/createGroup";
 import { CreateAppointmentDrawer, type CreateAppointmentDraft, type CreateAppointmentInitial, type CreatePreview } from "./CreateAppointmentDrawer";
-import { CalendarSearch } from "./CalendarSearch";
 import { BarberTodayEarnings } from "./BarberTodayEarnings";
 import { CalendarFilters, type ClientTypeFilterOption, type ResourceFilterOption, type ServiceFilterOption } from "./CalendarFilters";
 import { CalendarViewOptions } from "./CalendarViewOptions";
@@ -54,6 +53,7 @@ import { dayBrief, type WaitlistMatch } from "./dayBrief";
 import { CheckoutDrawer } from "./CheckoutDrawer";
 import { CollectionsDrawer } from "./CollectionsDrawer";
 import { WaitlistDrawer } from "./WaitlistDrawer";
+import { ToolbarCountButton } from "./ToolbarCountButton";
 import { WaitlistButton } from "./WaitlistButton";
 import { fitsWindow, waitlistIdOf, waitsOn } from "./waitlistModel";
 import { WalkInQueueDrawer } from "@/features/frontDesk/WalkInQueueDrawer";
@@ -73,8 +73,6 @@ import { useDayRollover } from "./useDayRollover";
 import { useCalendarState, type TimeOffKind } from "./useCalendarState";
 import { useBlocksQuery, useCatalogQuery, useCreateAppointment, useDayQuery, useRangeQuery, useRemoveBlock, useReturnToWaitlist, useRhythmQuery, useUpdateAppointment, useUpdateBlock, useWaitlistQuery } from "./queries";
 import { Palmtree } from "@/icons/glyphs/Palmtree";
-import { X } from "@/icons/glyphs/X";
-import { Button } from "@/components/ui/button";
 import { CalendarWeekView } from "./CalendarWeekView";
 import { CalendarWeekBarberView } from "./CalendarWeekBarberView";
 import { moveStart, reflowPlan, type ReflowPlan } from "./reflowModel";
@@ -320,7 +318,9 @@ export function CalendarPage({ now }: CalendarPageProps = {}) {
     [state, remember, can.canCreateAppointments, t]
   );
   // «Agendar» desde el buscador estando ya en el calendario: la ruta es la misma, así que se mira cada llegada.
+  // Una cita elegida allí también: se cierra el panel que hubiera para que se vea la suya.
   const { key: arrival } = useLocation();
+  const arrivedBy = useNavigationType();
   const seenArrival = React.useRef(arrival);
   React.useEffect(() => {
     if (arrival === seenArrival.current) return;
@@ -328,9 +328,13 @@ export function CalendarPage({ now }: CalendarPageProps = {}) {
     const timer = window.setTimeout(() => {
       seenArrival.current = arrival;
       if (clientId && panel?.kind !== "create") openPanel({ kind: "create", initial: { clientId } });
+      if (arrivedBy === "PUSH" && searchParams.get("cita")) {
+        trail.clear();
+        setPanel(null);
+      }
     });
     return () => window.clearTimeout(timer);
-  }, [arrival, searchParams, panel, openPanel]);
+  }, [arrival, arrivedBy, searchParams, panel, openPanel, trail]);
   /**
    * Antes de cobrar, un aviso (no un freno): si el mismo barbero tiene otra cita que ya sentó antes que
    * esta y sigue sin cobrar —se le pasó cobrarla—, se dice cuál y se puede ir a cobrar esa primero.
@@ -549,8 +553,6 @@ export function CalendarPage({ now }: CalendarPageProps = {}) {
   // Barra flotante o cabecera: lo decide la persona en «Personalización».
   const [actionsPlacement] = useActionsPlacement();
   const railOwnsActions = actionsPlacement === "rail";
-  // El buscador de la fila de arriba, junto a la vista: cerrado es solo la lupa.
-  const [searchOpen, setSearchOpen] = React.useState(false);
   // En pantalla chica, los filtros y los ajustes de la vista se abren en su hoja: se llega desde «Filtros».
   const [filtersOpen, setFiltersOpen] = React.useState(false);
   const [viewOptionsOpen, setViewOptionsOpen] = React.useState(false);
@@ -575,7 +577,6 @@ export function CalendarPage({ now }: CalendarPageProps = {}) {
       ...(compact
         ? compactActions({
             t,
-            search: () => setSearchOpen(true),
             filters: { count: filterCount, open: () => setFiltersOpen(true) },
             viewOptions: () => setViewOptionsOpen(true),
             assistant: () => openPanel({ kind: "assistant" }),
@@ -1244,21 +1245,6 @@ export function CalendarPage({ now }: CalendarPageProps = {}) {
   const revenue = pulse ? { collected: formatMoney(pulse.collected), total: formatMoney(pulse.expected) } : null;
   const showReflow = reflow !== null && ctx !== null && (state.view === "day" || (state.view === "week" && weekBarber !== null)) && isSameDay(reflow.plan.date, state.date);
 
-  const searchControl =
-          ctx && (
-            <CalendarSearch
-              open={searchOpen}
-              onOpenChange={setSearchOpen}
-              branchId={branchId}
-              ctx={ctx}
-              ownBarberId={ownBarberId}
-              onSelect={(appointment) => {
-                // Ir a su día y abrirla: un panel a la vez, así que se cierra el que hubiera.
-                closePanel();
-                state.openAppointmentOn(appointmentStart(appointment), appointment.id);
-              }}
-            />
-          );
   const filtersControl = (placement: { iconOnly?: boolean; inline?: boolean } = {}) =>
           filterPulse ? (
             <CalendarFilters
@@ -1347,12 +1333,12 @@ export function CalendarPage({ now }: CalendarPageProps = {}) {
               {(clock.missingZone || clock.differs) && <BranchClockLabel clock={clock} />}
             </div>
           )}
-          {searchControl}
           {filtersControl()}
           {viewSettingsControl()}
         </>
       ) : (
       <CalendarToolbar
+        showing={shown && shownLabel ? { label: shownLabel, onStop: () => state.showTimeOff(null) } : undefined}
         date={state.date}
         today={today}
         isToday={state.isToday}
@@ -1384,21 +1370,17 @@ export function CalendarPage({ now }: CalendarPageProps = {}) {
               }}
             />
           )}
-          {!shown && pendingTimeOff > 0 ? (
-            <Button variant="outline" size="sm" className="gap-1.5" onClick={() => openPanel({ kind: "timeOff", focus: null })} aria-label={t("calendar.timeOff.pendingCount", { count: pendingTimeOff })} data-testid="calendar-time-off-pending">
-              <Palmtree className="text-warning" /> <span className="tabular-nums">{pendingTimeOff}</span> <span className="max-sm:hidden">{t("calendar.timeOff.pendingLower")}</span>
-            </Button>
+          {pendingTimeOff > 0 ? (
+            <ToolbarCountButton
+              icon={<Palmtree />}
+              count={pendingTimeOff}
+              label={t("calendar.timeOff.pendingCount", { count: pendingTimeOff })}
+              onClick={() => openPanel({ kind: "timeOff", focus: null })}
+              data-testid="calendar-time-off-pending"
+            />
           ) : null}
           </>
         }
-        applied={
-          shown && shownLabel ? (
-            <Button variant="outline" size="sm" className="gap-1.5 border-primary/40 bg-primary/10" onClick={() => state.showTimeOff(null)} aria-label={t("calendar.timeOff.stopShowing", { name: shownLabel })} data-testid="calendar-time-off-shown">
-              <Palmtree className="text-primary" /> {shownLabel} <X className="text-text-muted" />
-            </Button>
-          ) : undefined
-        }
-        search={searchControl}
         summary={
           // El barbero ve lo que gana hoy (también en el celular); quien gestiona, lo cobrado del día.
           ownBarberId && state.isToday && isDayView ? (
@@ -1423,7 +1405,7 @@ export function CalendarPage({ now }: CalendarPageProps = {}) {
             {headerExtras}
           </>
         )}
-        status={filtersControl}
+        status={filtersControl({ iconOnly: true })}
         viewSettings={({ withFilters }) => viewSettingsControl(withFilters)}
       />
       )}

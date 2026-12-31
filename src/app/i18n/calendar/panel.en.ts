@@ -4,8 +4,6 @@ export const calendarPanelEn: Record<keyof typeof calendarPanelEs, string> = {
   "calendar.search.label": "Search appointments",
   "calendar.search.placeholder": "Name, phone, email, barber, status…",
   "calendar.search.hint": "Search by name, phone, email, barber, service, status, day or time.",
-  "calendar.search.loading": "Searching…",
-  "calendar.search.count": "{count} appointments",
   "calendar.search.countMore": "{shown} of {total} appointments: narrow it down",
   "calendar.search.range": "{from} – {to}",
   "calendar.search.empty": "Nothing for «{query}»",
@@ -17,6 +15,7 @@ export const calendarPanelEn: Record<keyof typeof calendarPanelEs, string> = {
   "calendar.panel.hint.moment": "One big card with what's next and its button; the rest in cards that open their page.",
 
   "calendar.panel.stage.upcoming": "Arrives at {time}",
+  "calendar.panel.stage.toCome": "Still to come",
   "calendar.panel.stage.upcomingLine": "With {barber}. You can still change the appointment.",
   "calendar.panel.stage.lateLine": "Call or text them. If they don't come, mark them as «No-show».",
   "calendar.panel.stage.waiting": "Arrived {time} ago",

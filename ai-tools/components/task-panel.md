@@ -1,6 +1,6 @@
 # TaskPanel (beta)
 
-Hacer una cosa al lado de la página. Una tarjeta que va diciendo cómo queda, unas preguntas y un solo botón fijo al pie. Ese botón dice lo que va a pasar. TaskCard es lo mismo sin el panel.
+Hacer una cosa al lado de la página. La cabecera va diciendo en grande cómo queda, debajo unas preguntas y un solo botón fijo al pie. Ese botón dice lo que va a pasar. TaskCard es lo mismo sin el panel.
 
 Familia: Bloques · Doc: `/docs#/components/task-panel` · Fuente: `src/components/blocks/TaskPanel.tsx`
 
@@ -24,7 +24,7 @@ import { TaskCard, TaskPanel } from "@/components/blocks"
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `title` | `string` |  | El nombre del panel, en su cabecera. |
-| `head` | `{ eyebrow, title, lead?, aside? }` |  | Qué se hace, cómo va quedando y qué falta. |
+| `head` | `{ title, lead? }` |  | Cómo va quedando y qué falta, en la cabecera: `title` en grande y `lead` debajo. El nombre del panel queda de rótulo. En TaskCard sube a la cabecera del panel que la lleva. |
 | `tone` | `"primary" \| "info" \| "success" \| "warning" \| "danger"` | `"primary"` | El color de la tarjeta, según el momento. |
 | `children` | `ReactNode` |  | Las preguntas, con PanelQuestion. |
 | `subpage` | `ReactNode` |  | Una página que ocupa el panel en lugar de la tarea. Con PanelSubpage. |
@@ -73,6 +73,8 @@ Trampas:
 ## Guías
 
 - Sí: Cambia `head` con cada elección: es la confirmación de lo que se va armando.
+- Sí: Deja `lead` en pocas palabras: va en una sola línea bajo `title`.
+- No: No repitas en `head` el nombre del panel: ya está en su título.
 - No: No pongas un botón principal dentro del cuerpo.
 
 Relacionados: side-panel-shell, panel-card, panel-question, picker-field
@@ -81,14 +83,14 @@ Relacionados: side-panel-shell, panel-card, panel-question, picker-field
 
 ### Una venta sin cita
 
-Ábrelo y marca un servicio: cambian la línea de arriba y el botón.
+Ábrelo y marca un servicio: cambian la cabecera y el botón.
 
 ```tsx
 <TaskPanel
   open={open}
   onOpenChange={setOpen}
   title="Venta sin cita"
-  head={{ eyebrow: "Venta sin cita", title: cuando, lead: falta ? "Elige qué se hizo" : `Con ${barbero}` }}
+  head={{ title: cuando, lead: falta ? "Elige qué se hizo" : `Con ${barbero}` }}
   summary={total > 0 ? { label: "2 servicios", value: formatMoney(total) } : null}
   action={{ label: falta ? "Elige un servicio" : "Registrar y cobrar", disabled: falta, onClick: registrar }}
 >

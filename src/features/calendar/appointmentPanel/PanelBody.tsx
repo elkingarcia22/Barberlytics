@@ -236,7 +236,7 @@ export function AppointmentPanelBody(props: PanelBodyProps) {
     <div className="flex flex-col gap-5" data-testid="panel-body">
       <PanelStepper model={model} ctx={ctx} />
       <PanelCard tone={MOMENT_TONE[stage]} className="mx-0 p-4 sm:p-4" testId="panel-moment-card">
-        <StageHeading model={model} ctx={ctx} size="lg" badge={!appointment.walkIn && <ConfirmationBadge appointment={appointment} />} />
+        <StageHeading model={model} ctx={ctx} badge={!appointment.walkIn && <ConfirmationBadge appointment={appointment} />} />
         <VisitContext model={model} />
         <PanelQuestion title={t("calendar.panel.cards.who")}>
           <ClientField model={model} ctx={ctx} onOpenPage={openClient} onPatch={onPatch} />

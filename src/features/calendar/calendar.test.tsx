@@ -820,8 +820,8 @@ describe("Calendario", () => {
     // Solo las filas de cita: los iconos de cada fila son otra lista dentro.
     const rows = () => screen.getByTestId("calendar-agenda").querySelectorAll('[data-slot="list-item"]').length;
     const all = agenda.querySelectorAll('[data-slot="list-item"]').length;
-    // Sin filtros puestos, el botón no lleva número: el número es solo de filtros aplicados.
-    expect(screen.getByTestId("calendar-filters")).toHaveTextContent(/^Filtros$/);
+    // Solo icono: el nombre va en la etiqueta y, sin filtros puestos, no lleva número.
+    expect(screen.getByTestId("calendar-filters")).toHaveAccessibleName("Filtros y vista de la agenda");
     expect(screen.queryByTestId("calendar-filters-count")).toBeNull();
     // Estados y servicios viven en el mismo panel, cada grupo como un campo de varias opciones con su cuenta.
     await user.click(screen.getByTestId("calendar-filters"));
@@ -897,7 +897,7 @@ describe("Calendario", () => {
     expect(screen.getByTestId("block-submit")).toHaveTextContent("Guardar");
   }, 15_000);
 
-  test("«Agregar» en Ausencias y bloqueos se abre debajo de sus pestañas y lo que se arma se marca en la agenda", async () => {
+  test("«Agregar» en Ausencias y bloqueos es el botón del pie, abre su página en el mismo panel y lo que se arma se marca en la agenda", async () => {
     const user = userEvent.setup();
     setActionsPlacement("inline");
     mount();
@@ -906,20 +906,59 @@ describe("Calendario", () => {
     await user.click(await screen.findByRole("menuitem", { name: "Ausencias y bloqueos" }));
     await user.click(await screen.findByTestId("time-off-add"));
 
-    // Las pestañas siguen a la vista y el panel tiene un solo título.
-    expect(screen.getByRole("tab", { name: "Agregar" })).toHaveAttribute("aria-selected", "true");
-    expect(screen.queryByRole("button", { name: "Volver" })).toBeNull();
+    // La página toma la cabecera: «Atrás» y su nombre, sin pestañas ni dos títulos.
+    expect(screen.queryByRole("tab")).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Ausencias y bloqueos" })).toBeNull();
     expect(await screen.findByTestId("time-off-add-page")).toBeInTheDocument();
     expect(screen.queryByTestId("time-off")).toBeNull();
     // La vacación de hoy ya se ve en la agenda mientras se arma.
     await waitFor(() => expect(document.querySelector('[data-schedule-event="create-preview"]')).toHaveAttribute("data-active", "true"));
 
-    // Un bloqueo se agrega desde la misma pestaña.
+    // Un bloqueo se agrega desde la misma página.
     await user.click(screen.getByRole("radio", { name: "Bloqueo" }));
     expect(await screen.findByTestId("block-drawer")).toBeInTheDocument();
-    await user.click(screen.getByRole("tab", { name: /^Lista/ }));
+    await user.click(screen.getByRole("button", { name: "Volver" }));
     expect(await screen.findByTestId("time-off")).toBeInTheDocument();
   }, 15_000);
+
+  test("revisar una ausencia va día por día: las citas salen al tocar el día y se abren para moverlas", async () => {
+    const user = userEvent.setup();
+    setActionsPlacement("inline");
+    mount();
+    await screen.findByRole("region", { name: "Agenda del día por barbero" });
+    await user.click(screen.getByRole("button", { name: "Más acciones" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Ausencias y bloqueos" }));
+    // «Filtros» deja solo las que tienen citas esos días.
+    const before = (await screen.findAllByTestId("time-off-row")).length;
+    await user.click(screen.getByTestId("time-off-filters-button"));
+    await user.click(await screen.findByTestId("time-off-filter-booked"));
+    await user.click(await screen.findByRole("option", { name: /^Con citas esos días/ }));
+    await waitFor(() => expect(screen.getAllByTestId("time-off-row").length).toBeLessThan(before));
+    await user.keyboard("{Escape}");
+    await user.click(within(screen.getAllByTestId("time-off-row")[0]).getByRole("button", { hidden: true }));
+
+    const review = await screen.findByTestId("time-off-review");
+    expect(within(review).getByTestId("time-off-to-move")).toHaveTextContent(/citas? por mover/);
+    expect(within(review).queryByTestId("time-off-affected")).toBeNull();
+    await user.click(within(review).getAllByTestId("time-off-day")[0]);
+    expect((await within(review).findAllByTestId("time-off-affected")).length).toBeGreaterThan(0);
+  }, 15_000);
+
+  test("mirando una sola ausencia, la barra queda en la fecha, qué se mira y la vista", async () => {
+    const user = userEvent.setup();
+    setActionsPlacement("inline");
+    mount("/calendario?mostrar=ausencia:no-existe");
+    const toolbar = await screen.findByTestId("calendar-toolbar");
+    const shown = await within(toolbar).findByTestId("calendar-time-off-shown");
+    expect(within(toolbar).getByTestId("calendar-date")).toBeInTheDocument();
+    expect(within(toolbar).getByTestId("calendar-view")).toBeInTheDocument();
+    for (const gone of ["Filtros", "Crear cita", "Más acciones", "Ajustes de la vista"]) {
+      expect(within(toolbar).queryByRole("button", { name: gone })).toBeNull();
+    }
+    await user.click(shown);
+    expect(await within(toolbar).findByRole("button", { name: "Crear cita" })).toBeInTheDocument();
+    expect(screen.queryByTestId("calendar-time-off-shown")).toBeNull();
+  });
 
   test("«Crear bloque de tiempo» desde la columna abre «Agregar» de Ausencias y bloqueos con el barbero puesto", async () => {
     const user = userEvent.setup();
@@ -988,7 +1027,7 @@ describe("Calendario", () => {
     await screen.findByRole("region", { name: "Agenda del día por barbero" });
     await user.keyboard("h");
     const gaps = await screen.findByTestId("calendar-gaps");
-    expect(within(gaps).getByTestId("calendar-gaps-cards")).toHaveTextContent("Huecos");
+    expect(screen.getByRole("heading", { name: "Huecos del día" })).toBeInTheDocument();
     const book = within(gaps).getAllByRole("button", { name: /^Agendar: Andrés Beltrán/ });
     expect(book.length).toBeGreaterThan(0);
     await user.click(book[0]);

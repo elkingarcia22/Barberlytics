@@ -89,7 +89,6 @@ function CollectionsPanel({ open, onOpenChange, branchId, ctx, initialDate, onOp
               <TaskCard
                 testId="collections-cards"
                 head={{
-                  eyebrow: t("calendar.action.collections"),
                   title: unpaid.length === 0 ? t("calendar.collections.allPaid") : access.showTotals ? t("calendar.collections.headAmount", { amount: ctx.formatMoney(toCollect) }) : t("calendar.collections.headCount", { count: unpaid.length }),
                   lead: access.showTotals ? t("calendar.collections.leadTotals", { count: unpaid.length, paid: paid.length, amount: ctx.formatMoney(collected) }) : t("calendar.collections.leadCount", { count: unpaid.length, paid: paid.length }),
                 }}

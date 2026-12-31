@@ -1,12 +1,11 @@
 import * as React from "react";
 import { useAppT } from "@/app/i18n";
 import { Spinner } from "@/components/feedback/Spinner";
-import { ModalShell, } from "@/components/overlays";
+import { ModalShell, PanelHeadLine } from "@/components/overlays";
 import { useCompactViewport } from "@/components/action-rail";
 import { AgendaWindow, PanelSubpage } from "./compact/AgendaWindow";
 import { Field, NumberField } from "@/components/forms";
 import { SegmentedControl } from "@/components/selection/SegmentedControl";
-import { Heading, Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";
 import { ThemaIcon } from "@/icons";
 import { appointmentStart, type ModelContext } from "./calendarModel";
@@ -94,7 +93,6 @@ function CheckoutPanel({ appointment: opened, open, onOpenChange, onBack, ctx, o
       onOpenChange={(next) => (!next && onBack ? onBack() : onOpenChange(next))}
       size="lg"
       title={checkout.together.length > 0 ? t("calendar.checkout.titleVisit") : t("calendar.checkout.title")}
-      description={checkout.client ? `${checkout.client.name} · ${checkout.barber?.name ?? ""}` : undefined}
     >
       {splitOpen ? (
         <PanelSubpage title={t("calendar.checkout.split.title")} onBack={() => setSplitOpen(false)}>
@@ -102,20 +100,13 @@ function CheckoutPanel({ appointment: opened, open, onOpenChange, onBack, ctx, o
         </PanelSubpage>
       ) : (
       <div className="flex flex-col gap-5" data-testid="checkout-drawer">
+        <PanelHeadLine title={ctx.formatMoney(checkout.total)} lead={[checkout.client?.name, checkout.barber?.name].filter(Boolean).join(" · ") || undefined} />
         {/* En pantalla chica el avance se resume en una línea que diría «Cobrada» antes de cobrar. */}
         {!compact && <CheckoutStepper appointment={appointment} ctx={ctx} />}
         {checkout.charging ? (
           <CardProcessing checkout={checkout} charging={checkout.charging} ctx={ctx} />
         ) : (
         <PanelCard tone="warning" className="gap-5" testId="checkout-card">
-          <div className="flex flex-col gap-1">
-            <Heading level={2}>
-              {t("calendar.checkout.heading", {
-                total: ctx.formatMoney(checkout.total),
-              })}
-            </Heading>
-            <Text tone="secondary">{t("calendar.checkout.lead")}</Text>
-          </div>
           <CheckoutBill checkout={checkout} appointment={appointment} ctx={ctx} onSplit={() => setSplitOpen(true)} />
 
           <PanelQuestion title={t("calendar.checkout.howPays")}>

@@ -151,7 +151,7 @@ export function AfterVisit({ model, ctx, onOpenClient, onOpenRefund, onOpenReboo
     <div className="flex flex-col gap-5" data-testid="panel-after">
       {paid && <PanelStepper model={model} ctx={ctx} />}
       <PanelCard tone={paid ? "success" : "danger"} className="mx-0 p-4 sm:p-4" testId="panel-moment-card">
-        <StageHeading model={model} ctx={ctx} size="lg" />
+        <StageHeading model={model} ctx={ctx} />
         <div className="-mt-2 flex flex-col gap-2">
           <SourceLine appointment={appointment} />
           <ClientTags model={model} />

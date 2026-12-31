@@ -93,7 +93,7 @@ export function CaseNow({ mode, title, lead, item, round }: CaseNowProps) {
 
   return (
     <PanelCard testId="follow-up-case-next">
-      <PanelCardHead eyebrow={t("book.case.now")} title={title} lead={lead} />
+      <PanelCardHead title={title} lead={lead} />
       {/* En el celular los pasos van uno bajo otro: a lo ancho no caben sus descripciones. */}
       <Stepper steps={steps} current={current} size="sm" aria-label={t("book.case.now")} className="hidden sm:flex" />
       <Stepper steps={steps} current={current} size="sm" orientation="vertical" aria-label={t("book.case.now")} className="sm:hidden" />

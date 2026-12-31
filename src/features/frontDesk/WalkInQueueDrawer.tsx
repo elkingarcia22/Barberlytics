@@ -244,8 +244,7 @@ export function WalkInQueueDrawer({ open, onOpenChange, branchId, ctx, canManage
       testId="walk-in-queue"
       cardTestId="walk-in-queue-cards"
       head={{
-        eyebrow: t("frontDesk.queue.title"),
-        title: waiting.length > 0 ? t("frontDesk.queue.headWaiting", { count: waiting.length }) : t("frontDesk.queue.emptyTitle"),
+        title: t("frontDesk.queue.headWaiting", { count: waiting.length }),
         lead: queue.data ? t("frontDesk.queue.headLead", { here: waiting.length - online, online, served: queue.data.served, left: queue.data.left }) : t("frontDesk.queue.hint"),
       }}
       action={canManage && first ? { label: t("frontDesk.queue.callNext", { name: first.firstName }), icon: <Footprints aria-hidden />, onClick: () => callEntry(first), disabled: busy, testId: "queue-call-next" } : null}

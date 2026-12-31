@@ -32,6 +32,7 @@ import { bookingVariantsEn } from "./booking/variants.en";
 /** Inglés de la aplicación. Traducción completa del diccionario fuente. */
 export const appEn: AppMessageCatalog = {
   "search.group.screens": "Screens",
+  "search.group.appointments": "Appointments",
   "search.customer": "Client",
   "search.minutes": "{n} min",
   "search.inactive": "Inactive",
@@ -39,6 +40,8 @@ export const appEn: AppMessageCatalog = {
   "nav.home": "Metrics",
   "nav.management": "Management",
   "nav.people": "People",
+  "nav.settings": "Setup",
+  "nav.personalization": "Personalization",
   "nav.resources": "Resources",
   "nav.designSystem": "Design system",
   "nav.help": "Help center",

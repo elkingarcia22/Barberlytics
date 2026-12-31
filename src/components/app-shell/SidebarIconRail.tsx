@@ -253,8 +253,8 @@ export function SidebarIconRail({
   className,
 }: SidebarIconRailProps) {
   const t = useT();
-  const { chrome, brand, settings, settingsAll, workspaceMenuExtra, onNavigate } = useShellConfig();
-  const hasWorkspaceMenu = chrome.settings && settings.length > 0;
+  const { chrome, brand, settings, settingsAll, workspaceMenuExtra, brandAction, onNavigate } = useShellConfig();
+  const hasWorkspaceMenu = !brandAction && chrome.settings && settings.length > 0;
   return (
     <nav
       aria-label={t("shell.compactNav")}
@@ -280,7 +280,7 @@ export function SidebarIconRail({
       </Tooltip>
 
       {/* La marca del producto: está siempre, también en la documentación.
-          Con ajustes que ofrecer, es el mismo disparador de WorkspaceMenu que
+          Con `brandAction`, tocarla hace eso. Con ajustes que ofrecer, es el mismo disparador de WorkspaceMenu que
           la fila expandida del panel; sin ellos, se queda en tooltip. */}
       {hasWorkspaceMenu ? (
         <WorkspaceMenu
@@ -306,11 +306,20 @@ export function SidebarIconRail({
       ) : (
         <Tooltip delayDuration={0}>
           <TooltipTrigger asChild>
-            <button type="button" aria-label={brandLabel} className="mb-2 flex size-8 shrink-0 items-center justify-center rounded-lg pointer-coarse:size-11">
+            <button
+              type="button"
+              aria-label={brandAction ? `${brandLabel}: ${brandAction.label}` : brandLabel}
+              data-testid={brandAction ? "brand-action-rail" : undefined}
+              onClick={brandAction?.onSelect}
+              className={cn(
+                "mb-2 flex size-8 shrink-0 items-center justify-center rounded-lg pointer-coarse:size-11",
+                brandAction && "transition-colors hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+              )}
+            >
               {brandMark}
             </button>
           </TooltipTrigger>
-          <TooltipContent side="right">{brandLabel}</TooltipContent>
+          <TooltipContent side="right">{brandAction?.label ?? brandLabel}</TooltipContent>
         </Tooltip>
       )}
 

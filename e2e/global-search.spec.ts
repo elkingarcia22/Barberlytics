@@ -51,10 +51,10 @@ test.describe("búsqueda general en la aplicación", () => {
   });
 
   /**
-   * La configuración salió del menú lateral: si tampoco estuviera aquí, un
-   * ajuste que se toca una vez al año no tendría por dónde encontrarse.
+   * La configuración va plegada en el menú: un ajuste que se toca una vez al
+   * año se encuentra antes escribiéndolo.
    */
-  test("un ajuste se encuentra aunque no esté en el menú", async ({ page }) => {
+  test("un ajuste se encuentra escribiéndolo, sin abrir su grupo en el menú", async ({ page }) => {
     await page.getByPlaceholder("Buscar o preguntar").fill("propinas");
     await page.getByRole("option", { name: /Propinas/ }).first().click();
     await expect(page).toHaveURL(/\/configuracion\/propinas/);

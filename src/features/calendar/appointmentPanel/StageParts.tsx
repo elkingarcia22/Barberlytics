@@ -33,18 +33,18 @@ const TITLE_TONE = { default: undefined, negative: "text-destructive", positive:
 const unbroken = (clock: string) => clock.replace(/\s/g, "\u00a0");
 
 /** El titular del momento y su línea: «Va 12 min tarde · Llámalo o escríbele». Al lado, un estado corto si lo hay (la confirmación). */
-export function StageHeading({ model, ctx, size = "md", badge }: { model: AppointmentModel; ctx: ModelContext; size?: "md" | "lg"; badge?: React.ReactNode }) {
+export function StageHeading({ model, ctx, badge }: { model: AppointmentModel; ctx: ModelContext; badge?: React.ReactNode }) {
   const t = useAppT();
   const title = stageTitle(model, ctx.now, t, ctx.formatMoney, (date) => unbroken(formatClock(date, ctx.intl)));
   return (
     <div className="flex flex-col gap-1" data-stage={model.playbook.stage} data-testid="panel-stage">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <Heading level={size === "lg" ? 2 : 3} className={cn("first-letter:uppercase", TITLE_TONE[title.tone])} data-testid="appointment-headline">
+        <Heading level={3} className={cn("first-letter:uppercase", TITLE_TONE[title.tone])} data-testid="appointment-headline">
           {title.title}
         </Heading>
         {badge}
       </div>
-      {title.line && <Text tone="secondary">{title.line}</Text>}
+      {title.line && <Text size="sm" tone="secondary">{title.line}</Text>}
     </div>
   );
 }

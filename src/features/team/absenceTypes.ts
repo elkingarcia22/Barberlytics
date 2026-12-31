@@ -19,7 +19,7 @@ export const absenceSchema = z.object({
   decidedBy: z.string().nullable(),
   decidedAt: z.string().nullable(),
   reason: z.string().nullable(),
-  affected: z.array(z.object({ id: z.string(), start: z.string(), client: z.string() })),
+  affected: z.array(z.object({ id: z.string(), start: z.string(), client: z.string(), clientId: z.string().optional(), serviceIds: z.array(z.string()).optional() })),
 });
 export type Absence = z.infer<typeof absenceSchema>;
 

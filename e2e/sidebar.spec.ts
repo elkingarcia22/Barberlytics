@@ -150,20 +150,19 @@ test.describe("La cuenta y su contexto en la cabecera", () => {
     await expect(page.getByTestId("shell-avatar")).toContainText("Recepción");
   });
 
-  test("la configuración cuelga de la marca del sidebar, no del menú de navegación", async ({ page }) => {
+  test("la configuración y la personalización viven en el menú, y la marca abre la personalización", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await login(page);
-    // El menú ya arranca desplegado, con la marca a la vista.
-    await expect(page.locator(RAIL).getByLabel("Configuración")).toHaveCount(0);
-    await page.getByTestId("workspace-menu-trigger").click();
-    // Tema e idioma cuelgan del mismo menú, bajo «Personalización», junto a los ajustes.
-    await expect(page.getByTestId("personalization-switch")).toBeVisible();
-    // Los ajustes van agrupados en submenús; «Propinas» cuelga de «Cobros».
-    await page.getByRole("menuitem", { name: "Cobros" }).hover();
-    await expect(page.getByRole("menuitem", { name: "Propinas" })).toBeVisible();
-    await page.getByTestId("settings-all").click();
-    await expect(page).toHaveURL(/\/configuracion/);
-    await expect(page.getByRole("heading", { name: "Configuración", level: 1 })).toBeVisible();
+    const panel = page.locator("aside").first();
+    // Los ajustes van agrupados: «Propinas» está dentro de «Cobros».
+    await panel.locator('[data-nav-id="configuracion"]').click();
+    await panel.locator('[data-nav-id="config-grupo-cobros"]').click();
+    await panel.locator('[data-nav-id="config-ajuste-propinas"]').click();
+    await expect(page).toHaveURL(/\/configuracion\/propinas/);
+    // La marca no despliega nada: abre el panel, igual que su fila del menú.
+    await page.getByTestId("brand-action").click();
+    await expect(page.getByTestId("personalization-save")).toBeVisible();
+    await expect(page.getByRole("menu")).toHaveCount(0);
   });
 });
 

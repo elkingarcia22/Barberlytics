@@ -138,6 +138,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
     settings,
     settingsAll,
     workspaceMenuExtra,
+    brandAction,
     mobileTabs,
   } = useShellConfig();
   // Con pestañas abajo, Clipper ya tiene la suya: aquí no se repite.
@@ -177,8 +178,13 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
   }
 
   const selectNode = (id: string) => {
-    setLocalNodeId(id);
     onCloseMobile?.();
+    const root = navigation.find((entry): entry is NavRoot => entry.kind === "item" && entry.id === id);
+    if (root?.onSelect) {
+      root.onSelect();
+      return;
+    }
+    setLocalNodeId(id);
     onNavigate?.(id, findNodePath(navigation, id));
     if (id === "objetivos") onNavigateHome?.();
   };
@@ -215,7 +221,9 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
     const row = (
       <button type="button"
         key={item.id}
+        data-nav-id={item.id}
         onClick={() => selectNode(item.id)}
+        aria-haspopup={item.onSelect ? "dialog" : undefined}
         aria-current={isCurrent ? "page" : undefined}
         className={cn(
           "relative flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm font-medium text-text-secondary transition-colors hover:bg-background hover:text-text-primary pointer-coarse:min-h-11",
@@ -235,6 +243,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
             {item.badge}
           </span>
         )}
+        {item.trailing}
       </button>
     );
     return row;
@@ -242,7 +251,8 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
 
   const renderChildRow = (child: NavChild, parent: NavRoot) => {
     const hasChildren = !!child.children;
-    const isCurrent = currentNodeId === child.id;
+    // Un grupo con pantallas dentro también dice dónde estás: sus hojas no se ven hasta entrar.
+    const isCurrent = currentNodeId === child.id || (child.children ?? []).some((leaf) => leaf.id === currentNodeId);
     return (
       <motion.button
         key={child.id}
@@ -271,6 +281,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
     // repite; en el rail sí, porque ahí los hijos no se ven.
     const head = (
       <button type="button"
+        data-nav-id={item.id}
         onClick={() => setOpenSections((sections) => ({ ...sections, [item.id]: !isOpen }))}
         aria-expanded={isOpen}
         className={cn(
@@ -301,6 +312,12 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
       <div key={item.id}>
         {head}
         <div
+            // Al final del menú, lo que se abre quedaría bajo el borde: al terminar de abrirse se trae a la vista.
+            onTransitionEnd={(event) => {
+              if (isOpen && event.target === event.currentTarget && event.propertyName === "grid-template-rows") {
+                event.currentTarget.parentElement?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+              }
+            }}
             className={cn(
               "grid transition-[grid-template-rows,margin-top,margin-bottom] duration-moderate ease-out",
               // Abierto, el grupo se separa del siguiente ítem: el aire de
@@ -434,15 +451,35 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
       </div>
 
       {/* ---------- Marca del producto ----------
-          En qué sucursal estás lo dice la cabecera; aquí cuelga lo que se
-          ajusta una vez —tema, idioma, cuenta, equipo, ventas— en vez de
-          repartirlo entre un engranaje aparte y un selector suelto. Sin
-          ajustes que ofrecer (la documentación), sigue siendo solo
-          identidad, sin abrir nada. */}
+          En qué sucursal estás lo dice la cabecera. Con `brandAction`, tocar
+          la marca hace eso y no despliega nada (los ajustes van en el árbol);
+          con `settings`, cuelga de ella el menú de ajustes; sin ninguno (la
+          documentación), es solo identidad. */}
       {(() => {
         const brandRow = (
           <BrandSlot logo={brand.logo} name={brand.productName} tagline={brand.tagline} display={brand.display ?? "wordmark"} mark={brand.mark} className="flex-1" />
         );
+        if (brandAction) {
+          return (
+            <Tooltip delayDuration={300}>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  data-testid="brand-action"
+                  aria-label={`${brand.productName}: ${brandAction.label}`}
+                  onClick={() => {
+                    onCloseMobile?.();
+                    brandAction.onSelect();
+                  }}
+                  className="mb-4 flex w-full shrink-0 items-center gap-2 rounded-xl border border-border/60 bg-surface px-3 py-2 text-left transition-colors hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                >
+                  {brandRow}
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="right">{brandAction.label}</TooltipContent>
+            </Tooltip>
+          );
+        }
         if (!chrome.settings || settings.length === 0) {
           return <div className="mb-4 shrink-0 px-3 py-2">{brandRow}</div>;
         }

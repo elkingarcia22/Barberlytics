@@ -209,6 +209,28 @@ describe("menú de la marca (empresa + configuración)", () => {
     expect(onNavigate).toHaveBeenCalledWith("impuestos", "/configuracion/impuestos");
   });
 
+  test("con una acción propia, la marca la hace y no despliega el menú", async () => {
+    const onSelect = vi.fn();
+    renderWithProviders(<AdminShell config={{ brandAction: { label: "Personalización", onSelect } }}>contenido</AdminShell>);
+    expect(screen.queryByTestId("workspace-menu-trigger")).toBeNull();
+    await userEvent.click(screen.getByTestId("brand-action"));
+    expect(onSelect).toHaveBeenCalledOnce();
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
+
+  test("una fila del menú que abre algo no navega ni queda como el lugar donde estás", async () => {
+    const onSelect = vi.fn();
+    const onNavigate = vi.fn();
+    renderWithProviders(
+      <AdminShell config={{ onNavigate, navigation: [{ kind: "item", id: "personalizacion", label: "Personalización", icon: () => null, onSelect }] }}>contenido</AdminShell>
+    );
+    const row = document.querySelector<HTMLElement>('aside [data-nav-id="personalizacion"]')!;
+    await userEvent.click(row);
+    expect(onSelect).toHaveBeenCalledOnce();
+    expect(onNavigate).not.toHaveBeenCalled();
+    expect(row.getAttribute("aria-current")).toBeNull();
+  });
+
   test("sin ajustes, la marca se queda sin abrir nada", () => {
     renderWithProviders(<AdminShell config={{ settings: [] }}>contenido</AdminShell>);
     expect(screen.queryByTestId("workspace-menu-trigger")).toBeNull();

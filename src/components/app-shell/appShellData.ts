@@ -50,7 +50,11 @@ export interface NavRoot {
   label: string;
   icon: NavIcon;
   badge?: string;
+  /** Un detalle al final de la fila (la pastilla del color activo). Plegado no se ve. */
+  trailing?: React.ReactNode;
   path?: string;
+  /** Abre algo encima (un panel) en vez de ir a una pantalla: la fila no queda como el lugar donde estás. */
+  onSelect?: () => void;
   children?: readonly NavChild[];
 }
 
@@ -320,7 +324,7 @@ export const NEWS_ITEMS: readonly NewsItem[] = [
   { title: "Reserva en línea", description: "Tus clientes agendan solos, con su barbero y su hora.", isNew: true },
   { title: "Clipper en tu agenda", description: "Pregúntale por huecos, ventas o clientes que no vuelven sin salir de la pantalla.", isNew: true },
   { title: "Recordatorios de cita", description: "Envía un mensaje el día anterior y baja las inasistencias." },
-  { title: "Modo oscuro", description: "Actívalo en Personalización, dentro del menú de la marca." },
+  { title: "Modo oscuro", description: "Actívalo en Personalización, en el menú lateral." },
   { title: "Exportar la nómina", description: "Descarga la semana de cada barbero en .xlsx." },
 ];
 

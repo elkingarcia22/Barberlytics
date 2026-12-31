@@ -279,7 +279,7 @@ export const workspaceMenuVisual: DocVisual = {
     { id: "extra", title: "`extra` como una fila más", detail: "Fila completa, no un botón suelto.", code: 'className="flex w-full … px-3 py-2"' },
     { id: "single", title: "Un solo lugar", detail: "Los ajustes no se repiten en la cabecera.", code: "chrome.settings" },
   ],
-  history: [MOLD_HISTORY, { date: "29 sep 2026", title: "La marca abre los ajustes", body: "El engranaje de la cabecera y el selector de tema pasan al menú de la marca." }],
+  history: [{ date: "31 dic 2026", title: "La app ya no lo usa", body: "Los ajustes pasaron al menú lateral y la marca abre Personalización (`config.brandAction`). El menú sigue en el sistema para quien prefiera colgar los ajustes de la marca." }, MOLD_HISTORY, { date: "29 sep 2026", title: "La marca abre los ajustes", body: "El engranaje de la cabecera y el selector de tema pasan al menú de la marca." }],
 };
 
 function WorkspaceScene() {

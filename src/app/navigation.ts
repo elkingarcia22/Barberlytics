@@ -1,5 +1,6 @@
 import { iconComponent } from "@/icons";
-import type { NavEntry, NavIcon } from "@/components/app-shell";
+import type { NavEntry, NavIcon, SettingsGroup } from "@/components/app-shell";
+import { buildSettingsGroups, SETTINGS_ALL } from "@/features/settings/settingsCatalog";
 import { canOpen, type Access, type AccessArea } from "@/features/access";
 import type { AppMessageKey } from "./i18n/types";
 
@@ -8,8 +9,8 @@ import type { AppMessageKey } from "./i18n/types";
  * lo entrega en `onNavigate` y la app decide cómo navegar.
  *
  * Solo está aquí lo que se abre a diario para atender la barbería. Lo que se
- * ajusta una vez —impuestos, propinas, permisos, sucursales— vive en el menú
- * de configuración de la cabecera, no compitiendo con Calendario o Clientes.
+ * ajusta una vez —impuestos, propinas, permisos, sucursales— va aparte, en
+ * «Ajustes» (`withSettings`): plegado al final, sin competir con Calendario o Clientes.
  *
  * Los rótulos son **claves**, no texto: el árbol se arma una vez y quien lo
  * monta (AppLayout) los traduce con el idioma activo. Escribirlos aquí en
@@ -98,8 +99,43 @@ export function buildAppNavigation(t: (key: AppMessageKey) => string, access?: A
   });
 }
 
+/** Los ids de los ajustes en el árbol: con prefijo, porque «fidelizacion» o «nomina» también son módulos. */
+const settingsNavId = (kind: "grupo" | "ajuste", id: string): string => `config-${kind}-${id}`;
+
+/**
+ * Suma «Ajustes» al árbol, antes de «Recursos»: «Configuración», con cada grupo del catálogo y al final la pantalla
+ * que los reúne, y lo que la app añada (Personalización). Va aparte de `buildAppNavigation` porque el buscador ya
+ * tiene los ajustes en su propio grupo.
+ */
+export function withSettings(navigation: readonly NavEntry[], t: (key: AppMessageKey) => string, settings: readonly SettingsGroup[], extra: readonly NavEntry[] = []): readonly NavEntry[] {
+  const configuration: readonly NavEntry[] =
+    settings.length === 0
+      ? []
+      : [
+          {
+            kind: "item",
+            id: "configuracion",
+            label: t("settings.title"),
+            icon: iconComponent("settings"),
+            children: [
+              ...settings.map((group) => ({
+                id: settingsNavId("grupo", group.id),
+                label: group.label,
+                children: group.items.map((item) => ({ id: settingsNavId("ajuste", item.id), label: item.label, path: item.path })),
+              })),
+              { id: "configuracion-todo", label: t("settings.all"), path: SETTINGS_ALL.path },
+            ],
+          },
+        ];
+  const entries = [...configuration, ...extra];
+  if (entries.length === 0) return navigation;
+  const firstGroup = navigation.findIndex((entry) => entry.kind === "group");
+  const at = firstGroup === -1 ? navigation.length : firstGroup;
+  return [...navigation.slice(0, at), { kind: "group", label: t("nav.settings") }, ...entries, ...navigation.slice(at)];
+}
+
 /** El árbol sin traducir, para `findActiveNavId` y para las pruebas. */
-export const APP_NAVIGATION: readonly NavEntry[] = buildAppNavigation((key) => key);
+export const APP_NAVIGATION: readonly NavEntry[] = withSettings(buildAppNavigation((key) => key), (key) => key, buildSettingsGroups((key) => key));
 
 /** El nodo cuyo `path` mejor coincide con la ruta actual (el prefijo más largo). */
 export function findActiveNavId(pathname: string): string | undefined {

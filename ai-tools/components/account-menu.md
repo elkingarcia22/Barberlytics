@@ -39,7 +39,7 @@ Es otra pieza si:
 - Sí: Deja que AppHeader lo monte con `user`, `companies`, `roles` y `workspaceLabels` de ShellConfig: así la esquina dice lo mismo en toda la aplicación.
 - Sí: Mantén juntas las tres respuestas —quién, dónde y como quién—: repartidas por la cabecera obligaban a cruzar la pantalla para cambiar de contexto.
 - Sí: Reacciona en `onSelectCompany` y `onSelectRole`: el menú solo mueve la marca, la navegación y los permisos son de la app.
-- No: No metas aquí el tema ni el idioma: son de la plataforma, no de la cuenta, y viven en «Personalización» (menú de la marca).
+- No: No metas aquí el tema ni el idioma: son de la plataforma, no de la cuenta, y viven en «Personalización» (menú lateral).
 - No: No añadas los ajustes del negocio: esos están en `WorkspaceMenu` y en su propia pantalla.
 - No: No uses el cambio de rol como cambio de cuenta: la sesión no cambia, solo la vista.
 

@@ -123,15 +123,15 @@ describe("la agenda en el teléfono", () => {
     expect(date).toHaveAttribute("aria-expanded", "false");
   });
 
-  test("la barra de escritorio no sale; el buscador y lo demás están en «Más acciones»; no hay otra fila de acciones", async () => {
+  test("la barra de escritorio no sale; lo demás está en «Más acciones»; no hay otra fila de acciones", async () => {
     const user = userEvent.setup();
     mount();
     await strip();
-    expect(screen.queryByTestId("calendar-search-open")).toBeNull();
+    expect(screen.queryByTestId("calendar-toolbar")).toBeNull();
     await user.click(await screen.findByRole("button", { name: "Más acciones" }));
     const sheet = await screen.findByRole("dialog", { name: "Más acciones" });
     expect(within(sheet).queryByRole("button", { name: "Semana" })).toBeNull();
-    for (const name of ["Buscar citas", "Asistente del día", "Crear bloqueo"]) {
+    for (const name of ["Asistente del día", "Crear bloqueo"]) {
       expect(within(sheet).getByRole("button", { name: new RegExp(`^${name}`) })).toBeInTheDocument();
     }
     expect(screen.queryByTestId("screen-menu")).toBeNull();

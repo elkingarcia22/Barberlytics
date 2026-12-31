@@ -5,7 +5,7 @@ export const calendarCreateEn: Record<keyof typeof calendarCreateEs, string> = {
   "calendar.createV.newAppointment": "New appointment",
   "calendar.createV.noTimeYet": "No time yet",
   "calendar.createV.withBarber": "With {name} · {duration}",
-  "calendar.createV.cardsLead": "Pick who's coming and what's done; you can tap the time on the schedule.",
+  "calendar.createV.cardsLead": "Pick it here or on the schedule",
   "calendar.createV.pickTime": "Pick the day and time",
   "calendar.createV.ownColumn": "You book in your column",
   "calendar.createV.forBarber": "Anything else?",

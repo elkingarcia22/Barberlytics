@@ -4,7 +4,7 @@ export const calendarCreateEs = {
   "calendar.createV.newAppointment": "Nueva cita",
   "calendar.createV.noTimeYet": "Sin hora todavía",
   "calendar.createV.withBarber": "Con {name} · {duration}",
-  "calendar.createV.cardsLead": "Elige quién viene y qué se hace; la hora la puedes tocar en la agenda.",
+  "calendar.createV.cardsLead": "Elígela aquí o en la agenda",
   "calendar.createV.pickTime": "Elige el día y la hora",
   "calendar.createV.ownColumn": "Agendas en tu columna",
   "calendar.createV.forBarber": "¿Algo más?",

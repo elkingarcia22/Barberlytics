@@ -737,7 +737,7 @@ html:not(.dark) [data-backdrop] .schedule-card-fill {
    contraste (3:1 en Platino y Cian). Se acerca al texto principal para pasar AA en todos los temas;
    sigue siendo el segundo por tamaño y peso. */
 .dark [data-backdrop] :is(.ai-mesh-agent, .side-panel-glow).bg-surface > header :is(.text-text-secondary, .text-text-muted, .text-muted-foreground),
-.dark [data-slot="sheet-content"]:has([data-slot="panel-card"]:not(.border)) > [data-slot="sheet-header"] .text-muted-foreground {
+.dark [data-slot="sheet-content"]:has([data-slot="panel-card"]:not(.border)) > [data-slot="sheet-header"] :is(.text-text-secondary, .text-muted-foreground) {
   color: color-mix(in srgb, var(--color-text-primary) 45%, var(--color-text-secondary));
 }
 

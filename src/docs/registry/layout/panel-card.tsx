@@ -23,7 +23,7 @@ export const panelCardEntry = defineEntry({
   id: "panel-card",
   name: "PanelCard",
   group: "layout",
-  description: "La tarjeta teñida del panel: la de «Crear cita», las ventas y la ficha del cliente. Arriba va PanelCardHead: rótulo, lo importante en grande, una línea de contexto y algo a la derecha. Debajo, sus preguntas (PanelQuestion) con sus campos (PanelField).",
+  description: "La tarjeta teñida del panel: la de «Crear cita», las ventas y la ficha del cliente. Lleva sus preguntas (PanelQuestion) con sus campos (PanelField). Si cuenta algo que la cabecera del panel no dice, abre con PanelCardHead.",
   importPath: 'import { PanelCard, PanelCardHead } from "@/components/panel"',
   sourcePath: "src/components/panel/PanelCard.tsx",
   status: "beta",
@@ -72,7 +72,7 @@ export const panelCardEntry = defineEntry({
   props: [
     { name: "PanelCard.tone", type: '"primary" | "info" | "success" | "warning" | "danger"', default: '"primary"', description: "El color del tinte según el momento de lo que cuenta: una cita tarde en `danger`, por cobrar en `warning`, pagada en `success`." },
     { name: "PanelCard.testId / className", type: "string", description: "Identificador y clases extra." },
-    { name: "PanelCardHead.eyebrow", type: "string", description: "Qué es, en mayúsculas pequeñas." },
+    { name: "PanelCardHead.eyebrow", type: "string", description: "Qué es, en mayúsculas pequeñas. Solo si no repite el título del panel." },
     { name: "PanelCardHead.title", type: "ReactNode", description: "Lo importante, en grande." },
     { name: "PanelCardHead.lead", type: "ReactNode", description: "Una línea de contexto." },
     { name: "PanelCardHead.aside", type: "ReactNode", description: "Una insignia o acción a la derecha." },

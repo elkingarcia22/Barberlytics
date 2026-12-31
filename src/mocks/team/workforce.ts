@@ -100,10 +100,10 @@ export const onAbsence = (memberId: string, day: string) => absences().some((ite
 
 /** Las citas que ya tiene en esos días: lo que hay que mover antes de aprobar. */
 function affected(absence: Pick<MockAbsence, "memberId" | "branchId" | "startDate" | "endDate">) {
-  const items: { id: string; start: string; client: string }[] = [];
+  const items: { id: string; start: string; client: string; clientId: string; serviceIds: string[] }[] = [];
   for (let day = new Date(`${absence.startDate}T12:00:00`); dateKey(day) <= absence.endDate; day = new Date(day.getTime() + DAY_MS)) {
     for (const item of appointmentsOn(absence.branchId, dateKey(day))) {
-      if (item.barberId === absence.memberId && (item.status === "scheduled" || item.status === "arrived")) items.push({ id: item.id, start: item.start, client: db.calendar.clients.find((client) => client.id === item.clientId)?.name ?? "" });
+      if (item.barberId === absence.memberId && (item.status === "scheduled" || item.status === "arrived")) items.push({ id: item.id, start: item.start, client: db.calendar.clients.find((client) => client.id === item.clientId)?.name ?? "", clientId: item.clientId, serviceIds: item.serviceIds });
     }
   }
   return items;

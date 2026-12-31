@@ -11,6 +11,7 @@ import { DrawerShell, type DrawerShellProps } from "./DrawerShell";
 import { LoadingRegion, SkeletonPanel } from "@/components/feedback/Skeletons";
 import { PanelAncestorsProvider, useExclusivePanel } from "./exclusivePanel";
 import { PANEL_FOOTER_SLOT_CLASS, PanelFooterSlotProvider, usePanelFooterSlot } from "./PanelFooter";
+import { PANEL_HEAD_LINE_SLOT_CLASS, PANEL_HEAD_TITLE_CLASS, PanelHeadLineSlotProvider, usePanelHeadLineSlot } from "./PanelHeadLine";
 
 /**
  * SIDE PANEL SHELL
@@ -60,6 +61,7 @@ export function SidePanelShell(props: SidePanelShellProps) {
   const panelRef = React.useRef<HTMLElement>(null);
   const inline = host !== null && sideBySide;
   const [footerSlot, setFooterSlot] = usePanelFooterSlot();
+  const [headLineSlot, setHeadLineSlot] = usePanelHeadLineSlot();
   // Sin sitio al lado, quien se apunta es el `DrawerShell` en que se convierte.
   const { covered, lineage } = useExclusivePanel(inline && open, "beside", () => onOpenChange?.(false));
 
@@ -101,11 +103,12 @@ export function SidePanelShell(props: SidePanelShellProps) {
             style={{ width: PANEL_WIDTH }}
           >
             {(title || description || showCloseButton) && (
-              <header className={cn("flex shrink-0 gap-3 px-5 pb-2 pt-4", leading ? "items-center" : "items-start")}>
+              <header className={cn("group/panel-head flex shrink-0 gap-3 px-5 pb-2 pt-4", leading ? "items-center" : "items-start")}>
                 {leading && <div className="shrink-0">{leading}</div>}
                 <div className="min-w-0 flex-1">
-                  {title && <h2 className="truncate font-heading text-base font-semibold text-text-primary">{title}</h2>}
+                  {title && <h2 className={cn("truncate font-heading text-base font-semibold text-text-primary", PANEL_HEAD_TITLE_CLASS)}>{title}</h2>}
                   {description && <p className="truncate text-sm text-text-secondary">{description}</p>}
+                  <div ref={setHeadLineSlot} className={PANEL_HEAD_LINE_SLOT_CLASS} />
                 </div>
                 {headerActions && <div className="flex shrink-0 items-center gap-1">{headerActions}</div>}
                 {showCloseButton && (
@@ -116,7 +119,8 @@ export function SidePanelShell(props: SidePanelShellProps) {
               </header>
             )}
             {tabs && <div className="shrink-0 overflow-hidden px-5 pb-1 pt-3 [scrollbar-gutter:stable]">{tabs}</div>}
-            <div className={cn("flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden [scrollbar-gutter:stable]", !disablePadding && "p-5")}>
+            <div className={cn("flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden [scrollbar-gutter:stable]", !disablePadding && "px-5 pb-5 pt-3")}>
+              <PanelHeadLineSlotProvider value={headLineSlot}>
               <PanelFooterSlotProvider value={footerSlot}>
                 {loading ? (
                   <LoadingRegion>
@@ -126,6 +130,7 @@ export function SidePanelShell(props: SidePanelShellProps) {
                   <PanelAncestorsProvider value={lineage}>{children}</PanelAncestorsProvider>
                 )}
               </PanelFooterSlotProvider>
+              </PanelHeadLineSlotProvider>
             </div>
             <div ref={setFooterSlot} className={PANEL_FOOTER_SLOT_CLASS} />
             {footer ? footer : actions ? <footer className="flex shrink-0 flex-wrap items-center justify-end gap-2 px-5 py-4">{actions}</footer> : null}

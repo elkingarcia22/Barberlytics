@@ -73,7 +73,7 @@ export function UserAvatar({ user, size }: { user: ShellUser; size: "sm" | "md" 
  * cambia la sucursal, cambia el rol y cierra la sesión, y nada más.
  *
  * Lo que no vive aquí: el tema y el idioma (son de la plataforma, no de la
- * cuenta, y cuelgan de «Personalización», en el menú de la marca) ni los
+ * cuenta, y cuelgan de «Personalización», en el menú lateral) ni los
  * ajustes del negocio. Este menú es identidad y contexto.
  */
 export function AccountMenu({

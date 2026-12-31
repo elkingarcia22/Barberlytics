@@ -213,7 +213,15 @@ describe("PickerField", () => {
 });
 
 describe("TaskPanel", () => {
-  const props = { open: true, onOpenChange: vi.fn(), title: "Venta sin cita", head: { eyebrow: "Venta", title: "Hoy, 3:00 p. m." } };
+  const props = { open: true, onOpenChange: vi.fn(), title: "Venta sin cita", head: { title: "Hoy, 3:00 p. m.", lead: "Con Mateo" } };
+
+  test("cómo va quedando manda en la cabecera, sin un segundo título en el cuerpo", () => {
+    render(<TaskPanel {...props} action={{ label: "Cobrar", onClick: vi.fn() }}>Preguntas</TaskPanel>);
+    const line = screen.getByText("Hoy, 3:00 p. m.").closest("[data-slot=panel-head-line]");
+    expect(line).toHaveTextContent("Con Mateo");
+    expect(line?.closest("header, [data-slot=sheet-header]")).toContainElement(screen.getByRole("heading", { name: "Venta sin cita" }));
+    expect(screen.getAllByRole("heading")).toHaveLength(1);
+  });
 
   test("dice lo que va quedando y tiene un solo botón, bloqueado mientras guarda", async () => {
     const onClick = vi.fn();

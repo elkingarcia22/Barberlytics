@@ -1,19 +1,18 @@
 import type * as React from "react"
 import { PanelFooter } from "@/components/overlays/PanelFooter"
+import { PanelHeadLine } from "@/components/overlays/PanelHeadLine"
 import { SidePanelShell, type SidePanelShellProps } from "@/components/overlays/SidePanelShell"
-import { PanelCard, PanelCardHead, type PanelCardTone } from "@/components/panel"
+import { PanelCard, type PanelCardTone } from "@/components/panel"
 import { Spinner } from "@/components/feedback/Spinner"
 import { Text } from "@/components/typography"
 import { Button } from "@/components/ui/button"
 
+/** Va en la cabecera del panel, cuyo título ya dice qué se hace. */
 export interface TaskHead {
-  /** Qué se está haciendo: «Venta sin cita». */
-  eyebrow: string
   /** Lo que va quedando, en grande: la hora, el total, cuántos faltan. Cambia al elegir. */
   title: React.ReactNode
-  /** Una línea: qué falta o con quién. */
+  /** Qué falta o con quién. */
   lead?: React.ReactNode
-  aside?: React.ReactNode
 }
 
 export interface TaskAction {
@@ -42,11 +41,11 @@ export interface TaskCardProps {
   children?: React.ReactNode
 }
 
-/** La tarea sin su panel: la tarjeta con lo que va quedando, las preguntas y el botón fijo al pie. Para un panel que ya existe. */
+/** La tarea sin su panel: las preguntas y el botón fijo al pie; cómo va quedando sube a la cabecera del panel que la lleva. Para un panel que ya existe. */
 export function TaskCard({ head, tone, summary, action, secondary, testId, children }: TaskCardProps) {
   return (
     <PanelCard tone={tone} testId={testId}>
-      <PanelCardHead eyebrow={head.eyebrow} title={head.title} lead={head.lead} aside={head.aside} />
+      <PanelHeadLine title={head.title} lead={head.lead} />
       {children}
       {(summary || action) && (
         <PanelFooter>
@@ -91,7 +90,7 @@ export interface TaskPanelProps extends Omit<TaskCardProps, "testId">, Pick<Side
 /**
  * TASK PANEL
  *
- * Hacer una cosa al lado de la página: una tarjeta que va diciendo cómo queda, unas preguntas y un solo
+ * Hacer una cosa al lado de la página: la cabecera va diciendo cómo queda, unas preguntas y un solo
  * botón al pie. Es la forma de «Crear cita», de las ventas, de los huecos y de la fila. En celular sube
  * desde abajo.
  */

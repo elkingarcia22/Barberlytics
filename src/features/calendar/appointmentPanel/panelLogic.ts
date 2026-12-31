@@ -113,13 +113,13 @@ export interface StageTitle {
 export function stageTitle(model: AppointmentModel, now: Date | undefined, t: Translate, money: (value: number) => string, intlClock: (date: Date) => string): StageTitle {
   const { appointment, playbook, stepTimes } = model;
   const barber = model.barber?.name.split(" ")[0] ?? "";
-  const start = appointmentStart(appointment);
   const end = appointmentEnd(appointment);
   const relation = clockRelation(model, now, t);
   const since = (from: Date | null) => (from && now ? durationLabel(Math.max(1, Math.round((now.getTime() - from.getTime()) / 60_000))) : "");
   switch (playbook.stage) {
     case "upcoming":
-      return { title: t("calendar.panel.stage.upcoming", { time: intlClock(start) }), line: relation ?? t("calendar.panel.stage.upcomingLine", { barber }), tone: "default" };
+      // La hora ya está en la cabecera del panel: aquí, cuánto falta.
+      return { title: relation ?? t("calendar.panel.stage.toCome"), line: "", tone: "default" };
     case "late":
       return { title: model.headline, line: t("calendar.panel.stage.lateLine"), tone: "negative" };
     case "waiting":

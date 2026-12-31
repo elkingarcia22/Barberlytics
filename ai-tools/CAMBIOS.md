@@ -2,8 +2,12 @@
 
 ## 2026-12-31
 
+- **Rompe** · Una sola cabecera — Se quita el rótulo que repetía el título. El nombre del panel queda pequeño, lo que va quedando manda en grande en la misma cabecera, y el cuerpo empieza por la primera pregunta. Qué hacer: Quita `eyebrow` y `aside` de `head`. Deja `lead` en pocas palabras. [TaskPanel]
+- La marca puede hacer una sola cosa — Con `config.brandAction`, tocar la marca hace eso y no despliega el menú de ajustes. En la app abre Personalización, y la configuración va en el árbol. Una entrada raíz admite `onSelect` (abre algo encima en vez de navegar) y `trailing` (un detalle al final de la fila). [AppSidebar]
 - Se cierra deslizando — En pantalla chica, el menú se cierra al empujarlo hacia la izquierda, además de tocar fuera. [AppSidebar]
 - Leídas y no leídas — Las notificaciones se separan en dos pestañas, con cuántas hay en cada una. Abre en «No leídas», donde está «Marcar todo como leído». [AppHeader]
+- La app ya no lo usa — Los ajustes pasaron al menú lateral y la marca abre Personalización (`config.brandAction`). El menú sigue en el sistema para quien prefiera colgar los ajustes de la marca. [WorkspaceMenu]
+- Una cabecera más baja — El título de PanelCardHead baja de 30 a 24 px. El rótulo es opcional: va solo si no repite el título del panel. [PanelCard]
 
 ## 2026-12-30
 

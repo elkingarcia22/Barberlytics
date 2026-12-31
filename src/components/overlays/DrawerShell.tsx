@@ -19,6 +19,7 @@ import { InnerPageMotion } from "./innerPageMotion"
 import { useDiscardGuard } from "./useDiscardGuard"
 import { PanelAncestorsProvider, useExclusivePanel } from "./exclusivePanel"
 import { PANEL_FOOTER_SLOT_CLASS, PanelFooterSlotProvider, usePanelFooterSlot } from "./PanelFooter"
+import { PANEL_HEAD_LINE_SLOT_CLASS, PANEL_HEAD_TITLE_CLASS, PanelHeadLineSlotProvider, usePanelHeadLineSlot } from "./PanelHeadLine"
 
 export interface DrawerShellProps {
   /** Controlled open state */
@@ -183,10 +184,12 @@ export function DrawerShell({
   // El cierre propio de la cabecera: «Cancelar» en un formulario, «Volver» en una página de dentro.
   const ownClose = compact && Boolean(compactBack || compactCancelLabel)
   const { guard, dialog, asking } = useDiscardGuard(compact && confirmDiscard, onOpenChange, compact && closeDisabled)
-  // Con «Cancelar» al lado del título, la descripción va debajo y a todo el ancho: en una columna se partía en cuatro líneas.
-  const wideDescription = compact && Boolean(compactCancelLabel && !compactBack && !leading && description)
+  // Con «Cancelar» al lado del título, la descripción (o cómo va quedando, `PanelHeadLine`) va debajo y a todo el ancho: en una columna se partía en cuatro líneas.
+  const wideLine = compact && Boolean(compactCancelLabel && !compactBack && !leading)
+  const wideDescription = wideLine && Boolean(description)
   const bodyRef = React.useRef<HTMLDivElement>(null)
   const [footerSlot, setFooterSlot] = usePanelFooterSlot()
+  const [headLineSlot, setHeadLineSlot] = usePanelHeadLineSlot()
 
   // Un drawer no modal tapa la página igual que uno modal, pero Radix ya no le
   // congela el fondo, así que lo pide por su cuenta mientras está abierto.
@@ -222,7 +225,7 @@ export function DrawerShell({
       >
         {compact && <InnerPageMotion page={compactBack ? (title ?? "") : null} body={bodyRef} />}
         {(title || description) && (
-          <SheetHeader className={cn("border-b bg-muted/30", (leading || headerActions || ownClose) && "flex-row items-center gap-3", wideDescription && "flex-wrap gap-y-1")}>
+          <SheetHeader className={cn("group/panel-head border-b bg-muted/30", (leading || headerActions || ownClose) && "flex-row items-center gap-3", wideLine && "flex-wrap gap-y-1")}>
             {compact && compactBack && (
               <Button type="button" variant="ghost" size="icon" className="-ml-2 shrink-0" onClick={compactBack} aria-label={t("common.back")}>
                 <ChevronLeft />
@@ -231,8 +234,9 @@ export function DrawerShell({
             {leading && <div className="shrink-0">{leading}</div>}
             {/* La X de la hoja va en la esquina: sin acciones, el texto le deja su sitio. */}
             <div className={cn("min-w-0", leading || headerActions || ownClose ? "flex-1 space-y-1.5" : "flex flex-col gap-0.5", showCloseButton && !compact && !headerActions && "pr-10")}>
-              {title && <SheetTitle>{title}</SheetTitle>}
+              {title && <SheetTitle className={PANEL_HEAD_TITLE_CLASS}>{title}</SheetTitle>}
               {description && !wideDescription && <SheetDescription className="lg:line-clamp-1">{description}</SheetDescription>}
+              {!wideLine && <div ref={setHeadLineSlot} className={PANEL_HEAD_LINE_SLOT_CLASS} />}
             </div>
             {/* El cierre de la hoja va en la esquina: las acciones le dejan su sitio. */}
             {headerActions && <div className={cn("flex shrink-0 items-center gap-1", showCloseButton && !compact && "mr-8")}>{headerActions}</div>}
@@ -242,6 +246,7 @@ export function DrawerShell({
               </Button>
             )}
             {wideDescription && <SheetDescription className="basis-full lg:line-clamp-1">{description}</SheetDescription>}
+            {wideLine && <div ref={setHeadLineSlot} className={cn(PANEL_HEAD_LINE_SLOT_CLASS, "basis-full")} />}
           </SheetHeader>
         )}
         {tabs && <div className="shrink-0 px-4 pt-4">{tabs}</div>}
@@ -258,6 +263,7 @@ export function DrawerShell({
             !disablePadding && "p-4"
           )}
         >
+          <PanelHeadLineSlotProvider value={headLineSlot}>
           <PanelFooterSlotProvider value={footerSlot}>
             {loading ? (
               <LoadingRegion>
@@ -267,6 +273,7 @@ export function DrawerShell({
               <PanelAncestorsProvider value={lineage}>{children}</PanelAncestorsProvider>
             )}
           </PanelFooterSlotProvider>
+          </PanelHeadLineSlotProvider>
         </div>
         <div ref={setFooterSlot} className={PANEL_FOOTER_SLOT_CLASS} />
 

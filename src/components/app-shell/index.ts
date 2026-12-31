@@ -20,7 +20,7 @@ export {
   type ShellPromo,
 } from "./shellConfig";
 export { RoleMenu, type RoleMenuProps } from "./RoleMenu";
-export { PersonalizationMenu, type PersonalizationMenuProps } from "./PersonalizationMenu";
+export { useCloseWorkspaceMenu } from "./workspaceMenuContext";
 export { CompanyMenu, CompanyMark, type CompanyMenuProps } from "./CompanyMenu";
 export { ShellMenuRow, type ShellMenuRowProps } from "./ShellMenuRows";
 export { AccountMenu, type AccountMenuProps } from "./AccountMenu";

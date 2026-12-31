@@ -51,7 +51,7 @@ async function searchAs(access: Access) {
   const engine = createAppSearch({
     docs,
     help: { docs: HELP, role: "todos", toHit: (doc) => ({ id: `help-${doc.id}`, title: doc.title, onSelect: () => undefined }) },
-    labels: { screens: "Pantallas", customers: "Clientes", team: "Equipo", services: "Servicios", products: "Productos", settings: "Configuración", help: "Ayuda" },
+    labels: { screens: "Pantallas", customers: "Clientes", team: "Equipo", services: "Servicios", products: "Productos", appointments: "Citas", settings: "Configuración", help: "Ayuda" },
   });
   const groupIds = (query: string) => engine.search(query).groups.map((group) => group.id);
   const titles = (query: string, group: string) => engine.search(query).groups.find((item) => item.id === group)?.hits.map((hit) => hit.title) ?? [];
@@ -222,4 +222,25 @@ describe("cada rol encuentra solo lo que puede ver", () => {
 describe("qué es una pregunta", () => {
   test.each(["¿cuánto vendí ayer?", "cuanto vendi ayer", "quién no vuelve", "how do I add a client"])("«%s» lo es", (query) => expect(isQuestion(query)).toBe(true));
   test.each(["calendario", "corte clásico", "Quintero", "comisiones"])("«%s» no lo es", (query) => expect(isQuestion(query)).toBe(false));
+});
+
+describe("las citas en la búsqueda", () => {
+  const labels = { screens: "Pantallas", customers: "Clientes", team: "Equipo", services: "Servicios", products: "Productos", appointments: "Citas", settings: "Configuración", help: "Ayuda" };
+  const booked = [{ id: "appointment-1", title: "Marcela Ruiz", onSelect: () => undefined }];
+  const appointments = vi.fn((query: string) => (/marcela|fade/i.test(query) ? booked : []));
+  const engine = createAppSearch({ docs: [{ id: "customer-1", group: "customers", title: "Marcela Ruiz", person: { name: "Marcela Ruiz" }, hit: { id: "customer-1", title: "Marcela Ruiz", onSelect: () => undefined } }], appointments, labels });
+
+  test("van después de la persona, con su propio grupo", () => {
+    expect(engine.search("marcela").groups.map((group) => group.id)).toEqual(["customers", "appointments"]);
+    expect(engine.search("fade").groups.map((group) => group.id)).toEqual(["appointments"]);
+  });
+
+  test("«cita marcela» son solo sus citas", () => {
+    expect(engine.search("cita marcela").groups.map((group) => group.id)).toEqual(["appointments"]);
+    expect(appointments).toHaveBeenLastCalledWith("marcela");
+  });
+
+  test("una pregunta no busca citas", () => {
+    expect(engine.search("¿cuántas veces vino marcela?").groups.some((group) => group.id === "appointments")).toBe(false);
+  });
 });

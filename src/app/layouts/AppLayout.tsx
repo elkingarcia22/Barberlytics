@@ -26,18 +26,18 @@ import { ListChecks } from "@/icons/glyphs/ListChecks";
 import { Scissors } from "@/icons/glyphs/Scissors";
 import { ShieldCheck } from "@/icons/glyphs/ShieldCheck";
 import { Outlet, useLocation, useNavigate } from "react-router";
-import { AdminShell, PersonalizationMenu, ShellMenuRow, type ChatHistoryGroup, type ShellConfigOverrides, type ShellMode, type UserRoleOption } from "@/components/app-shell";
+import { AdminShell, ShellMenuRow, type ChatHistoryGroup, type ShellConfigOverrides, type ShellMode, type UserRoleOption } from "@/components/app-shell";
 import { ChatPanel, ChatProvider, ChatScreen, ChatVoiceMode, type ChatContextValue } from "@/components/chat";
 import { groupConversations } from "@/lib/chat";
 import { useLocale } from "@/i18n";
-import { useTheme } from "@/themes";
+import { ThemeSwatch, useTheme } from "@/themes";
 import { useAppT } from "../i18n";
 import type { AppMessageKey } from "../i18n/types";
 import { StepUpHost, authApi, useAuth } from "@/features/auth";
 import { mobileTabsFor } from "@/features/access/mobileTabs";
 import { resolveLocalized } from "@/i18n/localized";
 import type { IconName } from "@/icons/iconTypes";
-import { ThemaIcon } from "@/icons";
+import { iconComponent, ThemaIcon } from "@/icons";
 import { AccessProvider, buildAccess, canViewAs, isBarberRole, readViewAs, ROLE_HOME, teamRoleFromSession, writeViewAs } from "@/features/access";
 import type { TeamRole } from "@/features/team/types";
 import { BrandLogoSection, useBrandingQuery, useSaveBranding } from "@/features/branding";
@@ -50,9 +50,9 @@ import { AllBranchesNotice, ActiveBranchContext, ActiveBranchProvider, ALL_BRANC
 import { useMessageDispatcher } from "@/features/calendar/messages";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { toShellNotifications, useMarkNotificationsRead, useNotifications, useRetryMessage } from "../notifications";
-import { buildSettingsGroups, SETTINGS_ALL } from "@/features/settings/settingsCatalog";
+import { buildSettingsGroups } from "@/features/settings/settingsCatalog";
 import { useCompactViewport } from "@/lib/viewport";
-import { buildAppNavigation, findActiveNavId, showsLegalFooter } from "../navigation";
+import { buildAppNavigation, findActiveNavId, showsLegalFooter, withSettings } from "../navigation";
 import { PageLoader } from "../components/PageLoader";
 import { RouteMotion } from "../components/RouteMotion";
 import { useAppSearch } from "../search/useAppSearch";
@@ -148,7 +148,7 @@ function AppShellLayout() {
   useAccountLanguage(user);
   useNewVersionNotice();
   useSearchShortcut();
-  const { resolvedMode, setMode } = useTheme();
+  const { resolvedMode, setMode, preset } = useTheme();
   const t = useAppT();
   const allRoles = React.useMemo(() => buildAppRoles(t), [t]);
   const navigate = useNavigate();
@@ -391,8 +391,8 @@ function AppShellLayout() {
     }),
     [branding]
   );
-  // Personalización es un panel lateral que empuja la página: vive aquí y no en el menú
-  // de la marca, que se cierra al abrirlo.
+  // Personalización es un panel lateral que empuja la página: lo abren la marca y su
+  // fila del menú, y vive aquí porque el menú del teléfono se cierra al abrirlo.
   const [personalizationOpen, setPersonalizationOpen] = React.useState(false);
   // «Cambiar» lleva a Identidad de marca con el panel aún abierto: al subir el logo,
   // «Desde tu logo» propone sus colores ahí mismo.
@@ -407,7 +407,7 @@ function AppShellLayout() {
     />
   );
 
-  const navigation = React.useMemo(() => buildAppNavigation(t, access), [t, access]);
+  const screens = React.useMemo(() => buildAppNavigation(t, access), [t, access]);
   const activeNavId = findActiveNavId(location.pathname);
   // Desde el chat a pantalla completa, ir a una pantalla es salir del modo agente.
   const openScreen = React.useCallback(
@@ -418,7 +418,15 @@ function AppShellLayout() {
     [navigate]
   );
   const openPersonalization = React.useCallback(() => setPersonalizationOpen(true), []);
-  const searchEngine = useAppSearch({ access, branchId, branches, navigation, settings, go: openScreen, openPersonalization });
+  // Los ajustes y «Personalización», al final del menú; la fila lleva la pastilla del color activo.
+  const navigation = React.useMemo(
+    () =>
+      withSettings(screens, t, settings, [
+        { kind: "item", id: "personalizacion", label: t("nav.personalization"), icon: iconComponent("palette"), trailing: <ThemeSwatch preset={preset} className="size-3.5" />, onSelect: openPersonalization },
+      ]),
+    [screens, t, settings, preset, openPersonalization]
+  );
+  const searchEngine = useAppSearch({ access, branchId, branches, navigation: screens, settings, go: openScreen, openPersonalization });
   // Las pestañas del teléfono (las mismas que la app de iOS y Android); «Más» abre el menú entero.
   // «Clipper» abre el chat sin cambiar de ruta: por eso sabe de qué pantalla se viene y, al tocar otra vez la pestaña
   // de esa pantalla, se vuelve a donde se estaba y no a su portada.
@@ -505,8 +513,9 @@ function AppShellLayout() {
       companyMenuLinks: [],
       workspaceLabels: { entity: t("branch.entity"), change: t("branch.change"), list: t("branch.list") },
       showWorkspaceUsage: false,
-      settings,
-      settingsAll: { ...SETTINGS_ALL, label: t("settings.all") },
+      // Los ajustes van en el menú (`withSettings`): la marca no despliega nada, abre «Personalización».
+      settings: [],
+      brandAction: { label: t("nav.personalization"), onSelect: openPersonalization },
       activeRoleId: effectiveRole,
       onSelectRole: selectRole,
       activeNavId,
@@ -561,17 +570,11 @@ function AppShellLayout() {
         contextLabel: findNavLabel(navigation, activeNavId),
         askSuggestions: (CONTEXT_SUGGESTIONS.find((item) => location.pathname.startsWith(item.prefix))?.keys ?? CHAT_SUGGESTION_KEYS).map((key) => t(key)),
       },
-      // Tema e idioma ya no van sueltos en la cabecera ni son dos filas
-      // aparte en el menú de la marca: son la misma pregunta —«cómo se ve
-      // esto»— así que cuelgan de una sola puerta, «Personalización», con la
-      // pastilla del color activo puesta encima para reconocerlo sin abrir
-      // nada.
-      workspaceMenuExtra: <PersonalizationMenu onOpen={() => setPersonalizationOpen(true)} />,
       isDark: resolvedMode === "dark",
       onToggleDark: (dark) => setMode(dark ? "dark" : "light"),
       onLogout: leave,
     }),
-    [user, brand, roles, notificationItems, notificationsQuery.isPending, markRead, effectiveRole, selectRole, branchId, companies, isAllBranches, selectBranch, settings, searchEngine, navigation, activeNavId, mobileTabs, activeMobileTabId, location.pathname, navigate, resolvedMode, setMode, leave, t, shellMode, chatHistory, chatState.activeId, chatBackend, openHelp]
+    [user, brand, roles, notificationItems, notificationsQuery.isPending, markRead, effectiveRole, selectRole, branchId, companies, isAllBranches, selectBranch, openPersonalization, searchEngine, navigation, activeNavId, mobileTabs, activeMobileTabId, location.pathname, navigate, resolvedMode, setMode, leave, t, shellMode, chatHistory, chatState.activeId, chatBackend, openHelp]
   );
 
   const openAgent = React.useCallback(() => {

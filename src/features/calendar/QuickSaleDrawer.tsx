@@ -104,7 +104,6 @@ function QuickSalePanel({ open, onOpenChange, branchId, ctx }: QuickSaleDrawerPr
       testId="quick-sale-drawer"
       cardTestId="quick-sale-cards"
       head={{
-        eyebrow: t("calendar.quickSale.title"),
         title: count > 0 ? ctx.formatMoney(total) : t("calendar.productSale.noItems"),
         lead: count > 0 ? t("calendar.productSale.summary", { count, method: t(PAYMENT_METHOD_KEYS[method]) }) : t("calendar.productSale.lead"),
       }}

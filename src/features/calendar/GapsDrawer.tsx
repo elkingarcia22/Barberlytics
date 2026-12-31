@@ -77,9 +77,8 @@ export function GapsDrawer({ open, onOpenChange, ctx, date, day, waitlist, onOpe
       testId="calendar-gaps"
       cardTestId="calendar-gaps-cards"
       head={{
-        eyebrow: t("calendar.action.gaps"),
         title: summary.count > 0 ? t("calendar.gaps.free", { time: durationLabel(summary.minutes) }) : t("calendar.gaps.empty"),
-        lead: summary.count > 0 ? [t("calendar.gaps.count", { count: summary.count }), showTotals ? t("calendar.gaps.potential", { amount: ctx.formatMoney(summary.potential) }) : null].filter(Boolean).join(" · ") : t("calendar.gaps.emptyHint"),
+        lead: summary.count > 0 ? [t("calendar.gaps.count", { count: summary.count }), showTotals ? t("calendar.gaps.potential", { amount: ctx.formatMoney(summary.potential) }) : null].filter(Boolean).join(" · ") : undefined,
       }}
       action={next && { label: t(compact ? "calendar.compact.bookGap" : "calendar.gaps.bookNext", { time: formatClock(next.start, ctx.intl), name: next.barber.name.split(" ")[0] }), icon: <CalendarPlus />, onClick: () => onBook(next), testId: "calendar-gaps-book-next" }}
     >

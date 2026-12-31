@@ -11,9 +11,9 @@ import type { Access } from "@/features/access";
 /**
  * Los ajustes de la plataforma, agrupados como en la pantalla que los reúne.
  *
- * No son navegación de producto: no se abren a diario, así que no están en el
- * menú lateral sino en el menú de configuración de la cabecera. Esta lista es
- * la única fuente: de aquí salen ese menú, la pantalla de configuración y el
+ * No se abren a diario: en el menú lateral van plegados bajo «Configuración»,
+ * al final (`withSettings`, en src/app/navigation.ts). Esta lista es la única
+ * fuente: de aquí salen ese menú, la pantalla de configuración y el
  * título de cada ajuste al abrirlo.
  *
  * Cada ajuste dice quién lo ve y quién lo cambia (`rule`), según el capítulo de
@@ -193,7 +193,7 @@ export function buildSettingsGroups(t: (key: AppMessageKey) => string, access?: 
   })).filter((group) => group.items.length > 0);
 }
 
-/** El pie del menú de configuración: la pantalla que los reúne todos. */
+/** La última fila de «Configuración» en el menú: la pantalla que los reúne todos. */
 export const SETTINGS_ALL = { id: "configuracion", path: SETTINGS_BASE_PATH } as const;
 
 /** Un ajuste por su id, para titular su pantalla. */

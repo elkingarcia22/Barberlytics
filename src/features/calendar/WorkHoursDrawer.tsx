@@ -147,7 +147,7 @@ function WorkHoursBody({ date, ownBarberId, focusBarberId, onOpenAppointment, on
     <div data-testid="work-hours-drawer">
       <TaskCard
         testId="work-hours-cards"
-        head={{ eyebrow: t("hours.drawer.title"), ...head }}
+        head={head}
         action={access.can("team") ? { variant: "outline", label: t("hours.drawer.seeWeek"), icon: <CalendarRange />, onClick: () => navigate(`/usuarios/horarios?semana=${weekKey}`), testId: "work-hours-week" } : null}
       >
         <PanelQuestion title={t("hours.view.question")}>

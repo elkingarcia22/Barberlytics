@@ -8,8 +8,6 @@ export const calendarPanelEs = {
   "calendar.search.label": "Buscar citas",
   "calendar.search.placeholder": "Nombre, celular, correo, barbero, estado…",
   "calendar.search.hint": "Busca por nombre, celular, correo, barbero, servicio, estado, día u hora.",
-  "calendar.search.loading": "Buscando…",
-  "calendar.search.count": "{count} citas",
   "calendar.search.countMore": "{shown} de {total} citas: afina la búsqueda",
   "calendar.search.range": "{from} – {to}",
   "calendar.search.empty": "Nada con «{query}»",
@@ -24,6 +22,7 @@ export const calendarPanelEs = {
 
   // ── El momento ──
   "calendar.panel.stage.upcoming": "Llega a las {time}",
+  "calendar.panel.stage.toCome": "Por llegar",
   "calendar.panel.stage.upcomingLine": "Con {barber}. Aún puedes cambiar la cita.",
   "calendar.panel.stage.lateLine": "Llama o escribe al cliente. Si no llega, marca la cita como «No vino».",
   "calendar.panel.stage.waiting": "Llegó hace {time}",

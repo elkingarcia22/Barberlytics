@@ -41,6 +41,7 @@ import { bookingVariantsEs } from "./booking/variants.es";
  */
 export const appEs = {
   "search.group.screens": "Pantallas",
+  "search.group.appointments": "Citas",
   "search.customer": "Cliente",
   "search.minutes": "{n} min",
   "search.inactive": "Inactivo",
@@ -49,6 +50,8 @@ export const appEs = {
   "nav.home": "Métricas",
   "nav.management": "Gestión",
   "nav.people": "Personas",
+  "nav.settings": "Ajustes",
+  "nav.personalization": "Personalización",
   "nav.resources": "Recursos",
   "nav.designSystem": "Sistema de diseño",
   "nav.help": "Centro de ayuda",

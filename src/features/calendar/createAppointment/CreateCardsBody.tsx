@@ -22,7 +22,7 @@ import type { CreateBodyProps } from "./createBody";
 
 /**
  * «Crear cita» como «Arma la cita» (la que eligió el usuario el 2026-10-19 entre
- * cinco propuestas): la cara del panel de una cita (Tarjeta + Arma la cita). Una tarjeta teñida con la cita que se va formando arriba —día,
+ * cinco propuestas): la cara del panel de una cita (Tarjeta + Arma la cita). La cabecera del panel dice la cita que se va formando —día,
  * hora y con quién— y debajo las mismas preguntas del panel, «¿Quién viene?» y
  * «¿Qué se va a hacer?», cada una un campo con foto que abre su lista en su
  * sitio. Al elegir, se abre solo el siguiente campo que falta; al final, un
@@ -55,7 +55,6 @@ export function CreateCardsBody({ draft, branchId, onCreateClient, onCreateGuest
     <TaskCard
       testId="create-cards"
       head={{
-        eyebrow: t("calendar.createV.newAppointment"),
         title: draft.start ? when(draft.start, draft.now, draft.ctx.intl) : t("calendar.createV.noTimeYet"),
         lead: draft.start && barber ? t("calendar.createV.withBarber", { name: barber.name, duration: durationLabel(draft.durationMin) }) : t("calendar.createV.cardsLead"),
       }}

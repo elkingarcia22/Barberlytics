@@ -226,6 +226,11 @@ export interface ShellConfig {
    * (no del árbol de navegación) y cada ítem navega por `onNavigate`.
    */
   settings: readonly SettingsGroup[];
+  /**
+   * Lo que hace la marca al tocarla, sin desplegar nada. Con esto no sale el menú de ajustes (`settings`):
+   * quien monta el marco los pone en `navigation`.
+   */
+  brandAction?: { label: string; onSelect: () => void };
   /** El pie del menú de ajustes: la pantalla que los reúne todos. */
   settingsAll?: { label: string; id: string; path?: string };
   /**

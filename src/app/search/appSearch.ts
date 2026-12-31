@@ -10,13 +10,13 @@ import { ACTION_WORDS, KIND_WORDS, SHOP_SYNONYMS } from "./searchWords";
  * El buscador de la aplicación: el mismo motor de texto de la documentación (raíces, sinónimos, palabras a
  * medias y errores al teclear) con lo de la barbería. No sabe de permisos: solo recibe lo que quien busca puede ver.
  */
-export type AppSearchGroup = "screens" | "customers" | "team" | "services" | "products" | "settings" | "help";
+export type AppSearchGroup = "screens" | "customers" | "team" | "services" | "products" | "appointments" | "settings" | "help";
 
-/** A dónde ir, a quién abrir, qué se vende, qué se ajusta; la ayuda, al final. */
-const GROUP_ORDER: readonly AppSearchGroup[] = ["screens", "customers", "team", "services", "products", "settings", "help"];
+/** A dónde ir, a quién abrir, qué se vende, qué cita es, qué se ajusta; la ayuda, al final. */
+const GROUP_ORDER: readonly AppSearchGroup[] = ["screens", "customers", "team", "services", "products", "appointments", "settings", "help"];
 
 export interface AppSearchDoc extends TextDoc {
-  group: Exclude<AppSearchGroup, "help">;
+  group: Exclude<AppSearchGroup, "help" | "appointments">;
   hit: SearchHit;
   /** Si es una persona, se busca por su nombre, su celular o su correo, como en el resto de la aplicación. */
   person?: SearchablePerson;
@@ -31,6 +31,8 @@ export interface AppSearchHelp {
 export interface AppSearchInput {
   docs: readonly AppSearchDoc[];
   help?: AppSearchHelp;
+  /** Las citas traen su propio motor (estados, días, horas): aquí solo se colocan. */
+  appointments?: (query: string) => readonly SearchHit[];
   labels: Readonly<Record<AppSearchGroup, string>>;
 }
 
@@ -60,8 +62,10 @@ export const isQuestion = (query: string): boolean => /[¿?]/.test(query) || (QU
 
 const OPTIONAL: ReadonlySet<string> = new Set(ACTION_WORDS.map((word) => stem(word)));
 
+type SearchKind = AppSearchDoc["group"] | "appointments";
+
 /** «cliente andrés»: el tipo y lo que se busca de él. */
-function splitKind(query: string): { kind?: AppSearchDoc["group"]; text: string } {
+function splitKind(query: string): { kind?: SearchKind; text: string } {
   const [first = "", ...rest] = query.trim().split(/\s+/);
   const kind = KIND_WORDS[normalizeSearch(first)];
   return kind && rest.length > 0 ? { kind, text: rest.join(" ") } : { text: query };
@@ -124,12 +128,12 @@ function orderGroups(groups: readonly SearchHitGroup[], query: string, asked: bo
   return first ? [first, ...groups.filter((group) => group !== first)] : [...groups];
 }
 
-export function createAppSearch({ docs, help, labels }: AppSearchInput): AppSearch {
+export function createAppSearch({ docs, help, appointments, labels }: AppSearchInput): AppSearch {
   // Se arma con la primera búsqueda: abrir la ventana no espera por él.
   let index: TextIndex<AppSearchDoc> | undefined;
   const indexed = () => (index ??= createTextIndex(docs, SHOP_SYNONYMS));
 
-  const lookUp = (text: string, kind?: AppSearchDoc["group"]) => {
+  const lookUp = (text: string, kind?: SearchKind) => {
     const inKind = (doc: AppSearchDoc) => !kind || doc.group === kind;
     const people = findPeople(docs, text).filter(inKind);
     const result = findText(indexed(), text, docs.length);
@@ -142,6 +146,9 @@ export function createAppSearch({ docs, help, labels }: AppSearchInput): AppSear
     if (!normalizeSearch(query)) return { groups: [] };
     const asked = isQuestion(query);
     const { kind, text } = splitKind(query);
+    // Una pregunta no busca citas. «cita marcela» son solo sus citas.
+    const booked = asked || !appointments ? [] : appointments(kind === "appointments" ? text : query);
+    if (kind === "appointments" && booked.length > 0) return { groups: [{ id: kind, label: labels.appointments, hits: booked }] };
     const narrowed = kind ? lookUp(text, kind) : undefined;
     const { people, others, corrected } = narrowed && narrowed.people.length + narrowed.others.length > 0 ? narrowed : lookUp(query);
     const found = [...people, ...dropPartial(others, people.length > 0).map((hit) => hit.doc)];
@@ -149,6 +156,7 @@ export function createAppSearch({ docs, help, labels }: AppSearchInput): AppSear
     const articles = people.length > 0 && !asked ? [] : findHelp(help, query, asked);
     const groups = GROUP_ORDER.map((id): SearchHitGroup => {
       if (id === "help") return { id, label: labels.help, hits: articles, maxInAll: asked ? undefined : HELP_IN_ALL };
+      if (id === "appointments") return { id, label: labels.appointments, hits: booked };
       return { id, label: labels[id], hits: found.filter((doc) => doc.group === id).slice(0, MAX_PER_GROUP).map((doc) => doc.hit) };
     }).filter((group) => group.hits.length > 0);
     return { groups: orderGroups(groups, query, asked), corrected: found.length > 0 ? corrected : undefined, isQuestion: asked };

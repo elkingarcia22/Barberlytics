@@ -206,7 +206,7 @@ export const accountMenuEntry = defineEntry({
       "Reacciona en `onSelectCompany` y `onSelectRole`: el menú solo mueve la marca, la navegación y los permisos son de la app.",
     ],
     dont: [
-      "No metas aquí el tema ni el idioma: son de la plataforma, no de la cuenta, y viven en «Personalización» (menú de la marca).",
+      "No metas aquí el tema ni el idioma: son de la plataforma, no de la cuenta, y viven en «Personalización» (menú lateral).",
       "No añadas los ajustes del negocio: esos están en `WorkspaceMenu` y en su propia pantalla.",
       "No uses el cambio de rol como cambio de cuenta: la sesión no cambia, solo la vista.",
     ],

@@ -17,6 +17,7 @@ import { useLocale } from "@/i18n";
 import { ThemaIcon } from "@/icons";
 import type { HelpRole } from "@/lib/help/types";
 import { useAppT } from "../i18n";
+import { useAppointmentSearch } from "./useAppointmentSearch";
 import { createAppSearch, type AppSearchHelp } from "./appSearch";
 import { customerDocs, productDocs, screenDocs, serviceDocs, settingDocs, teamDocs, type SearchContext } from "./appSearchDocs";
 
@@ -35,7 +36,7 @@ interface AppSearchOptions {
 const helpRoleOf = (access: Access): HelpRole => (access.isBarber ? "barbero" : access.role === "owner" || access.role === "admin" ? access.role : "recepcion");
 
 /**
- * El buscador de la cabecera. Las pantallas y los ajustes están desde el principio; los clientes, el equipo, el
+ * El buscador de la cabecera. Las pantallas y los ajustes están desde el principio; los clientes, las citas, el equipo, el
  * catálogo y la ayuda se piden la primera vez que se abre, y solo lo que el rol puede abrir. Son las mismas
  * consultas de cada pantalla: un cliente recién creado ya se encuentra.
  */
@@ -56,6 +57,7 @@ export function useAppSearch({ access, branchId, branches, navigation, settings,
     () => ({ t, access, go, formatMoney, formatWhen: (iso) => formatDate(new Date(iso), WHEN), branchName: (id) => branches.find((branch) => branch.id === id)?.name }),
     [t, access, go, formatMoney, formatDate, branches]
   );
+  const appointments = useAppointmentSearch({ access, branchId, isWanted, go, formatMoney, formatWhen: context.formatWhen });
   const docs = React.useMemo(
     () => [
       ...screenDocs(navigation, context, helpPath()),
@@ -81,13 +83,14 @@ export function useAppSearch({ access, branchId, branches, navigation, settings,
       createAppSearch({
         docs,
         help,
-        labels: { screens: t("search.group.screens"), customers: t("nav.clients"), team: t("nav.team"), services: t("nav.services"), products: t("nav.products"), settings: t("settings.title"), help: t("help.title") },
+        appointments: appointments.search,
+        labels: { screens: t("search.group.screens"), customers: t("nav.clients"), team: t("nav.team"), services: t("nav.services"), products: t("nav.products"), appointments: t("search.group.appointments"), settings: t("settings.title"), help: t("help.title") },
       }),
-    [docs, help, t]
+    [docs, help, appointments.search, t]
   );
 
   // La ayuda vive fuera: si no llega, la búsqueda sigue entera y no hay nada que avisar.
-  const records = [customers, team, services, products];
+  const records = [customers, team, services, products, appointments];
   const isPending = records.some((query) => query.isLoading);
   const notice = records.some((query) => query.isError) ? t("search.recordsFailed") : undefined;
 

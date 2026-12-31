@@ -3,19 +3,17 @@ import { Heading, Text } from "@/components/typography";
 import { cn } from "@/lib/utils";
 
 /**
- * La tarjeta teñida del panel —la de «Crear cita», las ventas y la fila sin cita—: arriba un rótulo, lo que va
- * quedando en grande y una línea de contexto (`PanelCardHead`); debajo, sus preguntas y campos.
+ * La tarjeta teñida del panel —la de «Crear cita», las ventas y la fila sin cita—: sus preguntas y campos. Lo que va
+ * quedando sube a la cabecera del panel (`PanelHeadLine`). Con un tema propio dentro del cuerpo lleva `PanelCardHead`.
  */
 
-/** La cabecera de la tarjeta: qué es, lo que va quedando (grande) y una línea de contexto. */
-export function PanelCardHead({ eyebrow, title, lead, aside }: { eyebrow: string; title: React.ReactNode; lead?: React.ReactNode; aside?: React.ReactNode }) {
+/** La cabecera de una tarjeta dentro del cuerpo: lo importante y una línea de contexto. El rótulo solo si dice algo que el panel no dice ya. */
+export function PanelCardHead({ eyebrow, title, lead, aside }: { eyebrow?: string; title: React.ReactNode; lead?: React.ReactNode; aside?: React.ReactNode }) {
   return (
     <div className="flex items-start gap-3">
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <Text variant="eyebrow">
-          {eyebrow}
-        </Text>
-        <Heading level={2} className="tabular-nums">
+        {eyebrow && <Text variant="eyebrow">{eyebrow}</Text>}
+        <Heading level={3} className="tabular-nums">
           {title}
         </Heading>
         {lead && (

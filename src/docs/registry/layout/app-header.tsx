@@ -81,7 +81,7 @@ export const appHeaderEntry = defineEntry({
     {
       id: "menus",
       title: "Novedades, notificaciones y cuenta",
-      description: "Abre cada popover: las filas entran escalonadas y la máscara se abre desde el centro del botón (`liquid`). El chip de la cuenta abre un solo menú: la persona y su correo, la sucursal, los roles y el cierre de sesión. El tema y el idioma ya no están en esta cabecera. Están en «Personalización», dentro de `WorkspaceMenu` (ver el componente en `layout`), que cuelga de la marca del sidebar.",
+      description: "Abre cada popover: las filas entran escalonadas y la máscara se abre desde el centro del botón (`liquid`). El chip de la cuenta abre un solo menú: la persona y su correo, la sucursal, los roles y el cierre de sesión. El tema y el idioma ya no están en esta cabecera. Están en «Personalización», que se abre tocando la marca o desde su fila en el menú lateral.",
       layout: "stretch",
       code: `<AppHeader
   onSlotRef={setHeaderSlot}

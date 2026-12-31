@@ -83,7 +83,11 @@ export const ACTION_WORDS: readonly string[] =
   "cambiar editar ver abrir ir buscar crear agregar anadir nuevo nueva configurar ajustar quitar borrar poner mostrar change edit see open go find create add new set configure remove show".split(" ");
 
 /** «cliente andrés» busca a Andrés solo entre los clientes. */
-export const KIND_WORDS: Readonly<Record<string, "customers" | "team" | "services" | "products">> = {
+export const KIND_WORDS: Readonly<Record<string, "customers" | "team" | "services" | "products" | "appointments">> = {
+  cita: "appointments",
+  citas: "appointments",
+  appointment: "appointments",
+  appointments: "appointments",
   cliente: "customers",
   clienta: "customers",
   client: "customers",
